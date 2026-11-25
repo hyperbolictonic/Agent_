@@ -1,8 +1,8 @@
 # Bot Factory — Implementation Plan
 
-Status: v1 vertical slice implemented and verified. Phases 0–4 are complete;
-Phase 5 (packaging) is next. The Hypagon Gateway adapter remains deferred.
-Last verified: 2026-11-25.
+Status: v1 vertical slice implemented and verified. Phases 0–5 are complete for
+Windows; the installer is unsigned. The Hypagon Gateway adapter remains
+deferred. Last verified: 2026-11-25.
 
 ## 1. What we are building
 
@@ -506,20 +506,25 @@ Exit: an agent shell/edit action pauses for approval, resolves, and never hangs.
   card from `GET /api/permission/request`.
 - Rename and delete worked from the session menu; agent switching persisted.
 - Stop rejected the pending approval, cleared the card, and stopped the run.
+- The packaged Windows app launches, reports `connected`, and loads the bot
+  workspace. `dist/bot-factory-0.1.0-setup.exe` builds; signing is skipped.
 - `npm test` passes 10 tests. `typecheck`, `lint`, docs, modularity, imports,
   duplicates, and encoding gates are green.
 
 ### Known gaps in v1
 
+- The Windows installer is unsigned; code signing is a follow-up.
+- macOS/Linux packaging is untested.
 - Server crash recovery is implemented with backoff but was not exercised by a
   destructive test in this session.
-- Packaging (Phase 5).
+- Hypagon Gateway adapter and browser capability (post-v1).
 
-### Phase 5 — packaging
+### Phase 5 — packaging — DONE
 
-`electron-builder` for Windows first, then macOS/Linux. Signing is out of scope
-for the first build. Verify the packaged app can locate and spawn the OpenCode
-CLI, and that the bot workspace is written under `app.getPath('userData')`.
+`electron-builder` produced `dist/bot-factory-0.1.0-setup.exe` with NSIS, and
+`dist/win-unpacked/bot-factory.exe` launches, connects to OpenCode, and loads
+the bot workspace. Signing is skipped because no certificate is configured.
+macOS/Linux packaging is untested.
 
 ### Later (post-v1)
 

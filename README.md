@@ -68,6 +68,6 @@ gates enforce import direction, modularity, docs, duplicates, and encoding.
 
 ## Status
 
-The v1 vertical slice is complete: chat, streaming, reasoning, tools, approvals,
-sessions, and workspace files. Packaging and the Hypagon Gateway adapter are
-next.
+The v1 vertical slice is complete and the Windows installer builds: chat,
+streaming, reasoning, tools, approvals, sessions, workspace files, and a
+packaged app. The Hypagon Gateway adapter is next.
