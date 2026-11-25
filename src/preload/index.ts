@@ -1,0 +1,27 @@
+import { contextBridge, ipcRenderer } from 'electron'
+import type { DesktopApi } from '../shared/api'
+import type { AppEvent } from '../shared/events'
+
+const api: DesktopApi = {
+  bootstrap: () => ipcRenderer.invoke('app:bootstrap'),
+  createBot: (name) => ipcRenderer.invoke('bot:create', { name }),
+  listSessions: (botID) => ipcRenderer.invoke('session:list', { botID }),
+  createSession: (input) => ipcRenderer.invoke('session:create', input),
+  messages: (sessionID) => ipcRenderer.invoke('session:messages', { sessionID }),
+  prompt: (input) => ipcRenderer.invoke('session:prompt', input),
+  interrupt: (sessionID) => ipcRenderer.invoke('session:interrupt', { sessionID }),
+  setModel: (input) => ipcRenderer.invoke('session:setModel', input),
+  setAgent: (input) => ipcRenderer.invoke('session:setAgent', input),
+  removeSession: (sessionID) => ipcRenderer.invoke('session:remove', { sessionID }),
+  replyPermission: (input) => ipcRenderer.invoke('permission:reply', input),
+  listFiles: (input) => ipcRenderer.invoke('workspace:list', input),
+  onEvent: (listener) => {
+    const handler = (_event: unknown, event: AppEvent): void => listener(event)
+    ipcRenderer.on('app:event', handler)
+    return () => {
+      ipcRenderer.removeListener('app:event', handler)
+    }
+  }
+}
+
+contextBridge.exposeInMainWorld('api', api)

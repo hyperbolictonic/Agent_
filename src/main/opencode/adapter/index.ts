@@ -1,0 +1,32 @@
+import type { OpenCodePort } from '../port'
+import { OpenCodeCatalog } from './catalog'
+import { OpenCodeConnection } from './connection'
+import { OpenCodeEvents } from './events'
+import { OpenCodePermissions } from './permissions'
+import { OpenCodeSessions } from './sessions'
+
+/** Compose the OpenCode adapters into the port the supervisor consumes. */
+export function createOpenCodeAdapter(): OpenCodePort {
+  const connection = new OpenCodeConnection()
+  const catalog = new OpenCodeCatalog(connection)
+  const sessions = new OpenCodeSessions(connection)
+  const permissions = new OpenCodePermissions(connection)
+  const events = new OpenCodeEvents(connection)
+
+  return {
+    status: () => connection.status(),
+    models: (directory) => catalog.models(directory),
+    agents: (directory) => catalog.agents(directory),
+    sessions: (directory) => sessions.list(directory),
+    createSession: (input) => sessions.create(input),
+    messages: (sessionID) => sessions.messages(sessionID),
+    prompt: (sessionID, text) => sessions.prompt(sessionID, text),
+    interrupt: (sessionID) => sessions.interrupt(sessionID),
+    setModel: (sessionID, model) => sessions.setModel(sessionID, model),
+    setAgent: (sessionID, agent) => sessions.setAgent(sessionID, agent),
+    removeSession: (sessionID) => sessions.remove(sessionID),
+    replyPermission: (sessionID, requestID, decision) =>
+      permissions.reply(sessionID, requestID, decision),
+    events: (signal) => events.subscribe(signal)
+  }
+}

@@ -1,0 +1,29 @@
+import { app } from 'electron'
+import { join } from 'node:path'
+import type { Bot } from '../shared/types'
+import { BotRegistry } from './bots/registry'
+import { WorkspaceProvider } from './computer/workspace-provider'
+import { createOpenCodeAdapter } from './opencode/adapter'
+import type { OpenCodePort } from './opencode/port'
+import { OpenCodeSupervisor } from './opencode/supervisor'
+/** The wired services that IPC and the supervisor depend on. */
+export interface Services {
+  registry: BotRegistry
+  port: OpenCodePort
+  supervisor: OpenCodeSupervisor
+  workspaceFor(bot: Bot): WorkspaceProvider
+}
+
+/** Construct the main-process services once at app startup. */
+export function createServices(): Services {
+  const root = join(app.getPath('userData'), 'bots')
+  const registry = new BotRegistry(root)
+  const port: OpenCodePort = createOpenCodeAdapter()
+  const supervisor = new OpenCodeSupervisor(port)
+  return {
+    registry,
+    port,
+    supervisor,
+    workspaceFor: (bot) => new WorkspaceProvider(bot.workspace)
+  }
+}

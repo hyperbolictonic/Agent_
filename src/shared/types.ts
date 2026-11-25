@@ -1,0 +1,125 @@
+/** Lifecycle of the OpenCode connection shown in the UI. */
+export type ConnectionStatus = 'starting' | 'connected' | 'degraded' | 'disconnected'
+
+/** Connection state plus the server identity when known. */
+export interface ServerStatus {
+  status: ConnectionStatus
+  url?: string
+  version?: string
+  error?: string
+}
+
+/** A provider/model pair used by sessions and prompts. */
+export interface ModelRef {
+  providerID: string
+  id: string
+  variant?: string
+}
+
+/** A model as offered by the picker. */
+export interface ModelOption {
+  providerID: string
+  id: string
+  name: string
+  type: string
+}
+
+/** An agent as offered by the picker. */
+export interface AgentOption {
+  id: string
+  name: string
+  description?: string
+  mode: string
+}
+
+/** A persisted bot with its workspace location. */
+export interface Bot {
+  id: string
+  name: string
+  color: string
+  createdAt: number
+  workspace: string
+  model?: ModelRef
+}
+
+/** The session fields the sidebar and top bar need. */
+export interface SessionSummary {
+  id: string
+  title: string
+  createdAt: number
+  updatedAt: number
+  parentID?: string
+  agent?: string
+  model?: ModelRef
+  outcome?: 'succeeded' | 'failed' | 'interrupted'
+}
+
+/** Assistant text, streaming or complete. */
+export interface TextPart {
+  type: 'text'
+  id: string
+  text: string
+  streaming: boolean
+}
+
+/** Assistant reasoning, collapsed in the transcript. */
+export interface ReasoningPart {
+  type: 'reasoning'
+  id: string
+  text: string
+  streaming: boolean
+}
+
+/** The visible lifecycle of a tool call. */
+export type ToolStatus = 'streaming' | 'running' | 'completed' | 'error'
+
+/** One tool call in the transcript. */
+export interface ToolPart {
+  type: 'tool'
+  id: string
+  name: string
+  status: ToolStatus
+  input?: unknown
+  output?: string
+  error?: string
+}
+
+/** One pending or answered permission request. */
+export interface ApprovalPart {
+  type: 'approval'
+  id: string
+  sessionID: string
+  action: string
+  resources: string[]
+  message?: string
+  decision?: 'allow' | 'deny'
+}
+
+/** Any renderable piece of an assistant turn. */
+export type Part = TextPart | ReasoningPart | ToolPart | ApprovalPart
+
+/** One user or assistant turn in a session. */
+export interface ChatTurn {
+  id: string
+  role: 'user' | 'assistant' | 'system'
+  createdAt: number
+  parts: Part[]
+  agent?: string
+  model?: ModelRef
+}
+
+/** One entry in the workspace file pane. */
+export interface FileEntry {
+  name: string
+  path: string
+  type: 'file' | 'directory'
+  size?: number
+}
+
+/** The initial payload the renderer needs to start. */
+export interface Bootstrap {
+  status: ServerStatus
+  bots: Bot[]
+  models: ModelOption[]
+  agents: AgentOption[]
+}

@@ -1,0 +1,283 @@
+import { create } from 'zustand'
+import type { AppEvent } from '../../../shared/events'
+import type {
+  AgentOption,
+  ApprovalPart,
+  Bot,
+  ChatTurn,
+  ModelOption,
+  ServerStatus,
+  SessionSummary
+} from '../../../shared/types'
+import { applyEvent, type RunState } from './event-reducer'
+
+interface AppState {
+  status: ServerStatus
+  bots: Bot[]
+  models: ModelOption[]
+  agents: AgentOption[]
+  activeBotID: string | null
+  sessions: SessionSummary[]
+  activeSessionID: string | null
+  turns: Record<string, ChatTurn[]>
+  run: Record<string, RunState>
+  approvals: Record<string, ApprovalPart>
+  error: string | null
+  initialised: boolean
+
+  init(): Promise<void>
+  refresh(): Promise<void>
+  refreshSessions(): Promise<void>
+  selectBot(botID: string): Promise<void>
+  selectSession(sessionID: string): Promise<void>
+  createSession(): Promise<void>
+  removeSession(sessionID: string): Promise<void>
+  send(text: string): Promise<void>
+  interrupt(): Promise<void>
+  setModel(model: ModelOption): Promise<void>
+  reloadTurns(sessionID: string): Promise<void>
+  resolveApproval(id: string, decision: 'once' | 'always' | 'reject'): Promise<void>
+  apply(event: AppEvent): void
+  clearError(): void
+}
+
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
+function localID(): string {
+  return `local-${Date.now()}-${Math.random().toString(36).slice(2)}`
+}
+
+let started = false
+let sessionRefreshTimer: ReturnType<typeof setTimeout> | null = null
+
+/** The renderer app store; select narrow slices from it. */
+export const useAppStore = create<AppState>()((set, get) => ({
+  status: { status: 'starting' },
+  bots: [],
+  models: [],
+  agents: [],
+  activeBotID: null,
+  sessions: [],
+  activeSessionID: null,
+  turns: {},
+  run: {},
+  approvals: {},
+  error: null,
+  initialised: false,
+
+  async init() {
+    if (started) return
+    started = true
+    try {
+      const data = await window.api.bootstrap()
+      set({
+        status: data.status,
+        bots: data.bots,
+        models: data.models,
+        agents: data.agents,
+        activeBotID: data.bots[0]?.id ?? null,
+        initialised: true
+      })
+      window.api.onEvent((event) => get().apply(event))
+      if (data.bots[0]) await get().refreshSessions()
+    } catch (error) {
+      set({ error: messageOf(error), initialised: true })
+    }
+  },
+
+  async refresh() {
+    try {
+      const data = await window.api.bootstrap()
+      set((state) => ({
+        status: data.status,
+        bots: data.bots,
+        models: data.models,
+        agents: data.agents,
+        activeBotID: state.activeBotID ?? data.bots[0]?.id ?? null
+      }))
+      await get().refreshSessions()
+    } catch (error) {
+      set({ error: messageOf(error) })
+    }
+  },
+
+  async refreshSessions() {
+    const botID = get().activeBotID
+    if (!botID) return
+    try {
+      const sessions = await window.api.listSessions(botID)
+      set({ sessions })
+    } catch (error) {
+      set({ error: messageOf(error) })
+    }
+  },
+
+  async selectBot(botID) {
+    set({ activeBotID: botID, activeSessionID: null, sessions: [] })
+    await get().refreshSessions()
+  },
+
+  async selectSession(sessionID) {
+    set({ activeSessionID: sessionID })
+    await get().reloadTurns(sessionID)
+  },
+
+  async createSession() {
+    const botID = get().activeBotID
+    if (!botID) return
+    try {
+      const session = await window.api.createSession({ botID })
+      set((state) => ({
+        sessions: [session, ...state.sessions],
+        activeSessionID: session.id,
+        turns: { ...state.turns, [session.id]: [] }
+      }))
+    } catch (error) {
+      set({ error: messageOf(error) })
+    }
+  },
+
+  async removeSession(sessionID) {
+    try {
+      await window.api.removeSession(sessionID)
+      set((state) => {
+        const sessions = state.sessions.filter((session) => session.id !== sessionID)
+        const turns = { ...state.turns }
+        delete turns[sessionID]
+        return {
+          sessions,
+          turns,
+          activeSessionID:
+            state.activeSessionID === sessionID ? (sessions[0]?.id ?? null) : state.activeSessionID
+        }
+      })
+    } catch (error) {
+      set({ error: messageOf(error) })
+    }
+  },
+
+  async send(text) {
+    const sessionID = get().activeSessionID
+    const trimmed = text.trim()
+    if (!sessionID || !trimmed) return
+    const id = localID()
+    const turn: ChatTurn = {
+      id,
+      role: 'user',
+      createdAt: Date.now(),
+      parts: [{ type: 'text', id: `${id}:text`, text: trimmed, streaming: false }]
+    }
+    set((state) => ({
+      turns: { ...state.turns, [sessionID]: [...(state.turns[sessionID] ?? []), turn] },
+      run: { ...state.run, [sessionID]: 'running' },
+      error: null
+    }))
+    try {
+      await window.api.prompt({ sessionID, text: trimmed })
+    } catch (error) {
+      set((state) => ({
+        error: messageOf(error),
+        run: { ...state.run, [sessionID]: 'failed' }
+      }))
+    }
+  },
+
+  async interrupt() {
+    const sessionID = get().activeSessionID
+    if (!sessionID) return
+    try {
+      await window.api.interrupt(sessionID)
+    } catch (error) {
+      set({ error: messageOf(error) })
+    }
+  },
+
+  async setModel(model) {
+    const sessionID = get().activeSessionID
+    if (!sessionID) return
+    try {
+      await window.api.setModel({
+        sessionID,
+        model: { providerID: model.providerID, id: model.id }
+      })
+      set((state) => ({
+        sessions: state.sessions.map((session) =>
+          session.id === sessionID
+            ? { ...session, model: { providerID: model.providerID, id: model.id } }
+            : session
+        )
+      }))
+    } catch (error) {
+      set({ error: messageOf(error) })
+    }
+  },
+
+  async reloadTurns(sessionID) {
+    try {
+      const turns = await window.api.messages(sessionID)
+      set((state) => ({ turns: { ...state.turns, [sessionID]: turns } }))
+    } catch (error) {
+      set({ error: messageOf(error) })
+    }
+  },
+
+  async resolveApproval(id, decision) {
+    const approval = get().approvals[id]
+    if (!approval) return
+    try {
+      await window.api.replyPermission({
+        sessionID: approval.sessionID,
+        requestID: id,
+        decision
+      })
+      set((state) => {
+        const approvals = { ...state.approvals }
+        delete approvals[id]
+        return { approvals }
+      })
+    } catch (error) {
+      set({ error: messageOf(error) })
+    }
+  },
+
+  apply(event) {
+    if (event.type === 'server.status') {
+      set({ status: event.status })
+      if (event.status.status === 'connected' && get().models.length === 0) {
+        void get().refresh()
+      }
+      return
+    }
+    if (event.type === 'sessions.changed') {
+      if (sessionRefreshTimer) clearTimeout(sessionRefreshTimer)
+      sessionRefreshTimer = setTimeout(() => {
+        void get().refreshSessions()
+      }, 250)
+      return
+    }
+    if (event.type === 'error') {
+      set({ error: event.message })
+      return
+    }
+    const next = applyEvent(
+      { turns: get().turns, run: get().run, approvals: get().approvals },
+      event
+    )
+    if (!next) return
+    set({ turns: next.turns, run: next.run, approvals: next.approvals })
+    if (event.type === 'run.status' && event.status !== 'running') {
+      const sessionID = event.sessionID
+      // Tool content is persisted slightly after the execution event; re-hydrate
+      // once the write has settled so completed tools keep their output.
+      setTimeout(() => {
+        void get().reloadTurns(sessionID)
+      }, 500)
+    }
+  },
+
+  clearError() {
+    set({ error: null })
+  }
+}))

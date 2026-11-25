@@ -1,0 +1,49 @@
+{
+  "duplicates": {
+    "src": "src",
+    "minTokens": 50,
+    "threshold": 3,
+    "ignore": [
+      ".agents/**",
+      "src/renderer/src/components/ui/**",
+      "src/renderer/src/lib/highlighter.tsx",
+      "src/renderer/src/hooks/use-highlighted-code.ts",
+      "src/renderer/src/hooks/use-mobile.ts"
+    ]
+  },
+  "modularity": {
+    "src": "src",
+    "maxFileLines": 500,
+    "maxFunctionLines": 80,
+    "maxClassMethods": 10,
+    "ignorePaths": [
+      ".agents/**",
+      "src/renderer/src/components/ui/**",
+      "src/renderer/src/lib/highlighter.tsx",
+      "src/renderer/src/hooks/use-highlighted-code.ts",
+      "src/renderer/src/hooks/use-mobile.ts"
+    ]
+  },
+  "docs": {
+    "src": "src",
+    "ignorePaths": [
+      ".agents/**",
+      "src/renderer/src/components/ui/**",
+      "src/renderer/src/lib/highlighter.tsx",
+      "src/renderer/src/hooks/use-highlighted-code.ts",
+      "src/renderer/src/hooks/use-mobile.ts"
+    ],
+    "ignoreExports": []
+  },
+  "encoding": {
+    "ignorePaths": [".agents/**"]
+  },
+  "imports": {
+    "deny": [
+      { "from": "src/renderer/**", "forbid": "src/main/**" },
+      { "from": "src/main/**", "forbid": "src/renderer/**" },
+      { "from": "src/preload/**", "forbid": "src/renderer/**" },
+      { "from": "src/shared/**", "forbid": "electron" }
+    ]
+  }
+}

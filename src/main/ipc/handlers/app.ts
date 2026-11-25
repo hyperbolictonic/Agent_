@@ -1,0 +1,32 @@
+import { ipcMain } from 'electron'
+import { createBotSchema } from '../../../shared/contracts'
+import type { Bootstrap } from '../../../shared/types'
+import type { Services } from '../../composition'
+
+async function bootstrap(services: Services): Promise<Bootstrap> {
+  const bots = await services.registry.ensureDefault()
+  const status = services.supervisor.status()
+  if (status.status !== 'connected') {
+    return { status, bots, models: [], agents: [] }
+  }
+  const bot = bots[0]
+  const [models, agents] = await Promise.allSettled([
+    services.port.models(bot.workspace),
+    services.port.agents(bot.workspace)
+  ])
+  return {
+    status,
+    bots,
+    models: models.status === 'fulfilled' ? models.value : [],
+    agents: agents.status === 'fulfilled' ? agents.value : []
+  }
+}
+
+/** Register bootstrap and bot-creation handlers. */
+export function registerAppHandlers(services: Services): void {
+  ipcMain.handle('app:bootstrap', () => bootstrap(services))
+  ipcMain.handle('bot:create', async (_event, input: unknown) => {
+    const { name } = createBotSchema.parse(input)
+    return services.registry.create(name)
+  })
+}

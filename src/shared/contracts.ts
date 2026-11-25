@@ -1,0 +1,73 @@
+import { z } from 'zod'
+
+/** Validate a provider/model reference at the IPC boundary. */
+export const modelRefSchema = z.object({
+  providerID: z.string().min(1),
+  id: z.string().min(1),
+  variant: z.string().optional()
+})
+
+/** Validate a new bot name. */
+export const createBotSchema = z.object({
+  name: z.string().trim().min(1).max(60)
+})
+
+/** Validate a session creation request. */
+export const createSessionSchema = z.object({
+  botID: z.string().min(1),
+  title: z.string().trim().max(120).optional()
+})
+
+/** Validate a session-scoped IPC input. */
+export const sessionIDSchema = z.object({
+  sessionID: z.string().min(1)
+})
+
+/** Validate a bot-scoped IPC input. */
+export const botIDSchema = z.object({
+  botID: z.string().min(1)
+})
+
+/** Validate a workspace listing request. */
+export const workspaceListSchema = z.object({
+  botID: z.string().min(1),
+  path: z.string().optional()
+})
+
+/** Validate a prompt before it reaches the agent. */
+export const promptSchema = z.object({
+  sessionID: z.string().min(1),
+  text: z.string().trim().min(1)
+})
+
+/** Validate a session model switch. */
+export const setModelSchema = z.object({
+  sessionID: z.string().min(1),
+  model: modelRefSchema
+})
+
+/** Validate a session agent switch. */
+export const setAgentSchema = z.object({
+  sessionID: z.string().min(1),
+  agent: z.string().min(1)
+})
+
+/** Validate an approval decision. */
+export const permissionReplySchema = z.object({
+  sessionID: z.string().min(1),
+  requestID: z.string().min(1),
+  decision: z.enum(['once', 'always', 'reject'])
+})
+
+/** Inferred input for creating a bot. */
+export type CreateBotInput = z.infer<typeof createBotSchema>
+/** Inferred input for creating a session. */
+export type CreateSessionInput = z.infer<typeof createSessionSchema>
+/** Inferred input for sending a prompt. */
+export type PromptInput = z.infer<typeof promptSchema>
+/** Inferred input for switching a session model. */
+export type SetModelInput = z.infer<typeof setModelSchema>
+/** Inferred input for switching a session agent. */
+export type SetAgentInput = z.infer<typeof setAgentSchema>
+/** Inferred input for replying to a permission request. */
+export type PermissionReplyInput = z.infer<typeof permissionReplySchema>

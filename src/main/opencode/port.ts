@@ -1,0 +1,38 @@
+import type { AppEvent } from '../../shared/events'
+import type {
+  AgentOption,
+  ChatTurn,
+  ModelOption,
+  ModelRef,
+  ServerStatus,
+  SessionSummary
+} from '../../shared/types'
+
+/** What the app must provide to start a session. */
+export interface CreateSessionRequest {
+  directory: string
+  title?: string
+  agent?: string
+  model?: ModelRef
+}
+
+/** The OpenCode surface the rest of main depends on; adapters implement it. */
+export interface OpenCodePort {
+  status(): Promise<ServerStatus>
+  models(directory: string): Promise<ModelOption[]>
+  agents(directory: string): Promise<AgentOption[]>
+  sessions(directory: string): Promise<SessionSummary[]>
+  createSession(input: CreateSessionRequest): Promise<SessionSummary>
+  messages(sessionID: string): Promise<ChatTurn[]>
+  prompt(sessionID: string, text: string): Promise<void>
+  interrupt(sessionID: string): Promise<void>
+  setModel(sessionID: string, model: ModelRef): Promise<void>
+  setAgent(sessionID: string, agent: string): Promise<void>
+  removeSession(sessionID: string): Promise<void>
+  replyPermission(
+    sessionID: string,
+    requestID: string,
+    decision: 'once' | 'always' | 'reject'
+  ): Promise<void>
+  events(signal: AbortSignal): AsyncIterable<AppEvent>
+}
