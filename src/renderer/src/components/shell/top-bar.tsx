@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { useAppStore } from '@/stores/app-store'
+import { AgentPicker } from './agent-picker'
 import { ConnectionBadge } from './connection-badge'
 import { ModelPicker } from './model-picker'
 
@@ -36,6 +37,7 @@ export function TopBar(): React.JSX.Element {
 
       <div className="ms-auto flex items-center gap-2">
         <ConnectionBadge />
+        <AgentPicker />
         <ModelPicker />
         {running ? (
           <Button variant="outline" size="sm" onClick={() => void interrupt()}>

@@ -12,10 +12,11 @@ shadcn/ui is the surface.
   provider credentials.
 - Each bot gets an app-managed workspace under
   `app.getPath('userData')/bots/<id>/home`.
-- Session list, create, delete, and a model picker.
+- Session list, create, rename, delete, and model/agent pickers.
 - Streaming chat with markdown, reasoning traces, and tool traces.
 - Tool output collapses into a trace and mirrors in the Activity pane.
-- Approval prompts for `ask` permissions: Allow, Always, Deny.
+- Approval prompts for `ask` permissions: Allow, Always, Deny, with recovery
+  after a reload and auto-reject on interrupt.
 - Workspace file list in the right pane.
 - Pure reducer and event-normalizer tests with Vitest.
 

@@ -50,6 +50,11 @@ export class OpenCodeSessions {
     await client.session.switchAgent({ sessionID, agent })
   }
 
+  async rename(sessionID: string, title: string): Promise<void> {
+    const client = await this.connection.connect()
+    await client.session.update({ sessionID, title })
+  }
+
   async remove(sessionID: string): Promise<void> {
     const client = await this.connection.connect()
     await client.session.remove({ sessionID })

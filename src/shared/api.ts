@@ -1,5 +1,6 @@
 import type { AppEvent } from './events'
 import type { Bootstrap, Bot, ChatTurn, FileEntry, ModelRef, SessionSummary } from './types'
+import type { ApprovalPart } from './types'
 
 /** The narrow IPC surface exposed to the renderer as window.api. */
 export interface DesktopApi {
@@ -8,11 +9,13 @@ export interface DesktopApi {
   listSessions(botID: string): Promise<SessionSummary[]>
   createSession(input: { botID: string; title?: string }): Promise<SessionSummary>
   messages(sessionID: string): Promise<ChatTurn[]>
-  prompt(input: { sessionID: string; text: string }): Promise<ChatTurn[]>
+  prompt(input: { sessionID: string; text: string }): Promise<void>
   interrupt(sessionID: string): Promise<void>
   setModel(input: { sessionID: string; model: ModelRef }): Promise<void>
   setAgent(input: { sessionID: string; agent: string }): Promise<void>
+  renameSession(input: { sessionID: string; title: string }): Promise<void>
   removeSession(sessionID: string): Promise<void>
+  listPermissions(botID: string): Promise<ApprovalPart[]>
   replyPermission(input: {
     sessionID: string
     requestID: string

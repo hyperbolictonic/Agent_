@@ -1,5 +1,6 @@
 import type {
   AgentOption,
+  ApprovalPart,
   ChatTurn,
   ModelOption,
   Part,
@@ -56,6 +57,24 @@ export function toAgentOption(agent: {
     name: agent.name,
     description: agent.description,
     mode: agent.mode
+  }
+}
+
+/** Project a pending permission request into the approval card shape. */
+export function toApprovalPart(request: {
+  id: string
+  sessionID: string
+  action: string
+  resources: string[]
+  message?: string
+}): ApprovalPart {
+  return {
+    type: 'approval',
+    id: request.id,
+    sessionID: request.sessionID,
+    action: request.action,
+    resources: request.resources,
+    message: request.message
   }
 }
 

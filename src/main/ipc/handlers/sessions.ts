@@ -3,6 +3,7 @@ import {
   botIDSchema,
   createSessionSchema,
   promptSchema,
+  renameSessionSchema,
   sessionIDSchema,
   setAgentSchema,
   setModelSchema
@@ -51,6 +52,11 @@ export function registerSessionHandlers(services: Services): void {
   ipcMain.handle('session:setAgent', async (_event, input: unknown) => {
     const parsed = setAgentSchema.parse(input)
     await services.port.setAgent(parsed.sessionID, parsed.agent)
+  })
+
+  ipcMain.handle('session:rename', async (_event, input: unknown) => {
+    const parsed = renameSessionSchema.parse(input)
+    await services.port.renameSession(parsed.sessionID, parsed.title)
   })
 
   ipcMain.handle('session:remove', async (_event, input: unknown) => {

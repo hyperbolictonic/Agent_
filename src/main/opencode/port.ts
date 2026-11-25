@@ -1,6 +1,7 @@
 import type { AppEvent } from '../../shared/events'
 import type {
   AgentOption,
+  ApprovalPart,
   ChatTurn,
   ModelOption,
   ModelRef,
@@ -28,7 +29,9 @@ export interface OpenCodePort {
   interrupt(sessionID: string): Promise<void>
   setModel(sessionID: string, model: ModelRef): Promise<void>
   setAgent(sessionID: string, agent: string): Promise<void>
+  renameSession(sessionID: string, title: string): Promise<void>
   removeSession(sessionID: string): Promise<void>
+  pendingPermissions(directory: string): Promise<ApprovalPart[]>
   replyPermission(
     sessionID: string,
     requestID: string,

@@ -1,4 +1,5 @@
 import { useAppStore } from '@/stores/app-store'
+import { SelectField } from './select-field'
 
 function modelKey(providerID: string, id: string): string {
   return `${providerID}/${id}`
@@ -19,43 +20,21 @@ export function ModelPicker(): React.JSX.Element {
     .find((turn) => turn.role === 'assistant' && turn.model)?.model
   const activeModel = session?.model ?? lastModel
   const current = activeModel ? modelKey(activeModel.providerID, activeModel.id) : ''
-  const groups = new Map<string, typeof models>()
-  for (const model of models) {
-    const group = groups.get(model.providerID) ?? []
-    group.push(model)
-    groups.set(model.providerID, group)
-  }
 
   return (
-    <select
-      aria-label="Model"
-      className="h-7 max-w-48 rounded-md border border-input bg-transparent px-2 text-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+    <SelectField
+      label="Model"
       value={current}
       disabled={!session || models.length === 0}
-      onChange={(event) => {
-        const model = models.find(
-          (item) => modelKey(item.providerID, item.id) === event.target.value
-        )
+      options={models.map((model) => ({
+        value: modelKey(model.providerID, model.id),
+        label: model.name,
+        group: model.providerID
+      }))}
+      onChange={(value) => {
+        const model = models.find((item) => modelKey(item.providerID, item.id) === value)
         if (model) void setModel(model)
       }}
-    >
-      {current ? null : (
-        <option value="" disabled>
-          Model
-        </option>
-      )}
-      {[...groups].map(([providerID, items]) => (
-        <optgroup key={providerID} label={providerID}>
-          {items.map((model) => (
-            <option
-              key={modelKey(model.providerID, model.id)}
-              value={modelKey(model.providerID, model.id)}
-            >
-              {model.name}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </select>
+    />
   )
 }

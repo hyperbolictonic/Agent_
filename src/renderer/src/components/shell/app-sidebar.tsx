@@ -13,6 +13,7 @@ import {
   SidebarRail
 } from '@/components/ui/sidebar'
 import { useAppStore } from '@/stores/app-store'
+import { SessionActions } from './session-actions'
 
 /** Switch between sessions and open a new one. */
 export function AppSidebar(): React.JSX.Element {
@@ -54,14 +55,18 @@ export function AppSidebar(): React.JSX.Element {
                 </SidebarMenuButton>
               </SidebarMenuItem>
               {sessions.map((session) => (
-                <SidebarMenuItem key={session.id}>
+                <SidebarMenuItem key={session.id} className="group/session flex items-center gap-1">
                   <SidebarMenuButton
+                    className="min-w-0 flex-1"
                     isActive={session.id === activeSessionID}
                     onClick={() => void selectSession(session.id)}
                     tooltip={session.title}
                   >
                     <span className="truncate">{session.title}</span>
                   </SidebarMenuButton>
+                  <div className="opacity-0 transition-opacity group-focus-within/session:opacity-100 group-hover/session:opacity-100">
+                    <SessionActions session={session} />
+                  </div>
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>

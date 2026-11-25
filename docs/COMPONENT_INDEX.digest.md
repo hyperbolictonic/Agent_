@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-50 modules, 90 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+55 modules, 99 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -25,7 +25,7 @@
 | `main/opencode/adapter/sessions.ts` | 1: OpenCodeSessions |
 | `main/opencode/normalize/content.ts` | 1: textFromContent |
 | `main/opencode/normalize/event.ts` | 1: normalizeEvent |
-| `main/opencode/normalize/session.ts` | 4: toSessionSummary, toModelOption, toAgentOption, toChatTurns |
+| `main/opencode/normalize/session.ts` | 5: toSessionSummary, toModelOption, toAgentOption, toApprovalPart, toChatTurns |
 | `main/opencode/normalize/types.ts` | 7: RawEvent, RawSessionInfo, RawToolState, RawAssistantContent, RawUserMessage, RawAssistantMessage, RawMessage |
 | `main/opencode/port.ts` | 2: CreateSessionRequest, OpenCodePort |
 | `main/opencode/supervisor.ts` | 1: OpenCodeSupervisor |
@@ -39,14 +39,19 @@
 | `renderer/src/components/chat/composer-error.tsx` | 1: ComposerError |
 | `renderer/src/components/chat/composer.tsx` | 1: Composer |
 | `renderer/src/components/chat/turn-view.tsx` | 1: TurnView |
+| `renderer/src/components/shell/agent-picker.tsx` | 1: AgentPicker |
 | `renderer/src/components/shell/app-sidebar.tsx` | 1: AppSidebar |
 | `renderer/src/components/shell/connection-badge.tsx` | 1: ConnectionBadge |
 | `renderer/src/components/shell/model-picker.tsx` | 1: ModelPicker |
+| `renderer/src/components/shell/select-field.tsx` | 2: SelectField, SelectOption |
+| `renderer/src/components/shell/session-actions.tsx` | 1: SessionActions |
+| `renderer/src/components/shell/session-delete-dialog.tsx` | 1: SessionDeleteDialog |
+| `renderer/src/components/shell/session-rename-dialog.tsx` | 1: SessionRenameDialog |
 | `renderer/src/components/shell/top-bar.tsx` | 1: TopBar |
 | `renderer/src/stores/app-store.ts` | 1: useAppStore |
 | `renderer/src/stores/event-reducer.ts` | 3: applyEvent, RunState, ReducerState |
 | `shared/api.ts` | 1: DesktopApi |
-| `shared/contracts.ts` | 16: modelRefSchema, createBotSchema, createSessionSchema, sessionIDSchema, botIDSchema, workspaceListSchema, promptSchema, setModelSchema, … (16) |
+| `shared/contracts.ts` | 18: modelRefSchema, createBotSchema, createSessionSchema, sessionIDSchema, botIDSchema, workspaceListSchema, promptSchema, setModelSchema, … (18) |
 | `shared/events.ts` | 2: ToolUpdate, AppEvent |
 | `shared/types.ts` | 16: ConnectionStatus, ServerStatus, ModelRef, ModelOption, AgentOption, Bot, SessionSummary, TextPart, … (16) |
 

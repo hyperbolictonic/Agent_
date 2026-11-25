@@ -35,6 +35,9 @@ interface AppState {
   send(text: string): Promise<void>
   interrupt(): Promise<void>
   setModel(model: ModelOption): Promise<void>
+  setAgent(agent: string): Promise<void>
+  renameSession(sessionID: string, title: string): Promise<void>
+  loadApprovals(): Promise<void>
   reloadTurns(sessionID: string): Promise<void>
   resolveApproval(id: string, decision: 'once' | 'always' | 'reject'): Promise<void>
   apply(event: AppEvent): void
@@ -82,6 +85,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
       })
       window.api.onEvent((event) => get().apply(event))
       if (data.bots[0]) await get().refreshSessions()
+      await get().loadApprovals()
     } catch (error) {
       set({ error: messageOf(error), initialised: true })
     }
@@ -98,6 +102,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
         activeBotID: state.activeBotID ?? data.bots[0]?.id ?? null
       }))
       await get().refreshSessions()
+      await get().loadApprovals()
     } catch (error) {
       set({ error: messageOf(error) })
     }
@@ -108,7 +113,12 @@ export const useAppStore = create<AppState>()((set, get) => ({
     if (!botID) return
     try {
       const sessions = await window.api.listSessions(botID)
-      set({ sessions })
+      set((state) => ({
+        sessions,
+        activeSessionID: sessions.some((session) => session.id === state.activeSessionID)
+          ? state.activeSessionID
+          : null
+      }))
     } catch (error) {
       set({ error: messageOf(error) })
     }
@@ -117,11 +127,13 @@ export const useAppStore = create<AppState>()((set, get) => ({
   async selectBot(botID) {
     set({ activeBotID: botID, activeSessionID: null, sessions: [] })
     await get().refreshSessions()
+    await get().loadApprovals()
   },
 
   async selectSession(sessionID) {
     set({ activeSessionID: sessionID })
     await get().reloadTurns(sessionID)
+    void get().loadApprovals()
   },
 
   async createSession() {
@@ -187,6 +199,25 @@ export const useAppStore = create<AppState>()((set, get) => ({
   async interrupt() {
     const sessionID = get().activeSessionID
     if (!sessionID) return
+    const pending = Object.values(get().approvals).filter(
+      (approval) => approval.sessionID === sessionID
+    )
+    if (pending.length > 0) {
+      await Promise.allSettled(
+        pending.map((approval) =>
+          window.api.replyPermission({
+            sessionID,
+            requestID: approval.id,
+            decision: 'reject'
+          })
+        )
+      )
+      set((state) => {
+        const approvals = { ...state.approvals }
+        for (const approval of pending) delete approvals[approval.id]
+        return { approvals }
+      })
+    }
     try {
       await window.api.interrupt(sessionID)
     } catch (error) {
@@ -209,6 +240,51 @@ export const useAppStore = create<AppState>()((set, get) => ({
             : session
         )
       }))
+    } catch (error) {
+      set({ error: messageOf(error) })
+    }
+  },
+
+  async setAgent(agent) {
+    const sessionID = get().activeSessionID
+    if (!sessionID) return
+    try {
+      await window.api.setAgent({ sessionID, agent })
+      set((state) => ({
+        sessions: state.sessions.map((session) =>
+          session.id === sessionID ? { ...session, agent } : session
+        )
+      }))
+    } catch (error) {
+      set({ error: messageOf(error) })
+    }
+  },
+
+  async renameSession(sessionID, title) {
+    const trimmed = title.trim()
+    if (!trimmed) return
+    try {
+      await window.api.renameSession({ sessionID, title: trimmed })
+      set((state) => ({
+        sessions: state.sessions.map((session) =>
+          session.id === sessionID ? { ...session, title: trimmed } : session
+        )
+      }))
+    } catch (error) {
+      set({ error: messageOf(error) })
+    }
+  },
+
+  async loadApprovals() {
+    const botID = get().activeBotID
+    if (!botID || get().status.status !== 'connected') return
+    try {
+      const pending = await window.api.listPermissions(botID)
+      set((state) => {
+        const approvals = { ...state.approvals }
+        for (const approval of pending) approvals[approval.id] = approval
+        return { approvals }
+      })
     } catch (error) {
       set({ error: messageOf(error) })
     }
@@ -269,6 +345,13 @@ export const useAppStore = create<AppState>()((set, get) => ({
     set({ turns: next.turns, run: next.run, approvals: next.approvals })
     if (event.type === 'run.status' && event.status !== 'running') {
       const sessionID = event.sessionID
+      set((state) => {
+        const approvals = { ...state.approvals }
+        for (const [id, approval] of Object.entries(approvals)) {
+          if (approval.sessionID === sessionID) delete approvals[id]
+        }
+        return { approvals }
+      })
       // Tool content is persisted slightly after the execution event; re-hydrate
       // once the write has settled so completed tools keep their output.
       setTimeout(() => {

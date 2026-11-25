@@ -52,6 +52,12 @@ export const setAgentSchema = z.object({
   agent: z.string().min(1)
 })
 
+/** Validate a session rename request. */
+export const renameSessionSchema = z.object({
+  sessionID: z.string().min(1),
+  title: z.string().trim().min(1).max(120)
+})
+
 /** Validate an approval decision. */
 export const permissionReplySchema = z.object({
   sessionID: z.string().min(1),
@@ -69,5 +75,7 @@ export type PromptInput = z.infer<typeof promptSchema>
 export type SetModelInput = z.infer<typeof setModelSchema>
 /** Inferred input for switching a session agent. */
 export type SetAgentInput = z.infer<typeof setAgentSchema>
+/** Inferred input for renaming a session. */
+export type RenameSessionInput = z.infer<typeof renameSessionSchema>
 /** Inferred input for replying to a permission request. */
 export type PermissionReplyInput = z.infer<typeof permissionReplySchema>

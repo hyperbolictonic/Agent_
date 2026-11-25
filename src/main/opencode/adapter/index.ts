@@ -24,7 +24,9 @@ export function createOpenCodeAdapter(): OpenCodePort {
     interrupt: (sessionID) => sessions.interrupt(sessionID),
     setModel: (sessionID, model) => sessions.setModel(sessionID, model),
     setAgent: (sessionID, agent) => sessions.setAgent(sessionID, agent),
+    renameSession: (sessionID, title) => sessions.rename(sessionID, title),
     removeSession: (sessionID) => sessions.remove(sessionID),
+    pendingPermissions: (directory) => permissions.pending(directory),
     replyPermission: (sessionID, requestID, decision) =>
       permissions.reply(sessionID, requestID, decision),
     events: (signal) => events.subscribe(signal)

@@ -471,7 +471,7 @@ pass.
 1. `composition.ts`, `OpenCodePort`, adapter, supervisor, health status.
 2. IPC contracts, preload surface, zod validation.
 3. Bot registry + workspace scaffold.
-4. Session list/create/delete against a real server (rename UI deferred).
+4. Session list/create/rename/delete against a real server.
 
 Exit: create a bot, create a session, see it after restart.
 
@@ -480,7 +480,7 @@ Exit: create a bot, create a session, see it after restart.
 1. SSE reader + normalizer + IPC fan-out.
 2. Hydrate/subscribe race handling.
 3. Text and reasoning parts; Streamdown rendering; stop button.
-4. Model picker bound to the session (agent picker deferred).
+4. Model and agent pickers bound to the session.
 
 Exit: a real prompt streams markdown and reasoning, interrupt works, renderer
 reload preserves the turn.
@@ -489,8 +489,7 @@ reload preserves the turn.
 
 1. Tool parts as Trace lines with collapsible output.
 2. Approval modal + inline Item; `once` / `always` / `reject`.
-3. Live approvals resolve correctly; reload recovery and auto-reject on interrupt
-   are follow-ups.
+3. Pending approvals recover after a reload; interrupting a run rejects them.
 4. Activity pane mirrors the timeline.
 
 Exit: an agent shell/edit action pauses for approval, resolves, and never hangs.
@@ -503,16 +502,15 @@ Exit: an agent shell/edit action pauses for approval, resolves, and never hangs.
   resolved it, and the persisted output `output-check` rendered in the tool
   trace and the Activity pane.
 - The composer stays inside the viewport after the flex-chain fix.
+- After a renderer reload, selecting the session restored the pending approval
+  card from `GET /api/permission/request`.
+- Rename and delete worked from the session menu; agent switching persisted.
+- Stop rejected the pending approval, cleared the card, and stopped the run.
 - `npm test` passes 10 tests. `typecheck`, `lint`, docs, modularity, imports,
   duplicates, and encoding gates are green.
 
 ### Known gaps in v1
 
-- Session rename/delete UI (delete IPC exists; no menu yet).
-- Agent picker (models are switchable; agents are not exposed yet).
-- Pending approvals are live-only; they are not recovered after a renderer
-  reload. The server-side permission list exists for the follow-up.
-- Interrupt auto-reject for pending approvals is not implemented yet.
 - Server crash recovery is implemented with backoff but was not exercised by a
   destructive test in this session.
 - Packaging (Phase 5).

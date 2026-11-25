@@ -2,11 +2,11 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 50 files, 90 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 55 files, 99 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
-## Components (13)
+## Components (19)
 
 | File | Export | When to use |
 |---|---|---|
@@ -19,9 +19,15 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/composer-error.tsx` | `ComposerError` | Show the last prompt error above the composer. |
 | `renderer/src/components/chat/composer.tsx` | `Composer` | Capture a prompt and submit it to the active session. |
 | `renderer/src/components/chat/turn-view.tsx` | `TurnView` | Render one chat turn, including text, reasoning, and tools. |
+| `renderer/src/components/shell/agent-picker.tsx` | `AgentPicker` | Change the active session's agent. |
 | `renderer/src/components/shell/app-sidebar.tsx` | `AppSidebar` | Switch between sessions and open a new one. |
 | `renderer/src/components/shell/connection-badge.tsx` | `ConnectionBadge` | Show whether the OpenCode service is connected. |
 | `renderer/src/components/shell/model-picker.tsx` | `ModelPicker` | Change the active session's model. |
+| `renderer/src/components/shell/select-field.tsx` | `SelectField` | Render a compact native select used by the session controls. |
+| `renderer/src/components/shell/select-field.tsx` | `SelectOption` *(type)* | One option in a compact select control. |
+| `renderer/src/components/shell/session-actions.tsx` | `SessionActions` | Offer rename and delete actions for a session. |
+| `renderer/src/components/shell/session-delete-dialog.tsx` | `SessionDeleteDialog` | Confirm and delete a session. |
+| `renderer/src/components/shell/session-rename-dialog.tsx` | `SessionRenameDialog` | Edit a session's title in a dialog. |
 | `renderer/src/components/shell/top-bar.tsx` | `TopBar` | Show the active bot and session with the run controls. |
 
 ## Services (7)
@@ -36,7 +42,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/adapter/permissions.ts` | `OpenCodePermissions` | Answer pending tool-permission requests from the UI. |
 | `main/opencode/adapter/sessions.ts` | `OpenCodeSessions` | Own session lifecycle, prompts, and model/agent switching. |
 
-## Types (52)
+## Types (54)
 
 | File | Export | When to use |
 |---|---|---|
@@ -67,12 +73,14 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/contracts.ts` | `promptSchema` | Validate a prompt before it reaches the agent. |
 | `shared/contracts.ts` | `setModelSchema` | Validate a session model switch. |
 | `shared/contracts.ts` | `setAgentSchema` | Validate a session agent switch. |
+| `shared/contracts.ts` | `renameSessionSchema` | Validate a session rename request. |
 | `shared/contracts.ts` | `permissionReplySchema` | Validate an approval decision. |
 | `shared/contracts.ts` | `CreateBotInput` *(type)* | Inferred input for creating a bot. |
 | `shared/contracts.ts` | `CreateSessionInput` *(type)* | Inferred input for creating a session. |
 | `shared/contracts.ts` | `PromptInput` *(type)* | Inferred input for sending a prompt. |
 | `shared/contracts.ts` | `SetModelInput` *(type)* | Inferred input for switching a session model. |
 | `shared/contracts.ts` | `SetAgentInput` *(type)* | Inferred input for switching a session agent. |
+| `shared/contracts.ts` | `RenameSessionInput` *(type)* | Inferred input for renaming a session. |
 | `shared/contracts.ts` | `PermissionReplyInput` *(type)* | Inferred input for replying to a permission request. |
 | `shared/events.ts` | `ToolUpdate` *(type)* | A partial tool update merged into an existing tool part. |
 | `shared/events.ts` | `AppEvent` *(type)* | The normalized event union the renderer consumes. |
@@ -93,7 +101,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/types.ts` | `FileEntry` *(type)* | One entry in the workspace file pane. |
 | `shared/types.ts` | `Bootstrap` *(type)* | The initial payload the renderer needs to start. |
 
-## Modules (18)
+## Modules (19)
 
 | File | Export | When to use |
 |---|---|---|
@@ -101,7 +109,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/bots/workspace.ts` | `scaffoldWorkspace` | Create the files a new bot needs without overwriting user edits. |
 | `main/computer/workspace-provider.ts` | `WorkspaceProvider` | Expose one bot workspace directory through the computer port. |
 | `main/ipc/handlers/app.ts` | `registerAppHandlers` | Register bootstrap and bot-creation handlers. |
-| `main/ipc/handlers/permissions.ts` | `registerPermissionHandlers` | Register permission approval handlers. |
+| `main/ipc/handlers/permissions.ts` | `registerPermissionHandlers` | Register permission listing and approval handlers. |
 | `main/ipc/handlers/sessions.ts` | `registerSessionHandlers` | Register session lifecycle and prompt handlers. |
 | `main/ipc/handlers/workspace.ts` | `registerWorkspaceHandlers` | Register read-only workspace listing handlers. |
 | `main/ipc/require-bot.ts` | `requireBot` | Resolve a bot by id, throwing when the id is unknown. |
@@ -111,6 +119,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/normalize/session.ts` | `toSessionSummary` | Project an OpenCode session into the sidebar summary shape. |
 | `main/opencode/normalize/session.ts` | `toModelOption` | Project an OpenCode model into the picker shape. |
 | `main/opencode/normalize/session.ts` | `toAgentOption` | Project an OpenCode agent into the picker shape. |
+| `main/opencode/normalize/session.ts` | `toApprovalPart` | Project a pending permission request into the approval card shape. |
 | `main/opencode/normalize/session.ts` | `toChatTurns` | Project persisted OpenCode messages into renderable chat turns. |
 | `main/opencode/supervisor.ts` | `OpenCodeSupervisor` | Own the event loop, reconnect with backoff, and broadcast status. |
 | `main/storage/json-store.ts` | `JsonStore` | Small atomic JSON persistence for bots and settings. |

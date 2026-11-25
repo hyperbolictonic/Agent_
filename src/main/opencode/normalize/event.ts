@@ -1,6 +1,7 @@
 import type { AppEvent, ToolUpdate } from '../../../shared/events'
 import type { ToolStatus } from '../../../shared/types'
 import { textFromContent } from './content'
+import { toApprovalPart } from './session'
 import type { RawEvent, RawToolState } from './types'
 
 function asString(value: unknown): string | undefined {
@@ -51,8 +52,7 @@ function permissionAsked(data: Record<string, unknown>): AppEvent | null {
   if (!id || !sessionID || !action) return null
   return {
     type: 'approval.requested',
-    approval: {
-      type: 'approval',
+    approval: toApprovalPart({
       id,
       sessionID,
       action,
@@ -60,7 +60,7 @@ function permissionAsked(data: Record<string, unknown>): AppEvent | null {
         ? data.resources.filter((item): item is string => typeof item === 'string')
         : [],
       message: asString(data.message)
-    }
+    })
   }
 }
 
