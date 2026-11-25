@@ -27,16 +27,16 @@ behind a seam we define now, not code we ship now.
 
 ## 2. Locked decisions
 
-| Decision        | Choice                                     | Consequence                                                   |
-| --------------- | ------------------------------------------ | ------------------------------------------------------------- |
-| v1 scope        | Chat-first vertical slice                  | Prove Electron → OpenCode → SSE before adding product surface |
-| Bot computer    | App-managed workspace per bot              | Safe default, no accidental edits to user projects            |
-| Integration     | Spawn/attach `opencode serve`, HTTP + SSE  | Process isolation, crash recovery, reuses user providers/auth |
-| Layout          | Multi-pane desktop                         | Sessions rail + chat + activity/artifacts pane                |
-| UI system       | shadcn/ui + AI Elements + Tailwind v4      | Chat primitives are already composed for agent UIs            |
-| Computer layer  | Local workspace now; Hypagon Gateway later | One `ComputerProvider` implementation in v1, no gateway code  |
-| Design pattern  | Ports and adapters + feature modules       | Dependencies point inward; adapters swap without touching UI  |
-| Package manager | npm (electron-vite default)                | One lockfile; revisit pnpm if workspaces are needed           |
+| Decision        | Choice                                     | Consequence                                                        |
+| --------------- | ------------------------------------------ | ------------------------------------------------------------------ |
+| v1 scope        | Chat-first vertical slice                  | Prove Electron → OpenCode → SSE before adding product surface      |
+| Bot computer    | App-managed workspace per bot              | Safe default, no accidental edits to user projects                 |
+| Integration     | Spawn/attach `opencode serve`, HTTP + SSE  | Process isolation, crash recovery, reuses user providers/auth      |
+| Layout          | Multi-pane desktop                         | Sessions rail + chat + activity/artifacts pane                     |
+| UI system       | shadcn/ui + AI Elements + Tailwind v4      | Chat primitives are already composed for agent UIs                 |
+| Computer layer  | Local workspace now; Hypagon Gateway later | One `ComputerProvider` implementation in v1, no gateway code       |
+| Design pattern  | Ports and adapters + feature modules       | Dependencies point inward; adapters swap without touching UI       |
+| Package manager | pnpm 11                                    | Matches the gateway repo; `allowBuilds` covers electron-winstaller |
 
 ## 3. Architecture
 
@@ -496,7 +496,7 @@ Exit: an agent shell/edit action pauses for approval, resolves, and never hangs.
 
 ### Verification (2026-11-25)
 
-- `npm run dev` launches the window and reports `connected`.
+- `pnpm dev` launches the window and reports `connected`.
 - A CDP-driven prompt returned `pong` with streaming text and no console errors.
 - A shell tool raised `permission.asked`; the approval card appeared, Allow
   resolved it, and the persisted output `output-check` rendered in the tool
@@ -508,7 +508,7 @@ Exit: an agent shell/edit action pauses for approval, resolves, and never hangs.
 - Stop rejected the pending approval, cleared the card, and stopped the run.
 - The packaged Windows app launches, reports `connected`, and loads the bot
   workspace. `dist/bot-factory-0.1.0-setup.exe` builds; signing is skipped.
-- `npm test` passes 10 tests. `typecheck`, `lint`, docs, modularity, imports,
+- `pnpm test` passes 10 tests. `typecheck`, `lint`, docs, modularity, imports,
   duplicates, and encoding gates are green.
 
 ### Known gaps in v1
