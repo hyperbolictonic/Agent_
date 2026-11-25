@@ -336,6 +336,9 @@ and REST/MCP on `127.0.0.1:4111`. Intended integration when we get there:
 - Prefer the gateway's Chromium over attaching to the user's Chrome. A direct
   Chrome connector is a CDP client against `--remote-debugging-port`; it needs
   explicit user opt-in and stays a later provider.
+- The gateway's memory stays local to the gateway; a remote backup is optional
+  and configured on the gateway side. This app reads through the gateway API
+  rather than writing to its database directly.
 - When the gateway's components become importable, add
   `EmbeddedGatewayProvider` behind the same interface.
 
@@ -664,12 +667,40 @@ There is no first-class memory or vector store in v1. What exists today:
 
 A future memory layer should be a `MemoryProvider` port, not ad-hoc calls:
 
-- `WorkspaceMemory` — local SQLite FTS plus an embedding index, per-bot scope.
-- `GatewayMemory` — the gateway's Cortex, when its components are importable.
+- `WorkspaceMemory` - local SQLite FTS plus an embedding index, per-bot scope.
+- `GatewayMemory` - the gateway's Cortex, when its components are importable.
 - Retrieval is a tool (or a pre-prompt step) that returns cited snippets; the
   agent decides when to recall, and the UI shows what was retrieved.
 - Enterprise: per-tenant namespaces, retention policy, access control, and an
   audit trail for writes.
+
+### Local-first storage, optional remote backup
+
+The memory store follows the same rule as the app: the local store is canonical
+and the only thing on the hot path. A remote store is an optional durability or
+sharing target, never a dependency.
+
+- **Local (canonical):** SQLite (FTS5 plus a vector index such as `sqlite-vec`)
+  or LanceDB, under the app's `userData`. Per-bot and per-tenant namespaces.
+- **Remote (optional):** S3-compatible object storage for encrypted snapshots,
+  or Postgres plus `pgvector` for shared team memory. The adapter is a port:
+  `MemoryStore` with `LocalMemoryStore` and `RemoteMemoryStore`.
+- **Write path:** commit locally and append a monotonic outbox row in the same
+  transaction. A background sync worker batches the outbox to the remote; local
+  reads and writes never wait on the network.
+- **Sync semantics:** append-only records with stable IDs and tombstones, so a
+  restore or a second device can merge by ID. Local unsynced writes win; the
+  remote never overwrites them. Batched, idempotent, resumable.
+- **Backup vs sync:** backup is one-way snapshots plus outbox replay for
+  disaster recovery; sync is bidirectional for multi-device or team memory.
+  Both are optional and configured per bot or per tenant.
+- **Security:** encrypt at rest and in transit; namespace isolation; retention
+  policy; remote credentials in the OS keychain or a secret manager, never in
+  memory records.
+
+For the gateway's Cortex, the same rule applies, but the gateway owns its
+storage. Our adapter reads through the gateway API and exposes its backup
+configuration rather than writing to its database directly.
 
 Deferred until the chat loop and approvals are stable; adding vectors earlier
 would give the model a second, unaudited source of truth.
