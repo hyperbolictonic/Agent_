@@ -33,7 +33,9 @@ export function ChatPane(): React.JSX.Element {
   const createSession = useAppStore((state) => state.createSession)
   const resolveApproval = useAppStore((state) => state.resolveApproval)
   const visibleTurns = turns ?? NO_TURNS
-  const pending = Object.values(approvals)
+  const pending = Object.values(approvals).filter(
+    (approval) => approval.sessionID === activeSessionID
+  )
 
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
