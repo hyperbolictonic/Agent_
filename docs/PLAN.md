@@ -538,6 +538,8 @@ In rough order, each behind an existing seam:
 6. Chrome attach provider (CDP to the user's own browser).
 7. Artifacts/diff pane.
 8. Sandbox/container provider.
+9. Runner server / job sidecar for team and enterprise execution.
+10. Memory and retrieval (vector index) beyond session history.
 
 ## 10. Risks and open questions
 
@@ -568,35 +570,11 @@ Installed at the root:
 - Git hooks `pre-commit` and `pre-push`.
 - The shadcn skill in `.agents/skills/shadcn/`.
 
-Local tuning for this repo (do in Phase 1):
-
-```json
-{
-  "modularity": {
-    "src": "src",
-    "ignore": ["src/renderer/src/components/ui/**", "src/renderer/src/components/ai-elements/**"]
-  },
-  "docs": {
-    "src": "src",
-    "ignorePaths": [
-      "src/renderer/src/components/ui/**",
-      "src/renderer/src/components/ai-elements/**"
-    ]
-  },
-  "duplicates": {
-    "ignore": ["src/renderer/src/components/ui/**", "src/renderer/src/components/ai-elements/**"]
-  },
-  "imports": {
-    "deny": [
-      { "from": "src/renderer/**", "forbid": "src/main/**" },
-      { "from": "src/main/**", "forbid": "src/renderer/**" },
-      { "from": "src/preload/**", "forbid": "src/renderer/**" },
-      { "from": "src/shared/**", "forbid": "src/main/**" },
-      { "from": "src/renderer/src/features/**", "forbid": "src/main/**" }
-    ]
-  }
-}
-```
+Local tuning lives in `anti-slop.config.json`. Vendored shadcn UI, the shadcn
+skill under `.agents/`, and the generated highlighter/hook files are
+whitelisted. The import gate blocks renderer→main, main→renderer,
+preload→renderer, and shared→electron; the rest of the budgets apply to our
+code.
 
 The kit's extension surface is the preset mechanism: a
 `presets/<name>/manifest.json` is pure data that selects skills, sets scan
@@ -616,3 +594,82 @@ until it survives this repo, per the kit's own promotion rule).
 - Renderer has no Node access; every IPC payload is validated.
 - `ComputerProvider` has exactly one implementation and no unused gateway code.
 - `lint`, `typecheck`, tests, duplicate/import/docs gates are green.
+
+## 13. Post-v1 idea — runner server (sidecar)
+
+The desktop app stays local-first; the runner server is optional. It turns the
+same agent runtime into a job server for teams and enterprise deployments.
+
+```text
+Desktop ── RunnerPort ──> LocalRunner (v1)
+                    └───> RemoteRunner ──HTTP/SSE──> Runner server
+                                                     ├─ /v1/jobs
+                                                     ├─ JobStore (SQLite → Postgres)
+                                                     ├─ lease queue + workers
+                                                     ├─ OpenCode worker pool
+                                                     └─ ExecutionProvider (host → container)
+```
+
+Design constraints:
+
+- **One event contract.** The server emits the same `AppEvent` envelope, so the
+  renderer reducer and UI work unchanged.
+- **Ports, not branches.** `RunnerPort` has `LocalRunner` and `RemoteRunner`;
+  `ExecutionProvider` has `host` and `container`; `JobStore` has SQLite and
+  Postgres adapters. The desktop does not import server code.
+- **Workspace split** when this starts: `apps/desktop`, `apps/server`,
+  `packages/contracts`, `packages/runner-core`. The current
+  `src/main/opencode/*` moves into `runner-core`.
+- **No unrestricted host shell for remote jobs.** Container execution is the
+  enterprise default; host execution is for a trusted localhost sidecar.
+- **Approvals cannot block headless runs.** Per-job or per-tenant policy:
+  auto-deny, allow read-only tools, or route to a human/webhook.
+- **Tenant isolation** covers workspace, credentials, and provider config.
+  OpenCode auth is global by default, so this needs one service per tenant or
+  per-job credential injection.
+- **Audit** records submitter, workspace, tools, cost/tokens, and outcome.
+  Secrets are referenced by name, never placed in job payloads.
+
+Job API v1:
+
+- `POST /v1/jobs` `{ workspace, prompt, agent?, model?, labels?, idempotencyKey? }`
+- `GET /v1/jobs`, `GET /v1/jobs/{id}`
+- `POST /v1/jobs/{id}/cancel`
+- `GET /v1/jobs/{id}/events` (SSE)
+- Bearer token first; OIDC later.
+
+Execution semantics: lease → run → persist; idempotency keys, retries with
+backoff, max attempts, timeout, per-worker and per-tenant concurrency, cancel.
+Lifecycle: `queued → running → succeeded | failed | cancelled`.
+
+Phases:
+
+1. Contracts, SQLite store, one worker, token auth, SSE; localhost sidecar.
+2. `RemoteRunner` in the desktop app, runner selector, job list and live events.
+3. Leases/multi-worker, retries, audit, usage/cost.
+4. Postgres, OIDC, container execution, metrics.
+
+Open decisions: localhost-only first vs remote from day one; host vs container
+execution; headless approval policy; single-tenant first vs tenant isolation
+designed now.
+
+## 14. Post-v1 idea — memory and retrieval
+
+There is no first-class memory or vector store in v1. What exists today:
+
+- OpenCode session history (the transcript and compaction).
+- `AGENTS.md` and workspace files as durable, human-editable instructions.
+- The Hypagon Gateway's own Cortex/LanceDB memory, which is external and not
+  wired into this app.
+
+A future memory layer should be a `MemoryProvider` port, not ad-hoc calls:
+
+- `WorkspaceMemory` — local SQLite FTS plus an embedding index, per-bot scope.
+- `GatewayMemory` — the gateway's Cortex, when its components are importable.
+- Retrieval is a tool (or a pre-prompt step) that returns cited snippets; the
+  agent decides when to recall, and the UI shows what was retrieved.
+- Enterprise: per-tenant namespaces, retention policy, access control, and an
+  audit trail for writes.
+
+Deferred until the chat loop and approvals are stable; adding vectors earlier
+would give the model a second, unaudited source of truth.
