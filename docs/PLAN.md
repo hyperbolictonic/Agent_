@@ -390,13 +390,16 @@ changing files or running commands. Report what you did and where the result is.
 ### Shell
 
 - Far left: an always-visible view nav (VS Code style) switching the panel
-  between **Sessions**, **Explorer**, **Activity**, and **Agents**, with the
-  connection dot at the bottom.
+  between **Sessions**, **Explorer**, **Activity**, and **Agents**, with a
+  settings cog and the connection dot at the bottom.
 - Left: collapsible `Sidebar` panel — the active agent header, then the selected
   view. **Sessions** lists conversations, **Explorer** browses the active agent's
   workspace, **Activity** is the tool timeline, and **Agents** lists agents with
   a create action. Closing the panel slides it away; the nav stays.
 - Center: chat thread in a `MessageScroller`, composer pinned at the bottom.
+- Settings: the cog replaces the main column (chat and tool panel) with a
+  full-width Settings pane. **Modules** manages bundled features; **General**
+  shows app and OpenCode connection details. The sidebar stays visible.
 - Right: resizable tool panel — **Terminal**, **Preview** (selected file), and
   **Browser**. Terminal and browser are placeholders until their providers land.
 - Top bar: session title, model and agent selectors, connection, interrupt.
@@ -747,9 +750,9 @@ Decisions made before implementation:
 - **Bundled only.** No runtime plugin loading; plugins are trusted code compiled
   into the app. This is a security boundary, not a limitation to work around
   later.
-- **The current app surface is required.** Sessions, Explorer, Activity, Agents,
-  and Modules stay on. Optional modules are tool panels and future integrations
-  (for example yt-dlp).
+- **The current app surface is required.** Sessions, Explorer, Activity, and
+  Agents stay on. Optional modules are tool panels and future integrations (for
+  example yt-dlp).
 - **One labels file**, `app.config.json` at the repo root.
 
 Goals:
@@ -764,9 +767,9 @@ Goals:
 
 - **Plugin** - a bundled code unit that registers modules and their
   contributions. Trusted code compiled into the app.
-- **Module** - the user-facing feature: a row in the Modules explorer, a nav
-  entry, a tool-panel tab, or all three. A module may contribute nothing
-  visible yet (for example a CLI integration).
+- **Module** - the user-facing feature: a row in Settings > Modules, a nav entry,
+  a tool-panel tab, or all three. A module may contribute nothing visible yet
+  (for example a CLI integration).
 - **Contribution** - a typed extension point a module fills: `view`,
   `toolPanel`, `agentPreset`.
 
@@ -843,8 +846,8 @@ not receive host-specific props. New contribution kinds are additive.
 - Order: registry default, then build config, then user settings, then org
   policy (later).
 - `required` modules ignore user settings and policy and show a Core badge. The
-  required set is the current app surface: Sessions, Explorer, Activity, Agents,
-  and Modules.
+  required set is the current nav surface: Sessions, Explorer, Activity, and
+  Agents.
 - If the active view or tool panel is disabled, the app falls back to the first
   enabled contribution by order. No blank panel and no invalid state.
 - Toggles apply immediately; a disable never needs a restart.
@@ -885,16 +888,19 @@ not receive host-specific props. New contribution kinds are additive.
 - Settings carry a schema version and a migration step; every read is validated
   with zod at the IPC boundary.
 
-### 15.7 Modules explorer
+### 15.7 Settings > Modules
 
-A required **Modules** view in the nav (puzzle icon):
+The cog at the bottom of the view nav opens a full-width **Settings** pane in the
+main column (it replaces chat and the tool panel, and keeps the sidebar):
 
-- One row per module: icon, name, one-line summary, toggle, Core badge.
-- Clicking a row opens a dialog with the longer description, version, and
+- Two tabs: **Modules** and **General**. Modules opens by default.
+- One row per module: icon, name, summary, toggle, Core badge.
+- Clicking the row text opens a dialog with the longer description, version, and
   toggle.
 - Disabled modules stay listed so they can be restored.
 - Disabling a view removes its nav entry; disabling a tool panel removes its
   tab; the active selection falls back as in 15.4.
+- General shows app version and the OpenCode connection details.
 - Nothing installs at runtime in v1; the list is what the build ships.
 
 ### 15.8 Agent presets
@@ -916,8 +922,8 @@ text, not code, so they cross the IPC seam safely.
 
 - **Plugin loading:** bundled only. A runtime host is out of scope and would
   require an out-of-process capability model.
-- **Required modules:** the current app surface (Sessions, Explorer, Activity,
-  Agents, Modules) is locked. Tool panels and future integrations toggle.
+- **Required modules:** the current nav surface (Sessions, Explorer, Activity,
+  Agents) is locked. Tool panels and future integrations toggle.
 - **Labels file:** JSON at the repo root, imported and typed at build time.
 - **Persistence:** `userData/settings.json`, versioned and zod-validated.
 - **Agent presets:** contribute `{ nameKey, summaryKey, instructions }`; the

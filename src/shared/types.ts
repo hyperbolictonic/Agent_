@@ -119,6 +119,7 @@ export interface FileEntry {
 /** The initial payload the renderer needs to start. */
 export interface Bootstrap {
   status: ServerStatus
+  version: string
   bots: Bot[]
   models: ModelOption[]
   agents: AgentOption[]

@@ -3,7 +3,7 @@
 A local-first desktop agent. Chat is the interface, OpenCode is the harness, and
 shadcn/ui is the surface.
 
-![Bot Factory with the view nav, modules panel, and tool panel](docs/app-screenshot.png)
+![Bot Factory with the view nav and the Settings modules panel](docs/app-screenshot.png)
 
 ## What works
 
@@ -19,8 +19,10 @@ shadcn/ui is the surface.
   after a reload and auto-reject on interrupt.
 - VS Code-style view nav, agent panel, collapsible sidebar, and resizable tool panel.
 - Labels, modules, and module toggles: `app.config.json` holds every user-facing
-  string; the Modules view turns optional panels on and off and persists the
-  choice to `userData/settings.json`.
+  string; **Settings → Modules** turns optional panels on and off and persists
+  the choice to `userData/settings.json`.
+- Settings pane in the main column: Modules and General tabs; the cog sits at the
+  bottom of the view nav.
 - Pure reducer and event-normalizer tests with Vitest.
 
 ## Quick start
@@ -73,7 +75,8 @@ generated component inventory.
 - The same file can set build defaults under `"modules"` (for example
   `{ "browser": false }`).
 - User toggles live in `userData/settings.json` and take precedence over build
-  defaults. Required modules ignore both.
+  defaults. Required modules ignore both. The UI for this is the cog →
+  **Settings → Modules**.
 - Plugins are compiled in: add a `PluginDefinition` under
   `src/renderer/src/plugins/` and register it in `plugins/index.ts`. Runtime
   plugin loading is out of scope.

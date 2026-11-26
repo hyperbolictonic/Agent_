@@ -1,13 +1,14 @@
-import { ipcMain } from 'electron'
+import { app, ipcMain } from 'electron'
 import { createBotSchema } from '../../../shared/contracts'
 import type { Bootstrap } from '../../../shared/types'
 import type { Services } from '../../composition'
 
 async function bootstrap(services: Services): Promise<Bootstrap> {
+  const version = app.getVersion()
   const bots = await services.registry.ensureDefault()
   const status = services.supervisor.status()
   if (status.status !== 'connected') {
-    return { status, bots, models: [], agents: [] }
+    return { status, version, bots, models: [], agents: [] }
   }
   const bot = bots[0]
   const [models, agents] = await Promise.allSettled([
@@ -16,6 +17,7 @@ async function bootstrap(services: Services): Promise<Bootstrap> {
   ])
   return {
     status,
+    version,
     bots,
     models: models.status === 'fulfilled' ? models.value : [],
     agents: agents.status === 'fulfilled' ? agents.value : []

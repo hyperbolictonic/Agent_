@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-82 modules, 136 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+83 modules, 137 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -41,10 +41,11 @@
 | `renderer/src/components/chat/turn-view.tsx` | 1: TurnView |
 | `renderer/src/components/common/hint-text.tsx` | 1: HintText |
 | `renderer/src/components/explorer/explorer-view.tsx` | 1: ExplorerView |
-| `renderer/src/components/modules/module-dialog.tsx` | 1: ModuleDialog |
-| `renderer/src/components/modules/module-row.tsx` | 1: ModuleRow |
-| `renderer/src/components/modules/module-toggle.tsx` | 1: ModuleToggle |
-| `renderer/src/components/modules/modules-view.tsx` | 1: ModulesView |
+| `renderer/src/components/settings/general-settings.tsx` | 1: GeneralSettings |
+| `renderer/src/components/settings/module-dialog.tsx` | 1: ModuleDialog |
+| `renderer/src/components/settings/module-toggle.tsx` | 1: ModuleToggle |
+| `renderer/src/components/settings/modules-settings.tsx` | 1: ModulesSettings |
+| `renderer/src/components/settings/settings-pane.tsx` | 1: SettingsPane |
 | `renderer/src/components/shell/agent-picker.tsx` | 1: AgentPicker |
 | `renderer/src/components/shell/agents-view.tsx` | 1: AgentsView |
 | `renderer/src/components/shell/app-sidebar.tsx` | 1: AppSidebar |

@@ -2,11 +2,11 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 82 files, 136 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 83 files, 137 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
-## Components (32)
+## Components (33)
 
 | File | Export | When to use |
 |---|---|---|
@@ -19,10 +19,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/turn-view.tsx` | `TurnView` | Render one chat turn, including text, reasoning, and tools. |
 | `renderer/src/components/common/hint-text.tsx` | `HintText` | Small status or hint line inside a pane. |
 | `renderer/src/components/explorer/explorer-view.tsx` | `ExplorerView` | Browse the active agent's workspace one folder at a time. |
-| `renderer/src/components/modules/module-dialog.tsx` | `ModuleDialog` | Explain one module and let the user toggle it. |
-| `renderer/src/components/modules/module-row.tsx` | `ModuleRow` | One module row in the Modules view. |
-| `renderer/src/components/modules/module-toggle.tsx` | `ModuleToggle` | Accessible on/off switch used by the Modules view. |
-| `renderer/src/components/modules/modules-view.tsx` | `ModulesView` | List every module in the build and toggle the optional ones. |
+| `renderer/src/components/settings/general-settings.tsx` | `GeneralSettings` | Read-only app and connection details. |
+| `renderer/src/components/settings/module-dialog.tsx` | `ModuleDialog` | Explain one module and let the user toggle it. |
+| `renderer/src/components/settings/module-toggle.tsx` | `ModuleToggle` | Accessible on/off switch used by settings. |
+| `renderer/src/components/settings/modules-settings.tsx` | `ModulesSettings` | Settings tab listing every bundled module and its toggle. |
+| `renderer/src/components/settings/settings-pane.tsx` | `SettingsPane` | Full-width settings surface, opened from the far-left cog. |
 | `renderer/src/components/shell/agent-picker.tsx` | `AgentPicker` | Change the active session's agent. |
 | `renderer/src/components/shell/agents-view.tsx` | `AgentsView` | List the agents and create a new one. |
 | `renderer/src/components/shell/app-sidebar.tsx` | `AppSidebar` | Host the agent header and the active panel view. |

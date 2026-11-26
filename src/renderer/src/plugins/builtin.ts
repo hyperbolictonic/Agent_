@@ -4,13 +4,11 @@ import {
   GlobeIcon,
   ImageIcon,
   MessageSquareIcon,
-  PuzzleIcon,
   TerminalIcon,
   UsersIcon
 } from 'lucide-react'
 import { ActivityList } from '@/components/activity'
 import { ExplorerView } from '@/components/explorer'
-import { ModulesView } from '@/components/modules'
 import { AgentsView } from '@/components/shell/agents-view'
 import { SessionsView } from '@/components/shell/sessions-view'
 import { BrowserPane, PreviewPane, TerminalPane } from '@/components/tools'
@@ -64,17 +62,6 @@ export const corePlugin: PluginDefinition = {
       required: true,
       defaultEnabled: true,
       contributes: { views: [{ id: 'agents', order: 40, component: AgentsView }] }
-    },
-    {
-      id: 'modules',
-      version: '0.1.0',
-      icon: PuzzleIcon,
-      nameKey: 'module.modules.name',
-      summaryKey: 'module.modules.summary',
-      detailKey: 'module.modules.detail',
-      required: true,
-      defaultEnabled: true,
-      contributes: { views: [{ id: 'modules', order: 50, component: ModulesView }] }
     },
     {
       id: 'terminal',

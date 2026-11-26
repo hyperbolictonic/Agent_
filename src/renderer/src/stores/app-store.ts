@@ -26,6 +26,8 @@ interface AppState {
   toolPanelTab: string
   selectedFile: string | null
   moduleOverrides: Record<string, boolean>
+  settingsOpen: boolean
+  appVersion: string
   error: string | null
   initialised: boolean
 
@@ -48,6 +50,7 @@ interface AppState {
   setSidebarView(view: string): void
   setToolPanelTab(tab: string): void
   selectFile(path: string | null): void
+  setSettingsOpen(open: boolean): void
   loadSettings(): Promise<void>
   setModuleEnabled(id: string, enabled: boolean): Promise<void>
   apply(event: AppEvent): void
@@ -81,6 +84,8 @@ export const useAppStore = create<AppState>()((set, get) => ({
   toolPanelTab: 'terminal',
   selectedFile: null,
   moduleOverrides: {},
+  settingsOpen: false,
+  appVersion: '',
   error: null,
   initialised: false,
 
@@ -91,6 +96,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
       const data = await window.api.bootstrap()
       set({
         status: data.status,
+        appVersion: data.version,
         bots: data.bots,
         models: data.models,
         agents: data.agents,
@@ -113,6 +119,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
       const data = await window.api.bootstrap()
       set((state) => ({
         status: data.status,
+        appVersion: data.version,
         bots: data.bots,
         models: data.models,
         agents: data.agents,
@@ -148,7 +155,8 @@ export const useAppStore = create<AppState>()((set, get) => ({
       sessions: [],
       approvals: {},
       selectedFile: null,
-      sidebarView: 'sessions'
+      sidebarView: 'sessions',
+      settingsOpen: false
     })
     await get().refreshSessions()
     await get().loadApprovals()
@@ -167,6 +175,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
         approvals: {},
         selectedFile: null,
         sidebarView: 'sessions',
+        settingsOpen: false,
         error: null
       }))
       await get().refreshSessions()
@@ -177,7 +186,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
   },
 
   async selectSession(sessionID) {
-    set({ activeSessionID: sessionID })
+    set({ activeSessionID: sessionID, settingsOpen: false })
     await get().reloadTurns(sessionID)
     void get().loadApprovals()
   },
@@ -190,7 +199,8 @@ export const useAppStore = create<AppState>()((set, get) => ({
       set((state) => ({
         sessions: [session, ...state.sessions],
         activeSessionID: session.id,
-        turns: { ...state.turns, [session.id]: [] }
+        turns: { ...state.turns, [session.id]: [] },
+        settingsOpen: false
       }))
     } catch (error) {
       set({ error: messageOf(error) })
@@ -411,11 +421,15 @@ export const useAppStore = create<AppState>()((set, get) => ({
   },
 
   setSidebarView(view) {
-    set({ sidebarView: view })
+    set({ sidebarView: view, settingsOpen: false })
   },
 
   setToolPanelTab(tab) {
     set({ toolPanelTab: tab })
+  },
+
+  setSettingsOpen(open) {
+    set({ settingsOpen: open })
   },
 
   selectFile(path) {

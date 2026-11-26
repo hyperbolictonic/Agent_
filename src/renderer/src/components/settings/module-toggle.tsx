@@ -1,6 +1,6 @@
 import { cn } from 'cn'
 
-/** Accessible on/off switch used by the Modules view. */
+/** Accessible on/off switch used by settings. */
 export function ModuleToggle({
   checked,
   disabled,

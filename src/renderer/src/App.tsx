@@ -3,6 +3,7 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/componen
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { ChatPane } from '@/components/chat'
+import { SettingsPane } from '@/components/settings'
 import { AppSidebar, SidebarNav, TopBar } from '@/components/shell'
 import { ToolPanel } from '@/components/tools'
 import { useAppStore } from '@/stores/app-store'
@@ -10,6 +11,7 @@ import { useAppStore } from '@/stores/app-store'
 /** Render the application shell. */
 export default function App(): React.JSX.Element {
   const init = useAppStore((state) => state.init)
+  const settingsOpen = useAppStore((state) => state.settingsOpen)
 
   useEffect(() => {
     void init()
@@ -25,16 +27,22 @@ export default function App(): React.JSX.Element {
         <SidebarProvider className="h-svh w-auto min-w-0 flex-1">
           <AppSidebar />
           <SidebarInset className="h-svh overflow-hidden">
-            <TopBar />
-            <ResizablePanelGroup orientation="horizontal" className="pane-fill">
-              <ResizablePanel defaultSize={72} minSize={45} className="min-h-0">
-                <ChatPane />
-              </ResizablePanel>
-              <ResizableHandle withHandle />
-              <ResizablePanel defaultSize={28} minSize={18} className="min-h-0">
-                <ToolPanel />
-              </ResizablePanel>
-            </ResizablePanelGroup>
+            {settingsOpen ? (
+              <SettingsPane />
+            ) : (
+              <>
+                <TopBar />
+                <ResizablePanelGroup orientation="horizontal" className="pane-fill">
+                  <ResizablePanel defaultSize={72} minSize={45} className="min-h-0">
+                    <ChatPane />
+                  </ResizablePanel>
+                  <ResizableHandle withHandle />
+                  <ResizablePanel defaultSize={28} minSize={18} className="min-h-0">
+                    <ToolPanel />
+                  </ResizablePanel>
+                </ResizablePanelGroup>
+              </>
+            )}
           </SidebarInset>
         </SidebarProvider>
       </div>
