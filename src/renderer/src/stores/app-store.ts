@@ -35,7 +35,7 @@ interface AppState {
   refresh(): Promise<void>
   refreshSessions(): Promise<void>
   selectBot(botID: string): Promise<void>
-  createBot(name: string): Promise<void>
+  createBot(name: string, instructions?: string): Promise<void>
   selectSession(sessionID: string): Promise<void>
   createSession(): Promise<void>
   removeSession(sessionID: string): Promise<void>
@@ -162,11 +162,11 @@ export const useAppStore = create<AppState>()((set, get) => ({
     await get().loadApprovals()
   },
 
-  async createBot(name) {
+  async createBot(name, instructions) {
     const trimmed = name.trim()
     if (!trimmed) return
     try {
-      const bot = await window.api.createBot(trimmed)
+      const bot = await window.api.createBot({ name: trimmed, instructions })
       set((state) => ({
         bots: [...state.bots, bot],
         activeBotID: bot.id,

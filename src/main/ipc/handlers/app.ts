@@ -28,7 +28,7 @@ async function bootstrap(services: Services): Promise<Bootstrap> {
 export function registerAppHandlers(services: Services): void {
   ipcMain.handle('app:bootstrap', () => bootstrap(services))
   ipcMain.handle('bot:create', async (_event, input: unknown) => {
-    const { name } = createBotSchema.parse(input)
-    return services.registry.create(name)
+    const { name, instructions } = createBotSchema.parse(input)
+    return services.registry.create(name, instructions)
   })
 }

@@ -3,16 +3,23 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Bot } from '../../shared/types'
 
-const AGENTS = (bot: Bot): string => `# ${bot.name}
+/** Compose the starter AGENTS.md, including optional standing instructions. */
+export function buildAgentsDocument(bot: Bot, instructions?: string): string {
+  const standing = instructions?.trim()
+  const section = standing ? `\n## Standing instructions\n\n${standing}\n` : ''
+  return `# ${bot.name}
 
 You are ${bot.name}, the user's desktop assistant. You work inside this
 workspace, which is your own folder.
+${section}
+## Working rules
 
 - Ask before changing files or running commands.
 - Keep answers concise and specific.
 - When you produce a file, say where it is.
 - When you are unsure, say so instead of guessing.
 `
+}
 
 const ASSISTANT = (bot: Bot): string => `---
 description: ${bot.name}, a general-purpose desktop assistant.
@@ -54,14 +61,14 @@ async function writeIfMissing(file: string, content: string): Promise<void> {
 }
 
 /** Create the files a new bot needs without overwriting user edits. */
-export async function scaffoldWorkspace(bot: Bot): Promise<void> {
+export async function scaffoldWorkspace(bot: Bot, instructions?: string): Promise<void> {
   const home = bot.workspace
   await mkdir(join(home, '.opencode', 'agents'), { recursive: true })
   await mkdir(join(home, 'notes'), { recursive: true })
   await mkdir(join(home, 'downloads'), { recursive: true })
   await mkdir(join(home, 'outputs'), { recursive: true })
 
-  await writeIfMissing(join(home, 'AGENTS.md'), AGENTS(bot))
+  await writeIfMissing(join(home, 'AGENTS.md'), buildAgentsDocument(bot, instructions))
   await writeIfMissing(
     join(home, '.opencode', 'opencode.json'),
     `${JSON.stringify(

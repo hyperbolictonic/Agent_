@@ -33,7 +33,7 @@ export class BotRegistry {
     return [bot]
   }
 
-  async create(name: string): Promise<Bot> {
+  async create(name: string, instructions?: string): Promise<Bot> {
     const bots = await this.list()
     const id = randomUUID()
     const bot: Bot = {
@@ -43,7 +43,7 @@ export class BotRegistry {
       createdAt: Date.now(),
       workspace: join(this.root, id, 'home')
     }
-    await scaffoldWorkspace(bot)
+    await scaffoldWorkspace(bot, instructions)
     await this.store.write([...bots, bot])
     return bot
   }

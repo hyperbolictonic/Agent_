@@ -1,6 +1,11 @@
 import { useAppStore } from '@/stores/app-store'
 import { isModuleEnabled, moduleRegistry } from './registry'
-import type { ModuleDefinition, ToolPanelContribution, ViewContribution } from './types'
+import type {
+  AgentPreset,
+  ModuleDefinition,
+  ToolPanelContribution,
+  ViewContribution
+} from './types'
 
 /** A module plus its resolved enablement for this user. */
 export interface ResolvedModule {
@@ -15,6 +20,11 @@ export interface ResolvedView extends ViewContribution {
 
 /** A tool panel contribution with the module that owns it. */
 export interface ResolvedToolPanel extends ToolPanelContribution {
+  module: ModuleDefinition
+}
+
+/** An agent preset with the module that owns it. */
+export interface ResolvedAgentPreset extends AgentPreset {
   module: ModuleDefinition
 }
 
@@ -47,4 +57,16 @@ export function useEnabledToolPanels(): ResolvedToolPanel[] {
       }))
     )
     .sort((a, b) => a.order - b.order)
+}
+
+/** Agent presets contributed by enabled modules. */
+export function useAgentPresets(): ResolvedAgentPreset[] {
+  return useModules()
+    .filter((item) => item.enabled)
+    .flatMap((item) =>
+      (item.module.contributes?.agentPresets ?? []).map((preset) => ({
+        ...preset,
+        module: item.module
+      }))
+    )
 }

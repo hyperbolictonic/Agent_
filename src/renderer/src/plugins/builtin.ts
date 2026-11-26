@@ -61,7 +61,32 @@ export const corePlugin: PluginDefinition = {
       detailKey: 'module.agents.detail',
       required: true,
       defaultEnabled: true,
-      contributes: { views: [{ id: 'agents', order: 40, component: AgentsView }] }
+      contributes: {
+        views: [{ id: 'agents', order: 40, component: AgentsView }],
+        agentPresets: [
+          {
+            id: 'planner',
+            nameKey: 'preset.planner.name',
+            summaryKey: 'preset.planner.summary',
+            instructions:
+              'Plan before acting. Inspect the workspace, state your assumptions, and propose the steps before making changes. Keep the plan short and update it when the goal shifts.'
+          },
+          {
+            id: 'reviewer',
+            nameKey: 'preset.reviewer.name',
+            summaryKey: 'preset.reviewer.summary',
+            instructions:
+              'Review code for correctness, security, regressions, and missing tests. Do not edit files unless asked. Rank findings by impact and cite file:line.'
+          },
+          {
+            id: 'writer',
+            nameKey: 'preset.writer.name',
+            summaryKey: 'preset.writer.summary',
+            instructions:
+              "Write and edit prose in Markdown. Match the user's tone, keep one source of truth, and cut filler. Ask before restructuring existing documents."
+          }
+        ]
+      }
     },
     {
       id: 'terminal',

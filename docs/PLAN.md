@@ -555,7 +555,8 @@ In rough order, each behind an existing seam:
 8. Sandbox/container provider.
 9. Runner server / job sidecar for team and enterprise execution.
 10. Memory and retrieval (vector index) beyond session history.
-11. Multi-agent groups and shared sessions (participants, per-turn agent, routing).
+11. Multi-agent groups, shared sessions, and agents that create agents
+    (participants, per-turn agent, routing).
 12. Server-managed deployment policy (per-org/OU module state and labels).
 
 ## 10. Risks and open questions
@@ -906,16 +907,23 @@ main column (it replaces chat and the tool panel, and keeps the sidebar):
 
 ### 15.8 Agent presets
 
-The create-agent dialog lists presets from enabled modules plus "Blank". The
-renderer sends the chosen `instructions` with the create request; main writes
-them into the new workspace's `AGENTS.md` above the standard rules. Presets are
-text, not code, so they cross the IPC seam safely.
+Implemented in slice B. The create-agent dialog lists presets contributed by
+enabled modules plus **Blank**. Picking one selects standing instructions; the
+renderer sends them with the create request (`createBotSchema` caps them at 8000
+characters) and main writes them into the new workspace's `AGENTS.md` above the
+standard working rules. Presets are text, not code, so they cross the IPC seam
+safely.
+
+Built-in presets ship on the Agents module: Planner, Code reviewer, and Writer.
+A preset contributes `{ id, nameKey, summaryKey, instructions }`; a derivative
+app or plugin adds more through `contributes.agentPresets`.
 
 ### 15.9 Rollout
 
 1. **A - foundations (done):** labels, settings persistence, registry, Modules
    view; nav and tool panel are registry-driven. No feature was added or removed.
-2. **B - presets (next):** agent presets in the API and create dialog.
+2. **B - presets (done):** agent presets contribute through the module API and
+   seed the create-agent dialog and the workspace's `AGENTS.md`.
 3. **C - policy:** server-issued module policy with the runner server (post-v1).
 4. **D - groups:** multi-agent sessions (post-v1).
 

@@ -23,6 +23,8 @@ shadcn/ui is the surface.
   the choice to `userData/settings.json`.
 - Settings pane in the main column: Modules and General tabs; the cog sits at the
   bottom of the view nav.
+- Agent presets: Planner, Code reviewer, and Writer seed a new agent's
+  standing instructions in its `AGENTS.md`.
 - Pure reducer and event-normalizer tests with Vitest.
 
 ## Quick start
@@ -80,6 +82,15 @@ generated component inventory.
 - Plugins are compiled in: add a `PluginDefinition` under
   `src/renderer/src/plugins/` and register it in `plugins/index.ts`. Runtime
   plugin loading is out of scope.
+
+### Agent presets
+
+A module can contribute agent presets through `contributes.agentPresets`. The
+create-agent dialog offers them alongside **Blank**; the chosen preset's standing
+instructions are written into the new agent's `AGENTS.md` above the standard
+working rules.
+
+![Create agent dialog with preset choices](docs/agent-presets.png)
 
 ## Design rules
 

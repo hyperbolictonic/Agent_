@@ -7,9 +7,10 @@ export const modelRefSchema = z.object({
   variant: z.string().optional()
 })
 
-/** Validate a new bot name. */
+/** Validate a new bot name and optional standing instructions. */
 export const createBotSchema = z.object({
-  name: z.string().trim().min(1).max(60)
+  name: z.string().trim().min(1).max(60),
+  instructions: z.string().trim().max(8000).optional()
 })
 
 /** Validate a session creation request. */

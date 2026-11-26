@@ -2,11 +2,11 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 83 files, 137 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 84 files, 142 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
-## Components (33)
+## Components (34)
 
 | File | Export | When to use |
 |---|---|---|
@@ -25,6 +25,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/settings/modules-settings.tsx` | `ModulesSettings` | Settings tab listing every bundled module and its toggle. |
 | `renderer/src/components/settings/settings-pane.tsx` | `SettingsPane` | Full-width settings surface, opened from the far-left cog. |
 | `renderer/src/components/shell/agent-picker.tsx` | `AgentPicker` | Change the active session's agent. |
+| `renderer/src/components/shell/agent-preset-picker.tsx` | `AgentPresetPicker` | Preset chooser for the create-agent dialog. |
 | `renderer/src/components/shell/agents-view.tsx` | `AgentsView` | List the agents and create a new one. |
 | `renderer/src/components/shell/app-sidebar.tsx` | `AppSidebar` | Host the agent header and the active panel view. |
 | `renderer/src/components/shell/connection-badge.tsx` | `ConnectionBadge` | Show whether the OpenCode service is connected. |
@@ -56,7 +57,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/adapter/permissions.ts` | `OpenCodePermissions` | Answer pending tool-permission requests from the UI. |
 | `main/opencode/adapter/sessions.ts` | `OpenCodeSessions` | Own session lifecycle, prompts, and model/agent switching. |
 
-## Types (71)
+## Types (74)
 
 | File | Export | When to use |
 |---|---|---|
@@ -77,20 +78,23 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/plugins/types.ts` | `PluginDefinition` *(type)* | A bundled code unit that registers modules. |
 | `renderer/src/plugins/types.ts` | `ModuleDefinition` *(type)* | A user-facing feature with metadata and optional contributions. |
 | `renderer/src/plugins/types.ts` | `ModuleContributions` *(type)* | The extension points a module can fill. |
+| `renderer/src/plugins/types.ts` | `AgentPreset` *(type)* | A starting set of standing instructions for a new agent. |
 | `renderer/src/plugins/types.ts` | `ViewContribution` *(type)* | A nav entry and the panel body it renders. |
 | `renderer/src/plugins/types.ts` | `ToolPanelContribution` *(type)* | A tab in the right-hand tool panel. |
 | `renderer/src/plugins/use-modules.ts` | `useModules` | Every module in the build, enabled or not. |
 | `renderer/src/plugins/use-modules.ts` | `useEnabledViews` | Enabled views in display order. |
 | `renderer/src/plugins/use-modules.ts` | `useEnabledToolPanels` | Enabled tool panels in display order. |
+| `renderer/src/plugins/use-modules.ts` | `useAgentPresets` | Agent presets contributed by enabled modules. |
 | `renderer/src/plugins/use-modules.ts` | `ResolvedModule` *(type)* | A module plus its resolved enablement for this user. |
 | `renderer/src/plugins/use-modules.ts` | `ResolvedView` *(type)* | A view contribution with the module that owns it. |
 | `renderer/src/plugins/use-modules.ts` | `ResolvedToolPanel` *(type)* | A tool panel contribution with the module that owns it. |
+| `renderer/src/plugins/use-modules.ts` | `ResolvedAgentPreset` *(type)* | An agent preset with the module that owns it. |
 | `renderer/src/stores/event-reducer.ts` | `applyEvent` | Pure reducer that applies one app event to chat state. |
 | `renderer/src/stores/event-reducer.ts` | `RunState` *(type)* | The run lifecycle shown for a session. |
 | `renderer/src/stores/event-reducer.ts` | `ReducerState` *(type)* | The slice of state the event reducer owns. |
 | `shared/api.ts` | `DesktopApi` *(type)* | The narrow IPC surface exposed to the renderer as window.api. |
 | `shared/contracts.ts` | `modelRefSchema` | Validate a provider/model reference at the IPC boundary. |
-| `shared/contracts.ts` | `createBotSchema` | Validate a new bot name. |
+| `shared/contracts.ts` | `createBotSchema` | Validate a new bot name and optional standing instructions. |
 | `shared/contracts.ts` | `createSessionSchema` | Validate a session creation request. |
 | `shared/contracts.ts` | `sessionIDSchema` | Validate a session-scoped IPC input. |
 | `shared/contracts.ts` | `botIDSchema` | Validate a bot-scoped IPC input. |
@@ -132,11 +136,12 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/types.ts` | `FileEntry` *(type)* | One entry in the workspace file pane. |
 | `shared/types.ts` | `Bootstrap` *(type)* | The initial payload the renderer needs to start. |
 
-## Modules (26)
+## Modules (27)
 
 | File | Export | When to use |
 |---|---|---|
 | `main/bots/registry.ts` | `BotRegistry` | Store and create bots, and keep every bot workspace scaffolded. |
+| `main/bots/workspace.ts` | `buildAgentsDocument` | Compose the starter AGENTS.md, including optional standing instructions. |
 | `main/bots/workspace.ts` | `scaffoldWorkspace` | Create the files a new bot needs without overwriting user edits. |
 | `main/computer/workspace-provider.ts` | `WorkspaceProvider` | Expose one bot workspace directory through the computer port. |
 | `main/ipc/handlers/app.ts` | `registerAppHandlers` | Register bootstrap and bot-creation handlers. |

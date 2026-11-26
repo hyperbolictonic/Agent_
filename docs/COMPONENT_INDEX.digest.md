@@ -2,12 +2,12 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-83 modules, 137 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+84 modules, 142 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
 | `main/bots/registry.ts` | 1: BotRegistry |
-| `main/bots/workspace.ts` | 1: scaffoldWorkspace |
+| `main/bots/workspace.ts` | 2: buildAgentsDocument, scaffoldWorkspace |
 | `main/composition.ts` | 2: createServices, Services |
 | `main/computer/provider.ts` | 3: FileCapability, ComputerCapabilities, ComputerProvider |
 | `main/computer/workspace-provider.ts` | 1: WorkspaceProvider |
@@ -47,6 +47,7 @@
 | `renderer/src/components/settings/modules-settings.tsx` | 1: ModulesSettings |
 | `renderer/src/components/settings/settings-pane.tsx` | 1: SettingsPane |
 | `renderer/src/components/shell/agent-picker.tsx` | 1: AgentPicker |
+| `renderer/src/components/shell/agent-preset-picker.tsx` | 1: AgentPresetPicker |
 | `renderer/src/components/shell/agents-view.tsx` | 1: AgentsView |
 | `renderer/src/components/shell/app-sidebar.tsx` | 1: AppSidebar |
 | `renderer/src/components/shell/connection-badge.tsx` | 1: ConnectionBadge |
@@ -66,8 +67,8 @@
 | `renderer/src/components/tools/tool-panel.tsx` | 1: ToolPanel |
 | `renderer/src/plugins/builtin.ts` | 1: corePlugin |
 | `renderer/src/plugins/registry.ts` | 3: isModuleEnabled, moduleRegistry, ModuleRegistry |
-| `renderer/src/plugins/types.ts` | 5: PluginDefinition, ModuleDefinition, ModuleContributions, ViewContribution, ToolPanelContribution |
-| `renderer/src/plugins/use-modules.ts` | 6: useModules, useEnabledViews, useEnabledToolPanels, ResolvedModule, ResolvedView, ResolvedToolPanel |
+| `renderer/src/plugins/types.ts` | 6: PluginDefinition, ModuleDefinition, ModuleContributions, AgentPreset, ViewContribution, ToolPanelContribution |
+| `renderer/src/plugins/use-modules.ts` | 8: useModules, useEnabledViews, useEnabledToolPanels, useAgentPresets, ResolvedModule, ResolvedView, ResolvedToolPanel, ResolvedAgentPreset |
 | `renderer/src/stores/app-store.ts` | 1: useAppStore |
 | `renderer/src/stores/event-reducer.ts` | 3: applyEvent, RunState, ReducerState |
 | `shared/api.ts` | 1: DesktopApi |

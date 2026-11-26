@@ -26,6 +26,15 @@ export interface ModuleDefinition {
 export interface ModuleContributions {
   views?: ViewContribution[]
   toolPanels?: ToolPanelContribution[]
+  agentPresets?: AgentPreset[]
+}
+
+/** A starting set of standing instructions for a new agent. */
+export interface AgentPreset {
+  id: string
+  nameKey: LabelKey
+  summaryKey: LabelKey
+  instructions: string
 }
 
 /** A nav entry and the panel body it renders. */
