@@ -10,7 +10,7 @@ import { ModulesSettings } from './modules-settings'
 /** Full-width settings surface, opened from the far-left cog. */
 export function SettingsPane(): React.JSX.Element {
   const setSettingsOpen = useAppStore((state) => state.setSettingsOpen)
-  const [tab, setTab] = useState('modules')
+  const [tab, setTab] = useState('general')
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -27,22 +27,34 @@ export function SettingsPane(): React.JSX.Element {
         </Button>
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-4xl px-6 py-6">
-          <Tabs value={tab} onValueChange={setTab} className="gap-4">
-            <TabsList>
-              <TabsTrigger value="modules">{label('settings.tabs.modules')}</TabsTrigger>
-              <TabsTrigger value="general">{label('settings.tabs.general')}</TabsTrigger>
-            </TabsList>
-            <TabsContent value="modules">
-              <ModulesSettings />
-            </TabsContent>
+      <Tabs
+        orientation="vertical"
+        value={tab}
+        onValueChange={setTab}
+        className="min-h-0 flex-1 gap-0"
+      >
+        <div className="w-52 shrink-0 border-r border-border/60 p-3">
+          <TabsList variant="line" className="w-full flex-col items-stretch">
+            <TabsTrigger value="general" className="px-3 py-1.5">
+              {label('settings.tabs.general')}
+            </TabsTrigger>
+            <TabsTrigger value="modules" className="px-3 py-1.5">
+              {label('settings.tabs.modules')}
+            </TabsTrigger>
+          </TabsList>
+        </div>
+
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="mx-auto w-full max-w-4xl px-6 py-6">
             <TabsContent value="general">
               <GeneralSettings />
             </TabsContent>
-          </Tabs>
+            <TabsContent value="modules">
+              <ModulesSettings />
+            </TabsContent>
+          </div>
         </div>
-      </div>
+      </Tabs>
     </div>
   )
 }

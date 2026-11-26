@@ -893,7 +893,8 @@ not receive host-specific props. New contribution kinds are additive.
 The cog at the bottom of the view nav opens a full-width **Settings** pane in the
 main column (it replaces chat and the tool panel, and keeps the sidebar):
 
-- Two tabs: **Modules** and **General**. Modules opens by default.
+- Two vertical tabs: **General** (default) and **Modules**, in a fixed left rail
+  inside the settings pane. Only the content column scrolls.
 - One row per module: icon, name, summary, toggle, Core badge.
 - Clicking the row text opens a dialog with the longer description, version, and
   toggle.
