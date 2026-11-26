@@ -44,6 +44,7 @@ pnpm dev
 | `pnpm check:imports`        | Import direction and cycles          |
 | `pnpm check:docs`           | Exported-symbol documentation        |
 | `pnpm check:class-literals` | Repeated className literals          |
+| `pnpm check:ipc`            | Preload ↔ main IPC wiring gate       |
 | `pnpm check:dupes`          | Duplicate-code gate                  |
 
 ## Architecture

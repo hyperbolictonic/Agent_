@@ -40,5 +40,12 @@ export default defineConfig(
       ...eslintPluginReactRefresh.configs.vite.rules
     }
   },
+  {
+    files: ['scripts/checks/**/*.mjs'],
+    rules: {
+      // Plain node CLI scripts: JSDoc on the exported helpers is enough.
+      '@typescript-eslint/explicit-function-return-type': 'off'
+    }
+  },
   eslintConfigPrettier
 )

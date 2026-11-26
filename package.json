@@ -13,7 +13,7 @@
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json --composite false",
     "typecheck": "pnpm run typecheck:node && pnpm run typecheck:web",
-    "test": "vitest run",
+    "test": "pnpm run check:ipc && vitest run",
     "start": "electron-vite preview",
     "dev": "electron-vite dev",
     "build": "pnpm run typecheck && electron-vite build",
@@ -27,7 +27,8 @@
     "check:imports": "node scripts/anti-slop/check-imports.mjs",
     "check:modularity": "node scripts/anti-slop/check-modularity.mjs",
     "check:docs": "node scripts/anti-slop/check-docs.mjs",
-    "check:class-literals": "node scripts/anti-slop/check-class-literals.mjs"
+    "check:class-literals": "node scripts/anti-slop/check-class-literals.mjs",
+    "check:ipc": "node scripts/checks/check-ipc.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

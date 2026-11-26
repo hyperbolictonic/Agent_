@@ -595,6 +595,24 @@ extensions, and merges starter config. We do **not** fork the kit. If the local
 tuning proves reusable, we upstream an `electron-shadcn` preset (experimental
 until it survives this repo, per the kit's own promotion rule).
 
+### Project-specific checks
+
+The generic gates cannot see this app's own invariants, so `scripts/checks/`
+holds narrow gates that live outside `scripts/anti-slop/` and therefore survive
+a kit upgrade (`--force` rewrites the kit directory).
+
+- `check-ipc.mjs` (`pnpm check:ipc`) enforces the acceptance criteria the type
+  checker cannot: every channel preload invokes has an `ipcMain.handle`, every
+  handler is reachable, preload listeners have a main sender, `send` matches
+  `ipcMain.on`, no channel is registered twice, and any handler that reads its
+  input calls a zod `.parse()`. It prints file and line for each issue and
+  reports dynamic channel names as unchecked instead of passing silently.
+- `pnpm test` runs the gate before Vitest, so the pre-push hook and CI check it
+  without editing kit-owned hook files.
+
+Add a check here only for a rule this repo owns and a general tool cannot
+express; anything reusable belongs in `anti-slop.config.json` or upstream.
+
 ## 12. v1 acceptance criteria
 
 - App launches on Windows and reports OpenCode connection state.
