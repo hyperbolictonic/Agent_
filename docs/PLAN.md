@@ -32,7 +32,7 @@ behind a seam we define now, not code we ship now.
 | v1 scope        | Chat-first vertical slice                  | Prove Electron → OpenCode → SSE before adding product surface      |
 | Bot computer    | App-managed workspace per bot              | Safe default, no accidental edits to user projects                 |
 | Integration     | Spawn/attach `opencode serve`, HTTP + SSE  | Process isolation, crash recovery, reuses user providers/auth      |
-| Layout          | Multi-pane desktop                         | View nav + panel + chat + tool panel                              |
+| Layout          | Multi-pane desktop                         | View nav + panel + chat + tool panel                               |
 | UI system       | shadcn/ui + AI Elements + Tailwind v4      | Chat primitives are already composed for agent UIs                 |
 | Computer layer  | Local workspace now; Hypagon Gateway later | One `ComputerProvider` implementation in v1, no gateway code       |
 | Design pattern  | Ports and adapters + feature modules       | Dependencies point inward; adapters swap without touching UI       |
@@ -552,6 +552,8 @@ In rough order, each behind an existing seam:
 8. Sandbox/container provider.
 9. Runner server / job sidecar for team and enterprise execution.
 10. Memory and retrieval (vector index) beyond session history.
+11. Multi-agent groups and shared sessions (participants, per-turn agent, routing).
+12. Server-managed deployment policy (per-org/OU module state and labels).
 
 ## 10. Risks and open questions
 
@@ -735,3 +737,169 @@ configuration rather than writing to its database directly.
 
 Deferred until the chat loop and approvals are stable; adding vectors earlier
 would give the model a second, unaudited source of truth.
+
+## 15. Foundations - labels, modules, and configuration (proposed)
+
+Status: proposal for review, not implemented. It is written before the next
+feature so the seams are right the first time instead of being retrofitted.
+
+Goals:
+
+1. A derivative app (org or use case) rebrands and trims features by editing
+   config, not source.
+2. A third party adds a view, tool panel, or agent preset without touching the
+   shell.
+3. Users, and later an org policy, turn features on and off through one model.
+
+### 15.1 Vocabulary
+
+- **Plugin** - a bundled code unit that registers modules and their
+  contributions. Trusted code compiled into the app.
+- **Module** - the user-facing feature: a row in the Modules explorer, a nav
+  entry, a tool-panel tab, or all three. A module may contribute nothing
+  visible yet (for example a CLI integration).
+- **Contribution** - a typed extension point a module fills: `view`,
+  `toolPanel`, `agentPreset`.
+
+The UI and the code both say "module"; "plugin" is only the packaging unit.
+
+### 15.2 Trust and loading
+
+Plugins are **bundled at build time** through `src/renderer/src/plugins/index.ts`.
+No `eval`, no remote JavaScript, no runtime import of user files.
+
+The renderer holds `window.api` (sessions, files, permissions), so untrusted JS
+there is a full app compromise; Electron's sandbox does not help once code runs
+inside the preload-exposed page. A future runtime host must run out of process
+behind a narrow `RegistryPort` RPC, not inside the renderer. The registry is
+versioned (`apiVersion: 1`) so such a host can reuse the same definitions.
+
+### 15.3 Interfaces (sketch)
+
+```ts
+interface PluginDefinition {
+  id: string // 'core' | 'vendor.name'
+  apiVersion: 1
+  modules: ModuleDefinition[]
+}
+
+interface ModuleDefinition {
+  id: string // 'sessions' | 'browser' | 'vendor.ytdlp'
+  version: string
+  icon: LucideIcon
+  nameKey: LabelKey
+  summaryKey: LabelKey
+  detailKey?: LabelKey
+  required?: boolean // core; cannot be disabled
+  defaultEnabled: boolean
+  contributes?: {
+    views?: ViewContribution[] // nav entry + panel body
+    toolPanels?: ToolPanelContribution[]
+    agentPresets?: AgentPreset[]
+  }
+}
+
+interface ViewContribution {
+  id: string
+  order: number
+  component: ComponentType
+}
+
+interface ToolPanelContribution {
+  id: string
+  order: number
+  component: ComponentType
+}
+
+interface AgentPreset {
+  id: string
+  nameKey: LabelKey
+  summaryKey: LabelKey
+  instructions: string
+}
+```
+
+Views and panels are self-contained components that read the store; plugins do
+not receive host-specific props. New contribution kinds are additive.
+
+### 15.4 Enablement and fallback
+
+- Order: registry default, then build config, then user settings, then org
+  policy (later).
+- `required` modules ignore user settings and policy and show a Core badge.
+- If the active view or tool panel is disabled, the app falls back to the first
+  enabled contribution by order. No blank panel and no invalid state.
+- Toggles apply immediately; a disable never needs a restart.
+
+### 15.5 Labels
+
+`app.config.json` at the repo root is the single source of user-facing strings:
+
+```json
+{
+  "labels": {
+    "app.name": "Bot Factory",
+    "module.sessions.name": "Sessions"
+  },
+  "modules": {}
+}
+```
+
+- `LabelKey = keyof typeof config.labels`: a typo is a compile error, and a fork
+  that drops a key breaks the build instead of shipping a placeholder.
+- `label(key, vars?)` supports `{name}` interpolation from day one; plurals wait
+  until a language needs them.
+- Forking is editing one JSON file: no code changes and no duplicate defaults.
+- Migration is incremental: shell, nav, modules, agents, sessions, and tool
+  panel first; remaining prose after. New UI must use labels.
+
+### 15.6 Persistence and policy
+
+- **Build defaults** live in `app.config.json` (checked in).
+- **User settings** live in `userData/settings.json` through `JsonStore`:
+  `{ "version": 1, "modules": { "browser": false } }`.
+- **Org policy** (later) is a signed document served by the runner server:
+  `{ tenantId, version, modules: { id: { enabled, locked } }, allowedPlugins }`.
+  It is cached for offline use; the last known policy wins when the server is
+  absent, so local-first still holds.
+- Precedence: policy, then user, then build, then registry default. A policy can
+  force a state and lock the toggle; the UI explains why.
+- Settings carry a schema version and a migration step; every read is validated
+  with zod at the IPC boundary.
+
+### 15.7 Modules explorer
+
+A required **Modules** view in the nav (puzzle icon):
+
+- One row per module: icon, name, one-line summary, toggle, Core badge.
+- Clicking a row opens a dialog with the longer description, version, and
+  toggle.
+- Disabled modules stay listed so they can be restored.
+- Disabling a view removes its nav entry; disabling a tool panel removes its
+  tab; the active selection falls back as in 15.4.
+- Nothing installs at runtime in v1; the list is what the build ships.
+
+### 15.8 Agent presets
+
+The create-agent dialog lists presets from enabled modules plus "Blank". The
+renderer sends the chosen `instructions` with the create request; main writes
+them into the new workspace's `AGENTS.md` above the standard rules. Presets are
+text, not code, so they cross the IPC seam safely.
+
+### 15.9 Rollout
+
+1. **A - foundations:** labels, settings persistence, registry, Modules view;
+   nav and tool panel become registry-driven. No feature is added or removed.
+2. **B - presets:** agent presets in the API and create dialog.
+3. **C - policy:** server-issued module policy with the runner server (post-v1).
+4. **D - groups:** multi-agent sessions (post-v1).
+
+Slice A goes first; B follows once the registry has proven itself.
+
+### 15.10 Open decisions
+
+1. **Plugin loading** - bundled only (recommended), or a runtime host now.
+2. **Required modules** - Sessions, Agents, and Modules locked, with Explorer
+   and Activity optional (recommended). Alternative: only Modules locked.
+3. **Labels file** - JSON at the repo root (recommended), or a TypeScript
+   module with richer typing.
