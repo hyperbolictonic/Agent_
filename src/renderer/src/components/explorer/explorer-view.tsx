@@ -1,5 +1,6 @@
 import { ChevronRightIcon, FileIcon, FolderIcon, RefreshCwIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { HintText } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { useAppStore } from '@/stores/app-store'
@@ -136,14 +137,12 @@ export function ExplorerView({ botID }: { botID: string | null }): React.JSX.Ele
           <RefreshCwIcon />
         </Button>
       </div>
-      <ScrollArea className="min-h-0 flex-1">
+      <ScrollArea className="pane-fill">
         <div className="flex flex-col gap-0.5 p-2">
-          {!botID ? <p className="p-2 text-xs text-muted-foreground">No agent selected.</p> : null}
-          {botID && loading ? <p className="p-2 text-xs text-muted-foreground">Loading…</p> : null}
-          {error ? <p className="p-2 text-xs text-destructive">{error}</p> : null}
-          {!loading && !error && entries.length === 0 ? (
-            <p className="p-2 text-xs text-muted-foreground">Empty folder.</p>
-          ) : null}
+          {!botID ? <HintText>No agent selected.</HintText> : null}
+          {botID && loading ? <HintText>Loading…</HintText> : null}
+          {error ? <HintText tone="danger">{error}</HintText> : null}
+          {!loading && !error && entries.length === 0 ? <HintText>Empty folder.</HintText> : null}
           {entries.map((entry) => (
             <ExplorerRow key={entry.path} entry={entry} onOpen={openEntry} />
           ))}

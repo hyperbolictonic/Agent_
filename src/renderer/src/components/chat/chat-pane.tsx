@@ -50,7 +50,7 @@ export function ChatPane(): React.JSX.Element {
             </div>
           </div>
         ) : (
-          <div className="min-h-0 flex-1">
+          <div className="pane-fill">
             <MessageScrollerProvider autoScroll defaultScrollPosition="end">
               <MessageScroller>
                 <MessageScrollerViewport>

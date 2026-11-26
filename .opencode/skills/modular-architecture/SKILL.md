@@ -56,12 +56,12 @@ responsibility, declares its dependencies explicitly (a `…Deps` interface),
 and is reachable through a field on the composed object (`chassis.research`).
 Anything selected by **line numbers** is a chunk, not a component.
 
-| Accepted                                                      | Rejected                                              |
-| ------------------------------------------------------------- | ----------------------------------------------------- |
-| `class ResearchSurface` + `ResearchDeps` → `chassis.research` | `part-1.ts`, `part-2.ts` cut by line count            |
-| State moved first to its own module (`researchState`)         | `base.ts` → `init.ts` → `state.ts` inheritance chain  |
-| Explicit seams (injected logger, UI port)                     | Moving methods without the state they touch           |
-| One component per commit, gates after each                    | A per-file line-budget override to silence the metric |
+| Accepted | Rejected |
+|---|---|
+| `class ResearchSurface` + `ResearchDeps` → `chassis.research` | `part-1.ts`, `part-2.ts` cut by line count |
+| State moved first to its own module (`researchState`) | `base.ts` → `init.ts` → `state.ts` inheritance chain |
+| Explicit seams (injected logger, UI port) | Moving methods without the state they touch |
+| One component per commit, gates after each | A per-file line-budget override to silence the metric |
 
 **The tell.** If the metric goes green while the class still owns the same
 responsibilities and dependencies, it is a remix of the slop. Count
@@ -83,14 +83,14 @@ inventory, band map and redistribution test.
 
 ### Why the lazy fixes fail
 
-| Lazy fix                                     | What it costs                                                                                              |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Cut by line range                            | Slices through field initializers and methods; the typechecker fails on every cut expression               |
-| Inheritance chain of parts                   | Still one class across files, plus invented rules (a field cannot call a derived method); usually reverted |
-| Move a block by line numbers                 | Private helpers interleaved in the range are used elsewhere and break                                      |
-| Move methods, leave state                    | `this.state` / `this.broadcast` / `this.emit` errors                                                       |
-| Raise the budget or add an override          | The monolith becomes invisible; the gate now protects nothing                                              |
-| Update the duplicates baseline after a split | Debt relocated at the same total — an accepted clone nobody can find                                       |
+| Lazy fix | What it costs |
+|---|---|
+| Cut by line range | Slices through field initializers and methods; the typechecker fails on every cut expression |
+| Inheritance chain of parts | Still one class across files, plus invented rules (a field cannot call a derived method); usually reverted |
+| Move a block by line numbers | Private helpers interleaved in the range are used elsewhere and break |
+| Move methods, leave state | `this.state` / `this.broadcast` / `this.emit` errors |
+| Raise the budget or add an override | The monolith becomes invisible; the gate now protects nothing |
+| Update the duplicates baseline after a split | Debt relocated at the same total — an accepted clone nobody can find |
 
 The loop is always the same: metric fires → cut text → compile error → revert
 → chain parts → still one class → raise the budget → green, nothing improved.
@@ -106,14 +106,14 @@ inventory.
 3. **No text slicing.** Were members chosen by responsibility and moved whole,
    including the private helpers they call? `part-*`, `base.ts` + chain, or
    line-range moves = rejected.
-4. **State moved first.** Shared state lives in its own module _before_ the
+4. **State moved first.** Shared state lives in its own module *before* the
    behaviour that mutates it, and is mutated in place — not copied.
 5. **Call sites updated.** Consumers go through the new surface; the public
    entry point stays stable.
-6. **Gates, not baseline.** All gates pass _and_ the duplicates total dropped
+6. **Gates, not baseline.** All gates pass *and* the duplicates total dropped
    or stayed level — never rose to absorb a move.
 7. **Fits its own budget.** The component is ≤ 500 lines. A bigger
-   responsibility is split by sub-responsibility _before_ the file is written
+   responsibility is split by sub-responsibility *before* the file is written
    (research = llm / crawl / citations, not one 862-line surface).
 
 ### Red flags (auto-reject)

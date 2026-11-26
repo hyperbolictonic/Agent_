@@ -26,7 +26,7 @@ export default function App(): React.JSX.Element {
           <AppSidebar />
           <SidebarInset className="h-svh overflow-hidden">
             <TopBar />
-            <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1">
+            <ResizablePanelGroup orientation="horizontal" className="pane-fill">
               <ResizablePanel defaultSize={72} minSize={45} className="min-h-0">
                 <ChatPane />
               </ResizablePanel>

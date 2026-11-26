@@ -1,4 +1,5 @@
 import { WrenchIcon } from 'lucide-react'
+import { HintText } from '@/components/common'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { useAppStore } from '@/stores/app-store'
 import type { ToolPart } from '../../../../shared/types'
@@ -16,7 +17,7 @@ export function ActivityList(): React.JSX.Element {
     <ScrollArea className="h-full">
       <div className="flex flex-col gap-2 p-3">
         {tools.length === 0 ? (
-          <p className="p-2 text-xs text-muted-foreground">Tool calls will appear here.</p>
+          <HintText>Tool calls will appear here.</HintText>
         ) : (
           tools.map((tool) => (
             <div

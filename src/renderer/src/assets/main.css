@@ -5,6 +5,12 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/** Flex child that fills the remaining space without letting content overflow. */
+@utility pane-fill {
+  flex: 1;
+  min-height: 0;
+}
+
 :root {
   --radius: 0.625rem;
   --background: oklch(1 0 0);

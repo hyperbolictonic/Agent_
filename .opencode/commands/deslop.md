@@ -37,9 +37,9 @@ cluster members by the commits that touch them.
 List every section comment, banner, folder name and "domain" claim in scope.
 For each, produce a verdict — do not accept a claim because it is written down:
 
-| Claim                | Actual members                          | Shared state / change reason / consumers | Verdict |
-| -------------------- | --------------------------------------- | ---------------------------------------- | ------- |
-| `// --- Helpers ---` | getCurrentUser, formatMoney, buildWhere | three consumers, three change reasons    | fiction |
+| Claim | Actual members | Shared state / change reason / consumers | Verdict |
+|---|---|---|---|
+| `// --- Helpers ---` | getCurrentUser, formatMoney, buildWhere | three consumers, three change reasons | fiction |
 
 Verdicts are `real`, `mixed` (partly right) or `fiction`. Fiction bands are part
 of the slop: the plan must rename or delete the claim, not carry it forward.
@@ -75,15 +75,15 @@ behaviour ledger as a required deliverable.
 
 State the numbers, not adjectives:
 
-| Check                                                              | Baseline | After | Required            |
-| ------------------------------------------------------------------ | -------- | ----- | ------------------- |
-| modularity violations in scope                                     | N        | ?     | 0                   |
-| duplicated lines (repo total)                                      | N        | ?     | must not rise       |
-| each new module ≤ budget, 7-point checklist                        | —        | ?     | pass                |
-| band map written and reviewed                                      | —        | ?     | yes                 |
-| behaviour ledger complete _(rewrites only)_                        | —        | ?     | every member mapped |
-| old path deleted, no dual implementation _(rewrites only)_         | —        | ?     | yes                 |
-| behaviour unchanged — tests or log on both sides _(rewrites only)_ | —        | ?     | yes                 |
+| Check | Baseline | After | Required |
+|---|---|---|---|
+| modularity violations in scope | N | ? | 0 |
+| duplicated lines (repo total) | N | ? | must not rise |
+| each new module ≤ budget, 7-point checklist | — | ? | pass |
+| band map written and reviewed | — | ? | yes |
+| behaviour ledger complete *(rewrites only)* | — | ? | every member mapped |
+| old path deleted, no dual implementation *(rewrites only)* | — | ? | yes |
+| behaviour unchanged — tests or log on both sides *(rewrites only)* | — | ? | yes |
 
 **A green metric with the same responsibilities and dependencies is a failure.**
 Say so explicitly if the only thing that changed is where the text lives.
@@ -99,3 +99,21 @@ each, and update the acceptance table. With a queue, walk it in order — one fi
 at a time, stopping at the first rejection and reporting it rather than
 continuing to "make progress". If a step cannot meet the table, stop and report
 the blocker rather than adjusting the plan to fit the gates.
+
+## Autopilot (apply) — ask once, then run
+
+A batch de-slop must not stop for approval at every band. Before the first
+change, ask **once** for a review cadence and record it:
+
+- **`off`** — gates only, no reviewer.
+- **`risk`** (default for autopilot) — review when `review-scope` flags a risk
+  path, plus one review of the whole batch at the end.
+- **`end`** — one review of the whole batch when the queue finishes.
+- **`each`** — review after every band commit (expensive; cap the number of
+  runs you will spend before you start and say so).
+
+Then follow it without further prompts: log each verdict, stop the queue on
+`Reject`, and report all verdicts together at the end. `review.autonomy: "auto"`
+in `anti-slop.config.json` is the repo default; the per-run choice overrides it.
+If `review.enabled` is `false` (or the user says they have their own review
+system), skip the question entirely and run with gates only.

@@ -34,8 +34,8 @@ route files:
 - Does a presentational file contain a rule that decides **meaning** — evidence
   strength, permission, money, time/thresholds, domain state names, dates that
   carry legal weight?
-- The test: _could a second surface (back office, export, report, audit) need
-  this exact rule?_ If yes, it belongs in `src/lib/` (or `src/access/`), with
+- The test: *could a second surface (back office, export, report, audit) need
+  this exact rule?* If yes, it belongs in `src/lib/` (or `src/access/`), with
   the UI consuming it. Load-bearing rules — evidence, access, audit, money —
   are extracted even at one consumer; ordinary helpers wait for the second
   consumer (Rule of Two).
@@ -55,7 +55,7 @@ and look past exact clones for **structural twins**:
 - Cross-surface candidates must respect the surfaces doctrine: only
   presentational primitives go in `components/ui/`; surface behavior stays in
   the surface.
-- Two views that differ for _product_ reasons are not duplication — do not
+- Two views that differ for *product* reasons are not duplication — do not
   force unification by turning the differences into config flags.
 
 ## 3. Near-clone triage

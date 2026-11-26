@@ -36,13 +36,13 @@ author's comments.
 
 Slop signatures — treat every one as a claim to check:
 
-| Signal                                                   | What it usually means               |
-| -------------------------------------------------------- | ----------------------------------- |
-| `// --- Utils ---` over mixed code                       | a grab-bag was labeled a domain     |
-| `// domain: billing` on code that also auths and formats | the label is aspirational or stale  |
-| A "domain" spanning persistence, HTTP and validation     | layers were flattened into one file |
-| Two halves of one feature in distant regions             | edit history won, not design        |
-| `helpers.ts`, `common/`, `manager.ts`                    | an ownerless bucket                 |
+| Signal | What it usually means |
+|---|---|
+| `// --- Utils ---` over mixed code | a grab-bag was labeled a domain |
+| `// domain: billing` on code that also auths and formats | the label is aspirational or stale |
+| A "domain" spanning persistence, HTTP and validation | layers were flattened into one file |
+| Two halves of one feature in distant regions | edit history won, not design |
+| `helpers.ts`, `common/`, `manager.ts` | an ownerless bucket |
 
 For each claimed band, list its members' state, consumers and change reasons.
 If the list gives two different answers, **the band is fiction**: re-derive the

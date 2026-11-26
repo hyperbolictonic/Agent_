@@ -31,19 +31,20 @@ pnpm dev
 
 ## Scripts
 
-| Script                  | Purpose                              |
-| ----------------------- | ------------------------------------ |
-| `pnpm dev`              | Electron + Vite dev with HMR         |
-| `pnpm build`            | Typecheck + production build         |
-| `pnpm build:win`        | Windows installer                    |
-| `pnpm test`             | Vitest                               |
-| `pnpm typecheck`        | Main and renderer types              |
-| `pnpm lint`             | ESLint                               |
-| `pnpm index:components` | Regenerate `docs/COMPONENT_INDEX.md` |
-| `pnpm check:modularity` | Anti-slop size and class budgets     |
-| `pnpm check:imports`    | Import direction and cycles          |
-| `pnpm check:docs`       | Exported-symbol documentation        |
-| `pnpm check:dupes`      | Duplicate-code gate                  |
+| Script                      | Purpose                              |
+| --------------------------- | ------------------------------------ |
+| `pnpm dev`                  | Electron + Vite dev with HMR         |
+| `pnpm build`                | Typecheck + production build         |
+| `pnpm build:win`            | Windows installer                    |
+| `pnpm test`                 | Vitest                               |
+| `pnpm typecheck`            | Main and renderer types              |
+| `pnpm lint`                 | ESLint                               |
+| `pnpm index:components`     | Regenerate `docs/COMPONENT_INDEX.md` |
+| `pnpm check:modularity`     | Anti-slop size and class budgets     |
+| `pnpm check:imports`        | Import direction and cycles          |
+| `pnpm check:docs`           | Exported-symbol documentation        |
+| `pnpm check:class-literals` | Repeated className literals          |
+| `pnpm check:dupes`          | Duplicate-code gate                  |
 
 ## Architecture
 

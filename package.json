@@ -26,7 +26,8 @@
     "check:dupes": "node scripts/anti-slop/check-duplicates.mjs",
     "check:imports": "node scripts/anti-slop/check-imports.mjs",
     "check:modularity": "node scripts/anti-slop/check-modularity.mjs",
-    "check:docs": "node scripts/anti-slop/check-docs.mjs"
+    "check:docs": "node scripts/anti-slop/check-docs.mjs",
+    "check:class-literals": "node scripts/anti-slop/check-class-literals.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

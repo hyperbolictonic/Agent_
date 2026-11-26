@@ -572,11 +572,15 @@ Open:
 
 ## 11. Anti-slop adaptation
 
-Installed at the root:
+Installed at the root (opencode-anti-slop 0.4.5):
 
-- 8 skills in `.opencode/skills/`, three commands, the reviewer agent.
-- `scripts/anti-slop/`, CI workflow, `anti-slop.config.json`, `opencode.json`.
-- Git hooks `pre-commit` and `pre-push`.
+- 8 skills in `.opencode/skills/`, four commands (`/audit-ui`, `/deslop`,
+  `/review`, `/review-deslop`), and the optional `code-reviewer` subagent.
+- `scripts/anti-slop/` gates: duplicates, class literals, modularity, imports,
+  docs, encoding, docs links, plus `review-scope` advice.
+- CI workflow, `anti-slop.config.json`, `opencode.json`.
+- Git hooks `pre-commit` (staged modularity + docs) and `pre-push` (full gates
+  plus project typecheck/lint/test).
 - The shadcn skill in `.agents/skills/shadcn/`.
 
 Local tuning lives in `anti-slop.config.json`. Vendored shadcn UI, the shadcn

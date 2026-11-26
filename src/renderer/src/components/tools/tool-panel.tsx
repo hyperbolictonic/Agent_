@@ -85,13 +85,13 @@ export function ToolPanel(): React.JSX.Element {
             <TabsTrigger value="browser">Browser</TabsTrigger>
           </TabsList>
         </div>
-        <TabsContent value="terminal" className="min-h-0 flex-1">
+        <TabsContent value="terminal" className="pane-fill">
           <TerminalPane />
         </TabsContent>
-        <TabsContent value="preview" className="min-h-0 flex-1">
+        <TabsContent value="preview" className="pane-fill">
           <PreviewPane />
         </TabsContent>
-        <TabsContent value="browser" className="min-h-0 flex-1">
+        <TabsContent value="browser" className="pane-fill">
           <BrowserPane />
         </TabsContent>
       </Tabs>
