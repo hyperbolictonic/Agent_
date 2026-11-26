@@ -738,10 +738,19 @@ configuration rather than writing to its database directly.
 Deferred until the chat loop and approvals are stable; adding vectors earlier
 would give the model a second, unaudited source of truth.
 
-## 15. Foundations - labels, modules, and configuration (proposed)
+## 15. Foundations - labels, modules, and configuration
 
-Status: proposal for review, not implemented. It is written before the next
-feature so the seams are right the first time instead of being retrofitted.
+Status: slice A implemented (2026-11-26). Agent presets are slice B.
+
+Decisions made before implementation:
+
+- **Bundled only.** No runtime plugin loading; plugins are trusted code compiled
+  into the app. This is a security boundary, not a limitation to work around
+  later.
+- **The current app surface is required.** Sessions, Explorer, Activity, Agents,
+  and Modules stay on. Optional modules are tool panels and future integrations
+  (for example yt-dlp).
+- **One labels file**, `app.config.json` at the repo root.
 
 Goals:
 
@@ -770,9 +779,16 @@ No `eval`, no remote JavaScript, no runtime import of user files.
 
 The renderer holds `window.api` (sessions, files, permissions), so untrusted JS
 there is a full app compromise; Electron's sandbox does not help once code runs
-inside the preload-exposed page. A future runtime host must run out of process
-behind a narrow `RegistryPort` RPC, not inside the renderer. The registry is
-versioned (`apiVersion: 1`) so such a host can reuse the same definitions.
+inside the preload-exposed page. A runtime host was considered and rejected for
+this product stage: it needs an out-of-process host, capability manifests,
+signing, and sandboxed UI, and none of that is worth building before the module
+surface is stable. The registry is versioned (`apiVersion: 1`) so the same
+definitions could move behind an RPC later without changing consumers.
+
+To add a plugin, create a `PluginDefinition` and register it in
+`plugins/index.ts`. A duplicate module id across plugins is a startup error;
+re-registering the same plugin id replaces its modules so hot reload stays
+clean.
 
 ### 15.3 Interfaces (sketch)
 
@@ -826,7 +842,9 @@ not receive host-specific props. New contribution kinds are additive.
 
 - Order: registry default, then build config, then user settings, then org
   policy (later).
-- `required` modules ignore user settings and policy and show a Core badge.
+- `required` modules ignore user settings and policy and show a Core badge. The
+  required set is the current app surface: Sessions, Explorer, Activity, Agents,
+  and Modules.
 - If the active view or tool panel is disabled, the app falls back to the first
   enabled contribution by order. No blank panel and no invalid state.
 - Toggles apply immediately; a disable never needs a restart.
@@ -888,18 +906,19 @@ text, not code, so they cross the IPC seam safely.
 
 ### 15.9 Rollout
 
-1. **A - foundations:** labels, settings persistence, registry, Modules view;
-   nav and tool panel become registry-driven. No feature is added or removed.
-2. **B - presets:** agent presets in the API and create dialog.
+1. **A - foundations (done):** labels, settings persistence, registry, Modules
+   view; nav and tool panel are registry-driven. No feature was added or removed.
+2. **B - presets (next):** agent presets in the API and create dialog.
 3. **C - policy:** server-issued module policy with the runner server (post-v1).
 4. **D - groups:** multi-agent sessions (post-v1).
 
-Slice A goes first; B follows once the registry has proven itself.
+### 15.10 Decided
 
-### 15.10 Open decisions
-
-1. **Plugin loading** - bundled only (recommended), or a runtime host now.
-2. **Required modules** - Sessions, Agents, and Modules locked, with Explorer
-   and Activity optional (recommended). Alternative: only Modules locked.
-3. **Labels file** - JSON at the repo root (recommended), or a TypeScript
-   module with richer typing.
+- **Plugin loading:** bundled only. A runtime host is out of scope and would
+  require an out-of-process capability model.
+- **Required modules:** the current app surface (Sessions, Explorer, Activity,
+  Agents, Modules) is locked. Tool panels and future integrations toggle.
+- **Labels file:** JSON at the repo root, imported and typed at build time.
+- **Persistence:** `userData/settings.json`, versioned and zod-validated.
+- **Agent presets:** contribute `{ nameKey, summaryKey, instructions }`; the
+  dialog sends instructions as text, never code.

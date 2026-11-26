@@ -1,10 +1,20 @@
 import type { AppEvent } from './events'
-import type { Bootstrap, Bot, ChatTurn, FileEntry, ModelRef, SessionSummary } from './types'
-import type { ApprovalPart } from './types'
+import type { Settings } from './settings'
+import type {
+  ApprovalPart,
+  Bootstrap,
+  Bot,
+  ChatTurn,
+  FileEntry,
+  ModelRef,
+  SessionSummary
+} from './types'
 
 /** The narrow IPC surface exposed to the renderer as window.api. */
 export interface DesktopApi {
   bootstrap(): Promise<Bootstrap>
+  getSettings(): Promise<Settings>
+  setModule(input: { id: string; enabled: boolean }): Promise<Settings>
   createBot(name: string): Promise<Bot>
   listSessions(botID: string): Promise<SessionSummary[]>
   createSession(input: { botID: string; title?: string }): Promise<SessionSummary>

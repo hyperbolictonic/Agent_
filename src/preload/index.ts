@@ -4,6 +4,8 @@ import type { AppEvent } from '../shared/events'
 
 const api: DesktopApi = {
   bootstrap: () => ipcRenderer.invoke('app:bootstrap'),
+  getSettings: () => ipcRenderer.invoke('settings:get'),
+  setModule: (input) => ipcRenderer.invoke('settings:setModule', input),
   createBot: (name) => ipcRenderer.invoke('bot:create', { name }),
   listSessions: (botID) => ipcRenderer.invoke('session:list', { botID }),
   createSession: (input) => ipcRenderer.invoke('session:create', input),

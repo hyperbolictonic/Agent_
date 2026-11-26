@@ -6,11 +6,14 @@ import { WorkspaceProvider } from './computer/workspace-provider'
 import { createOpenCodeAdapter } from './opencode/adapter'
 import type { OpenCodePort } from './opencode/port'
 import { OpenCodeSupervisor } from './opencode/supervisor'
+import { SettingsService } from './settings'
+
 /** The wired services that IPC and the supervisor depend on. */
 export interface Services {
   registry: BotRegistry
   port: OpenCodePort
   supervisor: OpenCodeSupervisor
+  settings: SettingsService
   workspaceFor(bot: Bot): WorkspaceProvider
 }
 
@@ -20,10 +23,12 @@ export function createServices(): Services {
   const registry = new BotRegistry(root)
   const port: OpenCodePort = createOpenCodeAdapter()
   const supervisor = new OpenCodeSupervisor(port)
+  const settings = new SettingsService(join(app.getPath('userData'), 'settings.json'))
   return {
     registry,
     port,
     supervisor,
+    settings,
     workspaceFor: (bot) => new WorkspaceProvider(bot.workspace)
   }
 }

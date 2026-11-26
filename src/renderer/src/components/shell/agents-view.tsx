@@ -1,5 +1,6 @@
 import { PlusIcon } from 'lucide-react'
 import { useState } from 'react'
+import { label } from '../../../../shared/labels'
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -21,13 +22,13 @@ export function AgentsView(): React.JSX.Element {
   return (
     <>
       <SidebarGroup>
-        <SidebarGroupLabel>Agents</SidebarGroupLabel>
+        <SidebarGroupLabel>{label('module.agents.name')}</SidebarGroupLabel>
         <SidebarGroupContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton onClick={() => setCreating(true)} tooltip="New agent">
+              <SidebarMenuButton onClick={() => setCreating(true)} tooltip={label('agents.new')}>
                 <PlusIcon />
-                <span>New agent</span>
+                <span>{label('agents.new')}</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             {bots.map((bot) => (

@@ -2,11 +2,11 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 63 files, 106 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 82 files, 136 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
-## Components (24)
+## Components (32)
 
 | File | Export | When to use |
 |---|---|---|
@@ -19,6 +19,10 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/turn-view.tsx` | `TurnView` | Render one chat turn, including text, reasoning, and tools. |
 | `renderer/src/components/common/hint-text.tsx` | `HintText` | Small status or hint line inside a pane. |
 | `renderer/src/components/explorer/explorer-view.tsx` | `ExplorerView` | Browse the active agent's workspace one folder at a time. |
+| `renderer/src/components/modules/module-dialog.tsx` | `ModuleDialog` | Explain one module and let the user toggle it. |
+| `renderer/src/components/modules/module-row.tsx` | `ModuleRow` | One module row in the Modules view. |
+| `renderer/src/components/modules/module-toggle.tsx` | `ModuleToggle` | Accessible on/off switch used by the Modules view. |
+| `renderer/src/components/modules/modules-view.tsx` | `ModulesView` | List every module in the build and toggle the optional ones. |
 | `renderer/src/components/shell/agent-picker.tsx` | `AgentPicker` | Change the active session's agent. |
 | `renderer/src/components/shell/agents-view.tsx` | `AgentsView` | List the agents and create a new one. |
 | `renderer/src/components/shell/app-sidebar.tsx` | `AppSidebar` | Host the agent header and the active panel view. |
@@ -33,7 +37,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/sessions-view.tsx` | `SessionsView` | List the active agent's sessions and start a new one. |
 | `renderer/src/components/shell/sidebar-nav.tsx` | `SidebarNav` | Far-left view nav for the sessions panel, VS Code style. |
 | `renderer/src/components/shell/top-bar.tsx` | `TopBar` | Show the active bot and session with the run controls. |
-| `renderer/src/components/tools/tool-panel.tsx` | `ToolPanel` | Resizable right-hand surface for terminal, previews, and browser. |
+| `renderer/src/components/tools/browser-pane.tsx` | `BrowserPane` | Placeholder until the browser provider is connected. |
+| `renderer/src/components/tools/empty-pane.tsx` | `EmptyPane` | Centered empty state shared by the tool panels. |
+| `renderer/src/components/tools/preview-pane.tsx` | `PreviewPane` | Show the file selected in Explorer, ready for real previews. |
+| `renderer/src/components/tools/terminal-pane.tsx` | `TerminalPane` | Placeholder until the persistent terminal lands. |
+| `renderer/src/components/tools/tool-panel.tsx` | `ToolPanel` | Resizable right-hand surface driven by the enabled tool panel modules. |
 
 ## Services (7)
 
@@ -47,7 +55,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/adapter/permissions.ts` | `OpenCodePermissions` | Answer pending tool-permission requests from the UI. |
 | `main/opencode/adapter/sessions.ts` | `OpenCodeSessions` | Own session lifecycle, prompts, and model/agent switching. |
 
-## Types (57)
+## Types (71)
 
 | File | Export | When to use |
 |---|---|---|
@@ -65,9 +73,17 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/normalize/types.ts` | `RawMessage` *(type)* | Any persisted message the normalizer may encounter. |
 | `main/opencode/port.ts` | `CreateSessionRequest` *(type)* | What the app must provide to start a session. |
 | `main/opencode/port.ts` | `OpenCodePort` *(type)* | The OpenCode surface the rest of main depends on; adapters implement it. |
-| `renderer/src/stores/app-store.ts` | `useAppStore` | The renderer app store; select narrow slices from it. |
-| `renderer/src/stores/app-store.ts` | `SidebarView` *(type)* | The navigation sidebar can show sessions, the workspace explorer, tool activity, or agents. |
-| `renderer/src/stores/app-store.ts` | `ToolPanelTab` *(type)* | The right-hand tool panel switches between terminal, preview, and browser. |
+| `renderer/src/plugins/types.ts` | `PluginDefinition` *(type)* | A bundled code unit that registers modules. |
+| `renderer/src/plugins/types.ts` | `ModuleDefinition` *(type)* | A user-facing feature with metadata and optional contributions. |
+| `renderer/src/plugins/types.ts` | `ModuleContributions` *(type)* | The extension points a module can fill. |
+| `renderer/src/plugins/types.ts` | `ViewContribution` *(type)* | A nav entry and the panel body it renders. |
+| `renderer/src/plugins/types.ts` | `ToolPanelContribution` *(type)* | A tab in the right-hand tool panel. |
+| `renderer/src/plugins/use-modules.ts` | `useModules` | Every module in the build, enabled or not. |
+| `renderer/src/plugins/use-modules.ts` | `useEnabledViews` | Enabled views in display order. |
+| `renderer/src/plugins/use-modules.ts` | `useEnabledToolPanels` | Enabled tool panels in display order. |
+| `renderer/src/plugins/use-modules.ts` | `ResolvedModule` *(type)* | A module plus its resolved enablement for this user. |
+| `renderer/src/plugins/use-modules.ts` | `ResolvedView` *(type)* | A view contribution with the module that owns it. |
+| `renderer/src/plugins/use-modules.ts` | `ResolvedToolPanel` *(type)* | A tool panel contribution with the module that owns it. |
 | `renderer/src/stores/event-reducer.ts` | `applyEvent` | Pure reducer that applies one app event to chat state. |
 | `renderer/src/stores/event-reducer.ts` | `RunState` *(type)* | The run lifecycle shown for a session. |
 | `renderer/src/stores/event-reducer.ts` | `ReducerState` *(type)* | The slice of state the event reducer owns. |
@@ -92,6 +108,12 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/contracts.ts` | `PermissionReplyInput` *(type)* | Inferred input for replying to a permission request. |
 | `shared/events.ts` | `ToolUpdate` *(type)* | A partial tool update merged into an existing tool part. |
 | `shared/events.ts` | `AppEvent` *(type)* | The normalized event union the renderer consumes. |
+| `shared/labels.ts` | `label` | Resolve a label, interpolating `{name}` placeholders. |
+| `shared/labels.ts` | `LabelKey` *(type)* | Every user-facing string this build can render. |
+| `shared/settings.ts` | `settingsSchema` | Validate persisted user settings read from disk. |
+| `shared/settings.ts` | `setModuleSchema` | Validate a module enablement change. |
+| `shared/settings.ts` | `Settings` *(type)* | Persisted per-user settings; module overrides start empty. |
+| `shared/settings.ts` | `SetModuleInput` *(type)* | Inferred input for toggling a module. |
 | `shared/types.ts` | `ConnectionStatus` *(type)* | Lifecycle of the OpenCode connection shown in the UI. |
 | `shared/types.ts` | `ServerStatus` *(type)* | Connection state plus the server identity when known. |
 | `shared/types.ts` | `ModelRef` *(type)* | A provider/model pair used by sessions and prompts. |
@@ -109,7 +131,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/types.ts` | `FileEntry` *(type)* | One entry in the workspace file pane. |
 | `shared/types.ts` | `Bootstrap` *(type)* | The initial payload the renderer needs to start. |
 
-## Modules (18)
+## Modules (26)
 
 | File | Export | When to use |
 |---|---|---|
@@ -119,6 +141,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/ipc/handlers/app.ts` | `registerAppHandlers` | Register bootstrap and bot-creation handlers. |
 | `main/ipc/handlers/permissions.ts` | `registerPermissionHandlers` | Register permission listing and approval handlers. |
 | `main/ipc/handlers/sessions.ts` | `registerSessionHandlers` | Register session lifecycle and prompt handlers. |
+| `main/ipc/handlers/settings.ts` | `registerSettingsHandlers` | Register settings reads and module toggle handlers. |
 | `main/ipc/handlers/workspace.ts` | `registerWorkspaceHandlers` | Register read-only workspace listing handlers. |
 | `main/ipc/require-bot.ts` | `requireBot` | Resolve a bot by id, throwing when the id is unknown. |
 | `main/ipc/router.ts` | `registerIpc` | Register every IPC handler group against the main-process services. |
@@ -130,7 +153,14 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/normalize/session.ts` | `toApprovalPart` | Project a pending permission request into the approval card shape. |
 | `main/opencode/normalize/session.ts` | `toChatTurns` | Project persisted OpenCode messages into renderable chat turns. |
 | `main/opencode/supervisor.ts` | `OpenCodeSupervisor` | Own the event loop, reconnect with backoff, and broadcast status. |
+| `main/settings.ts` | `SettingsService` | Persist per-user settings (module overrides) in the app data directory. |
 | `main/storage/json-store.ts` | `JsonStore` | Small atomic JSON persistence for bots and settings. |
+| `renderer/src/plugins/builtin.ts` | `corePlugin` | The modules compiled into this build, in nav order. |
+| `renderer/src/plugins/registry.ts` | `isModuleEnabled` | Resolve enablement: required wins, then user settings, build config, default. |
+| `renderer/src/plugins/registry.ts` | `moduleRegistry` | The registry populated by the bundled plugins. |
+| `renderer/src/plugins/registry.ts` | `ModuleRegistry` | Owns the bundled module definitions; one instance is populated at startup. |
+| `renderer/src/stores/app-store.ts` | `useAppStore` | The renderer app store; select narrow slices from it. |
+| `shared/config.ts` | `appConfig` | Build-time configuration: user-facing labels and module defaults. |
 
 ## Manual Notes
 

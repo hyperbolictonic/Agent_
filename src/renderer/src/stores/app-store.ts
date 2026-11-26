@@ -11,12 +11,6 @@ import type {
 } from '../../../shared/types'
 import { applyEvent, type RunState } from './event-reducer'
 
-/** The navigation sidebar can show sessions, the workspace explorer, tool activity, or agents. */
-export type SidebarView = 'sessions' | 'explorer' | 'activity' | 'agents'
-
-/** The right-hand tool panel switches between terminal, preview, and browser. */
-export type ToolPanelTab = 'terminal' | 'preview' | 'browser'
-
 interface AppState {
   status: ServerStatus
   bots: Bot[]
@@ -28,9 +22,10 @@ interface AppState {
   turns: Record<string, ChatTurn[]>
   run: Record<string, RunState>
   approvals: Record<string, ApprovalPart>
-  sidebarView: SidebarView
-  toolPanelTab: ToolPanelTab
+  sidebarView: string
+  toolPanelTab: string
   selectedFile: string | null
+  moduleOverrides: Record<string, boolean>
   error: string | null
   initialised: boolean
 
@@ -50,9 +45,11 @@ interface AppState {
   loadApprovals(): Promise<void>
   reloadTurns(sessionID: string): Promise<void>
   resolveApproval(id: string, decision: 'once' | 'always' | 'reject'): Promise<void>
-  setSidebarView(view: SidebarView): void
-  setToolPanelTab(tab: ToolPanelTab): void
+  setSidebarView(view: string): void
+  setToolPanelTab(tab: string): void
   selectFile(path: string | null): void
+  loadSettings(): Promise<void>
+  setModuleEnabled(id: string, enabled: boolean): Promise<void>
   apply(event: AppEvent): void
   clearError(): void
 }
@@ -83,6 +80,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
   sidebarView: 'sessions',
   toolPanelTab: 'terminal',
   selectedFile: null,
+  moduleOverrides: {},
   error: null,
   initialised: false,
 
@@ -100,7 +98,10 @@ export const useAppStore = create<AppState>()((set, get) => ({
         initialised: true
       })
       window.api.onEvent((event) => get().apply(event))
-      if (data.bots[0]) await get().refreshSessions()
+      await Promise.allSettled([
+        data.bots[0] ? get().refreshSessions() : Promise.resolve(),
+        get().loadSettings()
+      ])
       await get().loadApprovals()
     } catch (error) {
       set({ error: messageOf(error), initialised: true })
@@ -419,5 +420,23 @@ export const useAppStore = create<AppState>()((set, get) => ({
 
   selectFile(path) {
     set({ selectedFile: path })
+  },
+
+  async loadSettings() {
+    try {
+      const settings = await window.api.getSettings()
+      set({ moduleOverrides: settings.modules })
+    } catch (error) {
+      set({ error: messageOf(error) })
+    }
+  },
+
+  async setModuleEnabled(id, enabled) {
+    try {
+      const settings = await window.api.setModule({ id, enabled })
+      set({ moduleOverrides: settings.modules })
+    } catch (error) {
+      set({ error: messageOf(error) })
+    }
   }
 }))

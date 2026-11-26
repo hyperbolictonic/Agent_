@@ -1,4 +1,5 @@
 import { PlusIcon } from 'lucide-react'
+import { label } from '../../../../shared/labels'
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -19,13 +20,13 @@ export function SessionsView(): React.JSX.Element {
 
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>Sessions</SidebarGroupLabel>
+      <SidebarGroupLabel>{label('module.sessions.name')}</SidebarGroupLabel>
       <SidebarGroupContent>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton onClick={() => void createSession()} tooltip="New session">
+            <SidebarMenuButton onClick={() => void createSession()} tooltip={label('sessions.new')}>
               <PlusIcon />
-              <span>New session</span>
+              <span>{label('sessions.new')}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
           {sessions.map((session) => (

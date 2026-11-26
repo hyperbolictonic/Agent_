@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { label } from '../../../../shared/labels'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -39,13 +40,11 @@ export function CreateAgentDialog({
     <Dialog open={open} onOpenChange={change}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>New agent</DialogTitle>
-          <DialogDescription>
-            Each agent gets its own workspace, instructions, and session history.
-          </DialogDescription>
+          <DialogTitle>{label('agents.create.title')}</DialogTitle>
+          <DialogDescription>{label('agents.create.description')}</DialogDescription>
         </DialogHeader>
         <Input
-          aria-label="Agent name"
+          aria-label={label('agents.create.name')}
           value={name}
           placeholder="Research assistant"
           onChange={(event) => setName(event.target.value)}
@@ -55,10 +54,10 @@ export function CreateAgentDialog({
         />
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {label('common.cancel')}
           </Button>
           <Button onClick={() => void save()} disabled={!name.trim()}>
-            Create
+            {label('common.create')}
           </Button>
         </DialogFooter>
       </DialogContent>

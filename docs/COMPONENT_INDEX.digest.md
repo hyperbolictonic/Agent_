@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-63 modules, 106 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+82 modules, 136 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -14,6 +14,7 @@
 | `main/ipc/handlers/app.ts` | 1: registerAppHandlers |
 | `main/ipc/handlers/permissions.ts` | 1: registerPermissionHandlers |
 | `main/ipc/handlers/sessions.ts` | 1: registerSessionHandlers |
+| `main/ipc/handlers/settings.ts` | 1: registerSettingsHandlers |
 | `main/ipc/handlers/workspace.ts` | 1: registerWorkspaceHandlers |
 | `main/ipc/require-bot.ts` | 1: requireBot |
 | `main/ipc/router.ts` | 1: registerIpc |
@@ -29,6 +30,7 @@
 | `main/opencode/normalize/types.ts` | 7: RawEvent, RawSessionInfo, RawToolState, RawAssistantContent, RawUserMessage, RawAssistantMessage, RawMessage |
 | `main/opencode/port.ts` | 2: CreateSessionRequest, OpenCodePort |
 | `main/opencode/supervisor.ts` | 1: OpenCodeSupervisor |
+| `main/settings.ts` | 1: SettingsService |
 | `main/storage/json-store.ts` | 1: JsonStore |
 | `renderer/src/App.tsx` | 1: App |
 | `renderer/src/components/activity/activity-list.tsx` | 1: ActivityList |
@@ -39,6 +41,10 @@
 | `renderer/src/components/chat/turn-view.tsx` | 1: TurnView |
 | `renderer/src/components/common/hint-text.tsx` | 1: HintText |
 | `renderer/src/components/explorer/explorer-view.tsx` | 1: ExplorerView |
+| `renderer/src/components/modules/module-dialog.tsx` | 1: ModuleDialog |
+| `renderer/src/components/modules/module-row.tsx` | 1: ModuleRow |
+| `renderer/src/components/modules/module-toggle.tsx` | 1: ModuleToggle |
+| `renderer/src/components/modules/modules-view.tsx` | 1: ModulesView |
 | `renderer/src/components/shell/agent-picker.tsx` | 1: AgentPicker |
 | `renderer/src/components/shell/agents-view.tsx` | 1: AgentsView |
 | `renderer/src/components/shell/app-sidebar.tsx` | 1: AppSidebar |
@@ -52,12 +58,23 @@
 | `renderer/src/components/shell/sessions-view.tsx` | 1: SessionsView |
 | `renderer/src/components/shell/sidebar-nav.tsx` | 1: SidebarNav |
 | `renderer/src/components/shell/top-bar.tsx` | 1: TopBar |
+| `renderer/src/components/tools/browser-pane.tsx` | 1: BrowserPane |
+| `renderer/src/components/tools/empty-pane.tsx` | 1: EmptyPane |
+| `renderer/src/components/tools/preview-pane.tsx` | 1: PreviewPane |
+| `renderer/src/components/tools/terminal-pane.tsx` | 1: TerminalPane |
 | `renderer/src/components/tools/tool-panel.tsx` | 1: ToolPanel |
-| `renderer/src/stores/app-store.ts` | 3: useAppStore, SidebarView, ToolPanelTab |
+| `renderer/src/plugins/builtin.ts` | 1: corePlugin |
+| `renderer/src/plugins/registry.ts` | 3: isModuleEnabled, moduleRegistry, ModuleRegistry |
+| `renderer/src/plugins/types.ts` | 5: PluginDefinition, ModuleDefinition, ModuleContributions, ViewContribution, ToolPanelContribution |
+| `renderer/src/plugins/use-modules.ts` | 6: useModules, useEnabledViews, useEnabledToolPanels, ResolvedModule, ResolvedView, ResolvedToolPanel |
+| `renderer/src/stores/app-store.ts` | 1: useAppStore |
 | `renderer/src/stores/event-reducer.ts` | 3: applyEvent, RunState, ReducerState |
 | `shared/api.ts` | 1: DesktopApi |
+| `shared/config.ts` | 1: appConfig |
 | `shared/contracts.ts` | 18: modelRefSchema, createBotSchema, createSessionSchema, sessionIDSchema, botIDSchema, workspaceListSchema, promptSchema, setModelSchema, … (18) |
 | `shared/events.ts` | 2: ToolUpdate, AppEvent |
+| `shared/labels.ts` | 2: label, LabelKey |
+| `shared/settings.ts` | 4: settingsSchema, setModuleSchema, Settings, SetModuleInput |
 | `shared/types.ts` | 16: ConnectionStatus, ServerStatus, ModelRef, ModelOption, AgentOption, Bot, SessionSummary, TextPart, … (16) |
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.

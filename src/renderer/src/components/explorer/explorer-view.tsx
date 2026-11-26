@@ -87,7 +87,8 @@ function ExplorerRow({
 }
 
 /** Browse the active agent's workspace one folder at a time. */
-export function ExplorerView({ botID }: { botID: string | null }): React.JSX.Element {
+export function ExplorerView(): React.JSX.Element {
+  const botID = useAppStore((state) => state.activeBotID)
   const [path, setPath] = useState('')
   const [version, setVersion] = useState(0)
   const [entries, setEntries] = useState<FileEntry[]>([])

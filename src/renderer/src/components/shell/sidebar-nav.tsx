@@ -1,14 +1,8 @@
+import { label } from '../../../../shared/labels'
 import { cn } from 'cn'
-import { ActivityIcon, FolderTreeIcon, MessageSquareIcon, UsersIcon } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { useAppStore, type SidebarView } from '@/stores/app-store'
-
-const VIEWS: Array<{ id: SidebarView; label: string; icon: typeof MessageSquareIcon }> = [
-  { id: 'sessions', label: 'Sessions', icon: MessageSquareIcon },
-  { id: 'explorer', label: 'Explorer', icon: FolderTreeIcon },
-  { id: 'activity', label: 'Activity', icon: ActivityIcon },
-  { id: 'agents', label: 'Agents', icon: UsersIcon }
-]
+import { useEnabledViews } from '@/plugins/use-modules'
+import { useAppStore } from '@/stores/app-store'
 
 function statusColor(status: string): string {
   if (status === 'connected') return 'bg-emerald-400'
@@ -18,19 +12,23 @@ function statusColor(status: string): string {
 
 /** Far-left view nav for the sessions panel, VS Code style. */
 export function SidebarNav(): React.JSX.Element {
-  const view = useAppStore((state) => state.sidebarView)
+  const views = useEnabledViews()
+  const stored = useAppStore((state) => state.sidebarView)
   const setView = useAppStore((state) => state.setSidebarView)
   const status = useAppStore((state) => state.status)
+  const activeID = views.find((view) => view.id === stored)?.id ?? views[0]?.id ?? ''
 
   return (
     <nav
-      aria-label="Panel views"
+      aria-label={label('nav.views')}
       className="relative z-20 flex h-svh w-(--nav-width) shrink-0 flex-col items-center gap-1 border-r border-border/60 bg-background py-2"
     >
-      {VIEWS.map(({ id, label, icon: Icon }) => {
-        const active = view === id
+      {views.map((view) => {
+        const Icon = view.module.icon
+        const name = label(view.module.nameKey)
+        const active = view.id === activeID
         return (
-          <div key={id} className="relative flex w-full justify-center">
+          <div key={view.id} className="relative flex w-full justify-center">
             <span
               aria-hidden
               className={cn(
@@ -40,9 +38,9 @@ export function SidebarNav(): React.JSX.Element {
             />
             <Tooltip>
               <TooltipTrigger
-                aria-label={label}
+                aria-label={name}
                 aria-pressed={active}
-                onClick={() => setView(id)}
+                onClick={() => setView(view.id)}
                 className={cn(
                   'flex size-10 items-center justify-center rounded-lg transition-colors',
                   active
@@ -52,7 +50,7 @@ export function SidebarNav(): React.JSX.Element {
               >
                 <Icon className="size-5" />
               </TooltipTrigger>
-              <TooltipContent side="right">{label}</TooltipContent>
+              <TooltipContent side="right">{name}</TooltipContent>
             </Tooltip>
           </div>
         )
