@@ -3,7 +3,7 @@
 A local-first desktop agent. Chat is the interface, OpenCode is the harness, and
 shadcn/ui is the surface.
 
-![Bot Factory running a shell tool with an approval](docs/app-screenshot.png)
+![Bot Factory with the agent rail, sessions sidebar, and tool panel](docs/app-screenshot.png)
 
 ## What works
 
@@ -14,10 +14,10 @@ shadcn/ui is the surface.
   `app.getPath('userData')/bots/<id>/home`.
 - Session list, create, rename, delete, and model/agent pickers.
 - Streaming chat with markdown, reasoning traces, and tool traces.
-- Tool output collapses into a trace and mirrors in the Activity pane.
+- Tool output collapses into a trace and mirrors in the Activity view.
 - Approval prompts for `ask` permissions: Allow, Always, Deny, with recovery
   after a reload and auto-reject on interrupt.
-- Workspace file list in the right pane.
+- Agent rail, a sessions/explorer/activity sidebar, and a resizable tool panel.
 - Pure reducer and event-normalizer tests with Vitest.
 
 ## Quick start

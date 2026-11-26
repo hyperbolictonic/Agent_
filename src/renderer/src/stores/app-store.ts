@@ -11,6 +11,12 @@ import type {
 } from '../../../shared/types'
 import { applyEvent, type RunState } from './event-reducer'
 
+/** The navigation sidebar can show sessions, the workspace explorer, or tool activity. */
+export type SidebarView = 'sessions' | 'explorer' | 'activity'
+
+/** The right-hand tool panel switches between terminal, preview, and browser. */
+export type ToolPanelTab = 'terminal' | 'preview' | 'browser'
+
 interface AppState {
   status: ServerStatus
   bots: Bot[]
@@ -22,6 +28,9 @@ interface AppState {
   turns: Record<string, ChatTurn[]>
   run: Record<string, RunState>
   approvals: Record<string, ApprovalPart>
+  sidebarView: SidebarView
+  toolPanelTab: ToolPanelTab
+  selectedFile: string | null
   error: string | null
   initialised: boolean
 
@@ -29,6 +38,7 @@ interface AppState {
   refresh(): Promise<void>
   refreshSessions(): Promise<void>
   selectBot(botID: string): Promise<void>
+  createBot(name: string): Promise<void>
   selectSession(sessionID: string): Promise<void>
   createSession(): Promise<void>
   removeSession(sessionID: string): Promise<void>
@@ -40,6 +50,9 @@ interface AppState {
   loadApprovals(): Promise<void>
   reloadTurns(sessionID: string): Promise<void>
   resolveApproval(id: string, decision: 'once' | 'always' | 'reject'): Promise<void>
+  setSidebarView(view: SidebarView): void
+  setToolPanelTab(tab: ToolPanelTab): void
+  selectFile(path: string | null): void
   apply(event: AppEvent): void
   clearError(): void
 }
@@ -67,6 +80,9 @@ export const useAppStore = create<AppState>()((set, get) => ({
   turns: {},
   run: {},
   approvals: {},
+  sidebarView: 'sessions',
+  toolPanelTab: 'terminal',
+  selectedFile: null,
   error: null,
   initialised: false,
 
@@ -125,9 +141,36 @@ export const useAppStore = create<AppState>()((set, get) => ({
   },
 
   async selectBot(botID) {
-    set({ activeBotID: botID, activeSessionID: null, sessions: [] })
+    set({
+      activeBotID: botID,
+      activeSessionID: null,
+      sessions: [],
+      approvals: {},
+      selectedFile: null
+    })
     await get().refreshSessions()
     await get().loadApprovals()
+  },
+
+  async createBot(name) {
+    const trimmed = name.trim()
+    if (!trimmed) return
+    try {
+      const bot = await window.api.createBot(trimmed)
+      set((state) => ({
+        bots: [...state.bots, bot],
+        activeBotID: bot.id,
+        activeSessionID: null,
+        sessions: [],
+        approvals: {},
+        selectedFile: null,
+        error: null
+      }))
+      await get().refreshSessions()
+      await get().loadApprovals()
+    } catch (error) {
+      set({ error: messageOf(error) })
+    }
   },
 
   async selectSession(sessionID) {
@@ -362,5 +405,17 @@ export const useAppStore = create<AppState>()((set, get) => ({
 
   clearError() {
     set({ error: null })
+  },
+
+  setSidebarView(view) {
+    set({ sidebarView: view })
+  },
+
+  setToolPanelTab(tab) {
+    set({ toolPanelTab: tab })
+  },
+
+  selectFile(path) {
+    set({ selectedFile: path })
   }
 }))

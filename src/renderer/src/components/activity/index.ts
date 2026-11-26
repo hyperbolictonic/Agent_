@@ -1,1 +1,1 @@
-export { ActivityPane } from './activity-pane'
+export { ActivityList } from './activity-list'

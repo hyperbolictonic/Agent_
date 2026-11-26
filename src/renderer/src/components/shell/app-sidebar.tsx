@@ -1,33 +1,26 @@
-import { PlusIcon, SettingsIcon } from 'lucide-react'
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarRail
-} from '@/components/ui/sidebar'
+import { Sidebar, SidebarContent, SidebarHeader, SidebarRail } from '@/components/ui/sidebar'
+import { ActivityList } from '@/components/activity'
+import { ExplorerView } from '@/components/explorer'
 import { useAppStore } from '@/stores/app-store'
-import { SessionActions } from './session-actions'
+import { SessionsView } from './sessions-view'
+import { SidebarViewSwitcher } from './sidebar-view-switcher'
 
-/** Switch between sessions and open a new one. */
+/** Host the agent header and the sessions, explorer, or activity view. */
 export function AppSidebar(): React.JSX.Element {
   const bots = useAppStore((state) => state.bots)
-  const sessions = useAppStore((state) => state.sessions)
   const activeBotID = useAppStore((state) => state.activeBotID)
-  const activeSessionID = useAppStore((state) => state.activeSessionID)
-  const selectSession = useAppStore((state) => state.selectSession)
-  const createSession = useAppStore((state) => state.createSession)
+  const view = useAppStore((state) => state.sidebarView)
   const status = useAppStore((state) => state.status)
   const bot = bots.find((item) => item.id === activeBotID)
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-border/60">
+    <Sidebar
+      collapsible="icon"
+      className="border-r border-border/60"
+      // The vendored sidebar pins itself to the viewport edge; shift it past
+      // the agent rail so the two columns do not overlap.
+      style={{ left: 'var(--agent-rail-width)' }}
+    >
       <SidebarHeader>
         <div className="flex min-w-0 items-center gap-2 px-2 py-1 group-data-[collapsible=icon]:px-0">
           <div
@@ -41,49 +34,22 @@ export function AppSidebar(): React.JSX.Element {
             <div className="truncate text-[11px] text-muted-foreground">{status.status}</div>
           </div>
         </div>
+        <SidebarViewSwitcher />
       </SidebarHeader>
 
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Sessions</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton onClick={() => void createSession()} tooltip="New session">
-                  <PlusIcon />
-                  <span>New session</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              {sessions.map((session) => (
-                <SidebarMenuItem key={session.id} className="group/session flex items-center gap-1">
-                  <SidebarMenuButton
-                    className="min-w-0 flex-1"
-                    isActive={session.id === activeSessionID}
-                    onClick={() => void selectSession(session.id)}
-                    tooltip={session.title}
-                  >
-                    <span className="truncate">{session.title}</span>
-                  </SidebarMenuButton>
-                  <div className="opacity-0 transition-opacity group-focus-within/session:opacity-100 group-hover/session:opacity-100">
-                    <SessionActions session={session} />
-                  </div>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {view === 'sessions' ? <SessionsView /> : null}
+        {view === 'explorer' ? (
+          <div className="flex min-h-0 flex-1 flex-col">
+            <ExplorerView botID={activeBotID} />
+          </div>
+        ) : null}
+        {view === 'activity' ? (
+          <div className="flex min-h-0 flex-1 flex-col">
+            <ActivityList />
+          </div>
+        ) : null}
       </SidebarContent>
-
-      <SidebarFooter>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Settings">
-              <SettingsIcon />
-              <span>Settings</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   )

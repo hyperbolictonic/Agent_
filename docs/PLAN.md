@@ -32,7 +32,7 @@ behind a seam we define now, not code we ship now.
 | v1 scope        | Chat-first vertical slice                  | Prove Electron → OpenCode → SSE before adding product surface      |
 | Bot computer    | App-managed workspace per bot              | Safe default, no accidental edits to user projects                 |
 | Integration     | Spawn/attach `opencode serve`, HTTP + SSE  | Process isolation, crash recovery, reuses user providers/auth      |
-| Layout          | Multi-pane desktop                         | Sessions rail + chat + activity/artifacts pane                     |
+| Layout          | Multi-pane desktop                         | Agent rail + sidebar + chat + tool panel                           |
 | UI system       | shadcn/ui + AI Elements + Tailwind v4      | Chat primitives are already composed for agent UIs                 |
 | Computer layer  | Local workspace now; Hypagon Gateway later | One `ComputerProvider` implementation in v1, no gateway code       |
 | Design pattern  | Ports and adapters + feature modules       | Dependencies point inward; adapters swap without touching UI       |
@@ -60,7 +60,7 @@ behind a seam we define now, not code we ship now.
                 │                                  │
 ┌───────────────┴──────────────────────────────────▼────────────────────┐
 │  Renderer (React + TS + Vite)                                         │
-│  Sidebar │ Chat (AI Elements) │ Activity / Files pane                 │
+│  Rail │ Sidebar │ Chat (AI Elements) │ Tool panel                     │
 │  Feature stores ← normalized events; no HTTP, no OpenCode types       │
 └───────────────────────────────────────────────────────────────────────┘
 ```
@@ -389,12 +389,15 @@ changing files or running commands. Report what you did and where the result is.
 
 ### Shell
 
-- Left: collapsible shadcn `Sidebar` — bot switcher, session list grouped by
-  date, new session, settings, connection status.
+- Far left: a narrow agent rail (Discord-style) listing bots with a
+  create-agent action and connection status.
+- Left: collapsible shadcn `Sidebar` — agent header, plus a view switcher for
+  **Sessions** (grouped list, new session), **Explorer** (workspace files for the
+  active agent), and **Activity** (tool timeline).
 - Center: chat thread in a `MessageScroller`, composer pinned at the bottom.
-- Right: resizable `Tabs` pane — **Activity** (tool timeline + approvals) and
-  **Files** (workspace tree, read-only in v1).
-- Top bar: bot > session breadcrumb, model selector, run status, interrupt.
+- Right: resizable tool panel — **Terminal**, **Preview** (selected file), and
+  **Browser**. Terminal and browser are placeholders until their providers land.
+- Top bar: session title, model and agent selectors, connection, interrupt.
 
 ### Component inventory
 
@@ -493,7 +496,7 @@ reload preserves the turn.
 1. Tool parts as Trace lines with collapsible output.
 2. Approval modal + inline Item; `once` / `always` / `reject`.
 3. Pending approvals recover after a reload; interrupting a run rejects them.
-4. Activity pane mirrors the timeline.
+4. Activity view mirrors the timeline.
 
 Exit: an agent shell/edit action pauses for approval, resolves, and never hangs.
 
@@ -511,6 +514,9 @@ Exit: an agent shell/edit action pauses for approval, resolves, and never hangs.
 - Stop rejected the pending approval, cleared the card, and stopped the run.
 - The packaged Windows app launches, reports `connected`, and loads the bot
   workspace. `dist/bot-factory-0.1.0-setup.exe` builds; signing is skipped.
+- Agent rail, sidebar view switching, explorer navigation, and the tool panel
+  were exercised over CDP: a file click switched the panel to Preview, and the
+  sidebar collapsed to an icon column without overlapping the rail.
 - `pnpm test` passes 10 tests. `typecheck`, `lint`, docs, modularity, imports,
   duplicates, and encoding gates are green.
 
