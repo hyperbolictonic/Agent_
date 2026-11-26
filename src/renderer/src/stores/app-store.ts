@@ -146,7 +146,8 @@ export const useAppStore = create<AppState>()((set, get) => ({
       activeSessionID: null,
       sessions: [],
       approvals: {},
-      selectedFile: null
+      selectedFile: null,
+      sidebarView: 'sessions'
     })
     await get().refreshSessions()
     await get().loadApprovals()
@@ -164,6 +165,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
         sessions: [],
         approvals: {},
         selectedFile: null,
+        sidebarView: 'sessions',
         error: null
       }))
       await get().refreshSessions()
