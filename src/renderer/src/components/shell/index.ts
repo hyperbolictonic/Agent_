@@ -1,3 +1,3 @@
-export { AgentRail } from './agent-rail'
 export { AppSidebar } from './app-sidebar'
+export { SidebarNav } from './sidebar-nav'
 export { TopBar } from './top-bar'

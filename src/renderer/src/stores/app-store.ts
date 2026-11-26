@@ -11,8 +11,8 @@ import type {
 } from '../../../shared/types'
 import { applyEvent, type RunState } from './event-reducer'
 
-/** The navigation sidebar can show sessions, the workspace explorer, or tool activity. */
-export type SidebarView = 'sessions' | 'explorer' | 'activity'
+/** The navigation sidebar can show sessions, the workspace explorer, tool activity, or agents. */
+export type SidebarView = 'sessions' | 'explorer' | 'activity' | 'agents'
 
 /** The right-hand tool panel switches between terminal, preview, and browser. */
 export type ToolPanelTab = 'terminal' | 'preview' | 'browser'

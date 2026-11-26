@@ -32,7 +32,7 @@ behind a seam we define now, not code we ship now.
 | v1 scope        | Chat-first vertical slice                  | Prove Electron → OpenCode → SSE before adding product surface      |
 | Bot computer    | App-managed workspace per bot              | Safe default, no accidental edits to user projects                 |
 | Integration     | Spawn/attach `opencode serve`, HTTP + SSE  | Process isolation, crash recovery, reuses user providers/auth      |
-| Layout          | Multi-pane desktop                         | Agent rail + sidebar + chat + tool panel                           |
+| Layout          | Multi-pane desktop                         | View nav + panel + chat + tool panel                              |
 | UI system       | shadcn/ui + AI Elements + Tailwind v4      | Chat primitives are already composed for agent UIs                 |
 | Computer layer  | Local workspace now; Hypagon Gateway later | One `ComputerProvider` implementation in v1, no gateway code       |
 | Design pattern  | Ports and adapters + feature modules       | Dependencies point inward; adapters swap without touching UI       |
@@ -389,11 +389,13 @@ changing files or running commands. Report what you did and where the result is.
 
 ### Shell
 
-- Far left: a narrow agent rail (Discord-style) listing bots with a
-  create-agent action and connection status.
-- Left: collapsible shadcn `Sidebar` — agent header, plus a view switcher for
-  **Sessions** (grouped list, new session), **Explorer** (workspace files for the
-  active agent), and **Activity** (tool timeline).
+- Far left: an always-visible view nav (VS Code style) switching the panel
+  between **Sessions**, **Explorer**, **Activity**, and **Agents**, with the
+  connection dot at the bottom.
+- Left: collapsible `Sidebar` panel — the active agent header, then the selected
+  view. **Sessions** lists conversations, **Explorer** browses the active agent's
+  workspace, **Activity** is the tool timeline, and **Agents** lists agents with
+  a create action. Closing the panel slides it away; the nav stays.
 - Center: chat thread in a `MessageScroller`, composer pinned at the bottom.
 - Right: resizable tool panel — **Terminal**, **Preview** (selected file), and
   **Browser**. Terminal and browser are placeholders until their providers land.
@@ -514,11 +516,12 @@ Exit: an agent shell/edit action pauses for approval, resolves, and never hangs.
 - Stop rejected the pending approval, cleared the card, and stopped the run.
 - The packaged Windows app launches, reports `connected`, and loads the bot
   workspace. `dist/bot-factory-0.1.0-setup.exe` builds; signing is skipped.
-- Agent rail, sidebar view switching, explorer navigation, and the tool panel
-  were exercised over CDP: a file click switched the panel to Preview, and the
-  sidebar collapsed to an icon column without overlapping the rail.
-- `pnpm test` passes 10 tests. `typecheck`, `lint`, docs, modularity, imports,
-  duplicates, and encoding gates are green.
+- The view nav, panel views, explorer navigation, and tool panel were exercised
+  over CDP: a file click switched the tool panel to Preview, Agents listed the
+  roster and opened the create dialog, and closing the panel slid it away while
+  the nav stayed clickable.
+- `pnpm test` passes 22 tests (including the IPC wiring gate). `typecheck`, `lint`,
+  docs, modularity, imports, duplicates, and encoding gates are green.
 
 ### Known gaps in v1
 

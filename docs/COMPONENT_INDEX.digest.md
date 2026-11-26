@@ -40,7 +40,7 @@
 | `renderer/src/components/common/hint-text.tsx` | 1: HintText |
 | `renderer/src/components/explorer/explorer-view.tsx` | 1: ExplorerView |
 | `renderer/src/components/shell/agent-picker.tsx` | 1: AgentPicker |
-| `renderer/src/components/shell/agent-rail.tsx` | 1: AgentRail |
+| `renderer/src/components/shell/agents-view.tsx` | 1: AgentsView |
 | `renderer/src/components/shell/app-sidebar.tsx` | 1: AppSidebar |
 | `renderer/src/components/shell/connection-badge.tsx` | 1: ConnectionBadge |
 | `renderer/src/components/shell/create-agent-dialog.tsx` | 1: CreateAgentDialog |
@@ -50,7 +50,7 @@
 | `renderer/src/components/shell/session-delete-dialog.tsx` | 1: SessionDeleteDialog |
 | `renderer/src/components/shell/session-rename-dialog.tsx` | 1: SessionRenameDialog |
 | `renderer/src/components/shell/sessions-view.tsx` | 1: SessionsView |
-| `renderer/src/components/shell/sidebar-view-switcher.tsx` | 1: SidebarViewSwitcher |
+| `renderer/src/components/shell/sidebar-nav.tsx` | 1: SidebarNav |
 | `renderer/src/components/shell/top-bar.tsx` | 1: TopBar |
 | `renderer/src/components/tools/tool-panel.tsx` | 1: ToolPanel |
 | `renderer/src/stores/app-store.ts` | 3: useAppStore, SidebarView, ToolPanelTab |

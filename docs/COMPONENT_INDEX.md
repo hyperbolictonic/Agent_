@@ -20,8 +20,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/hint-text.tsx` | `HintText` | Small status or hint line inside a pane. |
 | `renderer/src/components/explorer/explorer-view.tsx` | `ExplorerView` | Browse the active agent's workspace one folder at a time. |
 | `renderer/src/components/shell/agent-picker.tsx` | `AgentPicker` | Change the active session's agent. |
-| `renderer/src/components/shell/agent-rail.tsx` | `AgentRail` | Narrow far-left rail for switching agents, Discord-style. |
-| `renderer/src/components/shell/app-sidebar.tsx` | `AppSidebar` | Host the agent header and the sessions, explorer, or activity view. |
+| `renderer/src/components/shell/agents-view.tsx` | `AgentsView` | List the agents and create a new one. |
+| `renderer/src/components/shell/app-sidebar.tsx` | `AppSidebar` | Host the agent header and the active panel view. |
 | `renderer/src/components/shell/connection-badge.tsx` | `ConnectionBadge` | Show whether the OpenCode service is connected. |
 | `renderer/src/components/shell/create-agent-dialog.tsx` | `CreateAgentDialog` | Create a new agent with its own workspace. |
 | `renderer/src/components/shell/model-picker.tsx` | `ModelPicker` | Change the active session's model. |
@@ -31,7 +31,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/session-delete-dialog.tsx` | `SessionDeleteDialog` | Confirm and delete a session. |
 | `renderer/src/components/shell/session-rename-dialog.tsx` | `SessionRenameDialog` | Edit a session's title in a dialog. |
 | `renderer/src/components/shell/sessions-view.tsx` | `SessionsView` | List the active agent's sessions and start a new one. |
-| `renderer/src/components/shell/sidebar-view-switcher.tsx` | `SidebarViewSwitcher` | Switch the navigation sidebar between sessions, explorer, and activity. |
+| `renderer/src/components/shell/sidebar-nav.tsx` | `SidebarNav` | Far-left view nav for the sessions panel, VS Code style. |
 | `renderer/src/components/shell/top-bar.tsx` | `TopBar` | Show the active bot and session with the run controls. |
 | `renderer/src/components/tools/tool-panel.tsx` | `ToolPanel` | Resizable right-hand surface for terminal, previews, and browser. |
 
@@ -66,7 +66,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/port.ts` | `CreateSessionRequest` *(type)* | What the app must provide to start a session. |
 | `main/opencode/port.ts` | `OpenCodePort` *(type)* | The OpenCode surface the rest of main depends on; adapters implement it. |
 | `renderer/src/stores/app-store.ts` | `useAppStore` | The renderer app store; select narrow slices from it. |
-| `renderer/src/stores/app-store.ts` | `SidebarView` *(type)* | The navigation sidebar can show sessions, the workspace explorer, or tool activity. |
+| `renderer/src/stores/app-store.ts` | `SidebarView` *(type)* | The navigation sidebar can show sessions, the workspace explorer, tool activity, or agents. |
 | `renderer/src/stores/app-store.ts` | `ToolPanelTab` *(type)* | The right-hand tool panel switches between terminal, preview, and browser. |
 | `renderer/src/stores/event-reducer.ts` | `applyEvent` | Pure reducer that applies one app event to chat state. |
 | `renderer/src/stores/event-reducer.ts` | `RunState` *(type)* | The run lifecycle shown for a session. |

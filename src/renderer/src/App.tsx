@@ -3,7 +3,7 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/componen
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { ChatPane } from '@/components/chat'
-import { AgentRail, AppSidebar, TopBar } from '@/components/shell'
+import { AppSidebar, SidebarNav, TopBar } from '@/components/shell'
 import { ToolPanel } from '@/components/tools'
 import { useAppStore } from '@/stores/app-store'
 
@@ -19,9 +19,9 @@ export default function App(): React.JSX.Element {
     <TooltipProvider>
       <div
         className="flex h-svh w-full overflow-hidden"
-        style={{ '--agent-rail-width': '68px' } as React.CSSProperties}
+        style={{ '--nav-width': '56px' } as React.CSSProperties}
       >
-        <AgentRail />
+        <SidebarNav />
         <SidebarProvider className="h-svh w-auto min-w-0 flex-1">
           <AppSidebar />
           <SidebarInset className="h-svh overflow-hidden">
