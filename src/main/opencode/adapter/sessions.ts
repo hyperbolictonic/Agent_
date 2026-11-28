@@ -7,10 +7,10 @@ import type { OpenCodeConnection } from './connection'
 export class OpenCodeSessions {
   constructor(private readonly connection: OpenCodeConnection) {}
 
-  async list(directory: string): Promise<SessionSummary[]> {
+  async list(directory: string, botID: string): Promise<SessionSummary[]> {
     const client = await this.connection.connect()
     const result = await client.session.list({ directory, order: 'desc', limit: 100 })
-    return result.data.map(toSessionSummary)
+    return result.data.map((info) => toSessionSummary(info, botID))
   }
 
   async create(input: CreateSessionRequest): Promise<SessionSummary> {
@@ -21,7 +21,7 @@ export class OpenCodeSessions {
       agent: input.agent,
       model: input.model
     })
-    return toSessionSummary(session)
+    return toSessionSummary(session, input.botID)
   }
 
   async messages(sessionID: string): Promise<ChatTurn[]> {

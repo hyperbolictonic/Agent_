@@ -45,6 +45,7 @@ export interface Bot {
 /** The session fields the sidebar and top bar need. */
 export interface SessionSummary {
   id: string
+  botID: string
   title: string
   createdAt: number
   updatedAt: number

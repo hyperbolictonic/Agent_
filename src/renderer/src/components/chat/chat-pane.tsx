@@ -1,4 +1,5 @@
 import { MessageSquareIcon } from 'lucide-react'
+import { label } from '../../../../shared/labels'
 import { Button } from '@/components/ui/button'
 import {
   Empty,
@@ -30,7 +31,7 @@ export function ChatPane(): React.JSX.Element {
     state.activeSessionID ? state.turns[state.activeSessionID] : undefined
   )
   const approvals = useAppStore((state) => state.approvals)
-  const createSession = useAppStore((state) => state.createSession)
+  const setNewSessionOpen = useAppStore((state) => state.setNewSessionOpen)
   const resolveApproval = useAppStore((state) => state.resolveApproval)
   const visibleTurns = turns ?? NO_TURNS
   const pending = Object.values(approvals).filter(
@@ -77,11 +78,11 @@ export function ChatPane(): React.JSX.Element {
               <EmptyMedia variant="icon">
                 <MessageSquareIcon />
               </EmptyMedia>
-              <EmptyTitle>No session selected</EmptyTitle>
-              <EmptyDescription>Create a session to talk to your assistant.</EmptyDescription>
+              <EmptyTitle>{label('chat.empty.title')}</EmptyTitle>
+              <EmptyDescription>{label('chat.empty.description')}</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
-              <Button onClick={() => void createSession()}>New session</Button>
+              <Button onClick={() => setNewSessionOpen(true)}>{label('sessions.new')}</Button>
             </EmptyContent>
           </Empty>
         </div>

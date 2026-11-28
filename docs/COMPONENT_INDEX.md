@@ -2,11 +2,11 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 84 files, 142 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 90 files, 148 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
-## Components (34)
+## Components (39)
 
 | File | Export | When to use |
 |---|---|---|
@@ -24,6 +24,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/settings/module-toggle.tsx` | `ModuleToggle` | Accessible on/off switch used by settings. |
 | `renderer/src/components/settings/modules-settings.tsx` | `ModulesSettings` | Settings tab listing every bundled module and its toggle. |
 | `renderer/src/components/settings/settings-pane.tsx` | `SettingsPane` | Full-width settings surface, opened from the far-left cog. |
+| `renderer/src/components/shell/agent-avatar.tsx` | `AgentAvatar` | Circular agent identity: colour plus initial. |
 | `renderer/src/components/shell/agent-picker.tsx` | `AgentPicker` | Change the active session's agent. |
 | `renderer/src/components/shell/agent-preset-picker.tsx` | `AgentPresetPicker` | Preset chooser for the create-agent dialog. |
 | `renderer/src/components/shell/agents-view.tsx` | `AgentsView` | List the agents and create a new one. |
@@ -31,12 +32,16 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/connection-badge.tsx` | `ConnectionBadge` | Show whether the OpenCode service is connected. |
 | `renderer/src/components/shell/create-agent-dialog.tsx` | `CreateAgentDialog` | Create a new agent with its own workspace. |
 | `renderer/src/components/shell/model-picker.tsx` | `ModelPicker` | Change the active session's model. |
+| `renderer/src/components/shell/new-session-dialog.tsx` | `NewSessionDialog` | Pick the agent for a new session. |
 | `renderer/src/components/shell/select-field.tsx` | `SelectField` | Render a compact native select used by the session controls. |
 | `renderer/src/components/shell/select-field.tsx` | `SelectOption` *(type)* | One option in a compact select control. |
 | `renderer/src/components/shell/session-actions.tsx` | `SessionActions` | Offer rename and delete actions for a session. |
+| `renderer/src/components/shell/session-agent-icons.tsx` | `SessionAgentIcons` | Agent identity for a session; a grid when a chat has several agents. |
 | `renderer/src/components/shell/session-delete-dialog.tsx` | `SessionDeleteDialog` | Confirm and delete a session. |
+| `renderer/src/components/shell/session-filters.tsx` | `SessionFilters` | Search and agent filter for the all-sessions list. |
 | `renderer/src/components/shell/session-rename-dialog.tsx` | `SessionRenameDialog` | Edit a session's title in a dialog. |
-| `renderer/src/components/shell/sessions-view.tsx` | `SessionsView` | List the active agent's sessions and start a new one. |
+| `renderer/src/components/shell/session-row.tsx` | `SessionRow` | One session row with its agent icon and hover actions. |
+| `renderer/src/components/shell/sessions-view.tsx` | `SessionsView` | List every agent's sessions with search and an agent filter. |
 | `renderer/src/components/shell/sidebar-nav.tsx` | `SidebarNav` | Far-left view nav for the sessions panel, VS Code style. |
 | `renderer/src/components/shell/top-bar.tsx` | `TopBar` | Show the active bot and session with the run controls. |
 | `renderer/src/components/tools/browser-pane.tsx` | `BrowserPane` | Placeholder until the browser provider is connected. |
@@ -136,7 +141,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/types.ts` | `FileEntry` *(type)* | One entry in the workspace file pane. |
 | `shared/types.ts` | `Bootstrap` *(type)* | The initial payload the renderer needs to start. |
 
-## Modules (27)
+## Modules (28)
 
 | File | Export | When to use |
 |---|---|---|
@@ -161,6 +166,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/supervisor.ts` | `OpenCodeSupervisor` | Own the event loop, reconnect with backoff, and broadcast status. |
 | `main/settings.ts` | `SettingsService` | Persist per-user settings (module overrides) in the app data directory. |
 | `main/storage/json-store.ts` | `JsonStore` | Small atomic JSON persistence for bots and settings. |
+| `renderer/src/components/shell/session-filter.ts` | `filterSessions` | Filter sessions by a case-insensitive title query and an optional agent. |
 | `renderer/src/plugins/builtin.ts` | `corePlugin` | The modules compiled into this build, in nav order. |
 | `renderer/src/plugins/registry.ts` | `isModuleEnabled` | Resolve enablement: required wins, then user settings, build config, default. |
 | `renderer/src/plugins/registry.ts` | `moduleRegistry` | The registry populated by the bundled plugins. |

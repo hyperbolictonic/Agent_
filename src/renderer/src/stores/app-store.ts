@@ -27,6 +27,9 @@ interface AppState {
   selectedFile: string | null
   moduleOverrides: Record<string, boolean>
   settingsOpen: boolean
+  newSessionOpen: boolean
+  sessionQuery: string
+  sessionAgentFilter: string | null
   appVersion: string
   error: string | null
   initialised: boolean
@@ -37,7 +40,7 @@ interface AppState {
   selectBot(botID: string): Promise<void>
   createBot(name: string, instructions?: string): Promise<void>
   selectSession(sessionID: string): Promise<void>
-  createSession(): Promise<void>
+  createSession(botID?: string): Promise<void>
   removeSession(sessionID: string): Promise<void>
   send(text: string): Promise<void>
   interrupt(): Promise<void>
@@ -51,6 +54,9 @@ interface AppState {
   setToolPanelTab(tab: string): void
   selectFile(path: string | null): void
   setSettingsOpen(open: boolean): void
+  setNewSessionOpen(open: boolean): void
+  setSessionQuery(query: string): void
+  setSessionAgentFilter(botID: string | null): void
   loadSettings(): Promise<void>
   setModuleEnabled(id: string, enabled: boolean): Promise<void>
   apply(event: AppEvent): void
@@ -85,6 +91,9 @@ export const useAppStore = create<AppState>()((set, get) => ({
   selectedFile: null,
   moduleOverrides: {},
   settingsOpen: false,
+  newSessionOpen: false,
+  sessionQuery: '',
+  sessionAgentFilter: null,
   appVersion: '',
   error: null,
   initialised: false,
@@ -133,10 +142,8 @@ export const useAppStore = create<AppState>()((set, get) => ({
   },
 
   async refreshSessions() {
-    const botID = get().activeBotID
-    if (!botID) return
     try {
-      const sessions = await window.api.listSessions(botID)
+      const sessions = await window.api.listSessions()
       set((state) => ({
         sessions,
         activeSessionID: sessions.some((session) => session.id === state.activeSessionID)
@@ -152,13 +159,13 @@ export const useAppStore = create<AppState>()((set, get) => ({
     set({
       activeBotID: botID,
       activeSessionID: null,
-      sessions: [],
       approvals: {},
       selectedFile: null,
       sidebarView: 'sessions',
-      settingsOpen: false
+      settingsOpen: false,
+      sessionQuery: '',
+      sessionAgentFilter: null
     })
-    await get().refreshSessions()
     await get().loadApprovals()
   },
 
@@ -171,14 +178,14 @@ export const useAppStore = create<AppState>()((set, get) => ({
         bots: [...state.bots, bot],
         activeBotID: bot.id,
         activeSessionID: null,
-        sessions: [],
         approvals: {},
         selectedFile: null,
         sidebarView: 'sessions',
         settingsOpen: false,
+        sessionQuery: '',
+        sessionAgentFilter: null,
         error: null
       }))
-      await get().refreshSessions()
       await get().loadApprovals()
     } catch (error) {
       set({ error: messageOf(error) })
@@ -186,22 +193,37 @@ export const useAppStore = create<AppState>()((set, get) => ({
   },
 
   async selectSession(sessionID) {
-    set({ activeSessionID: sessionID, settingsOpen: false })
+    const session = get().sessions.find((item) => item.id === sessionID)
+    const botID = session?.botID ?? get().activeBotID
+    const botChanged = botID !== get().activeBotID
+    set({
+      activeSessionID: sessionID,
+      activeBotID: botID,
+      settingsOpen: false,
+      ...(botChanged ? { approvals: {}, selectedFile: null } : {})
+    })
     await get().reloadTurns(sessionID)
     void get().loadApprovals()
   },
 
-  async createSession() {
-    const botID = get().activeBotID
-    if (!botID) return
+  async createSession(botID) {
+    const target = botID ?? get().activeBotID
+    if (!target) return
     try {
-      const session = await window.api.createSession({ botID })
+      const session = await window.api.createSession({ botID: target })
       set((state) => ({
         sessions: [session, ...state.sessions],
+        activeBotID: target,
         activeSessionID: session.id,
         turns: { ...state.turns, [session.id]: [] },
-        settingsOpen: false
+        approvals: {},
+        selectedFile: null,
+        settingsOpen: false,
+        newSessionOpen: false,
+        sessionQuery: '',
+        sessionAgentFilter: null
       }))
+      void get().loadApprovals()
     } catch (error) {
       set({ error: messageOf(error) })
     }
@@ -217,8 +239,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
         return {
           sessions,
           turns,
-          activeSessionID:
-            state.activeSessionID === sessionID ? (sessions[0]?.id ?? null) : state.activeSessionID
+          activeSessionID: state.activeSessionID === sessionID ? null : state.activeSessionID
         }
       })
     } catch (error) {
@@ -430,6 +451,18 @@ export const useAppStore = create<AppState>()((set, get) => ({
 
   setSettingsOpen(open) {
     set({ settingsOpen: open })
+  },
+
+  setNewSessionOpen(open) {
+    set({ newSessionOpen: open })
+  },
+
+  setSessionQuery(query) {
+    set({ sessionQuery: query })
+  },
+
+  setSessionAgentFilter(botID) {
+    set({ sessionAgentFilter: botID })
   },
 
   selectFile(path) {

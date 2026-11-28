@@ -25,6 +25,8 @@ shadcn/ui is the surface.
   bottom of the view nav.
 - Agent presets: Planner, Code reviewer, and Writer seed a new agent's
   standing instructions in its `AGENTS.md`.
+- One session list across agents, with title search, an agent filter, and agent
+  avatars. New session asks which agent to use first.
 - Pure reducer and event-normalizer tests with Vitest.
 
 ## Quick start

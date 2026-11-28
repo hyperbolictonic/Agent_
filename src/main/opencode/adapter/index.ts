@@ -17,7 +17,7 @@ export function createOpenCodeAdapter(): OpenCodePort {
     status: () => connection.status(),
     models: (directory) => catalog.models(directory),
     agents: (directory) => catalog.agents(directory),
-    sessions: (directory) => sessions.list(directory),
+    sessions: (directory, botID) => sessions.list(directory, botID),
     createSession: (input) => sessions.create(input),
     messages: (sessionID) => sessions.messages(sessionID),
     prompt: (sessionID, text) => sessions.prompt(sessionID, text),

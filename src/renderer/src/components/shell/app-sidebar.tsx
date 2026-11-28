@@ -1,4 +1,5 @@
 import { label } from '../../../../shared/labels'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
   Sidebar,
   SidebarContent,
@@ -8,6 +9,7 @@ import {
 } from '@/components/ui/sidebar'
 import { useEnabledViews } from '@/plugins/use-modules'
 import { useAppStore } from '@/stores/app-store'
+import { AgentAvatar } from './agent-avatar'
 
 /** Host the agent header and the active panel view. */
 export function AppSidebar(): React.JSX.Element {
@@ -29,12 +31,18 @@ export function AppSidebar(): React.JSX.Element {
     <Sidebar collapsible="offcanvas" className="border-r border-border/60" style={{ left }}>
       <SidebarHeader>
         <div className="flex min-w-0 items-center gap-2 px-2 py-1">
-          <div
-            className="flex size-7 shrink-0 items-center justify-center rounded-md text-xs font-semibold text-white"
-            style={{ backgroundColor: bot?.color ?? '#f97316' }}
-          >
-            {(bot?.name ?? label('app.assistant')).slice(0, 1).toUpperCase()}
-          </div>
+          {bot ? (
+            <AgentAvatar bot={bot} />
+          ) : (
+            <Avatar size="sm">
+              <AvatarFallback
+                className="font-semibold text-white"
+                style={{ backgroundColor: '#f97316' }}
+              >
+                {label('app.assistant').slice(0, 1).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+          )}
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-medium">
               {bot?.name ?? label('app.assistant')}

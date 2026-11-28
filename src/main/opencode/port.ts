@@ -11,6 +11,7 @@ import type {
 
 /** What the app must provide to start a session. */
 export interface CreateSessionRequest {
+  botID: string
   directory: string
   title?: string
   agent?: string
@@ -22,7 +23,7 @@ export interface OpenCodePort {
   status(): Promise<ServerStatus>
   models(directory: string): Promise<ModelOption[]>
   agents(directory: string): Promise<AgentOption[]>
-  sessions(directory: string): Promise<SessionSummary[]>
+  sessions(directory: string, botID: string): Promise<SessionSummary[]>
   createSession(input: CreateSessionRequest): Promise<SessionSummary>
   messages(sessionID: string): Promise<ChatTurn[]>
   prompt(sessionID: string, text: string): Promise<void>

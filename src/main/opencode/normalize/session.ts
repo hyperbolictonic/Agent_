@@ -17,9 +17,10 @@ import type {
 import { textFromContent } from './content'
 
 /** Project an OpenCode session into the sidebar summary shape. */
-export function toSessionSummary(info: RawSessionInfo): SessionSummary {
+export function toSessionSummary(info: RawSessionInfo, botID: string): SessionSummary {
   return {
     id: info.id,
+    botID,
     title: info.title?.trim() || 'Untitled session',
     createdAt: info.time.created,
     updatedAt: info.time.updated,

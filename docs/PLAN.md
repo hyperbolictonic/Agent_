@@ -393,9 +393,10 @@ changing files or running commands. Report what you did and where the result is.
   between **Sessions**, **Explorer**, **Activity**, and **Agents**, with a
   settings cog and the connection dot at the bottom.
 - Left: collapsible `Sidebar` panel — the active agent header, then the selected
-  view. **Sessions** lists conversations, **Explorer** browses the active agent's
-  workspace, **Activity** is the tool timeline, and **Agents** lists agents with
-  a create action. Closing the panel slides it away; the nav stays.
+  view. **Sessions** lists every agent's sessions with title search and an agent
+  filter; **New session** asks which agent first. **Explorer** browses the active
+  agent's workspace, **Activity** is the tool timeline, and **Agents** lists
+  agents with a create action. Closing the panel slides it away; the nav stays.
 - Center: chat thread in a `MessageScroller`, composer pinned at the bottom.
 - Settings: the cog replaces the main column (chat and tool panel) with a
   full-width Settings pane. **Modules** manages bundled features; **General**
@@ -554,7 +555,8 @@ In rough order, each behind an existing seam:
 7. Artifacts/diff pane.
 8. Sandbox/container provider.
 9. Runner server / job sidecar for team and enterprise execution.
-10. Memory and retrieval (vector index) beyond session history.
+10. Memory and retrieval (vector index) beyond session history, including
+    semantic session search.
 11. Multi-agent groups, shared sessions, and agents that create agents
     (participants, per-turn agent, routing).
 12. Server-managed deployment policy (per-org/OU module state and labels).

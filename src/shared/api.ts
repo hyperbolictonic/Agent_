@@ -16,7 +16,7 @@ export interface DesktopApi {
   getSettings(): Promise<Settings>
   setModule(input: { id: string; enabled: boolean }): Promise<Settings>
   createBot(input: { name: string; instructions?: string }): Promise<Bot>
-  listSessions(botID: string): Promise<SessionSummary[]>
+  listSessions(): Promise<SessionSummary[]>
   createSession(input: { botID: string; title?: string }): Promise<SessionSummary>
   messages(sessionID: string): Promise<ChatTurn[]>
   prompt(input: { sessionID: string; text: string }): Promise<void>

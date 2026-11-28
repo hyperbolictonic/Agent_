@@ -1,6 +1,5 @@
 import { ipcMain } from 'electron'
 import {
-  botIDSchema,
   createSessionSchema,
   promptSchema,
   renameSessionSchema,
@@ -13,16 +12,24 @@ import { requireBot } from '../require-bot'
 
 /** Register session lifecycle and prompt handlers. */
 export function registerSessionHandlers(services: Services): void {
-  ipcMain.handle('session:list', async (_event, input: unknown) => {
-    const { botID } = botIDSchema.parse(input)
-    const bot = await requireBot(services, botID)
-    return services.port.sessions(bot.workspace)
+  ipcMain.handle('session:list', async () => {
+    const bots = await services.registry.list()
+    const results = await Promise.allSettled(
+      bots.map((bot) => services.port.sessions(bot.workspace, bot.id))
+    )
+    if (bots.length > 0 && results.every((result) => result.status === 'rejected')) {
+      throw results[0].reason
+    }
+    return results
+      .flatMap((result) => (result.status === 'fulfilled' ? result.value : []))
+      .sort((a, b) => b.updatedAt - a.updatedAt)
   })
 
   ipcMain.handle('session:create', async (_event, input: unknown) => {
     const parsed = createSessionSchema.parse(input)
     const bot = await requireBot(services, parsed.botID)
     return services.port.createSession({
+      botID: bot.id,
       directory: bot.workspace,
       title: parsed.title,
       model: bot.model

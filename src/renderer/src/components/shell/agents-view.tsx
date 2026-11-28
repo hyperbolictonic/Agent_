@@ -10,6 +10,7 @@ import {
   SidebarMenuItem
 } from '@/components/ui/sidebar'
 import { useAppStore } from '@/stores/app-store'
+import { AgentAvatar } from './agent-avatar'
 import { CreateAgentDialog } from './create-agent-dialog'
 
 /** List the agents and create a new one. */
@@ -38,11 +39,7 @@ export function AgentsView(): React.JSX.Element {
                   onClick={() => void selectBot(bot.id)}
                   tooltip={bot.name}
                 >
-                  <span
-                    aria-hidden
-                    className="size-4 shrink-0 rounded-sm"
-                    style={{ backgroundColor: bot.color }}
-                  />
+                  <AgentAvatar bot={bot} />
                   <span className="truncate">{bot.name}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
