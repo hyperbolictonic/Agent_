@@ -31,7 +31,7 @@ export function SettingsPane(): React.JSX.Element {
       <div className="flex min-h-0 flex-1">
         <SettingsNav tab={tab} onSelect={setTab} />
         <div className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-4xl px-6 py-6">
+          <div className="@container mx-auto w-full max-w-4xl px-6 py-6">
             {tab === 'general' ? (
               <GeneralSettings />
             ) : tab === 'modules' ? (

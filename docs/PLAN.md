@@ -410,11 +410,16 @@ changing files or running commands. Report what you did and where the result is.
   **Modules**; **Agents** expands in place to **Roles** and **Avatars**.
   **Modules** manages bundled features; **General** shows app/OpenCode
   connection details and toggles OpenCode-agent visibility. **Roles** seeds the
-  role library and edits each role's name, icon, instructions, and default tool
+  role library as a card grid: a **New role** card opens a naming dialog, and
+  selecting a role swaps the panel to its editor with a back control. The
+  editor sets each role's name, icon, instructions, and default tool
   permissions; roles are defaults, not caps, so an agent can combine roles and
-  add tools. **Avatars** enables or disables icon styles and picks the default
-  pack for the avatar picker. Per-agent settings live in the Agents manager.
-  Skills, connections, and access methods come next. The sidebar stays visible.
+  add tools. Unsaved edits and deletes use in-panel confirmations. The grid,
+  detail header, and confirm dialog are reusable settings primitives so Skills
+  and Connections can follow the same list → detail flow. **Avatars** enables or
+  disables icon styles and picks the default pack for the avatar picker.
+  Per-agent settings live in the Agents manager. Skills, connections, and access
+  methods come next. The sidebar stays visible.
 - Right: resizable tool panel — **Terminal**, **Preview** (selected file), and
   **Browser**. Terminal and browser are placeholders until their providers land.
 - Top bar: session title, model and agent selectors, connection, interrupt.

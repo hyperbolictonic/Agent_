@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-106 modules, 198 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+111 modules, 206 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -50,12 +50,17 @@
 | `renderer/src/components/explorer/explorer-view.tsx` | 1: ExplorerView |
 | `renderer/src/components/settings/agent-settings.tsx` | 2: AgentSettings, AgentSection |
 | `renderer/src/components/settings/avatar-packs-settings.tsx` | 1: AvatarPacksSettings |
+| `renderer/src/components/settings/confirm-dialog.tsx` | 1: ConfirmDialog |
 | `renderer/src/components/settings/general-settings.tsx` | 1: GeneralSettings |
 | `renderer/src/components/settings/module-dialog.tsx` | 1: ModuleDialog |
 | `renderer/src/components/settings/modules-settings.tsx` | 1: ModulesSettings |
+| `renderer/src/components/settings/panel-flow.tsx` | 2: PanelFlow, DetailHeader |
+| `renderer/src/components/settings/role-create-dialog.tsx` | 1: RoleCreateDialog |
 | `renderer/src/components/settings/roles-settings.tsx` | 1: RolesSettings |
+| `renderer/src/components/settings/settings-cards.tsx` | 3: CardGrid, SettingsCard, AddCard |
 | `renderer/src/components/settings/settings-nav.tsx` | 2: SettingsNav, SettingsTab |
 | `renderer/src/components/settings/settings-pane.tsx` | 1: SettingsPane |
+| `renderer/src/components/settings/use-panel-flow.ts` | 1: usePanelFlow |
 | `renderer/src/components/shell/agent-avatar.tsx` | 2: AgentAvatar, OPEN_CODE_COLOR |
 | `renderer/src/components/shell/agent-picker.tsx` | 1: AgentPicker |
 | `renderer/src/components/shell/agent-preset-picker.tsx` | 1: AgentPresetPicker |
