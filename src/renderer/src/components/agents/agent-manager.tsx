@@ -6,6 +6,7 @@ import { AgentAvatar } from '@/components/shell/agent-avatar'
 import { agentIconFor } from '@/lib/agent-icons'
 import type { Bot } from '../../../../shared/types'
 import { useAppStore } from '@/stores/app-store'
+import { useAgentSettingsStore } from '@/stores/agent-settings-store'
 import { AgentAvatarDialog } from './agent-avatar-dialog'
 
 function Row({ name, children }: { name: string; children: React.ReactNode }): React.JSX.Element {
@@ -18,7 +19,8 @@ function Row({ name, children }: { name: string; children: React.ReactNode }): R
 }
 
 function BackgroundField({ bot }: { bot: Bot }): React.JSX.Element {
-  const background = bot.avatarBackground === null ? null : (bot.avatarBackground ?? bot.color)
+  const defaultBackground = useAgentSettingsStore((state) => state.defaultAvatarBackground)
+  const background = bot.avatarBackground === undefined ? defaultBackground : bot.avatarBackground
   return (
     <Row name={label('agents.background')}>
       <span className="inline-flex items-center gap-2">

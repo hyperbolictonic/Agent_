@@ -418,9 +418,11 @@ changing files or running commands. Report what you did and where the result is.
   use in-panel confirmations. The grid, detail header, and confirm dialog are
   reusable settings primitives so Skills and Connections can follow the same
   list → detail flow. **Avatars** enables or disables icon styles and picks the
-  default pack for the avatar picker. Per-agent settings live in the Agents
-  manager. Skills, connections, and access methods come next. The sidebar stays
-  visible.
+  default style and background. The default background is transparent, and
+  agents that do not set their own background follow the setting; individual
+  agents can override it in the avatar picker. Per-agent settings live in the
+  Agents manager. Skills, connections, and access methods come next. The
+  sidebar stays visible.
 - Right: resizable tool panel — **Terminal**, **Preview** (selected file), and
   **Browser**. Terminal and browser are placeholders until their providers land.
 - Top bar: session title, model and agent selectors, connection, interrupt.

@@ -2,7 +2,7 @@ import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
 import { roleName } from '../../../../shared/roles'
 import { AGENT_ICON_PACKS } from '@/lib/agent-icons'
-import { HintText, ToggleSwitch } from '@/components/common'
+import { BackgroundSwatches, HintText, ToggleSwitch } from '@/components/common'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { AgentAvatar } from '@/components/shell/agent-avatar'
@@ -56,7 +56,6 @@ function PackCard({
               name={roleName(role)}
               color={pack.defaultColor}
               src={src}
-              background={pack.defaultColor}
               size="lg"
             />
           ) : null
@@ -79,13 +78,17 @@ function PackCard({
   )
 }
 
-/** Enable or disable avatar styles and choose the default. */
+/** Enable or disable avatar styles, and choose the default style and background. */
 export function AvatarPacksSettings(): React.JSX.Element {
   const disabled = useAgentSettingsStore((state) => state.disabledAvatarPacks)
   const defaultPack = useAgentSettingsStore((state) => state.defaultAvatarPack)
+  const defaultBackground = useAgentSettingsStore((state) => state.defaultAvatarBackground)
   const error = useAgentSettingsStore((state) => state.error)
   const setAvatarPackEnabled = useAgentSettingsStore((state) => state.setAvatarPackEnabled)
   const setDefaultAvatarPack = useAgentSettingsStore((state) => state.setDefaultAvatarPack)
+  const setDefaultAvatarBackground = useAgentSettingsStore(
+    (state) => state.setDefaultAvatarBackground
+  )
 
   const enabledPacks = AGENT_ICON_PACKS.filter((pack) => !disabled.includes(pack.id))
   const effectiveDefault =
@@ -93,6 +96,16 @@ export function AvatarPacksSettings(): React.JSX.Element {
 
   return (
     <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3 rounded-lg border border-border p-4">
+        <div>
+          <div className="text-sm font-medium leading-5">{label('avatars.defaultBackground')}</div>
+          <HintText className="p-0">{label('avatars.defaultBackgroundHint')}</HintText>
+        </div>
+        <BackgroundSwatches
+          value={defaultBackground}
+          onChange={(color) => void setDefaultAvatarBackground(color)}
+        />
+      </div>
       <HintText className="p-0">{label('avatars.disabledHint')}</HintText>
       {error ? <HintText tone="danger">{error}</HintText> : null}
       <div className="grid gap-3 md:grid-cols-2">

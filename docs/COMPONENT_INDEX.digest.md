@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-116 modules, 213 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+117 modules, 216 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -43,6 +43,7 @@
 | `renderer/src/components/chat/composer-error.tsx` | 1: ComposerError |
 | `renderer/src/components/chat/composer.tsx` | 1: Composer |
 | `renderer/src/components/chat/turn-view.tsx` | 1: TurnView |
+| `renderer/src/components/common/background-swatches.tsx` | 1: BackgroundSwatches |
 | `renderer/src/components/common/field-label.tsx` | 1: FieldLabel |
 | `renderer/src/components/common/hint-text.tsx` | 1: HintText |
 | `renderer/src/components/common/labeled-field.tsx` | 1: LabeledField |
@@ -107,7 +108,7 @@
 | `shared/labels.ts` | 2: label, LabelKey |
 | `shared/role-contracts.ts` | 7: toolPermissionSchema, roleToolPolicySchema, createRoleSchema, updateRoleSchema, roleIDSchema, CreateRoleInput, UpdateRoleInput |
 | `shared/roles.ts` | 7: roleName, buildDefaultRoles, ROLE_TOOLS, DEFAULT_ROLE_TOOLS, AGENT_ROLES, DEFAULT_ROLE_ID, RoleTool |
-| `shared/settings.ts` | 10: settingsSchema, setModuleSchema, setOpenCodeAgentsSchema, setAvatarPackSchema, setDefaultAvatarPackSchema, Settings, SetModuleInput, SetOpenCodeAgentsInput, … (10) |
+| `shared/settings.ts` | 12: settingsSchema, setModuleSchema, setOpenCodeAgentsSchema, setAvatarPackSchema, setDefaultAvatarPackSchema, setDefaultAvatarBackgroundSchema, Settings, SetModuleInput, … (12) |
 | `shared/types.ts` | 19: ConnectionStatus, ServerStatus, ModelRef, ModelOption, AgentOption, AgentIconRef, ToolPermission, AgentRole, … (19) |
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.

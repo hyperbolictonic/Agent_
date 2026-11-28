@@ -29,7 +29,7 @@ function RoleCard({
   return (
     <SettingsCard id={`role-card-${role.id}`} onClick={onOpen} className="flex-col">
       <span className="flex w-full items-center gap-3">
-        <AgentAvatar name={role.name} color={icon.color} src={icon.src} background={icon.color} />
+        <AgentAvatar name={role.name} color={icon.color} src={icon.src} />
         <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
           <span className="min-w-0 truncate text-sm font-medium">{role.name}</span>
           {role.builtin ? null : <Badge variant="secondary">{label('roles.custom')}</Badge>}

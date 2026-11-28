@@ -21,6 +21,7 @@ export interface DesktopApi {
   setShowOpenCodeAgents(input: { enabled: boolean }): Promise<Settings>
   setAvatarPack(input: { id: string; enabled: boolean }): Promise<Settings>
   setDefaultAvatarPack(input: { id: string }): Promise<Settings>
+  setDefaultAvatarBackground(input: { color: string | null }): Promise<Settings>
   listRoles(): Promise<AgentRole[]>
   createRole(input: CreateRoleInput): Promise<AgentRole>
   updateRole(input: UpdateRoleInput): Promise<AgentRole>

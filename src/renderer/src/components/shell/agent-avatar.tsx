@@ -1,5 +1,6 @@
 import { cn } from 'cn'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { useAgentSettingsStore } from '@/stores/agent-settings-store'
 
 /** Neutral colour used for OpenCode agents. */
 export const OPEN_CODE_COLOR = '#6366f1'
@@ -42,6 +43,8 @@ export function AgentAvatar({
   badge?: string
   size?: 'sm' | 'default' | 'lg' | 'xl'
 }): React.JSX.Element {
+  const defaultBackground = useAgentSettingsStore((state) => state.defaultAvatarBackground)
+
   const badgeNode = badge ? (
     <span
       aria-hidden
@@ -52,7 +55,7 @@ export function AgentAvatar({
   ) : null
 
   if (src) {
-    const tile = background === null ? null : (background ?? color)
+    const tile = background === undefined ? defaultBackground : background
     return (
       <span
         role="img"

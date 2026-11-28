@@ -9,6 +9,8 @@ const api: DesktopApi = {
   setShowOpenCodeAgents: (input) => ipcRenderer.invoke('settings:setOpenCodeAgents', input),
   setAvatarPack: (input) => ipcRenderer.invoke('settings:setAvatarPack', input),
   setDefaultAvatarPack: (input) => ipcRenderer.invoke('settings:setDefaultAvatarPack', input),
+  setDefaultAvatarBackground: (input) =>
+    ipcRenderer.invoke('settings:setDefaultAvatarBackground', input),
   listRoles: () => ipcRenderer.invoke('role:list'),
   createRole: (input) => ipcRenderer.invoke('role:create', input),
   updateRole: (input) => ipcRenderer.invoke('role:update', input),

@@ -1,3 +1,4 @@
+export { BackgroundSwatches } from './background-swatches'
 export { FieldLabel } from './field-label'
 export { HintText } from './hint-text'
 export { LabeledField } from './labeled-field'

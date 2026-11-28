@@ -112,7 +112,6 @@ function RoleIdentity({
             name={name || roleName(iconRole)}
             color={icon.color}
             src={icon.src}
-            background={icon.color}
             size="lg"
           />
           <Select

@@ -30,8 +30,9 @@ shadcn/ui is the surface.
   card first; search and an All/Built-in/Custom filter narrow the grid, selecting
   a role swaps the panel to its editor with a back control, and a naming dialog
   creates a role before the editor opens. Unsaved edits ask before they are
-  discarded. Avatars enables or disables icon styles and picks the default pack
-  for the avatar picker.
+  discarded. Avatars enables or disables icon styles and picks the default style
+  and background; avatars default to a transparent background, and individual
+  agents can override it in their avatar picker.
 - Agents view as the per-agent manager: create, name, and personalize agents,
   choose an icon style/role and background, and inspect the workspace. OpenCode
   agents appear read-only.

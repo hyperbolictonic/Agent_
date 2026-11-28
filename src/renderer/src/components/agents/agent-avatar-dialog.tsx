@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { cn } from 'cn'
-import { PaletteIcon } from 'lucide-react'
 import { label } from '../../../../shared/labels'
-import { LabeledField } from '@/components/common'
+import { BackgroundSwatches, LabeledField } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -21,7 +20,7 @@ import {
 } from '@/components/ui/select'
 import type { AgentIconRef, Bot } from '../../../../shared/types'
 import { AGENT_ROLES, roleName } from '../../../../shared/roles'
-import { AGENT_BACKGROUND_COLORS, AGENT_ICON_PACKS } from '@/lib/agent-icons'
+import { AGENT_ICON_PACKS } from '@/lib/agent-icons'
 import type { AgentIconPack } from '@/lib/agent-icons'
 import { AgentAvatar } from '@/components/shell/agent-avatar'
 import { useAgentSettingsStore } from '@/stores/agent-settings-store'
@@ -34,7 +33,8 @@ type AvatarPatch = {
 function initialPickerState(
   bot: Bot,
   packs: AgentIconPack[],
-  fallback: AgentIconPack | undefined
+  fallback: AgentIconPack | undefined,
+  defaultBackground: string | null
 ): {
   packID: string
   role: string
@@ -50,7 +50,7 @@ function initialPickerState(
   return {
     packID: pack?.id ?? '',
     role,
-    background: bot.avatarBackground === null ? null : (bot.avatarBackground ?? bot.color)
+    background: bot.avatarBackground === undefined ? defaultBackground : bot.avatarBackground
   }
 }
 
@@ -62,54 +62,6 @@ function PickerSection({
   children: React.ReactNode
 }): React.JSX.Element {
   return <LabeledField label={name}>{children}</LabeledField>
-}
-
-function BackgroundSwatches({
-  value,
-  onChange
-}: {
-  value: string | null
-  onChange: (value: string | null) => void
-}): React.JSX.Element {
-  const ring = (selected: boolean): string | undefined =>
-    selected ? 'ring-2 ring-ring ring-offset-2 ring-offset-background' : undefined
-
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <button
-        type="button"
-        aria-label={label('agentAvatar.none')}
-        aria-pressed={value === null}
-        onClick={() => onChange(null)}
-        className={cn('size-7 rounded-full border border-border', ring(value === null))}
-        style={{
-          backgroundImage: 'repeating-conic-gradient(#d4d4d8 0% 25%, #fafafa 0% 50%)',
-          backgroundSize: '8px 8px'
-        }}
-      />
-      {AGENT_BACKGROUND_COLORS.map((color) => (
-        <button
-          key={color}
-          type="button"
-          aria-label={label('agentAvatar.useColor', { color })}
-          aria-pressed={value === color}
-          onClick={() => onChange(color)}
-          className={cn('size-7 rounded-full border border-border', ring(value === color))}
-          style={{ backgroundColor: color }}
-        />
-      ))}
-      <label className="relative inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border">
-        <input
-          type="color"
-          aria-label={label('agentAvatar.custom')}
-          value={value ?? '#ffffff'}
-          onChange={(event) => onChange(event.target.value)}
-          className="size-6 cursor-pointer appearance-none rounded-full border-0 bg-transparent p-0 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-full [&::-webkit-color-swatch]:border-0"
-        />
-        <PaletteIcon className="pointer-events-none absolute size-3.5 text-foreground mix-blend-difference" />
-      </label>
-    </div>
-  )
 }
 
 function RoleGrid({
@@ -308,6 +260,7 @@ function AvatarPickerForm({
 }): React.JSX.Element {
   const disabledPacks = useAgentSettingsStore((state) => state.disabledAvatarPacks)
   const defaultPackID = useAgentSettingsStore((state) => state.defaultAvatarPack)
+  const defaultBackground = useAgentSettingsStore((state) => state.defaultAvatarBackground)
   const currentPackID = bot.avatar?.pack
   const basePacks = AGENT_ICON_PACKS.filter(
     (item) => !disabledPacks.includes(item.id) || item.id === currentPackID
@@ -315,7 +268,7 @@ function AvatarPickerForm({
   const fallbackPack =
     basePacks.find((item) => item.id === defaultPackID) ?? basePacks[0] ?? AGENT_ICON_PACKS[0]
   const packs = basePacks.length > 0 ? basePacks : fallbackPack ? [fallbackPack] : []
-  const initial = initialPickerState(bot, packs, fallbackPack)
+  const initial = initialPickerState(bot, packs, fallbackPack, defaultBackground)
   const [packID, setPackID] = useState(initial.packID)
   const [role, setRole] = useState(initial.role)
   const [background, setBackground] = useState<string | null>(initial.background)

@@ -6,7 +6,8 @@ const defaults = (): Settings => ({
   version: 1,
   modules: {},
   showOpenCodeAgents: true,
-  disabledAvatarPacks: []
+  disabledAvatarPacks: [],
+  defaultAvatarBackground: null
 })
 
 /** Persist per-user settings (module overrides, visibility, avatar packs). */
@@ -25,7 +26,8 @@ export class SettingsService {
       modules: parsed.data.modules,
       showOpenCodeAgents: parsed.data.showOpenCodeAgents ?? true,
       disabledAvatarPacks: parsed.data.disabledAvatarPacks ?? [],
-      defaultAvatarPack: parsed.data.defaultAvatarPack
+      defaultAvatarPack: parsed.data.defaultAvatarPack,
+      defaultAvatarBackground: parsed.data.defaultAvatarBackground ?? null
     }
   }
 
@@ -63,6 +65,12 @@ export class SettingsService {
 
   async setDefaultAvatarPack(id: string): Promise<Settings> {
     const next: Settings = { ...(await this.read()), defaultAvatarPack: id }
+    await this.store.write(next)
+    return next
+  }
+
+  async setDefaultAvatarBackground(color: string | null): Promise<Settings> {
+    const next: Settings = { ...(await this.read()), defaultAvatarBackground: color }
     await this.store.write(next)
     return next
   }

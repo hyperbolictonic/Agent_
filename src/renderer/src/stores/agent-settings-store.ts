@@ -7,6 +7,7 @@ interface AgentSettingsState {
   roles: AgentRole[]
   disabledAvatarPacks: string[]
   defaultAvatarPack: string | null
+  defaultAvatarBackground: string | null
   error: string | null
 
   load(): Promise<void>
@@ -17,6 +18,7 @@ interface AgentSettingsState {
   removeRole(id: string): Promise<void>
   setAvatarPackEnabled(id: string, enabled: boolean): Promise<void>
   setDefaultAvatarPack(id: string): Promise<void>
+  setDefaultAvatarBackground(color: string | null): Promise<void>
   clearError(): void
 }
 
@@ -25,6 +27,7 @@ export const useAgentSettingsStore = create<AgentSettingsState>()((set, get) => 
   roles: [],
   disabledAvatarPacks: [],
   defaultAvatarPack: null,
+  defaultAvatarBackground: null,
   error: null,
 
   async load() {
@@ -45,6 +48,7 @@ export const useAgentSettingsStore = create<AgentSettingsState>()((set, get) => 
       set({
         disabledAvatarPacks: settings.disabledAvatarPacks,
         defaultAvatarPack: settings.defaultAvatarPack ?? null,
+        defaultAvatarBackground: settings.defaultAvatarBackground ?? null,
         error: null
       })
     } catch (error) {
@@ -91,6 +95,7 @@ export const useAgentSettingsStore = create<AgentSettingsState>()((set, get) => 
       set({
         disabledAvatarPacks: settings.disabledAvatarPacks,
         defaultAvatarPack: settings.defaultAvatarPack ?? null,
+        defaultAvatarBackground: settings.defaultAvatarBackground ?? null,
         error: null
       })
     } catch (error) {
@@ -102,6 +107,18 @@ export const useAgentSettingsStore = create<AgentSettingsState>()((set, get) => 
     try {
       const settings = await window.api.setDefaultAvatarPack({ id })
       set({ defaultAvatarPack: settings.defaultAvatarPack ?? null, error: null })
+    } catch (error) {
+      set({ error: messageOf(error) })
+    }
+  },
+
+  async setDefaultAvatarBackground(color) {
+    try {
+      const settings = await window.api.setDefaultAvatarBackground({ color })
+      set({
+        defaultAvatarBackground: settings.defaultAvatarBackground ?? null,
+        error: null
+      })
     } catch (error) {
       set({ error: messageOf(error) })
     }

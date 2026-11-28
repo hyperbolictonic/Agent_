@@ -7,6 +7,7 @@ export interface Settings {
   showOpenCodeAgents: boolean
   disabledAvatarPacks: string[]
   defaultAvatarPack?: string
+  defaultAvatarBackground: string | null
 }
 
 /** Validate persisted user settings read from disk. */
@@ -15,7 +16,12 @@ export const settingsSchema = z.object({
   modules: z.record(z.string(), z.boolean()),
   showOpenCodeAgents: z.boolean().optional(),
   disabledAvatarPacks: z.array(z.string()).optional(),
-  defaultAvatarPack: z.string().optional()
+  defaultAvatarPack: z.string().optional(),
+  defaultAvatarBackground: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .nullable()
+    .optional()
 })
 
 /** Validate a module enablement change. */
@@ -40,6 +46,14 @@ export const setDefaultAvatarPackSchema = z.object({
   id: z.string().min(1)
 })
 
+/** Validate a default avatar-background change. */
+export const setDefaultAvatarBackgroundSchema = z.object({
+  color: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .nullable()
+})
+
 /** Inferred input for toggling a module. */
 export type SetModuleInput = z.infer<typeof setModuleSchema>
 /** Inferred input for toggling OpenCode-agent visibility. */
@@ -48,3 +62,5 @@ export type SetOpenCodeAgentsInput = z.infer<typeof setOpenCodeAgentsSchema>
 export type SetAvatarPackInput = z.infer<typeof setAvatarPackSchema>
 /** Inferred input for choosing the default avatar pack. */
 export type SetDefaultAvatarPackInput = z.infer<typeof setDefaultAvatarPackSchema>
+/** Inferred input for choosing the default avatar background. */
+export type SetDefaultAvatarBackgroundInput = z.infer<typeof setDefaultAvatarBackgroundSchema>
