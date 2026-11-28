@@ -27,10 +27,11 @@ shadcn/ui is the surface.
 - Roles are reusable defaults: name, icon role, standing instructions, and
   default tool permissions. Roles are starting points, not caps — agents can
   combine roles and add tools. The Roles page is a card grid with a **New role**
-  card first; selecting a role swaps the panel to its editor with a back
-  control, and a naming dialog creates a role before the editor opens. Unsaved
-  edits ask before they are discarded. Avatars enables or disables icon styles
-  and picks the default pack for the avatar picker.
+  card first; search and an All/Built-in/Custom filter narrow the grid, selecting
+  a role swaps the panel to its editor with a back control, and a naming dialog
+  creates a role before the editor opens. Unsaved edits ask before they are
+  discarded. Avatars enables or disables icon styles and picks the default pack
+  for the avatar picker.
 - Agents view as the per-agent manager: create, name, and personalize agents,
   choose an icon style/role and background, and inspect the workspace. OpenCode
   agents appear read-only.

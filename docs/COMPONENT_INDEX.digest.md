@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-111 modules, 206 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+116 modules, 213 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -46,6 +46,7 @@
 | `renderer/src/components/common/field-label.tsx` | 1: FieldLabel |
 | `renderer/src/components/common/hint-text.tsx` | 1: HintText |
 | `renderer/src/components/common/labeled-field.tsx` | 1: LabeledField |
+| `renderer/src/components/common/search-field.tsx` | 1: SearchField |
 | `renderer/src/components/common/toggle-switch.tsx` | 1: ToggleSwitch |
 | `renderer/src/components/explorer/explorer-view.tsx` | 1: ExplorerView |
 | `renderer/src/components/settings/agent-settings.tsx` | 2: AgentSettings, AgentSection |
@@ -55,7 +56,11 @@
 | `renderer/src/components/settings/module-dialog.tsx` | 1: ModuleDialog |
 | `renderer/src/components/settings/modules-settings.tsx` | 1: ModulesSettings |
 | `renderer/src/components/settings/panel-flow.tsx` | 2: PanelFlow, DetailHeader |
+| `renderer/src/components/settings/role-browser.tsx` | 1: RoleBrowser |
 | `renderer/src/components/settings/role-create-dialog.tsx` | 1: RoleCreateDialog |
+| `renderer/src/components/settings/role-editor.tsx` | 2: RoleEditor, RolePatch |
+| `renderer/src/components/settings/role-filter.ts` | 2: filterRoles, RoleKind |
+| `renderer/src/components/settings/role-icon.ts` | 1: roleIcon |
 | `renderer/src/components/settings/roles-settings.tsx` | 1: RolesSettings |
 | `renderer/src/components/settings/settings-cards.tsx` | 3: CardGrid, SettingsCard, AddCard |
 | `renderer/src/components/settings/settings-nav.tsx` | 2: SettingsNav, SettingsTab |
