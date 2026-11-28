@@ -1,5 +1,6 @@
 import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
+import { FieldLabel } from '@/components/common'
 import type { ResolvedAgentPreset } from '@/plugins/use-modules'
 
 function PresetOption({
@@ -41,9 +42,7 @@ export function AgentPresetPicker({
 }): React.JSX.Element {
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs font-medium text-muted-foreground">
-        {label('agents.create.preset')}
-      </span>
+      <FieldLabel>{label('agents.create.preset')}</FieldLabel>
       <div
         role="group"
         aria-label={label('agents.create.preset')}

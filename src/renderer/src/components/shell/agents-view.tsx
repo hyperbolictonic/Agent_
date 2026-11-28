@@ -9,17 +9,18 @@ import {
   SidebarMenuButton,
   SidebarMenuItem
 } from '@/components/ui/sidebar'
+import { agentIconFor } from '@/lib/agent-icons'
 import { useAppStore } from '@/stores/app-store'
 import { AgentAvatar, OPEN_CODE_COLOR } from './agent-avatar'
 import { CreateAgentDialog } from './create-agent-dialog'
 
-/** List the app agents, create a new one, and show OpenCode agents read-only. */
+/** List the app agents for management and show OpenCode agents read-only. */
 export function AgentsView(): React.JSX.Element {
   const bots = useAppStore((state) => state.bots)
   const agents = useAppStore((state) => state.agents)
   const showOpenCodeAgents = useAppStore((state) => state.showOpenCodeAgents)
-  const activeBotID = useAppStore((state) => state.activeBotID)
-  const selectBot = useAppStore((state) => state.selectBot)
+  const selectedAgentID = useAppStore((state) => state.selectedAgentID)
+  const setSelectedAgentID = useAppStore((state) => state.setSelectedAgentID)
   const [creating, setCreating] = useState(false)
 
   return (
@@ -37,11 +38,16 @@ export function AgentsView(): React.JSX.Element {
             {bots.map((bot) => (
               <SidebarMenuItem key={bot.id}>
                 <SidebarMenuButton
-                  isActive={bot.id === activeBotID}
-                  onClick={() => void selectBot(bot.id)}
+                  isActive={bot.id === selectedAgentID}
+                  onClick={() => setSelectedAgentID(bot.id)}
                   tooltip={bot.name}
                 >
-                  <AgentAvatar name={bot.name} color={bot.color} />
+                  <AgentAvatar
+                    name={bot.name}
+                    color={bot.color}
+                    src={agentIconFor(bot.avatar)}
+                    background={bot.avatarBackground}
+                  />
                   <span className="truncate">{bot.name}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>

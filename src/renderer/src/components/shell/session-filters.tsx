@@ -21,6 +21,7 @@ import {
 import { SidebarGroupLabel } from '@/components/ui/sidebar'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { AgentOption, Bot } from '../../../../shared/types'
+import { agentIconFor } from '@/lib/agent-icons'
 import { AgentAvatar, OPEN_CODE_COLOR } from './agent-avatar'
 import { botFilter, openCodeFilter } from './session-filter'
 
@@ -123,7 +124,12 @@ function AgentFilterMenu({
               )}
             >
               {selectedBot ? (
-                <AgentAvatar name={selectedBot.name} color={selectedBot.color} />
+                <AgentAvatar
+                  name={selectedBot.name}
+                  color={selectedBot.color}
+                  src={agentIconFor(selectedBot.avatar)}
+                  background={selectedBot.avatarBackground}
+                />
               ) : selectedAgent ? (
                 <AgentAvatar name={selectedAgent.name} color={OPEN_CODE_COLOR} badge="OC" />
               ) : (
@@ -144,7 +150,12 @@ function AgentFilterMenu({
           </DropdownMenuRadioItem>
           {bots.map((bot) => (
             <DropdownMenuRadioItem key={bot.id} value={botFilter(bot.id)}>
-              <AgentAvatar name={bot.name} color={bot.color} />
+              <AgentAvatar
+                name={bot.name}
+                color={bot.color}
+                src={agentIconFor(bot.avatar)}
+                background={bot.avatarBackground}
+              />
               <span className="truncate">{bot.name}</span>
             </DropdownMenuRadioItem>
           ))}

@@ -23,6 +23,7 @@
     "build:mac": "electron-vite build && electron-builder --mac",
     "build:linux": "electron-vite build && electron-builder --linux",
     "index:components": "node scripts/anti-slop/generate-component-index.mjs",
+    "import:icon-pack": "node scripts/agent-icons/import-pack.mjs",
     "check:dupes": "node scripts/anti-slop/check-duplicates.mjs",
     "check:imports": "node scripts/anti-slop/check-imports.mjs",
     "check:modularity": "node scripts/anti-slop/check-modularity.mjs",

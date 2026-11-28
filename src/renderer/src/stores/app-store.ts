@@ -1,70 +1,8 @@
 import { create } from 'zustand'
-import type { AppEvent } from '../../../shared/events'
-import type {
-  AgentOption,
-  ApprovalPart,
-  Bot,
-  ChatTurn,
-  ModelOption,
-  ServerStatus,
-  SessionSummary
-} from '../../../shared/types'
-import { applyEvent, type RunState } from './event-reducer'
+import type { ChatTurn } from '../../../shared/types'
+import type { AppState } from './app-state'
+import { applyEvent } from './event-reducer'
 import { localID, messageOf } from './store-utils'
-
-interface AppState {
-  status: ServerStatus
-  bots: Bot[]
-  models: ModelOption[]
-  agents: AgentOption[]
-  activeBotID: string | null
-  sessions: SessionSummary[]
-  activeSessionID: string | null
-  turns: Record<string, ChatTurn[]>
-  run: Record<string, RunState>
-  approvals: Record<string, ApprovalPart>
-  sidebarView: string
-  toolPanelTab: string
-  selectedFile: string | null
-  moduleOverrides: Record<string, boolean>
-  settingsOpen: boolean
-  newSessionOpen: boolean
-  showOpenCodeAgents: boolean
-  sessionQuery: string
-  sessionAgentFilter: string | null
-  appVersion: string
-  error: string | null
-  initialised: boolean
-
-  init(): Promise<void>
-  refresh(): Promise<void>
-  refreshSessions(): Promise<void>
-  selectBot(botID: string): Promise<void>
-  createBot(name: string, instructions?: string): Promise<void>
-  selectSession(sessionID: string): Promise<void>
-  createSession(botID?: string, agent?: string): Promise<void>
-  removeSession(sessionID: string): Promise<void>
-  send(text: string): Promise<void>
-  interrupt(): Promise<void>
-  setModel(model: ModelOption): Promise<void>
-  setAgent(agent: string): Promise<void>
-  renameSession(sessionID: string, title: string): Promise<void>
-  loadApprovals(): Promise<void>
-  reloadTurns(sessionID: string): Promise<void>
-  resolveApproval(id: string, decision: 'once' | 'always' | 'reject'): Promise<void>
-  setSidebarView(view: string): void
-  setToolPanelTab(tab: string): void
-  selectFile(path: string | null): void
-  setSettingsOpen(open: boolean): void
-  setNewSessionOpen(open: boolean): void
-  setShowOpenCodeAgents(enabled: boolean): Promise<void>
-  setSessionQuery(query: string): void
-  setSessionAgentFilter(agentFilter: string | null): void
-  loadSettings(): Promise<void>
-  setModuleEnabled(id: string, enabled: boolean): Promise<void>
-  apply(event: AppEvent): void
-  clearError(): void
-}
 
 let started = false
 let sessionRefreshTimer: ReturnType<typeof setTimeout> | null = null
@@ -76,6 +14,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
   models: [],
   agents: [],
   activeBotID: null,
+  selectedAgentID: null,
   sessions: [],
   activeSessionID: null,
   turns: {},
@@ -106,6 +45,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
         models: data.models,
         agents: data.agents,
         activeBotID: data.bots[0]?.id ?? null,
+        selectedAgentID: data.bots[0]?.id ?? null,
         initialised: true
       })
       window.api.onEvent((event) => get().apply(event))
@@ -128,7 +68,11 @@ export const useAppStore = create<AppState>()((set, get) => ({
         bots: data.bots,
         models: data.models,
         agents: data.agents,
-        activeBotID: state.activeBotID ?? data.bots[0]?.id ?? null
+        activeBotID: state.activeBotID ?? data.bots[0]?.id ?? null,
+        selectedAgentID:
+          state.selectedAgentID && data.bots.some((bot) => bot.id === state.selectedAgentID)
+            ? state.selectedAgentID
+            : (data.bots[0]?.id ?? null)
       }))
       await get().refreshSessions()
       await get().loadApprovals()
@@ -165,6 +109,10 @@ export const useAppStore = create<AppState>()((set, get) => ({
     await get().loadApprovals()
   },
 
+  setSelectedAgentID(botID) {
+    set({ selectedAgentID: botID })
+  },
+
   async createBot(name, instructions) {
     const trimmed = name.trim()
     if (!trimmed) return
@@ -173,16 +121,26 @@ export const useAppStore = create<AppState>()((set, get) => ({
       set((state) => ({
         bots: [...state.bots, bot],
         activeBotID: bot.id,
+        selectedAgentID: bot.id,
         activeSessionID: null,
         approvals: {},
         selectedFile: null,
-        sidebarView: 'sessions',
-        settingsOpen: false,
         sessionQuery: '',
         sessionAgentFilter: null,
         error: null
       }))
       await get().loadApprovals()
+    } catch (error) {
+      set({ error: messageOf(error) })
+    }
+  },
+
+  async updateBot(botID, patch) {
+    try {
+      const bot = await window.api.updateBot({ botID, ...patch })
+      set((state) => ({
+        bots: state.bots.map((item) => (item.id === botID ? bot : item))
+      }))
     } catch (error) {
       set({ error: messageOf(error) })
     }

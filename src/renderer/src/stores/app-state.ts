@@ -1,0 +1,77 @@
+import type { AppEvent } from '../../../shared/events'
+import type {
+  AgentIconRef,
+  AgentOption,
+  ApprovalPart,
+  Bot,
+  ChatTurn,
+  ModelOption,
+  ServerStatus,
+  SessionSummary
+} from '../../../shared/types'
+import type { RunState } from './event-reducer'
+
+/** A partial update to an agent profile. */
+export interface BotUpdate {
+  color?: string
+  avatar?: AgentIconRef | null
+  avatarBackground?: string | null
+}
+
+/** The renderer app state contract. */
+export interface AppState {
+  status: ServerStatus
+  bots: Bot[]
+  models: ModelOption[]
+  agents: AgentOption[]
+  activeBotID: string | null
+  selectedAgentID: string | null
+  sessions: SessionSummary[]
+  activeSessionID: string | null
+  turns: Record<string, ChatTurn[]>
+  run: Record<string, RunState>
+  approvals: Record<string, ApprovalPart>
+  sidebarView: string
+  toolPanelTab: string
+  selectedFile: string | null
+  moduleOverrides: Record<string, boolean>
+  settingsOpen: boolean
+  newSessionOpen: boolean
+  showOpenCodeAgents: boolean
+  sessionQuery: string
+  sessionAgentFilter: string | null
+  appVersion: string
+  error: string | null
+  initialised: boolean
+
+  init(): Promise<void>
+  refresh(): Promise<void>
+  refreshSessions(): Promise<void>
+  selectBot(botID: string): Promise<void>
+  setSelectedAgentID(botID: string | null): void
+  createBot(name: string, instructions?: string): Promise<void>
+  updateBot(botID: string, patch: BotUpdate): Promise<void>
+  selectSession(sessionID: string): Promise<void>
+  createSession(botID?: string, agent?: string): Promise<void>
+  removeSession(sessionID: string): Promise<void>
+  send(text: string): Promise<void>
+  interrupt(): Promise<void>
+  setModel(model: ModelOption): Promise<void>
+  setAgent(agent: string): Promise<void>
+  renameSession(sessionID: string, title: string): Promise<void>
+  loadApprovals(): Promise<void>
+  reloadTurns(sessionID: string): Promise<void>
+  resolveApproval(id: string, decision: 'once' | 'always' | 'reject'): Promise<void>
+  setSidebarView(view: string): void
+  setToolPanelTab(tab: string): void
+  selectFile(path: string | null): void
+  setSettingsOpen(open: boolean): void
+  setNewSessionOpen(open: boolean): void
+  setShowOpenCodeAgents(enabled: boolean): Promise<void>
+  setSessionQuery(query: string): void
+  setSessionAgentFilter(agentFilter: string | null): void
+  loadSettings(): Promise<void>
+  setModuleEnabled(id: string, enabled: boolean): Promise<void>
+  apply(event: AppEvent): void
+  clearError(): void
+}

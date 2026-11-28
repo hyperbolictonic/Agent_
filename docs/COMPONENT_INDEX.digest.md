@@ -2,11 +2,11 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-90 modules, 154 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+96 modules, 170 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
-| `main/bots/registry.ts` | 1: BotRegistry |
+| `main/bots/registry.ts` | 2: BotRegistry, BotPatch |
 | `main/bots/workspace.ts` | 2: buildAgentsDocument, scaffoldWorkspace |
 | `main/composition.ts` | 2: createServices, Services |
 | `main/computer/provider.ts` | 3: FileCapability, ComputerCapabilities, ComputerProvider |
@@ -34,11 +34,14 @@
 | `main/storage/json-store.ts` | 1: JsonStore |
 | `renderer/src/App.tsx` | 1: App |
 | `renderer/src/components/activity/activity-list.tsx` | 1: ActivityList |
+| `renderer/src/components/agents/agent-avatar-dialog.tsx` | 1: AgentAvatarDialog |
+| `renderer/src/components/agents/agent-manager.tsx` | 1: AgentManager |
 | `renderer/src/components/chat/approval-card.tsx` | 1: ApprovalCard |
 | `renderer/src/components/chat/chat-pane.tsx` | 1: ChatPane |
 | `renderer/src/components/chat/composer-error.tsx` | 1: ComposerError |
 | `renderer/src/components/chat/composer.tsx` | 1: Composer |
 | `renderer/src/components/chat/turn-view.tsx` | 1: TurnView |
+| `renderer/src/components/common/field-label.tsx` | 1: FieldLabel |
 | `renderer/src/components/common/hint-text.tsx` | 1: HintText |
 | `renderer/src/components/common/toggle-switch.tsx` | 1: ToggleSwitch |
 | `renderer/src/components/explorer/explorer-view.tsx` | 1: ExplorerView |
@@ -70,19 +73,21 @@
 | `renderer/src/components/tools/preview-pane.tsx` | 1: PreviewPane |
 | `renderer/src/components/tools/terminal-pane.tsx` | 1: TerminalPane |
 | `renderer/src/components/tools/tool-panel.tsx` | 1: ToolPanel |
+| `renderer/src/lib/agent-icons.ts` | 7: agentIconFor, roleName, AGENT_ROLES, AGENT_BACKGROUND_COLORS, AGENT_ICON_PACKS, AgentIconPack, AgentRole |
 | `renderer/src/plugins/builtin.ts` | 1: corePlugin |
 | `renderer/src/plugins/registry.ts` | 3: isModuleEnabled, moduleRegistry, ModuleRegistry |
 | `renderer/src/plugins/types.ts` | 6: PluginDefinition, ModuleDefinition, ModuleContributions, AgentPreset, ViewContribution, ToolPanelContribution |
 | `renderer/src/plugins/use-modules.ts` | 8: useModules, useEnabledViews, useEnabledToolPanels, useAgentPresets, ResolvedModule, ResolvedView, ResolvedToolPanel, ResolvedAgentPreset |
+| `renderer/src/stores/app-state.ts` | 2: BotUpdate, AppState |
 | `renderer/src/stores/app-store.ts` | 1: useAppStore |
 | `renderer/src/stores/event-reducer.ts` | 3: applyEvent, RunState, ReducerState |
 | `renderer/src/stores/store-utils.ts` | 2: messageOf, localID |
 | `shared/api.ts` | 1: DesktopApi |
 | `shared/config.ts` | 1: appConfig |
-| `shared/contracts.ts` | 18: modelRefSchema, createBotSchema, createSessionSchema, sessionIDSchema, botIDSchema, workspaceListSchema, promptSchema, setModelSchema, … (18) |
+| `shared/contracts.ts` | 20: modelRefSchema, createBotSchema, updateBotSchema, createSessionSchema, sessionIDSchema, botIDSchema, workspaceListSchema, promptSchema, … (20) |
 | `shared/events.ts` | 2: ToolUpdate, AppEvent |
 | `shared/labels.ts` | 2: label, LabelKey |
 | `shared/settings.ts` | 6: settingsSchema, setModuleSchema, setOpenCodeAgentsSchema, Settings, SetModuleInput, SetOpenCodeAgentsInput |
-| `shared/types.ts` | 16: ConnectionStatus, ServerStatus, ModelRef, ModelOption, AgentOption, Bot, SessionSummary, TextPart, … (16) |
+| `shared/types.ts` | 17: ConnectionStatus, ServerStatus, ModelRef, ModelOption, AgentOption, AgentIconRef, Bot, SessionSummary, … (17) |
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.

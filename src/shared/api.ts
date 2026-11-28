@@ -1,6 +1,7 @@
 import type { AppEvent } from './events'
 import type { Settings } from './settings'
 import type {
+  AgentIconRef,
   ApprovalPart,
   Bootstrap,
   Bot,
@@ -17,6 +18,12 @@ export interface DesktopApi {
   setModule(input: { id: string; enabled: boolean }): Promise<Settings>
   setShowOpenCodeAgents(input: { enabled: boolean }): Promise<Settings>
   createBot(input: { name: string; instructions?: string }): Promise<Bot>
+  updateBot(input: {
+    botID: string
+    color?: string
+    avatar?: AgentIconRef | null
+    avatarBackground?: string | null
+  }): Promise<Bot>
   listSessions(): Promise<SessionSummary[]>
   createSession(input: { botID: string; title?: string; agent?: string }): Promise<SessionSummary>
   messages(sessionID: string): Promise<ChatTurn[]>

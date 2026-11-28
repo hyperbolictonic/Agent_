@@ -3,6 +3,7 @@ import { label } from '../../../../shared/labels'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import type { Bot, SessionSummary } from '../../../../shared/types'
 import { SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar'
+import { agentIconFor } from '@/lib/agent-icons'
 import { AgentAvatar } from './agent-avatar'
 import { SessionActions } from './session-actions'
 
@@ -29,7 +30,12 @@ export function SessionRow({
         tooltip={session.title}
       >
         {bot ? (
-          <AgentAvatar name={bot.name} color={bot.color} />
+          <AgentAvatar
+            name={bot.name}
+            color={bot.color}
+            src={agentIconFor(bot.avatar)}
+            background={bot.avatarBackground}
+          />
         ) : (
           <Avatar size="sm" aria-label={label('sessions.unknownAgent')}>
             <AvatarFallback>

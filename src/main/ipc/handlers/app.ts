@@ -1,5 +1,5 @@
 import { app, ipcMain } from 'electron'
-import { createBotSchema } from '../../../shared/contracts'
+import { createBotSchema, updateBotSchema } from '../../../shared/contracts'
 import type { Bootstrap } from '../../../shared/types'
 import type { Services } from '../../composition'
 
@@ -30,5 +30,9 @@ export function registerAppHandlers(services: Services): void {
   ipcMain.handle('bot:create', async (_event, input: unknown) => {
     const { name, instructions } = createBotSchema.parse(input)
     return services.registry.create(name, instructions)
+  })
+  ipcMain.handle('bot:update', async (_event, input: unknown) => {
+    const { botID, ...patch } = updateBotSchema.parse(input)
+    return services.registry.update(botID, patch)
   })
 }

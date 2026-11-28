@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { AgentManager } from '@/components/agents'
 import { ChatPane } from '@/components/chat'
 import { SettingsPane } from '@/components/settings'
 import { AppSidebar, SidebarNav, TopBar } from '@/components/shell'
@@ -13,6 +14,7 @@ import { useAppStore } from '@/stores/app-store'
 export default function App(): React.JSX.Element {
   const init = useAppStore((state) => state.init)
   const settingsOpen = useAppStore((state) => state.settingsOpen)
+  const sidebarView = useAppStore((state) => state.sidebarView)
 
   useEffect(() => {
     void init()
@@ -30,6 +32,8 @@ export default function App(): React.JSX.Element {
           <SidebarInset className="h-svh overflow-hidden">
             {settingsOpen ? (
               <SettingsPane />
+            ) : sidebarView === 'agents' ? (
+              <AgentManager />
             ) : (
               <>
                 <TopBar />

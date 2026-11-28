@@ -1,10 +1,17 @@
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
-import type { Bot } from '../../shared/types'
+import type { AgentIconRef, Bot } from '../../shared/types'
 import { JsonStore } from '../storage/json-store'
 import { scaffoldWorkspace } from './workspace'
 
 const COLORS = ['#f97316', '#22d3ee', '#a3e635', '#f472b6', '#818cf8']
+
+/** A partial update to an agent profile. */
+export interface BotPatch {
+  color?: string
+  avatar?: AgentIconRef | null
+  avatarBackground?: string | null
+}
 
 /** Store and create bots, and keep every bot workspace scaffolded. */
 export class BotRegistry {
@@ -46,5 +53,25 @@ export class BotRegistry {
     await scaffoldWorkspace(bot, instructions)
     await this.store.write([...bots, bot])
     return bot
+  }
+
+  async update(id: string, patch: BotPatch): Promise<Bot> {
+    const bots = await this.list()
+    const index = bots.findIndex((bot) => bot.id === id)
+    if (index === -1) throw new Error('Agent not found')
+
+    const next: Bot = { ...bots[index] }
+    if (patch.color !== undefined) next.color = patch.color
+    if (patch.avatar === null) delete next.avatar
+    else if (patch.avatar !== undefined) next.avatar = patch.avatar
+    if (patch.avatarBackground === null) next.avatarBackground = null
+    else if (patch.avatarBackground !== undefined) {
+      next.avatarBackground = patch.avatarBackground
+    }
+
+    const updated = [...bots]
+    updated[index] = next
+    await this.store.write(updated)
+    return next
   }
 }

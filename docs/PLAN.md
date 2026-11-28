@@ -397,15 +397,20 @@ changing files or running commands. Report what you did and where the result is.
   icon that expands the title search, an agent-filter dropdown that shows the
   active agent's avatar when filtering, and a new-session action. **New session**
   asks for the workspace agent and the OpenCode agent together. **Explorer**
-  browses the active agent's workspace, **Activity** is the tool timeline, and
-  **Agents** lists app agents with a create action plus read-only OpenCode
-  agents carrying an `OC` badge. Closing the panel slides it away; the nav
-  stays.
+  browses the active agent's workspace and **Activity** is the tool timeline.
+  **Agents** turns the main column into the agent manager: the sidebar lists app
+  agents for creation and selection, and the main column edits the selected
+  agent's profile and avatar. OpenCode agents appear read-only with an `OC`
+  badge. Chat-level agent switching and multi-agent group chat stay in Sessions.
+  Closing the panel slides it away; the nav stays.
 - Center: chat thread in a `MessageScroller`, composer pinned at the bottom.
+  When **Agents** is selected, the agent manager replaces the chat and tool panel.
 - Settings: the cog replaces the main column (chat and tool panel) with a
   full-width Settings pane. **Modules** manages bundled features; **General**
   shows app/OpenCode connection details and toggles OpenCode-agent visibility.
-  The sidebar stays visible.
+  A future **Roles & assets** surface will own archetypes, default skills, tool
+  policy, and the avatar-pack library. Per-agent settings live in the Agents
+  manager. The sidebar stays visible.
 - Right: resizable tool panel — **Terminal**, **Preview** (selected file), and
   **Browser**. Terminal and browser are placeholders until their providers land.
 - Top bar: session title, model and agent selectors, connection, interrupt.

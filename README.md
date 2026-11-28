@@ -17,18 +17,21 @@ shadcn/ui is the surface.
 - Tool output collapses into a trace and mirrors in the Activity view.
 - Approval prompts for `ask` permissions: Allow, Always, Deny, with recovery
   after a reload and auto-reject on interrupt.
-- VS Code-style view nav, agent panel, collapsible sidebar, and resizable tool panel.
+- VS Code-style view nav, Agents manager, collapsible sidebar, and resizable tool panel.
 - Labels, modules, and module toggles: `app.config.json` holds every user-facing
   string; **Settings → Modules** turns optional panels on and off and persists
   the choice to `userData/settings.json`.
-- Settings pane in the main column: Modules and General tabs; the cog sits at the
+- Settings pane in the main column: General and Modules tabs; the cog sits at the
   bottom of the view nav.
+- Agents view as the per-agent manager: create, name, and personalize agents,
+  choose an icon style/role and background, and inspect the workspace. OpenCode
+  agents appear read-only.
 - Agent presets: Planner, Code reviewer, and Writer seed a new agent's
   standing instructions in its `AGENTS.md`.
 - One session list across agents, with a compact header: an expanding title
   search, an agent-filter dropdown, and a new-session icon. New session asks
   for the workspace agent and the OpenCode agent together.
-- OpenCode agents appear in the Agents view, session filter, and new-session
+- OpenCode agents appear in the Agents manager, session filter, and new-session
   picker with an `OC` avatar badge; **Settings → General** toggles their
   visibility. They are read-only identities, not app-managed workspaces.
 - Pure reducer and event-normalizer tests with Vitest.

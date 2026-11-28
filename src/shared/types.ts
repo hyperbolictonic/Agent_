@@ -32,6 +32,13 @@ export interface AgentOption {
   mode: string
 }
 
+/** A bundled role icon chosen for an agent avatar. */
+export interface AgentIconRef {
+  kind: 'icon'
+  pack: string
+  role: string
+}
+
 /** A persisted bot with its workspace location. */
 export interface Bot {
   id: string
@@ -40,6 +47,8 @@ export interface Bot {
   createdAt: number
   workspace: string
   model?: ModelRef
+  avatar?: AgentIconRef
+  avatarBackground?: string | null
 }
 
 /** The session fields the sidebar and top bar need. */

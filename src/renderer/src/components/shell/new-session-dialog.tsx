@@ -2,6 +2,7 @@ import { CheckIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
+import { FieldLabel } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -12,14 +13,38 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import { useAppStore } from '@/stores/app-store'
-import type { Bot } from '../../../../shared/types'
+import type { AgentOption, Bot } from '../../../../shared/types'
+import { agentIconFor } from '@/lib/agent-icons'
 import { AgentAvatar, OPEN_CODE_COLOR } from './agent-avatar'
 
 interface Choice {
   id: string
   name: string
   color: string
+  src?: string
+  background?: string | null
   badge?: string
+}
+
+function buildChoices(
+  bots: Bot[],
+  agents: AgentOption[]
+): { appChoices: Choice[]; agentChoices: Choice[] } {
+  return {
+    appChoices: bots.map((bot) => ({
+      id: bot.id,
+      name: bot.name,
+      color: bot.color,
+      src: agentIconFor(bot.avatar),
+      background: bot.avatarBackground
+    })),
+    agentChoices: agents.map((agent) => ({
+      id: agent.id,
+      name: agent.name,
+      color: OPEN_CODE_COLOR,
+      badge: 'OC'
+    }))
+  }
 }
 
 interface AgentPickerState {
@@ -77,7 +102,13 @@ function AgentChoice({
         selected ? 'border-ring bg-muted ring-1 ring-ring/25' : 'border-border hover:bg-muted/40'
       )}
     >
-      <AgentAvatar name={choice.name} color={choice.color} badge={choice.badge} />
+      <AgentAvatar
+        name={choice.name}
+        color={choice.color}
+        src={choice.src}
+        background={choice.background}
+        badge={choice.badge}
+      />
       <span className="min-w-0 flex-1 truncate text-sm font-medium">{choice.name}</span>
       {selected ? <CheckIcon className="size-4 shrink-0" /> : null}
     </button>
@@ -181,9 +212,7 @@ function AgentPickerBody({
   return (
     <div className={withAgent ? 'grid gap-4 sm:grid-cols-2' : 'flex flex-col gap-4'}>
       <section className="flex min-w-0 flex-col gap-2">
-        <h3 className="text-xs font-medium text-muted-foreground">
-          {label('sessions.new.appAgent')}
-        </h3>
+        <FieldLabel as="h3">{label('sessions.new.appAgent')}</FieldLabel>
         <AgentChoices
           choices={appChoices}
           selected={selected}
@@ -196,9 +225,7 @@ function AgentPickerBody({
       </section>
       {withAgent ? (
         <section className="flex min-w-0 flex-col gap-2">
-          <h3 className="text-xs font-medium text-muted-foreground">
-            {label('sessions.new.openCodeAgent')}
-          </h3>
+          <FieldLabel as="h3">{label('sessions.new.openCodeAgent')}</FieldLabel>
           <AgentChoices
             choices={agentChoices}
             selected={selectedAgent}
@@ -227,18 +254,7 @@ export function NewSessionDialog(): React.JSX.Element {
     ? agentID
     : (agents[0]?.id ?? null)
   const withAgent = showOpenCodeAgents && agents.length > 0
-
-  const appChoices: Choice[] = bots.map((bot) => ({
-    id: bot.id,
-    name: bot.name,
-    color: bot.color
-  }))
-  const agentChoices: Choice[] = agents.map((agent) => ({
-    id: agent.id,
-    name: agent.name,
-    color: OPEN_CODE_COLOR,
-    badge: 'OC'
-  }))
+  const { appChoices, agentChoices } = buildChoices(bots, agents)
   const submit = (): void => {
     void start(selected, withAgent ? selectedAgent : null)
   }

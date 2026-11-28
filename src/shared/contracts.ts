@@ -13,6 +13,28 @@ export const createBotSchema = z.object({
   instructions: z.string().trim().max(8000).optional()
 })
 
+/** Validate an agent profile update. */
+export const updateBotSchema = z.object({
+  botID: z.string().min(1),
+  color: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .optional(),
+  avatar: z
+    .object({
+      kind: z.literal('icon'),
+      pack: z.string().min(1),
+      role: z.string().min(1)
+    })
+    .nullable()
+    .optional(),
+  avatarBackground: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .nullable()
+    .optional()
+})
+
 /** Validate a session creation request. */
 export const createSessionSchema = z.object({
   botID: z.string().min(1),
@@ -69,6 +91,8 @@ export const permissionReplySchema = z.object({
 
 /** Inferred input for creating a bot. */
 export type CreateBotInput = z.infer<typeof createBotSchema>
+/** Inferred input for updating an agent profile. */
+export type UpdateBotInput = z.infer<typeof updateBotSchema>
 /** Inferred input for creating a session. */
 export type CreateSessionInput = z.infer<typeof createSessionSchema>
 /** Inferred input for sending a prompt. */

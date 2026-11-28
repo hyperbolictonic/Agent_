@@ -2,21 +2,24 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 90 files, 154 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 96 files, 170 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
-## Components (39)
+## Components (42)
 
 | File | Export | When to use |
 |---|---|---|
 | `renderer/src/App.tsx` | `App` | Render the application shell. |
 | `renderer/src/components/activity/activity-list.tsx` | `ActivityList` | Show the active session's tool calls in the activity tab. |
+| `renderer/src/components/agents/agent-avatar-dialog.tsx` | `AgentAvatarDialog` | Pick the icon style, role, and background for an agent avatar. |
+| `renderer/src/components/agents/agent-manager.tsx` | `AgentManager` | Manage the selected agent's profile and appearance. |
 | `renderer/src/components/chat/approval-card.tsx` | `ApprovalCard` | Ask the user to allow or deny a tool before it runs. |
 | `renderer/src/components/chat/chat-pane.tsx` | `ChatPane` | Render the active session's turns and the composer. |
 | `renderer/src/components/chat/composer-error.tsx` | `ComposerError` | Show the last prompt error above the composer. |
 | `renderer/src/components/chat/composer.tsx` | `Composer` | Capture a prompt and submit it to the active session. |
 | `renderer/src/components/chat/turn-view.tsx` | `TurnView` | Render one chat turn, including text, reasoning, and tools. |
+| `renderer/src/components/common/field-label.tsx` | `FieldLabel` | Small label used above compact form controls. |
 | `renderer/src/components/common/hint-text.tsx` | `HintText` | Small status or hint line inside a pane. |
 | `renderer/src/components/common/toggle-switch.tsx` | `ToggleSwitch` | Accessible on/off switch used across settings. |
 | `renderer/src/components/explorer/explorer-view.tsx` | `ExplorerView` | Browse the active agent's workspace one folder at a time. |
@@ -24,11 +27,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/settings/module-dialog.tsx` | `ModuleDialog` | Explain one module and let the user toggle it. |
 | `renderer/src/components/settings/modules-settings.tsx` | `ModulesSettings` | Settings tab listing every bundled module and its toggle. |
 | `renderer/src/components/settings/settings-pane.tsx` | `SettingsPane` | Full-width settings surface, opened from the far-left cog. |
-| `renderer/src/components/shell/agent-avatar.tsx` | `AgentAvatar` | Circular agent identity with an optional source badge. |
+| `renderer/src/components/shell/agent-avatar.tsx` | `AgentAvatar` | Agent identity: a role icon on a background, or initials as a fallback. |
 | `renderer/src/components/shell/agent-avatar.tsx` | `OPEN_CODE_COLOR` | Neutral colour used for OpenCode agents. |
 | `renderer/src/components/shell/agent-picker.tsx` | `AgentPicker` | Change the active session's agent. |
 | `renderer/src/components/shell/agent-preset-picker.tsx` | `AgentPresetPicker` | Preset chooser for the create-agent dialog. |
-| `renderer/src/components/shell/agents-view.tsx` | `AgentsView` | List the app agents, create a new one, and show OpenCode agents read-only. |
+| `renderer/src/components/shell/agents-view.tsx` | `AgentsView` | List the app agents for management and show OpenCode agents read-only. |
 | `renderer/src/components/shell/app-sidebar.tsx` | `AppSidebar` | Host the agent header and the active panel view. |
 | `renderer/src/components/shell/connection-badge.tsx` | `ConnectionBadge` | Show whether the OpenCode service is connected. |
 | `renderer/src/components/shell/create-agent-dialog.tsx` | `CreateAgentDialog` | Create a new agent with its own workspace. |
@@ -62,10 +65,24 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/adapter/permissions.ts` | `OpenCodePermissions` | Answer pending tool-permission requests from the UI. |
 | `main/opencode/adapter/sessions.ts` | `OpenCodeSessions` | Own session lifecycle, prompts, and model/agent switching. |
 
-## Types (76)
+## Utils (7)
 
 | File | Export | When to use |
 |---|---|---|
+| `renderer/src/lib/agent-icons.ts` | `agentIconFor` | Resolve an agent's icon to a bundled asset URL. |
+| `renderer/src/lib/agent-icons.ts` | `roleName` | Human-readable name for a role slug. |
+| `renderer/src/lib/agent-icons.ts` | `AGENT_ROLES` | The canonical role slugs, in display order. |
+| `renderer/src/lib/agent-icons.ts` | `AGENT_BACKGROUND_COLORS` | Background swatches offered by the avatar picker. |
+| `renderer/src/lib/agent-icons.ts` | `AGENT_ICON_PACKS` | Every bundled style with its role-to-URL map, in menu order. |
+| `renderer/src/lib/agent-icons.ts` | `AgentIconPack` *(type)* | One bundled icon style and the role assets it contains. |
+| `renderer/src/lib/agent-icons.ts` | `AgentRole` *(type)* | A role slug from the bundled icon set. |
+
+## Types (83)
+
+| File | Export | When to use |
+|---|---|---|
+| `main/bots/registry.ts` | `BotRegistry` | Store and create bots, and keep every bot workspace scaffolded. |
+| `main/bots/registry.ts` | `BotPatch` *(type)* | A partial update to an agent profile. |
 | `main/composition.ts` | `createServices` | Construct the main-process services once at app startup. |
 | `main/composition.ts` | `Services` *(type)* | The wired services that IPC and the supervisor depend on. |
 | `main/computer/provider.ts` | `FileCapability` *(type)* | Read-only file access exposed to the workspace pane. |
@@ -94,12 +111,15 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/plugins/use-modules.ts` | `ResolvedView` *(type)* | A view contribution with the module that owns it. |
 | `renderer/src/plugins/use-modules.ts` | `ResolvedToolPanel` *(type)* | A tool panel contribution with the module that owns it. |
 | `renderer/src/plugins/use-modules.ts` | `ResolvedAgentPreset` *(type)* | An agent preset with the module that owns it. |
+| `renderer/src/stores/app-state.ts` | `BotUpdate` *(type)* | A partial update to an agent profile. |
+| `renderer/src/stores/app-state.ts` | `AppState` *(type)* | The renderer app state contract. |
 | `renderer/src/stores/event-reducer.ts` | `applyEvent` | Pure reducer that applies one app event to chat state. |
 | `renderer/src/stores/event-reducer.ts` | `RunState` *(type)* | The run lifecycle shown for a session. |
 | `renderer/src/stores/event-reducer.ts` | `ReducerState` *(type)* | The slice of state the event reducer owns. |
 | `shared/api.ts` | `DesktopApi` *(type)* | The narrow IPC surface exposed to the renderer as window.api. |
 | `shared/contracts.ts` | `modelRefSchema` | Validate a provider/model reference at the IPC boundary. |
 | `shared/contracts.ts` | `createBotSchema` | Validate a new bot name and optional standing instructions. |
+| `shared/contracts.ts` | `updateBotSchema` | Validate an agent profile update. |
 | `shared/contracts.ts` | `createSessionSchema` | Validate a session creation request. |
 | `shared/contracts.ts` | `sessionIDSchema` | Validate a session-scoped IPC input. |
 | `shared/contracts.ts` | `botIDSchema` | Validate a bot-scoped IPC input. |
@@ -110,6 +130,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/contracts.ts` | `renameSessionSchema` | Validate a session rename request. |
 | `shared/contracts.ts` | `permissionReplySchema` | Validate an approval decision. |
 | `shared/contracts.ts` | `CreateBotInput` *(type)* | Inferred input for creating a bot. |
+| `shared/contracts.ts` | `UpdateBotInput` *(type)* | Inferred input for updating an agent profile. |
 | `shared/contracts.ts` | `CreateSessionInput` *(type)* | Inferred input for creating a session. |
 | `shared/contracts.ts` | `PromptInput` *(type)* | Inferred input for sending a prompt. |
 | `shared/contracts.ts` | `SetModelInput` *(type)* | Inferred input for switching a session model. |
@@ -131,6 +152,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/types.ts` | `ModelRef` *(type)* | A provider/model pair used by sessions and prompts. |
 | `shared/types.ts` | `ModelOption` *(type)* | A model as offered by the picker. |
 | `shared/types.ts` | `AgentOption` *(type)* | An agent as offered by the picker. |
+| `shared/types.ts` | `AgentIconRef` *(type)* | A bundled role icon chosen for an agent avatar. |
 | `shared/types.ts` | `Bot` *(type)* | A persisted bot with its workspace location. |
 | `shared/types.ts` | `SessionSummary` *(type)* | The session fields the sidebar and top bar need. |
 | `shared/types.ts` | `TextPart` *(type)* | Assistant text, streaming or complete. |
@@ -143,11 +165,10 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/types.ts` | `FileEntry` *(type)* | One entry in the workspace file pane. |
 | `shared/types.ts` | `Bootstrap` *(type)* | The initial payload the renderer needs to start. |
 
-## Modules (32)
+## Modules (31)
 
 | File | Export | When to use |
 |---|---|---|
-| `main/bots/registry.ts` | `BotRegistry` | Store and create bots, and keep every bot workspace scaffolded. |
 | `main/bots/workspace.ts` | `buildAgentsDocument` | Compose the starter AGENTS.md, including optional standing instructions. |
 | `main/bots/workspace.ts` | `scaffoldWorkspace` | Create the files a new bot needs without overwriting user edits. |
 | `main/computer/workspace-provider.ts` | `WorkspaceProvider` | Expose one bot workspace directory through the computer port. |
