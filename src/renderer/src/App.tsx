@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -15,10 +15,25 @@ export default function App(): React.JSX.Element {
   const init = useAppStore((state) => state.init)
   const settingsOpen = useAppStore((state) => state.settingsOpen)
   const sidebarView = useAppStore((state) => state.sidebarView)
+  const [sidebarOpen, setSidebarOpen] = useState(true)
+  const sidebarBeforeSettings = useRef(true)
+  const wasSettingsOpen = useRef(settingsOpen)
 
   useEffect(() => {
     void init()
   }, [init])
+
+  // Settings takes over the main column; collapse the view sidebar so it does
+  // not reserve space, then restore the previous state when Settings closes.
+  useEffect(() => {
+    if (settingsOpen && !wasSettingsOpen.current) {
+      sidebarBeforeSettings.current = sidebarOpen
+      setSidebarOpen(false)
+    } else if (!settingsOpen && wasSettingsOpen.current) {
+      setSidebarOpen(sidebarBeforeSettings.current)
+    }
+    wasSettingsOpen.current = settingsOpen
+  }, [settingsOpen, sidebarOpen])
 
   return (
     <TooltipProvider>
@@ -27,7 +42,11 @@ export default function App(): React.JSX.Element {
         style={{ '--nav-width': '56px' } as React.CSSProperties}
       >
         <SidebarNav />
-        <SidebarProvider className="h-svh w-auto min-w-0 flex-1">
+        <SidebarProvider
+          open={sidebarOpen}
+          onOpenChange={setSidebarOpen}
+          className="h-svh w-auto min-w-0 flex-1"
+        >
           <AppSidebar />
           <SidebarInset className="h-svh overflow-hidden">
             {settingsOpen ? (

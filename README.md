@@ -23,7 +23,8 @@ shadcn/ui is the surface.
   the choice to `userData/settings.json`.
 - Settings pane in the main column: a rail with General, Agents, and Modules;
   Agents expands in place to Roles and Avatars. The cog sits at the bottom of
-  the view nav.
+  the view nav. Opening Settings collapses the view sidebar so the pane gets the
+  full width; closing Settings restores the sidebar.
 - Roles are reusable defaults: name, icon role, standing instructions, and
   default tool permissions. Roles are starting points, not caps — agents can
   combine roles and add tools. The Roles page is a card grid with a **New role**

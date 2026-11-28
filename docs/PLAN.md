@@ -406,8 +406,9 @@ changing files or running commands. Report what you did and where the result is.
 - Center: chat thread in a `MessageScroller`, composer pinned at the bottom.
   When **Agents** is selected, the agent manager replaces the chat and tool panel.
 - Settings: the cog replaces the main column (chat and tool panel) with a
-  full-width Settings pane. The rail lists **General**, **Agents**, and
-  **Modules**; **Agents** expands in place to **Roles** and **Avatars**.
+  full-width Settings pane and collapses the view sidebar, restoring it when
+  Settings closes. The rail lists **General**, **Agents**, and **Modules**;
+  **Agents** expands in place to **Roles** and **Avatars**.
   **Modules** manages bundled features; **General** shows app/OpenCode
   connection details and toggles OpenCode-agent visibility. **Roles** seeds the
   role library as a card grid with a search field and an All/Built-in/Custom
