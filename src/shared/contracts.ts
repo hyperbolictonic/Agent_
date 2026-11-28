@@ -16,7 +16,8 @@ export const createBotSchema = z.object({
 /** Validate a session creation request. */
 export const createSessionSchema = z.object({
   botID: z.string().min(1),
-  title: z.string().trim().max(120).optional()
+  title: z.string().trim().max(120).optional(),
+  agent: z.string().min(1).optional()
 })
 
 /** Validate a session-scoped IPC input. */

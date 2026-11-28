@@ -33,7 +33,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/connection-badge.tsx` | `ConnectionBadge` | Show whether the OpenCode service is connected. |
 | `renderer/src/components/shell/create-agent-dialog.tsx` | `CreateAgentDialog` | Create a new agent with its own workspace. |
 | `renderer/src/components/shell/model-picker.tsx` | `ModelPicker` | Change the active session's model. |
-| `renderer/src/components/shell/new-session-dialog.tsx` | `NewSessionDialog` | Pick the app agent for a new session. |
+| `renderer/src/components/shell/new-session-dialog.tsx` | `NewSessionDialog` | Pick the workspace agent and OpenCode agent for a new session. |
 | `renderer/src/components/shell/select-field.tsx` | `SelectField` | Render a compact native select used by the session controls. |
 | `renderer/src/components/shell/select-field.tsx` | `SelectOption` *(type)* | One option in a compact select control. |
 | `renderer/src/components/shell/session-actions.tsx` | `SessionActions` | Offer rename and delete actions for a session. |

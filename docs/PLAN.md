@@ -396,10 +396,11 @@ changing files or running commands. Report what you did and where the result is.
   view. **Sessions** lists every agent's sessions with a compact header: an
   icon that expands the title search, an agent-filter dropdown that shows the
   active agent's avatar when filtering, and a new-session action. **New session**
-  asks which app agent first. **Explorer** browses the active agent's workspace,
-  **Activity** is the tool timeline, and **Agents** lists app agents with a
-  create action plus read-only OpenCode agents carrying an `OC` badge. Closing
-  the panel slides it away; the nav stays.
+  asks for the workspace agent and the OpenCode agent together. **Explorer**
+  browses the active agent's workspace, **Activity** is the tool timeline, and
+  **Agents** lists app agents with a create action plus read-only OpenCode
+  agents carrying an `OC` badge. Closing the panel slides it away; the nav
+  stays.
 - Center: chat thread in a `MessageScroller`, composer pinned at the bottom.
 - Settings: the cog replaces the main column (chat and tool panel) with a
   full-width Settings pane. **Modules** manages bundled features; **General**

@@ -32,6 +32,7 @@ export function registerSessionHandlers(services: Services): void {
       botID: bot.id,
       directory: bot.workspace,
       title: parsed.title,
+      agent: parsed.agent,
       model: bot.model
     })
   })

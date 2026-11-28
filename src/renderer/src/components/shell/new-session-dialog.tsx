@@ -13,69 +13,53 @@ import {
 } from '@/components/ui/dialog'
 import { useAppStore } from '@/stores/app-store'
 import type { Bot } from '../../../../shared/types'
-import { AgentAvatar } from './agent-avatar'
+import { AgentAvatar, OPEN_CODE_COLOR } from './agent-avatar'
+
+interface Choice {
+  id: string
+  name: string
+  color: string
+  badge?: string
+}
 
 interface AgentPickerState {
   selected: string | null
   starting: boolean
-  listRef: React.RefObject<HTMLDivElement | null>
-  start: (botID?: string | null) => Promise<void>
-  move: (delta: number) => void
+  start: (botID?: string | null, agent?: string | null) => Promise<void>
   setSelectedID: React.Dispatch<React.SetStateAction<string | null>>
 }
 
-function useAgentPicker(open: boolean, bots: Bot[], activeBotID: string | null): AgentPickerState {
+function useAgentPicker(bots: Bot[], activeBotID: string | null): AgentPickerState {
   const createSession = useAppStore((state) => state.createSession)
   const [selectedID, setSelectedID] = useState<string | null>(null)
   const [starting, setStarting] = useState(false)
-  const listRef = useRef<HTMLDivElement>(null)
   const selected = bots.some((bot) => bot.id === selectedID)
     ? selectedID
     : (activeBotID ?? bots[0]?.id ?? null)
 
-  useEffect(() => {
-    if (!open) return
-    const frame = requestAnimationFrame(() => {
-      listRef.current
-        ?.querySelector<HTMLButtonElement>('[role="radio"][aria-checked="true"]')
-        ?.focus()
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [open])
-
-  const start = async (botID: string | null = selected): Promise<void> => {
+  const start = async (
+    botID: string | null = selected,
+    agent: string | null = null
+  ): Promise<void> => {
     if (!botID || starting) return
     setStarting(true)
     try {
-      await createSession(botID)
+      await createSession(botID, agent ?? undefined)
     } finally {
       setStarting(false)
     }
   }
 
-  const selectAt = (index: number): void => {
-    const bot = bots[index]
-    if (!bot) return
-    setSelectedID(bot.id)
-    listRef.current?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[index]?.focus()
-  }
-
-  const move = (delta: number): void => {
-    if (bots.length === 0) return
-    const index = bots.findIndex((bot) => bot.id === selected)
-    selectAt((index + delta + bots.length) % bots.length)
-  }
-
-  return { selected, starting, listRef, start, move, setSelectedID }
+  return { selected, starting, start, setSelectedID }
 }
 
 function AgentChoice({
-  bot,
+  choice,
   selected,
   onSelect,
   onStart
 }: {
-  bot: Bot
+  choice: Choice
   selected: boolean
   onSelect: () => void
   onStart: () => void
@@ -93,35 +77,55 @@ function AgentChoice({
         selected ? 'border-ring bg-muted ring-1 ring-ring/25' : 'border-border hover:bg-muted/40'
       )}
     >
-      <AgentAvatar name={bot.name} color={bot.color} />
-      <span className="min-w-0 flex-1 truncate text-sm font-medium">{bot.name}</span>
+      <AgentAvatar name={choice.name} color={choice.color} badge={choice.badge} />
+      <span className="min-w-0 flex-1 truncate text-sm font-medium">{choice.name}</span>
       {selected ? <CheckIcon className="size-4 shrink-0" /> : null}
     </button>
   )
 }
 
 function AgentChoices({
-  bots,
+  choices,
   selected,
-  listRef,
+  labelText,
+  autoFocus,
   onSelect,
   onStart,
-  onSubmit,
-  onMove
+  onSubmit
 }: {
-  bots: Bot[]
+  choices: Choice[]
   selected: string | null
-  listRef: React.RefObject<HTMLDivElement | null>
-  onSelect: (botID: string) => void
-  onStart: (botID: string) => void
+  labelText: string
+  autoFocus?: boolean
+  onSelect: (id: string) => void
+  onStart: (id: string) => void
   onSubmit: () => void
-  onMove: (delta: number) => void
 }): React.JSX.Element {
+  const listRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!autoFocus) return
+    const frame = requestAnimationFrame(() => {
+      listRef.current
+        ?.querySelector<HTMLButtonElement>('[role="radio"][aria-checked="true"]')
+        ?.focus()
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [autoFocus])
+
+  const move = (delta: number): void => {
+    if (choices.length === 0) return
+    const index = choices.findIndex((choice) => choice.id === selected)
+    const next = (index + delta + choices.length) % choices.length
+    onSelect(choices[next].id)
+    listRef.current?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[next]?.focus()
+  }
+
   return (
     <div
       ref={listRef}
       role="radiogroup"
-      aria-label={label('sessions.new.agent')}
+      aria-label={labelText}
       className="flex max-h-72 flex-col gap-1 overflow-y-auto"
       onKeyDown={(event) => {
         if (event.key === 'Enter') {
@@ -131,66 +135,148 @@ function AgentChoices({
         }
         if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
           event.preventDefault()
-          onMove(1)
+          move(1)
         } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
           event.preventDefault()
-          onMove(-1)
+          move(-1)
         }
       }}
     >
-      {bots.map((bot) => (
+      {choices.map((choice) => (
         <AgentChoice
-          key={bot.id}
-          bot={bot}
-          selected={bot.id === selected}
-          onSelect={() => onSelect(bot.id)}
-          onStart={() => onStart(bot.id)}
+          key={choice.id}
+          choice={choice}
+          selected={choice.id === selected}
+          onSelect={() => onSelect(choice.id)}
+          onStart={() => onStart(choice.id)}
         />
       ))}
     </div>
   )
 }
 
-/** Pick the app agent for a new session. */
+function AgentPickerBody({
+  appChoices,
+  agentChoices,
+  selected,
+  selectedAgent,
+  withAgent,
+  onSelectApp,
+  onSelectAgent,
+  onStartApp,
+  onStartAgent,
+  onSubmit
+}: {
+  appChoices: Choice[]
+  agentChoices: Choice[]
+  selected: string | null
+  selectedAgent: string | null
+  withAgent: boolean
+  onSelectApp: (botID: string) => void
+  onSelectAgent: (agentID: string) => void
+  onStartApp: (botID: string) => void
+  onStartAgent: (agentID: string) => void
+  onSubmit: () => void
+}): React.JSX.Element {
+  return (
+    <div className={withAgent ? 'grid gap-4 sm:grid-cols-2' : 'flex flex-col gap-4'}>
+      <section className="flex min-w-0 flex-col gap-2">
+        <h3 className="text-xs font-medium text-muted-foreground">
+          {label('sessions.new.appAgent')}
+        </h3>
+        <AgentChoices
+          choices={appChoices}
+          selected={selected}
+          labelText={label('sessions.new.appAgent')}
+          autoFocus
+          onSelect={onSelectApp}
+          onStart={onStartApp}
+          onSubmit={onSubmit}
+        />
+      </section>
+      {withAgent ? (
+        <section className="flex min-w-0 flex-col gap-2">
+          <h3 className="text-xs font-medium text-muted-foreground">
+            {label('sessions.new.openCodeAgent')}
+          </h3>
+          <AgentChoices
+            choices={agentChoices}
+            selected={selectedAgent}
+            labelText={label('sessions.new.openCodeAgent')}
+            onSelect={onSelectAgent}
+            onStart={onStartAgent}
+            onSubmit={onSubmit}
+          />
+        </section>
+      ) : null}
+    </div>
+  )
+}
+
+/** Pick the workspace agent and OpenCode agent for a new session. */
 export function NewSessionDialog(): React.JSX.Element {
   const open = useAppStore((state) => state.newSessionOpen)
   const setOpen = useAppStore((state) => state.setNewSessionOpen)
   const bots = useAppStore((state) => state.bots)
+  const agents = useAppStore((state) => state.agents)
   const activeBotID = useAppStore((state) => state.activeBotID)
-  const { selected, starting, listRef, start, move, setSelectedID } = useAgentPicker(
-    open,
-    bots,
-    activeBotID
-  )
+  const showOpenCodeAgents = useAppStore((state) => state.showOpenCodeAgents)
+  const { selected, starting, start, setSelectedID } = useAgentPicker(bots, activeBotID)
+  const [agentID, setAgentID] = useState<string | null>(null)
+  const selectedAgent = agents.some((agent) => agent.id === agentID)
+    ? agentID
+    : (agents[0]?.id ?? null)
+  const withAgent = showOpenCodeAgents && agents.length > 0
+
+  const appChoices: Choice[] = bots.map((bot) => ({
+    id: bot.id,
+    name: bot.name,
+    color: bot.color
+  }))
+  const agentChoices: Choice[] = agents.map((agent) => ({
+    id: agent.id,
+    name: agent.name,
+    color: OPEN_CODE_COLOR,
+    badge: 'OC'
+  }))
+  const submit = (): void => {
+    void start(selected, withAgent ? selectedAgent : null)
+  }
 
   return (
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        if (!next) setSelectedID(null)
+        if (!next) {
+          setSelectedID(null)
+          setAgentID(null)
+        }
         setOpen(next)
       }}
     >
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-2xl">
         <form
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault()
-            void start()
+            submit()
           }}
         >
           <DialogHeader>
             <DialogTitle>{label('sessions.new')}</DialogTitle>
             <DialogDescription>{label('sessions.new.description')}</DialogDescription>
           </DialogHeader>
-          <AgentChoices
-            bots={bots}
+          <AgentPickerBody
+            appChoices={appChoices}
+            agentChoices={agentChoices}
             selected={selected}
-            listRef={listRef}
-            onSelect={setSelectedID}
-            onStart={(botID) => void start(botID)}
-            onSubmit={() => void start()}
-            onMove={move}
+            selectedAgent={selectedAgent}
+            withAgent={withAgent}
+            onSelectApp={setSelectedID}
+            onSelectAgent={setAgentID}
+            onStartApp={(botID) => void start(botID, withAgent ? selectedAgent : null)}
+            onStartAgent={(agentID) => void start(selected, agentID)}
+            onSubmit={submit}
           />
           {bots.length === 0 ? (
             <p className="p-2 text-xs text-muted-foreground">{label('sessions.new.noAgents')}</p>
