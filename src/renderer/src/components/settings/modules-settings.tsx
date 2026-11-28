@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { label } from '../../../../shared/labels'
-import { HintText } from '@/components/common'
+import { HintText, ToggleSwitch } from '@/components/common'
 import { Badge } from '@/components/ui/badge'
 import type { ModuleDefinition } from '@/plugins/types'
 import { useModules } from '@/plugins/use-modules'
 import { useAppStore } from '@/stores/app-store'
 import { ModuleDialog } from './module-dialog'
-import { ModuleToggle } from './module-toggle'
 
 function ModuleSettingsRow({
   module,
@@ -36,7 +35,7 @@ function ModuleSettingsRow({
           </span>
         </span>
       </button>
-      <ModuleToggle
+      <ToggleSwitch
         checked={enabled}
         disabled={module.required}
         labelText={label('modules.toggle', { name })}

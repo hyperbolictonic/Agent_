@@ -15,6 +15,7 @@ export interface DesktopApi {
   bootstrap(): Promise<Bootstrap>
   getSettings(): Promise<Settings>
   setModule(input: { id: string; enabled: boolean }): Promise<Settings>
+  setShowOpenCodeAgents(input: { enabled: boolean }): Promise<Settings>
   createBot(input: { name: string; instructions?: string }): Promise<Bot>
   listSessions(): Promise<SessionSummary[]>
   createSession(input: { botID: string; title?: string }): Promise<SessionSummary>

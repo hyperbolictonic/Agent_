@@ -10,6 +10,7 @@ import type {
   SessionSummary
 } from '../../../shared/types'
 import { applyEvent, type RunState } from './event-reducer'
+import { localID, messageOf } from './store-utils'
 
 interface AppState {
   status: ServerStatus
@@ -28,6 +29,7 @@ interface AppState {
   moduleOverrides: Record<string, boolean>
   settingsOpen: boolean
   newSessionOpen: boolean
+  showOpenCodeAgents: boolean
   sessionQuery: string
   sessionAgentFilter: string | null
   appVersion: string
@@ -55,20 +57,13 @@ interface AppState {
   selectFile(path: string | null): void
   setSettingsOpen(open: boolean): void
   setNewSessionOpen(open: boolean): void
+  setShowOpenCodeAgents(enabled: boolean): Promise<void>
   setSessionQuery(query: string): void
-  setSessionAgentFilter(botID: string | null): void
+  setSessionAgentFilter(agentFilter: string | null): void
   loadSettings(): Promise<void>
   setModuleEnabled(id: string, enabled: boolean): Promise<void>
   apply(event: AppEvent): void
   clearError(): void
-}
-
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
-}
-
-function localID(): string {
-  return `local-${Date.now()}-${Math.random().toString(36).slice(2)}`
 }
 
 let started = false
@@ -92,6 +87,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
   moduleOverrides: {},
   settingsOpen: false,
   newSessionOpen: false,
+  showOpenCodeAgents: true,
   sessionQuery: '',
   sessionAgentFilter: null,
   appVersion: '',
@@ -461,8 +457,8 @@ export const useAppStore = create<AppState>()((set, get) => ({
     set({ sessionQuery: query })
   },
 
-  setSessionAgentFilter(botID) {
-    set({ sessionAgentFilter: botID })
+  setSessionAgentFilter(agentFilter) {
+    set({ sessionAgentFilter: agentFilter })
   },
 
   selectFile(path) {
@@ -472,7 +468,16 @@ export const useAppStore = create<AppState>()((set, get) => ({
   async loadSettings() {
     try {
       const settings = await window.api.getSettings()
-      set({ moduleOverrides: settings.modules })
+      set({ moduleOverrides: settings.modules, showOpenCodeAgents: settings.showOpenCodeAgents })
+    } catch (error) {
+      set({ error: messageOf(error) })
+    }
+  },
+
+  async setShowOpenCodeAgents(enabled) {
+    try {
+      const settings = await window.api.setShowOpenCodeAgents({ enabled })
+      set({ showOpenCodeAgents: settings.showOpenCodeAgents })
     } catch (error) {
       set({ error: messageOf(error) })
     }

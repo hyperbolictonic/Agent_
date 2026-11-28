@@ -1,7 +1,7 @@
 import { cn } from 'cn'
 
-/** Accessible on/off switch used by settings. */
-export function ModuleToggle({
+/** Accessible on/off switch used across settings. */
+export function ToggleSwitch({
   checked,
   disabled,
   labelText,

@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 90 files, 148 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 90 files, 154 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -18,27 +18,27 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/composer.tsx` | `Composer` | Capture a prompt and submit it to the active session. |
 | `renderer/src/components/chat/turn-view.tsx` | `TurnView` | Render one chat turn, including text, reasoning, and tools. |
 | `renderer/src/components/common/hint-text.tsx` | `HintText` | Small status or hint line inside a pane. |
+| `renderer/src/components/common/toggle-switch.tsx` | `ToggleSwitch` | Accessible on/off switch used across settings. |
 | `renderer/src/components/explorer/explorer-view.tsx` | `ExplorerView` | Browse the active agent's workspace one folder at a time. |
 | `renderer/src/components/settings/general-settings.tsx` | `GeneralSettings` | Read-only app and connection details. |
 | `renderer/src/components/settings/module-dialog.tsx` | `ModuleDialog` | Explain one module and let the user toggle it. |
-| `renderer/src/components/settings/module-toggle.tsx` | `ModuleToggle` | Accessible on/off switch used by settings. |
 | `renderer/src/components/settings/modules-settings.tsx` | `ModulesSettings` | Settings tab listing every bundled module and its toggle. |
 | `renderer/src/components/settings/settings-pane.tsx` | `SettingsPane` | Full-width settings surface, opened from the far-left cog. |
-| `renderer/src/components/shell/agent-avatar.tsx` | `AgentAvatar` | Circular agent identity: colour plus initial. |
+| `renderer/src/components/shell/agent-avatar.tsx` | `AgentAvatar` | Circular agent identity with an optional source badge. |
+| `renderer/src/components/shell/agent-avatar.tsx` | `OPEN_CODE_COLOR` | Neutral colour used for OpenCode agents. |
 | `renderer/src/components/shell/agent-picker.tsx` | `AgentPicker` | Change the active session's agent. |
 | `renderer/src/components/shell/agent-preset-picker.tsx` | `AgentPresetPicker` | Preset chooser for the create-agent dialog. |
-| `renderer/src/components/shell/agents-view.tsx` | `AgentsView` | List the agents and create a new one. |
+| `renderer/src/components/shell/agents-view.tsx` | `AgentsView` | List the app agents, create a new one, and show OpenCode agents read-only. |
 | `renderer/src/components/shell/app-sidebar.tsx` | `AppSidebar` | Host the agent header and the active panel view. |
 | `renderer/src/components/shell/connection-badge.tsx` | `ConnectionBadge` | Show whether the OpenCode service is connected. |
 | `renderer/src/components/shell/create-agent-dialog.tsx` | `CreateAgentDialog` | Create a new agent with its own workspace. |
 | `renderer/src/components/shell/model-picker.tsx` | `ModelPicker` | Change the active session's model. |
-| `renderer/src/components/shell/new-session-dialog.tsx` | `NewSessionDialog` | Pick the agent for a new session. |
+| `renderer/src/components/shell/new-session-dialog.tsx` | `NewSessionDialog` | Pick the app agent for a new session. |
 | `renderer/src/components/shell/select-field.tsx` | `SelectField` | Render a compact native select used by the session controls. |
 | `renderer/src/components/shell/select-field.tsx` | `SelectOption` *(type)* | One option in a compact select control. |
 | `renderer/src/components/shell/session-actions.tsx` | `SessionActions` | Offer rename and delete actions for a session. |
-| `renderer/src/components/shell/session-agent-icons.tsx` | `SessionAgentIcons` | Agent identity for a session; a grid when a chat has several agents. |
 | `renderer/src/components/shell/session-delete-dialog.tsx` | `SessionDeleteDialog` | Confirm and delete a session. |
-| `renderer/src/components/shell/session-filters.tsx` | `SessionFilters` | Search and agent filter for the all-sessions list. |
+| `renderer/src/components/shell/session-filters.tsx` | `SessionFilters` | Compact search, agent filter, and new-session actions for the session list. |
 | `renderer/src/components/shell/session-rename-dialog.tsx` | `SessionRenameDialog` | Edit a session's title in a dialog. |
 | `renderer/src/components/shell/session-row.tsx` | `SessionRow` | One session row with its agent icon and hover actions. |
 | `renderer/src/components/shell/sessions-view.tsx` | `SessionsView` | List every agent's sessions with search and an agent filter. |
@@ -62,7 +62,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/adapter/permissions.ts` | `OpenCodePermissions` | Answer pending tool-permission requests from the UI. |
 | `main/opencode/adapter/sessions.ts` | `OpenCodeSessions` | Own session lifecycle, prompts, and model/agent switching. |
 
-## Types (74)
+## Types (76)
 
 | File | Export | When to use |
 |---|---|---|
@@ -122,8 +122,10 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/labels.ts` | `LabelKey` *(type)* | Every user-facing string this build can render. |
 | `shared/settings.ts` | `settingsSchema` | Validate persisted user settings read from disk. |
 | `shared/settings.ts` | `setModuleSchema` | Validate a module enablement change. |
-| `shared/settings.ts` | `Settings` *(type)* | Persisted per-user settings; module overrides start empty. |
+| `shared/settings.ts` | `setOpenCodeAgentsSchema` | Validate the OpenCode-agent visibility change. |
+| `shared/settings.ts` | `Settings` *(type)* | Persisted per-user settings; module and agent overrides start empty. |
 | `shared/settings.ts` | `SetModuleInput` *(type)* | Inferred input for toggling a module. |
+| `shared/settings.ts` | `SetOpenCodeAgentsInput` *(type)* | Inferred input for toggling OpenCode-agent visibility. |
 | `shared/types.ts` | `ConnectionStatus` *(type)* | Lifecycle of the OpenCode connection shown in the UI. |
 | `shared/types.ts` | `ServerStatus` *(type)* | Connection state plus the server identity when known. |
 | `shared/types.ts` | `ModelRef` *(type)* | A provider/model pair used by sessions and prompts. |
@@ -141,7 +143,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/types.ts` | `FileEntry` *(type)* | One entry in the workspace file pane. |
 | `shared/types.ts` | `Bootstrap` *(type)* | The initial payload the renderer needs to start. |
 
-## Modules (28)
+## Modules (32)
 
 | File | Export | When to use |
 |---|---|---|
@@ -152,7 +154,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/ipc/handlers/app.ts` | `registerAppHandlers` | Register bootstrap and bot-creation handlers. |
 | `main/ipc/handlers/permissions.ts` | `registerPermissionHandlers` | Register permission listing and approval handlers. |
 | `main/ipc/handlers/sessions.ts` | `registerSessionHandlers` | Register session lifecycle and prompt handlers. |
-| `main/ipc/handlers/settings.ts` | `registerSettingsHandlers` | Register settings reads and module toggle handlers. |
+| `main/ipc/handlers/settings.ts` | `registerSettingsHandlers` | Register settings reads, module toggles, and agent visibility. |
 | `main/ipc/handlers/workspace.ts` | `registerWorkspaceHandlers` | Register read-only workspace listing handlers. |
 | `main/ipc/require-bot.ts` | `requireBot` | Resolve a bot by id, throwing when the id is unknown. |
 | `main/ipc/router.ts` | `registerIpc` | Register every IPC handler group against the main-process services. |
@@ -164,14 +166,18 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/normalize/session.ts` | `toApprovalPart` | Project a pending permission request into the approval card shape. |
 | `main/opencode/normalize/session.ts` | `toChatTurns` | Project persisted OpenCode messages into renderable chat turns. |
 | `main/opencode/supervisor.ts` | `OpenCodeSupervisor` | Own the event loop, reconnect with backoff, and broadcast status. |
-| `main/settings.ts` | `SettingsService` | Persist per-user settings (module overrides) in the app data directory. |
+| `main/settings.ts` | `SettingsService` | Persist per-user settings (module overrides and agent visibility). |
 | `main/storage/json-store.ts` | `JsonStore` | Small atomic JSON persistence for bots and settings. |
-| `renderer/src/components/shell/session-filter.ts` | `filterSessions` | Filter sessions by a case-insensitive title query and an optional agent. |
+| `renderer/src/components/shell/session-filter.ts` | `botFilter` | Encode an app agent as a session filter value. |
+| `renderer/src/components/shell/session-filter.ts` | `openCodeFilter` | Encode an OpenCode agent as a session filter value. |
+| `renderer/src/components/shell/session-filter.ts` | `filterSessions` | Filter sessions by a case-insensitive title query and an encoded agent filter. |
 | `renderer/src/plugins/builtin.ts` | `corePlugin` | The modules compiled into this build, in nav order. |
 | `renderer/src/plugins/registry.ts` | `isModuleEnabled` | Resolve enablement: required wins, then user settings, build config, default. |
 | `renderer/src/plugins/registry.ts` | `moduleRegistry` | The registry populated by the bundled plugins. |
 | `renderer/src/plugins/registry.ts` | `ModuleRegistry` | Owns the bundled module definitions; one instance is populated at startup. |
 | `renderer/src/stores/app-store.ts` | `useAppStore` | The renderer app store; select narrow slices from it. |
+| `renderer/src/stores/store-utils.ts` | `messageOf` | Turn an unknown thrown value into a display string. |
+| `renderer/src/stores/store-utils.ts` | `localID` | Generate a temporary id for an optimistic local row. |
 | `shared/config.ts` | `appConfig` | Build-time configuration: user-facing labels and module defaults. |
 
 ## Manual Notes

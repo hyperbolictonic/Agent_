@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-90 modules, 148 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+90 modules, 154 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -40,13 +40,13 @@
 | `renderer/src/components/chat/composer.tsx` | 1: Composer |
 | `renderer/src/components/chat/turn-view.tsx` | 1: TurnView |
 | `renderer/src/components/common/hint-text.tsx` | 1: HintText |
+| `renderer/src/components/common/toggle-switch.tsx` | 1: ToggleSwitch |
 | `renderer/src/components/explorer/explorer-view.tsx` | 1: ExplorerView |
 | `renderer/src/components/settings/general-settings.tsx` | 1: GeneralSettings |
 | `renderer/src/components/settings/module-dialog.tsx` | 1: ModuleDialog |
-| `renderer/src/components/settings/module-toggle.tsx` | 1: ModuleToggle |
 | `renderer/src/components/settings/modules-settings.tsx` | 1: ModulesSettings |
 | `renderer/src/components/settings/settings-pane.tsx` | 1: SettingsPane |
-| `renderer/src/components/shell/agent-avatar.tsx` | 1: AgentAvatar |
+| `renderer/src/components/shell/agent-avatar.tsx` | 2: AgentAvatar, OPEN_CODE_COLOR |
 | `renderer/src/components/shell/agent-picker.tsx` | 1: AgentPicker |
 | `renderer/src/components/shell/agent-preset-picker.tsx` | 1: AgentPresetPicker |
 | `renderer/src/components/shell/agents-view.tsx` | 1: AgentsView |
@@ -57,9 +57,8 @@
 | `renderer/src/components/shell/new-session-dialog.tsx` | 1: NewSessionDialog |
 | `renderer/src/components/shell/select-field.tsx` | 2: SelectField, SelectOption |
 | `renderer/src/components/shell/session-actions.tsx` | 1: SessionActions |
-| `renderer/src/components/shell/session-agent-icons.tsx` | 1: SessionAgentIcons |
 | `renderer/src/components/shell/session-delete-dialog.tsx` | 1: SessionDeleteDialog |
-| `renderer/src/components/shell/session-filter.ts` | 1: filterSessions |
+| `renderer/src/components/shell/session-filter.ts` | 3: botFilter, openCodeFilter, filterSessions |
 | `renderer/src/components/shell/session-filters.tsx` | 1: SessionFilters |
 | `renderer/src/components/shell/session-rename-dialog.tsx` | 1: SessionRenameDialog |
 | `renderer/src/components/shell/session-row.tsx` | 1: SessionRow |
@@ -77,12 +76,13 @@
 | `renderer/src/plugins/use-modules.ts` | 8: useModules, useEnabledViews, useEnabledToolPanels, useAgentPresets, ResolvedModule, ResolvedView, ResolvedToolPanel, ResolvedAgentPreset |
 | `renderer/src/stores/app-store.ts` | 1: useAppStore |
 | `renderer/src/stores/event-reducer.ts` | 3: applyEvent, RunState, ReducerState |
+| `renderer/src/stores/store-utils.ts` | 2: messageOf, localID |
 | `shared/api.ts` | 1: DesktopApi |
 | `shared/config.ts` | 1: appConfig |
 | `shared/contracts.ts` | 18: modelRefSchema, createBotSchema, createSessionSchema, sessionIDSchema, botIDSchema, workspaceListSchema, promptSchema, setModelSchema, … (18) |
 | `shared/events.ts` | 2: ToolUpdate, AppEvent |
 | `shared/labels.ts` | 2: label, LabelKey |
-| `shared/settings.ts` | 4: settingsSchema, setModuleSchema, Settings, SetModuleInput |
+| `shared/settings.ts` | 6: settingsSchema, setModuleSchema, setOpenCodeAgentsSchema, Settings, SetModuleInput, SetOpenCodeAgentsInput |
 | `shared/types.ts` | 16: ConnectionStatus, ServerStatus, ModelRef, ModelOption, AgentOption, Bot, SessionSummary, TextPart, … (16) |
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.

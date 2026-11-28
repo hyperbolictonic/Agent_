@@ -1,14 +1,7 @@
-import { PlusIcon } from 'lucide-react'
 import { label } from '../../../../shared/labels'
 import { HintText } from '@/components/common'
-import {
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem
-} from '@/components/ui/sidebar'
+import { Button } from '@/components/ui/button'
+import { SidebarGroup, SidebarGroupContent, SidebarMenu } from '@/components/ui/sidebar'
 import { useAppStore } from '@/stores/app-store'
 import { filterSessions } from './session-filter'
 import { SessionFilters } from './session-filters'
@@ -18,6 +11,8 @@ import { SessionRow } from './session-row'
 export function SessionsView(): React.JSX.Element {
   const sessions = useAppStore((state) => state.sessions)
   const bots = useAppStore((state) => state.bots)
+  const agents = useAppStore((state) => state.agents)
+  const showOpenCodeAgents = useAppStore((state) => state.showOpenCodeAgents)
   const activeSessionID = useAppStore((state) => state.activeSessionID)
   const selectSession = useAppStore((state) => state.selectSession)
   const query = useAppStore((state) => state.sessionQuery)
@@ -29,25 +24,18 @@ export function SessionsView(): React.JSX.Element {
 
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>{label('module.sessions.name')}</SidebarGroupLabel>
       <SessionFilters
         bots={bots}
+        agents={agents}
+        showOpenCodeAgents={showOpenCodeAgents}
         query={query}
-        agentID={agentFilter}
+        agentFilter={agentFilter}
         onQueryChange={setQuery}
         onAgentChange={setAgentFilter}
+        onNewSession={() => setNewSessionOpen(true)}
       />
       <SidebarGroupContent>
         <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              onClick={() => setNewSessionOpen(true)}
-              tooltip={label('sessions.new')}
-            >
-              <PlusIcon />
-              <span>{label('sessions.new')}</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
           {visible.map((session) => (
             <SessionRow
               key={session.id}
@@ -60,7 +48,24 @@ export function SessionsView(): React.JSX.Element {
         </SidebarMenu>
         {visible.length === 0 ? (
           <HintText>
-            {sessions.length === 0 ? label('sessions.empty') : label('sessions.noMatch')}
+            {sessions.length === 0 ? (
+              label('sessions.empty')
+            ) : (
+              <span className="flex flex-wrap items-center gap-1">
+                {label('sessions.noMatch')}
+                <Button
+                  variant="link"
+                  size="xs"
+                  className="h-auto px-0"
+                  onClick={() => {
+                    setQuery('')
+                    setAgentFilter(null)
+                  }}
+                >
+                  {label('sessions.clearFilters')}
+                </Button>
+              </span>
+            )}
           </HintText>
         ) : null}
       </SidebarGroupContent>

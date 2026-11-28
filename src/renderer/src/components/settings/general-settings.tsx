@@ -1,4 +1,5 @@
 import { label } from '../../../../shared/labels'
+import { ToggleSwitch } from '@/components/common'
 import { useAppStore } from '@/stores/app-store'
 
 function Field({ name, value }: { name: string; value: string }): React.JSX.Element {
@@ -29,12 +30,29 @@ function Section({
 export function GeneralSettings(): React.JSX.Element {
   const status = useAppStore((state) => state.status)
   const appVersion = useAppStore((state) => state.appVersion)
+  const showOpenCodeAgents = useAppStore((state) => state.showOpenCodeAgents)
+  const setShowOpenCodeAgents = useAppStore((state) => state.setShowOpenCodeAgents)
 
   return (
     <div className="flex flex-col gap-4">
       <Section title={label('settings.general.application')}>
         <Field name={label('settings.general.appName')} value={label('app.name')} />
         <Field name={label('settings.general.appVersion')} value={appVersion} />
+      </Section>
+      <Section title={label('settings.general.agents')}>
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <div className="font-medium">{label('settings.general.showOpenCodeAgents')}</div>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {label('settings.general.showOpenCodeAgentsDetail')}
+            </p>
+          </div>
+          <ToggleSwitch
+            checked={showOpenCodeAgents}
+            labelText={label('settings.general.showOpenCodeAgents')}
+            onChange={() => void setShowOpenCodeAgents(!showOpenCodeAgents)}
+          />
+        </div>
       </Section>
       <Section title={label('settings.general.connection')}>
         <Field name={label('settings.general.status')} value={status.status} />

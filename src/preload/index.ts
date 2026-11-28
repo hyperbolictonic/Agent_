@@ -6,6 +6,7 @@ const api: DesktopApi = {
   bootstrap: () => ipcRenderer.invoke('app:bootstrap'),
   getSettings: () => ipcRenderer.invoke('settings:get'),
   setModule: (input) => ipcRenderer.invoke('settings:setModule', input),
+  setShowOpenCodeAgents: (input) => ipcRenderer.invoke('settings:setOpenCodeAgents', input),
   createBot: (input) => ipcRenderer.invoke('bot:create', input),
   listSessions: () => ipcRenderer.invoke('session:list'),
   createSession: (input) => ipcRenderer.invoke('session:create', input),

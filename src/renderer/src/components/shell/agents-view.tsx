@@ -10,12 +10,14 @@ import {
   SidebarMenuItem
 } from '@/components/ui/sidebar'
 import { useAppStore } from '@/stores/app-store'
-import { AgentAvatar } from './agent-avatar'
+import { AgentAvatar, OPEN_CODE_COLOR } from './agent-avatar'
 import { CreateAgentDialog } from './create-agent-dialog'
 
-/** List the agents and create a new one. */
+/** List the app agents, create a new one, and show OpenCode agents read-only. */
 export function AgentsView(): React.JSX.Element {
   const bots = useAppStore((state) => state.bots)
+  const agents = useAppStore((state) => state.agents)
+  const showOpenCodeAgents = useAppStore((state) => state.showOpenCodeAgents)
   const activeBotID = useAppStore((state) => state.activeBotID)
   const selectBot = useAppStore((state) => state.selectBot)
   const [creating, setCreating] = useState(false)
@@ -39,7 +41,7 @@ export function AgentsView(): React.JSX.Element {
                   onClick={() => void selectBot(bot.id)}
                   tooltip={bot.name}
                 >
-                  <AgentAvatar bot={bot} />
+                  <AgentAvatar name={bot.name} color={bot.color} />
                   <span className="truncate">{bot.name}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -47,6 +49,27 @@ export function AgentsView(): React.JSX.Element {
           </SidebarMenu>
         </SidebarGroupContent>
       </SidebarGroup>
+
+      {showOpenCodeAgents && agents.length > 0 ? (
+        <SidebarGroup>
+          <SidebarGroupLabel>{label('agents.openCode')}</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {agents.map((agent) => (
+                <SidebarMenuItem key={agent.id}>
+                  <div className="flex h-8 min-w-0 items-center gap-2 rounded-md px-2 text-sm">
+                    <AgentAvatar name={agent.name} color={OPEN_CODE_COLOR} badge="OC" />
+                    <span className="truncate">{agent.name}</span>
+                  </div>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+            <p className="px-2 pt-1 text-[11px] text-muted-foreground">
+              {label('agents.openCodeHint')}
+            </p>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      ) : null}
 
       <CreateAgentDialog open={creating} onOpenChange={setCreating} />
     </>

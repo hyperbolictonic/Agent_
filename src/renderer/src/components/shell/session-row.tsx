@@ -1,7 +1,10 @@
+import { BotIcon } from 'lucide-react'
+import { label } from '../../../../shared/labels'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import type { Bot, SessionSummary } from '../../../../shared/types'
 import { SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar'
+import { AgentAvatar } from './agent-avatar'
 import { SessionActions } from './session-actions'
-import { SessionAgentIcons } from './session-agent-icons'
 
 /** One session row with its agent icon and hover actions. */
 export function SessionRow({
@@ -15,6 +18,8 @@ export function SessionRow({
   active: boolean
   onSelect: () => void
 }): React.JSX.Element {
+  const bot = bots.find((item) => item.id === session.botID)
+
   return (
     <SidebarMenuItem className="group/session flex items-center gap-1">
       <SidebarMenuButton
@@ -23,10 +28,18 @@ export function SessionRow({
         onClick={onSelect}
         tooltip={session.title}
       >
-        <SessionAgentIcons botIDs={[session.botID]} bots={bots} />
+        {bot ? (
+          <AgentAvatar name={bot.name} color={bot.color} />
+        ) : (
+          <Avatar size="sm" aria-label={label('sessions.unknownAgent')}>
+            <AvatarFallback>
+              <BotIcon className="size-3" />
+            </AvatarFallback>
+          </Avatar>
+        )}
         <span className="truncate">{session.title}</span>
       </SidebarMenuButton>
-      <div className="opacity-0 transition-opacity group-focus-within/session:opacity-100 group-hover/session:opacity-100">
+      <div className="pointer-events-none opacity-0 transition-opacity group-hover/session:pointer-events-auto group-hover/session:opacity-100 group-focus-within/session:pointer-events-auto group-focus-within/session:opacity-100">
         <SessionActions session={session} />
       </div>
     </SidebarMenuItem>

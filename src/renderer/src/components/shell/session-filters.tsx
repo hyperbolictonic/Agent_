@@ -1,63 +1,261 @@
-import { SearchIcon } from 'lucide-react'
+import { FunnelIcon, PlusIcon, SearchIcon, XIcon } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
+import { Button } from '@/components/ui/button'
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from '@/components/ui/select'
-import type { Bot } from '../../../../shared/types'
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput
+} from '@/components/ui/input-group'
+import { SidebarGroupLabel } from '@/components/ui/sidebar'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import type { AgentOption, Bot } from '../../../../shared/types'
+import { AgentAvatar, OPEN_CODE_COLOR } from './agent-avatar'
+import { botFilter, openCodeFilter } from './session-filter'
 
-/** Search and agent filter for the all-sessions list. */
-export function SessionFilters({
-  bots,
+const ALL_AGENTS = 'all'
+
+const triggerClass =
+  'inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-expanded:bg-muted aria-expanded:text-foreground'
+
+function SearchBox({
   query,
-  agentID,
   onQueryChange,
-  onAgentChange
+  onCollapse
 }: {
-  bots: Bot[]
   query: string
-  agentID: string | null
   onQueryChange: (query: string) => void
-  onAgentChange: (botID: string | null) => void
+  onCollapse: () => void
 }): React.JSX.Element {
-  const options = [
-    { value: 'all', label: label('sessions.filter.all') },
-    ...bots.map((bot) => ({ value: bot.id, label: bot.name }))
-  ]
+  const inputRef = useRef<HTMLInputElement>(null)
 
   return (
-    <div className="flex flex-col gap-2 px-2 pb-2">
+    <div id="session-search" role="search" className="pl-2">
       <InputGroup>
         <InputGroupAddon>
           <SearchIcon />
         </InputGroupAddon>
         <InputGroupInput
+          ref={inputRef}
+          autoFocus
           aria-label={label('sessions.search')}
           placeholder={label('sessions.search')}
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
+          onBlur={() => {
+            if (query === '') onCollapse()
+          }}
+          onKeyDown={(event) => {
+            if (event.key !== 'Escape') return
+            event.preventDefault()
+            if (query !== '') {
+              onQueryChange('')
+              return
+            }
+            onCollapse()
+            event.currentTarget.blur()
+          }}
         />
+        {query !== '' ? (
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton
+              size="icon-xs"
+              aria-label={label('sessions.search.clear')}
+              onClick={() => {
+                onQueryChange('')
+                inputRef.current?.focus()
+              }}
+            >
+              <XIcon />
+            </InputGroupButton>
+          </InputGroupAddon>
+        ) : null}
       </InputGroup>
-      <Select
-        value={agentID ?? 'all'}
-        onValueChange={(value) => onAgentChange(value === 'all' || value === null ? null : value)}
-        items={options}
-      >
-        <SelectTrigger className="w-full" aria-label={label('sessions.filter.agent')}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {options.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
-              {option.label}
-            </SelectItem>
+    </div>
+  )
+}
+
+function AgentFilterMenu({
+  bots,
+  agents,
+  showOpenCodeAgents,
+  agentFilter,
+  onAgentChange
+}: {
+  bots: Bot[]
+  agents: AgentOption[]
+  showOpenCodeAgents: boolean
+  agentFilter: string | null
+  onAgentChange: (filter: string | null) => void
+}): React.JSX.Element {
+  const selectedBot = agentFilter
+    ? bots.find((bot) => botFilter(bot.id) === agentFilter)
+    : undefined
+  const selectedAgent = agentFilter
+    ? agents.find((agent) => openCodeFilter(agent.id) === agentFilter)
+    : undefined
+  const activeName = selectedBot?.name ?? selectedAgent?.name ?? null
+  const tooltip = activeName
+    ? label('sessions.filter.active', { name: activeName })
+    : label('sessions.filter.agent')
+
+  return (
+    <DropdownMenu>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <DropdownMenuTrigger
+              aria-label={tooltip}
+              className={cn(
+                triggerClass,
+                activeName && 'bg-muted/60 text-foreground ring-1 ring-ring/40'
+              )}
+            >
+              {selectedBot ? (
+                <AgentAvatar name={selectedBot.name} color={selectedBot.color} />
+              ) : selectedAgent ? (
+                <AgentAvatar name={selectedAgent.name} color={OPEN_CODE_COLOR} badge="OC" />
+              ) : (
+                <FunnelIcon className="size-4" />
+              )}
+            </DropdownMenuTrigger>
+          }
+        />
+        <TooltipContent>{tooltip}</TooltipContent>
+      </Tooltip>
+      <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuRadioGroup
+          value={agentFilter ?? ALL_AGENTS}
+          onValueChange={(value) => onAgentChange(value === ALL_AGENTS ? null : String(value))}
+        >
+          <DropdownMenuRadioItem value={ALL_AGENTS}>
+            {label('sessions.filter.all')}
+          </DropdownMenuRadioItem>
+          {bots.map((bot) => (
+            <DropdownMenuRadioItem key={bot.id} value={botFilter(bot.id)}>
+              <AgentAvatar name={bot.name} color={bot.color} />
+              <span className="truncate">{bot.name}</span>
+            </DropdownMenuRadioItem>
           ))}
-        </SelectContent>
-      </Select>
+          {showOpenCodeAgents && agents.length > 0 ? (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel>{label('agents.openCode')}</DropdownMenuLabel>
+              {agents.map((agent) => (
+                <DropdownMenuRadioItem key={agent.id} value={openCodeFilter(agent.id)}>
+                  <AgentAvatar name={agent.name} color={OPEN_CODE_COLOR} badge="OC" />
+                  <span className="truncate">{agent.name}</span>
+                </DropdownMenuRadioItem>
+              ))}
+            </>
+          ) : null}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+/** Compact search, agent filter, and new-session actions for the session list. */
+export function SessionFilters({
+  bots,
+  agents,
+  showOpenCodeAgents,
+  query,
+  agentFilter,
+  onQueryChange,
+  onAgentChange,
+  onNewSession
+}: {
+  bots: Bot[]
+  agents: AgentOption[]
+  showOpenCodeAgents: boolean
+  query: string
+  agentFilter: string | null
+  onQueryChange: (query: string) => void
+  onAgentChange: (filter: string | null) => void
+  onNewSession: () => void
+}): React.JSX.Element {
+  const [searchOpen, setSearchOpen] = useState(query !== '')
+  const expanded = searchOpen || query !== ''
+
+  const toggleSearch = (): void => {
+    if (expanded) {
+      onQueryChange('')
+      setSearchOpen(false)
+      return
+    }
+    setSearchOpen(true)
+  }
+
+  return (
+    <div className="flex flex-col gap-1 pb-1">
+      <div className="flex items-center gap-1">
+        <SidebarGroupLabel className="flex-1">{label('module.sessions.name')}</SidebarGroupLabel>
+        <div className="flex shrink-0 items-center gap-0.5">
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={expanded ? label('sessions.search.close') : label('sessions.search')}
+                  aria-expanded={expanded}
+                  aria-controls={expanded ? 'session-search' : undefined}
+                  onClick={toggleSearch}
+                >
+                  <SearchIcon />
+                </Button>
+              }
+            />
+            <TooltipContent>
+              {expanded ? label('sessions.search.close') : label('sessions.search')}
+            </TooltipContent>
+          </Tooltip>
+
+          <AgentFilterMenu
+            bots={bots}
+            agents={agents}
+            showOpenCodeAgents={showOpenCodeAgents}
+            agentFilter={agentFilter}
+            onAgentChange={onAgentChange}
+          />
+
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={label('sessions.new')}
+                  onClick={onNewSession}
+                >
+                  <PlusIcon />
+                </Button>
+              }
+            />
+            <TooltipContent>{label('sessions.new')}</TooltipContent>
+          </Tooltip>
+        </div>
+      </div>
+
+      {expanded ? (
+        <SearchBox
+          query={query}
+          onQueryChange={onQueryChange}
+          onCollapse={() => setSearchOpen(false)}
+        />
+      ) : null}
     </div>
   )
 }

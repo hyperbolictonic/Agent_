@@ -393,14 +393,18 @@ changing files or running commands. Report what you did and where the result is.
   between **Sessions**, **Explorer**, **Activity**, and **Agents**, with a
   settings cog and the connection dot at the bottom.
 - Left: collapsible `Sidebar` panel — the active agent header, then the selected
-  view. **Sessions** lists every agent's sessions with title search and an agent
-  filter; **New session** asks which agent first. **Explorer** browses the active
-  agent's workspace, **Activity** is the tool timeline, and **Agents** lists
-  agents with a create action. Closing the panel slides it away; the nav stays.
+  view. **Sessions** lists every agent's sessions with a compact header: an
+  icon that expands the title search, an agent-filter dropdown that shows the
+  active agent's avatar when filtering, and a new-session action. **New session**
+  asks which app agent first. **Explorer** browses the active agent's workspace,
+  **Activity** is the tool timeline, and **Agents** lists app agents with a
+  create action plus read-only OpenCode agents carrying an `OC` badge. Closing
+  the panel slides it away; the nav stays.
 - Center: chat thread in a `MessageScroller`, composer pinned at the bottom.
 - Settings: the cog replaces the main column (chat and tool panel) with a
   full-width Settings pane. **Modules** manages bundled features; **General**
-  shows app and OpenCode connection details. The sidebar stays visible.
+  shows app/OpenCode connection details and toggles OpenCode-agent visibility.
+  The sidebar stays visible.
 - Right: resizable tool panel — **Terminal**, **Preview** (selected file), and
   **Browser**. Terminal and browser are placeholders until their providers land.
 - Top bar: session title, model and agent selectors, connection, interrupt.

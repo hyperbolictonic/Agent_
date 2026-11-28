@@ -1,5 +1,4 @@
 import { label } from '../../../../shared/labels'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
   Sidebar,
   SidebarContent,
@@ -32,16 +31,9 @@ export function AppSidebar(): React.JSX.Element {
       <SidebarHeader>
         <div className="flex min-w-0 items-center gap-2 px-2 py-1">
           {bot ? (
-            <AgentAvatar bot={bot} />
+            <AgentAvatar name={bot.name} color={bot.color} />
           ) : (
-            <Avatar size="sm">
-              <AvatarFallback
-                className="font-semibold text-white"
-                style={{ backgroundColor: '#f97316' }}
-              >
-                {label('app.assistant').slice(0, 1).toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
+            <AgentAvatar name={label('app.assistant')} color="#f97316" />
           )}
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-medium">

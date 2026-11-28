@@ -7,7 +7,7 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import type { ModuleDefinition } from '@/plugins/types'
-import { ModuleToggle } from './module-toggle'
+import { ToggleSwitch } from '@/components/common'
 
 /** Explain one module and let the user toggle it. */
 export function ModuleDialog({
@@ -48,7 +48,7 @@ export function ModuleDialog({
               <span className="text-xs text-muted-foreground">
                 {label('modules.version', { version: module.version })}
               </span>
-              <ModuleToggle
+              <ToggleSwitch
                 checked={enabled}
                 disabled={module.required}
                 labelText={label('modules.toggle', { name })}

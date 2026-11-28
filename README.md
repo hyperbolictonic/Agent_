@@ -25,8 +25,12 @@ shadcn/ui is the surface.
   bottom of the view nav.
 - Agent presets: Planner, Code reviewer, and Writer seed a new agent's
   standing instructions in its `AGENTS.md`.
-- One session list across agents, with title search, an agent filter, and agent
-  avatars. New session asks which agent to use first.
+- One session list across agents, with a compact header: an expanding title
+  search, an agent-filter dropdown, and a new-session icon. New session asks
+  which app agent to use first.
+- OpenCode agents appear in the Agents view and the session filter with an `OC`
+  avatar badge; **Settings → General** toggles their visibility. They are
+  read-only identities, not app-managed workspaces.
 - Pure reducer and event-normalizer tests with Vitest.
 
 ## Quick start
