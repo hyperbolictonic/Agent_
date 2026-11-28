@@ -21,8 +21,13 @@ shadcn/ui is the surface.
 - Labels, modules, and module toggles: `app.config.json` holds every user-facing
   string; **Settings → Modules** turns optional panels on and off and persists
   the choice to `userData/settings.json`.
-- Settings pane in the main column: General and Modules tabs; the cog sits at the
-  bottom of the view nav.
+- Settings pane in the main column: a rail with General, Agents, and Modules;
+  Agents expands in place to Roles and Avatars. The cog sits at the bottom of
+  the view nav.
+- Roles are reusable defaults: name, icon role, standing instructions, and
+  default tool permissions. Roles are starting points, not caps — agents can
+  combine roles and add tools. Avatars enables or disables icon styles and
+  picks the default pack for the avatar picker.
 - Agents view as the per-agent manager: create, name, and personalize agents,
   choose an icon style/role and background, and inspect the workspace. OpenCode
   agents appear read-only.

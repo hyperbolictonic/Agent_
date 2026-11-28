@@ -39,6 +39,21 @@ export interface AgentIconRef {
   role: string
 }
 
+/** A permission for one tool capability. */
+export type ToolPermission = 'allow' | 'ask' | 'deny'
+
+/** A reusable agent role with default instructions and tool access. */
+export interface AgentRole {
+  id: string
+  name: string
+  summary: string
+  iconRole: string
+  instructions: string
+  toolPolicy: Record<string, ToolPermission>
+  skillIDs: string[]
+  builtin: boolean
+}
+
 /** A persisted bot with its workspace location. */
 export interface Bot {
   id: string

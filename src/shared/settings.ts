@@ -5,13 +5,17 @@ export interface Settings {
   version: number
   modules: Record<string, boolean>
   showOpenCodeAgents: boolean
+  disabledAvatarPacks: string[]
+  defaultAvatarPack?: string
 }
 
 /** Validate persisted user settings read from disk. */
 export const settingsSchema = z.object({
   version: z.number().int().min(1),
   modules: z.record(z.string(), z.boolean()),
-  showOpenCodeAgents: z.boolean().optional()
+  showOpenCodeAgents: z.boolean().optional(),
+  disabledAvatarPacks: z.array(z.string()).optional(),
+  defaultAvatarPack: z.string().optional()
 })
 
 /** Validate a module enablement change. */
@@ -25,7 +29,22 @@ export const setOpenCodeAgentsSchema = z.object({
   enabled: z.boolean()
 })
 
+/** Validate an avatar-pack enablement change. */
+export const setAvatarPackSchema = z.object({
+  id: z.string().min(1),
+  enabled: z.boolean()
+})
+
+/** Validate a default avatar-pack change. */
+export const setDefaultAvatarPackSchema = z.object({
+  id: z.string().min(1)
+})
+
 /** Inferred input for toggling a module. */
 export type SetModuleInput = z.infer<typeof setModuleSchema>
 /** Inferred input for toggling OpenCode-agent visibility. */
 export type SetOpenCodeAgentsInput = z.infer<typeof setOpenCodeAgentsSchema>
+/** Inferred input for toggling an avatar pack. */
+export type SetAvatarPackInput = z.infer<typeof setAvatarPackSchema>
+/** Inferred input for choosing the default avatar pack. */
+export type SetDefaultAvatarPackInput = z.infer<typeof setDefaultAvatarPackSchema>

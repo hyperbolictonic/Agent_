@@ -2,11 +2,11 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 96 files, 170 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 106 files, 198 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
-## Components (42)
+## Components (49)
 
 | File | Export | When to use |
 |---|---|---|
@@ -21,11 +21,18 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/turn-view.tsx` | `TurnView` | Render one chat turn, including text, reasoning, and tools. |
 | `renderer/src/components/common/field-label.tsx` | `FieldLabel` | Small label used above compact form controls. |
 | `renderer/src/components/common/hint-text.tsx` | `HintText` | Small status or hint line inside a pane. |
+| `renderer/src/components/common/labeled-field.tsx` | `LabeledField` | A form control stacked under its field label. |
 | `renderer/src/components/common/toggle-switch.tsx` | `ToggleSwitch` | Accessible on/off switch used across settings. |
 | `renderer/src/components/explorer/explorer-view.tsx` | `ExplorerView` | Browse the active agent's workspace one folder at a time. |
+| `renderer/src/components/settings/agent-settings.tsx` | `AgentSettings` | Roles and avatar styles for the agent system. |
+| `renderer/src/components/settings/agent-settings.tsx` | `AgentSection` *(type)* | The agent-system settings sections. |
+| `renderer/src/components/settings/avatar-packs-settings.tsx` | `AvatarPacksSettings` | Enable or disable avatar styles and choose the default. |
 | `renderer/src/components/settings/general-settings.tsx` | `GeneralSettings` | Read-only app and connection details. |
 | `renderer/src/components/settings/module-dialog.tsx` | `ModuleDialog` | Explain one module and let the user toggle it. |
 | `renderer/src/components/settings/modules-settings.tsx` | `ModulesSettings` | Settings tab listing every bundled module and its toggle. |
+| `renderer/src/components/settings/roles-settings.tsx` | `RolesSettings` | Role library editor for the agent system. |
+| `renderer/src/components/settings/settings-nav.tsx` | `SettingsNav` | Settings rail: top-level pages with the agent sections in an accordion. |
+| `renderer/src/components/settings/settings-nav.tsx` | `SettingsTab` *(type)* | Every page reachable from the settings rail. |
 | `renderer/src/components/settings/settings-pane.tsx` | `SettingsPane` | Full-width settings surface, opened from the far-left cog. |
 | `renderer/src/components/shell/agent-avatar.tsx` | `AgentAvatar` | Agent identity: a role icon on a background, or initials as a fallback. |
 | `renderer/src/components/shell/agent-avatar.tsx` | `OPEN_CODE_COLOR` | Neutral colour used for OpenCode agents. |
@@ -65,19 +72,16 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/adapter/permissions.ts` | `OpenCodePermissions` | Answer pending tool-permission requests from the UI. |
 | `main/opencode/adapter/sessions.ts` | `OpenCodeSessions` | Own session lifecycle, prompts, and model/agent switching. |
 
-## Utils (7)
+## Utils (4)
 
 | File | Export | When to use |
 |---|---|---|
 | `renderer/src/lib/agent-icons.ts` | `agentIconFor` | Resolve an agent's icon to a bundled asset URL. |
-| `renderer/src/lib/agent-icons.ts` | `roleName` | Human-readable name for a role slug. |
-| `renderer/src/lib/agent-icons.ts` | `AGENT_ROLES` | The canonical role slugs, in display order. |
 | `renderer/src/lib/agent-icons.ts` | `AGENT_BACKGROUND_COLORS` | Background swatches offered by the avatar picker. |
 | `renderer/src/lib/agent-icons.ts` | `AGENT_ICON_PACKS` | Every bundled style with its role-to-URL map, in menu order. |
 | `renderer/src/lib/agent-icons.ts` | `AgentIconPack` *(type)* | One bundled icon style and the role assets it contains. |
-| `renderer/src/lib/agent-icons.ts` | `AgentRole` *(type)* | A role slug from the bundled icon set. |
 
-## Types (83)
+## Types (105)
 
 | File | Export | When to use |
 |---|---|---|
@@ -97,6 +101,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/normalize/types.ts` | `RawMessage` *(type)* | Any persisted message the normalizer may encounter. |
 | `main/opencode/port.ts` | `CreateSessionRequest` *(type)* | What the app must provide to start a session. |
 | `main/opencode/port.ts` | `OpenCodePort` *(type)* | The OpenCode surface the rest of main depends on; adapters implement it. |
+| `main/roles/registry.ts` | `RoleRegistry` | Store the role library, seeding the shipped roles on first read. |
+| `main/roles/registry.ts` | `RolePatch` *(type)* | A partial update to a role. |
 | `renderer/src/plugins/types.ts` | `PluginDefinition` *(type)* | A bundled code unit that registers modules. |
 | `renderer/src/plugins/types.ts` | `ModuleDefinition` *(type)* | A user-facing feature with metadata and optional contributions. |
 | `renderer/src/plugins/types.ts` | `ModuleContributions` *(type)* | The extension points a module can fill. |
@@ -141,18 +147,38 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/events.ts` | `AppEvent` *(type)* | The normalized event union the renderer consumes. |
 | `shared/labels.ts` | `label` | Resolve a label, interpolating `{name}` placeholders. |
 | `shared/labels.ts` | `LabelKey` *(type)* | Every user-facing string this build can render. |
+| `shared/role-contracts.ts` | `toolPermissionSchema` | Validate one role tool permission. |
+| `shared/role-contracts.ts` | `roleToolPolicySchema` | Validate a role's tool policy. |
+| `shared/role-contracts.ts` | `createRoleSchema` | Validate a new role. |
+| `shared/role-contracts.ts` | `updateRoleSchema` | Validate a role update. |
+| `shared/role-contracts.ts` | `roleIDSchema` | Validate a role-scoped request. |
+| `shared/role-contracts.ts` | `CreateRoleInput` *(type)* | Inferred input for creating a role. |
+| `shared/role-contracts.ts` | `UpdateRoleInput` *(type)* | Inferred input for updating a role. |
+| `shared/roles.ts` | `roleName` | Human-readable name for a role slug. |
+| `shared/roles.ts` | `buildDefaultRoles` | Build the shipped role library. |
+| `shared/roles.ts` | `ROLE_TOOLS` | The tool capabilities a role can set defaults for. |
+| `shared/roles.ts` | `DEFAULT_ROLE_TOOLS` | The starting tool policy for a new role. |
+| `shared/roles.ts` | `AGENT_ROLES` | The canonical icon role slugs, in display order. |
+| `shared/roles.ts` | `DEFAULT_ROLE_ID` | The role used when an agent has no explicit role. |
+| `shared/roles.ts` | `RoleTool` *(type)* | A capability that a role can expose to its agents by default. |
 | `shared/settings.ts` | `settingsSchema` | Validate persisted user settings read from disk. |
 | `shared/settings.ts` | `setModuleSchema` | Validate a module enablement change. |
 | `shared/settings.ts` | `setOpenCodeAgentsSchema` | Validate the OpenCode-agent visibility change. |
+| `shared/settings.ts` | `setAvatarPackSchema` | Validate an avatar-pack enablement change. |
+| `shared/settings.ts` | `setDefaultAvatarPackSchema` | Validate a default avatar-pack change. |
 | `shared/settings.ts` | `Settings` *(type)* | Persisted per-user settings; module and agent overrides start empty. |
 | `shared/settings.ts` | `SetModuleInput` *(type)* | Inferred input for toggling a module. |
 | `shared/settings.ts` | `SetOpenCodeAgentsInput` *(type)* | Inferred input for toggling OpenCode-agent visibility. |
+| `shared/settings.ts` | `SetAvatarPackInput` *(type)* | Inferred input for toggling an avatar pack. |
+| `shared/settings.ts` | `SetDefaultAvatarPackInput` *(type)* | Inferred input for choosing the default avatar pack. |
 | `shared/types.ts` | `ConnectionStatus` *(type)* | Lifecycle of the OpenCode connection shown in the UI. |
 | `shared/types.ts` | `ServerStatus` *(type)* | Connection state plus the server identity when known. |
 | `shared/types.ts` | `ModelRef` *(type)* | A provider/model pair used by sessions and prompts. |
 | `shared/types.ts` | `ModelOption` *(type)* | A model as offered by the picker. |
 | `shared/types.ts` | `AgentOption` *(type)* | An agent as offered by the picker. |
 | `shared/types.ts` | `AgentIconRef` *(type)* | A bundled role icon chosen for an agent avatar. |
+| `shared/types.ts` | `ToolPermission` *(type)* | A permission for one tool capability. |
+| `shared/types.ts` | `AgentRole` *(type)* | A reusable agent role with default instructions and tool access. |
 | `shared/types.ts` | `Bot` *(type)* | A persisted bot with its workspace location. |
 | `shared/types.ts` | `SessionSummary` *(type)* | The session fields the sidebar and top bar need. |
 | `shared/types.ts` | `TextPart` *(type)* | Assistant text, streaming or complete. |
@@ -165,7 +191,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/types.ts` | `FileEntry` *(type)* | One entry in the workspace file pane. |
 | `shared/types.ts` | `Bootstrap` *(type)* | The initial payload the renderer needs to start. |
 
-## Modules (31)
+## Modules (33)
 
 | File | Export | When to use |
 |---|---|---|
@@ -174,8 +200,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/computer/workspace-provider.ts` | `WorkspaceProvider` | Expose one bot workspace directory through the computer port. |
 | `main/ipc/handlers/app.ts` | `registerAppHandlers` | Register bootstrap and bot-creation handlers. |
 | `main/ipc/handlers/permissions.ts` | `registerPermissionHandlers` | Register permission listing and approval handlers. |
+| `main/ipc/handlers/roles.ts` | `registerRoleHandlers` | Register role library reads and mutations. |
 | `main/ipc/handlers/sessions.ts` | `registerSessionHandlers` | Register session lifecycle and prompt handlers. |
-| `main/ipc/handlers/settings.ts` | `registerSettingsHandlers` | Register settings reads, module toggles, and agent visibility. |
+| `main/ipc/handlers/settings.ts` | `registerSettingsHandlers` | Register settings reads, module toggles, visibility, and avatar packs. |
 | `main/ipc/handlers/workspace.ts` | `registerWorkspaceHandlers` | Register read-only workspace listing handlers. |
 | `main/ipc/require-bot.ts` | `requireBot` | Resolve a bot by id, throwing when the id is unknown. |
 | `main/ipc/router.ts` | `registerIpc` | Register every IPC handler group against the main-process services. |
@@ -187,7 +214,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/normalize/session.ts` | `toApprovalPart` | Project a pending permission request into the approval card shape. |
 | `main/opencode/normalize/session.ts` | `toChatTurns` | Project persisted OpenCode messages into renderable chat turns. |
 | `main/opencode/supervisor.ts` | `OpenCodeSupervisor` | Own the event loop, reconnect with backoff, and broadcast status. |
-| `main/settings.ts` | `SettingsService` | Persist per-user settings (module overrides and agent visibility). |
+| `main/settings.ts` | `SettingsService` | Persist per-user settings (module overrides, visibility, avatar packs). |
 | `main/storage/json-store.ts` | `JsonStore` | Small atomic JSON persistence for bots and settings. |
 | `renderer/src/components/shell/session-filter.ts` | `botFilter` | Encode an app agent as a session filter value. |
 | `renderer/src/components/shell/session-filter.ts` | `openCodeFilter` | Encode an OpenCode agent as a session filter value. |
@@ -196,6 +223,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/plugins/registry.ts` | `isModuleEnabled` | Resolve enablement: required wins, then user settings, build config, default. |
 | `renderer/src/plugins/registry.ts` | `moduleRegistry` | The registry populated by the bundled plugins. |
 | `renderer/src/plugins/registry.ts` | `ModuleRegistry` | Owns the bundled module definitions; one instance is populated at startup. |
+| `renderer/src/stores/agent-settings-store.ts` | `useAgentSettingsStore` | Role library and avatar-pack settings. |
 | `renderer/src/stores/app-store.ts` | `useAppStore` | The renderer app store; select narrow slices from it. |
 | `renderer/src/stores/store-utils.ts` | `messageOf` | Turn an unknown thrown value into a display string. |
 | `renderer/src/stores/store-utils.ts` | `localID` | Generate a temporary id for an optimistic local row. |

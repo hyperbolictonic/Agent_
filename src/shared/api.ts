@@ -1,7 +1,9 @@
 import type { AppEvent } from './events'
+import type { CreateRoleInput, UpdateRoleInput } from './role-contracts'
 import type { Settings } from './settings'
 import type {
   AgentIconRef,
+  AgentRole,
   ApprovalPart,
   Bootstrap,
   Bot,
@@ -17,6 +19,12 @@ export interface DesktopApi {
   getSettings(): Promise<Settings>
   setModule(input: { id: string; enabled: boolean }): Promise<Settings>
   setShowOpenCodeAgents(input: { enabled: boolean }): Promise<Settings>
+  setAvatarPack(input: { id: string; enabled: boolean }): Promise<Settings>
+  setDefaultAvatarPack(input: { id: string }): Promise<Settings>
+  listRoles(): Promise<AgentRole[]>
+  createRole(input: CreateRoleInput): Promise<AgentRole>
+  updateRole(input: UpdateRoleInput): Promise<AgentRole>
+  removeRole(id: string): Promise<AgentRole[]>
   createBot(input: { name: string; instructions?: string }): Promise<Bot>
   updateBot(input: {
     botID: string

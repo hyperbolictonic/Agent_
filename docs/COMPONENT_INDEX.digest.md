@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-96 modules, 170 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+106 modules, 198 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -13,6 +13,7 @@
 | `main/computer/workspace-provider.ts` | 1: WorkspaceProvider |
 | `main/ipc/handlers/app.ts` | 1: registerAppHandlers |
 | `main/ipc/handlers/permissions.ts` | 1: registerPermissionHandlers |
+| `main/ipc/handlers/roles.ts` | 1: registerRoleHandlers |
 | `main/ipc/handlers/sessions.ts` | 1: registerSessionHandlers |
 | `main/ipc/handlers/settings.ts` | 1: registerSettingsHandlers |
 | `main/ipc/handlers/workspace.ts` | 1: registerWorkspaceHandlers |
@@ -30,6 +31,7 @@
 | `main/opencode/normalize/types.ts` | 7: RawEvent, RawSessionInfo, RawToolState, RawAssistantContent, RawUserMessage, RawAssistantMessage, RawMessage |
 | `main/opencode/port.ts` | 2: CreateSessionRequest, OpenCodePort |
 | `main/opencode/supervisor.ts` | 1: OpenCodeSupervisor |
+| `main/roles/registry.ts` | 2: RoleRegistry, RolePatch |
 | `main/settings.ts` | 1: SettingsService |
 | `main/storage/json-store.ts` | 1: JsonStore |
 | `renderer/src/App.tsx` | 1: App |
@@ -43,11 +45,16 @@
 | `renderer/src/components/chat/turn-view.tsx` | 1: TurnView |
 | `renderer/src/components/common/field-label.tsx` | 1: FieldLabel |
 | `renderer/src/components/common/hint-text.tsx` | 1: HintText |
+| `renderer/src/components/common/labeled-field.tsx` | 1: LabeledField |
 | `renderer/src/components/common/toggle-switch.tsx` | 1: ToggleSwitch |
 | `renderer/src/components/explorer/explorer-view.tsx` | 1: ExplorerView |
+| `renderer/src/components/settings/agent-settings.tsx` | 2: AgentSettings, AgentSection |
+| `renderer/src/components/settings/avatar-packs-settings.tsx` | 1: AvatarPacksSettings |
 | `renderer/src/components/settings/general-settings.tsx` | 1: GeneralSettings |
 | `renderer/src/components/settings/module-dialog.tsx` | 1: ModuleDialog |
 | `renderer/src/components/settings/modules-settings.tsx` | 1: ModulesSettings |
+| `renderer/src/components/settings/roles-settings.tsx` | 1: RolesSettings |
+| `renderer/src/components/settings/settings-nav.tsx` | 2: SettingsNav, SettingsTab |
 | `renderer/src/components/settings/settings-pane.tsx` | 1: SettingsPane |
 | `renderer/src/components/shell/agent-avatar.tsx` | 2: AgentAvatar, OPEN_CODE_COLOR |
 | `renderer/src/components/shell/agent-picker.tsx` | 1: AgentPicker |
@@ -73,11 +80,12 @@
 | `renderer/src/components/tools/preview-pane.tsx` | 1: PreviewPane |
 | `renderer/src/components/tools/terminal-pane.tsx` | 1: TerminalPane |
 | `renderer/src/components/tools/tool-panel.tsx` | 1: ToolPanel |
-| `renderer/src/lib/agent-icons.ts` | 7: agentIconFor, roleName, AGENT_ROLES, AGENT_BACKGROUND_COLORS, AGENT_ICON_PACKS, AgentIconPack, AgentRole |
+| `renderer/src/lib/agent-icons.ts` | 4: agentIconFor, AGENT_BACKGROUND_COLORS, AGENT_ICON_PACKS, AgentIconPack |
 | `renderer/src/plugins/builtin.ts` | 1: corePlugin |
 | `renderer/src/plugins/registry.ts` | 3: isModuleEnabled, moduleRegistry, ModuleRegistry |
 | `renderer/src/plugins/types.ts` | 6: PluginDefinition, ModuleDefinition, ModuleContributions, AgentPreset, ViewContribution, ToolPanelContribution |
 | `renderer/src/plugins/use-modules.ts` | 8: useModules, useEnabledViews, useEnabledToolPanels, useAgentPresets, ResolvedModule, ResolvedView, ResolvedToolPanel, ResolvedAgentPreset |
+| `renderer/src/stores/agent-settings-store.ts` | 1: useAgentSettingsStore |
 | `renderer/src/stores/app-state.ts` | 2: BotUpdate, AppState |
 | `renderer/src/stores/app-store.ts` | 1: useAppStore |
 | `renderer/src/stores/event-reducer.ts` | 3: applyEvent, RunState, ReducerState |
@@ -87,7 +95,9 @@
 | `shared/contracts.ts` | 20: modelRefSchema, createBotSchema, updateBotSchema, createSessionSchema, sessionIDSchema, botIDSchema, workspaceListSchema, promptSchema, … (20) |
 | `shared/events.ts` | 2: ToolUpdate, AppEvent |
 | `shared/labels.ts` | 2: label, LabelKey |
-| `shared/settings.ts` | 6: settingsSchema, setModuleSchema, setOpenCodeAgentsSchema, Settings, SetModuleInput, SetOpenCodeAgentsInput |
-| `shared/types.ts` | 17: ConnectionStatus, ServerStatus, ModelRef, ModelOption, AgentOption, AgentIconRef, Bot, SessionSummary, … (17) |
+| `shared/role-contracts.ts` | 7: toolPermissionSchema, roleToolPolicySchema, createRoleSchema, updateRoleSchema, roleIDSchema, CreateRoleInput, UpdateRoleInput |
+| `shared/roles.ts` | 7: roleName, buildDefaultRoles, ROLE_TOOLS, DEFAULT_ROLE_TOOLS, AGENT_ROLES, DEFAULT_ROLE_ID, RoleTool |
+| `shared/settings.ts` | 10: settingsSchema, setModuleSchema, setOpenCodeAgentsSchema, setAvatarPackSchema, setDefaultAvatarPackSchema, Settings, SetModuleInput, SetOpenCodeAgentsInput, … (10) |
+| `shared/types.ts` | 19: ConnectionStatus, ServerStatus, ModelRef, ModelOption, AgentOption, AgentIconRef, ToolPermission, AgentRole, … (19) |
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.

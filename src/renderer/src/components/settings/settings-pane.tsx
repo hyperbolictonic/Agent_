@@ -2,15 +2,16 @@ import { XIcon } from 'lucide-react'
 import { useState } from 'react'
 import { label } from '../../../../shared/labels'
 import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAppStore } from '@/stores/app-store'
+import { AgentSettings } from './agent-settings'
 import { GeneralSettings } from './general-settings'
 import { ModulesSettings } from './modules-settings'
+import { SettingsNav, type SettingsTab } from './settings-nav'
 
 /** Full-width settings surface, opened from the far-left cog. */
 export function SettingsPane(): React.JSX.Element {
   const setSettingsOpen = useAppStore((state) => state.setSettingsOpen)
-  const [tab, setTab] = useState('general')
+  const [tab, setTab] = useState<SettingsTab>('general')
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -27,34 +28,20 @@ export function SettingsPane(): React.JSX.Element {
         </Button>
       </header>
 
-      <Tabs
-        orientation="vertical"
-        value={tab}
-        onValueChange={setTab}
-        className="min-h-0 flex-1 gap-0"
-      >
-        <div className="w-52 shrink-0 border-r border-border/60 p-3">
-          <TabsList variant="line" className="w-full flex-col items-stretch">
-            <TabsTrigger value="general" className="px-3 py-1.5">
-              {label('settings.tabs.general')}
-            </TabsTrigger>
-            <TabsTrigger value="modules" className="px-3 py-1.5">
-              {label('settings.tabs.modules')}
-            </TabsTrigger>
-          </TabsList>
-        </div>
-
+      <div className="flex min-h-0 flex-1">
+        <SettingsNav tab={tab} onSelect={setTab} />
         <div className="min-h-0 flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-4xl px-6 py-6">
-            <TabsContent value="general">
+            {tab === 'general' ? (
               <GeneralSettings />
-            </TabsContent>
-            <TabsContent value="modules">
+            ) : tab === 'modules' ? (
               <ModulesSettings />
-            </TabsContent>
+            ) : (
+              <AgentSettings section={tab} />
+            )}
           </div>
         </div>
-      </Tabs>
+      </div>
     </div>
   )
 }

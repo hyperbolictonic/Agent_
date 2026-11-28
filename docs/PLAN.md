@@ -406,11 +406,15 @@ changing files or running commands. Report what you did and where the result is.
 - Center: chat thread in a `MessageScroller`, composer pinned at the bottom.
   When **Agents** is selected, the agent manager replaces the chat and tool panel.
 - Settings: the cog replaces the main column (chat and tool panel) with a
-  full-width Settings pane. **Modules** manages bundled features; **General**
-  shows app/OpenCode connection details and toggles OpenCode-agent visibility.
-  A future **Roles & assets** surface will own archetypes, default skills, tool
-  policy, and the avatar-pack library. Per-agent settings live in the Agents
-  manager. The sidebar stays visible.
+  full-width Settings pane. The rail lists **General**, **Agents**, and
+  **Modules**; **Agents** expands in place to **Roles** and **Avatars**.
+  **Modules** manages bundled features; **General** shows app/OpenCode
+  connection details and toggles OpenCode-agent visibility. **Roles** seeds the
+  role library and edits each role's name, icon, instructions, and default tool
+  permissions; roles are defaults, not caps, so an agent can combine roles and
+  add tools. **Avatars** enables or disables icon styles and picks the default
+  pack for the avatar picker. Per-agent settings live in the Agents manager.
+  Skills, connections, and access methods come next. The sidebar stays visible.
 - Right: resizable tool panel — **Terminal**, **Preview** (selected file), and
   **Browser**. Terminal and browser are placeholders until their providers land.
 - Top bar: session title, model and agent selectors, connection, interrupt.

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { ChatTurn } from '../../../shared/types'
 import type { AppState } from './app-state'
+import { useAgentSettingsStore } from './agent-settings-store'
 import { applyEvent } from './event-reducer'
 import { localID, messageOf } from './store-utils'
 
@@ -51,7 +52,8 @@ export const useAppStore = create<AppState>()((set, get) => ({
       window.api.onEvent((event) => get().apply(event))
       await Promise.allSettled([
         data.bots[0] ? get().refreshSessions() : Promise.resolve(),
-        get().loadSettings()
+        get().loadSettings(),
+        useAgentSettingsStore.getState().load()
       ])
       await get().loadApprovals()
     } catch (error) {
@@ -75,6 +77,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
             : (data.bots[0]?.id ?? null)
       }))
       await get().refreshSessions()
+      await useAgentSettingsStore.getState().load()
       await get().loadApprovals()
     } catch (error) {
       set({ error: messageOf(error) })
@@ -426,7 +429,10 @@ export const useAppStore = create<AppState>()((set, get) => ({
   async loadSettings() {
     try {
       const settings = await window.api.getSettings()
-      set({ moduleOverrides: settings.modules, showOpenCodeAgents: settings.showOpenCodeAgents })
+      set({
+        moduleOverrides: settings.modules,
+        showOpenCodeAgents: settings.showOpenCodeAgents
+      })
     } catch (error) {
       set({ error: messageOf(error) })
     }
