@@ -40,6 +40,7 @@ shadcn/ui is the surface.
 - Agent setup: each agent takes a **base role** (instructions + tool defaults),
   names a **free model** and a **paid model**, and adds **skills** (web research,
   browser, image generation, code review, shell tasks) on top of the role.
+  Settings → General sets the global defaults used when an agent names no model.
 - One **New session** action with one roster. Choose a single agent and start: a
   plain session in its workspace. Choose several (yours and OpenCode's) and the
   same conversation becomes a chat: it gets its own workspace with an `AGENTS.md`

@@ -8,47 +8,14 @@ import {
   HintText,
   LabeledField,
   MetaText,
-  Row,
   Stack,
   Title,
   ToggleSwitch
 } from '@/components/common'
-import { Button } from '@/components/ui/button'
-import { SelectField } from '@/components/shell/select-field'
-import { modelFromValue, modelSelectOptions, modelValue } from '@/lib/model-options'
+import { modelSelectOptions } from '@/lib/model-options'
 import { useAppStore } from '@/stores/app-store'
 import { useAgentSettingsStore } from '@/stores/agent-settings-store'
-
-function ModelSlot({
-  name,
-  model,
-  options,
-  onChange
-}: {
-  name: string
-  model?: ModelRef
-  options: { value: string; label: string; group?: string }[]
-  onChange: (model: ModelRef | null) => void
-}): React.JSX.Element {
-  return (
-    <LabeledField label={name}>
-      <Row>
-        <SelectField
-          label={name}
-          value={model ? modelValue(model) : ''}
-          options={options}
-          maxWidth="max-w-64"
-          onChange={(value) => onChange(modelFromValue(value) ?? null)}
-        />
-        {model ? (
-          <Button type="button" variant="ghost" size="xs" onClick={() => onChange(null)}>
-            {label('agents.clearModel')}
-          </Button>
-        ) : null}
-      </Row>
-    </LabeledField>
-  )
-}
+import { ModelSlot } from './model-slot'
 
 /** Role, model slots, and extra skills for one agent. */
 export function AgentSetup({ bot }: { bot: Bot }): React.JSX.Element {

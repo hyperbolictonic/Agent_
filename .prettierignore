@@ -13,3 +13,4 @@ src/renderer/src/hooks/use-mobile.ts
 scripts/anti-slop
 docs/COMPONENT_INDEX.md
 docs/COMPONENT_INDEX.digest.md
+docs/SURFACES.md

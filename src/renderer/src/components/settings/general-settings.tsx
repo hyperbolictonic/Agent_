@@ -1,6 +1,9 @@
 import { label } from '../../../../shared/labels'
 import { Title, ToggleSwitch } from '@/components/common'
+import { ModelSlot } from '@/components/agents/model-slot'
+import { modelSelectOptions } from '@/lib/model-options'
 import { useAppStore } from '@/stores/app-store'
+import { useAgentSettingsStore } from '@/stores/agent-settings-store'
 
 function Field({ name, value }: { name: string; value: string }): React.JSX.Element {
   return (
@@ -28,12 +31,21 @@ function Section({
   )
 }
 
+function Note({ children }: { children: React.ReactNode }): React.JSX.Element {
+  return <p className="mt-1 text-sm text-muted-foreground">{children}</p>
+}
+
 /** Read-only app and connection details. */
 export function GeneralSettings(): React.JSX.Element {
   const status = useAppStore((state) => state.status)
   const appVersion = useAppStore((state) => state.appVersion)
   const showOpenCodeAgents = useAppStore((state) => state.showOpenCodeAgents)
   const setShowOpenCodeAgents = useAppStore((state) => state.setShowOpenCodeAgents)
+  const models = useAppStore((state) => state.models)
+  const defaultFreeModel = useAgentSettingsStore((state) => state.defaultFreeModel)
+  const defaultPaidModel = useAgentSettingsStore((state) => state.defaultPaidModel)
+  const setAgentDefaults = useAgentSettingsStore((state) => state.setAgentDefaults)
+  const options = modelSelectOptions(models)
 
   return (
     <div className="flex flex-col gap-4">
@@ -45,15 +57,33 @@ export function GeneralSettings(): React.JSX.Element {
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="font-medium">{label('settings.general.showOpenCodeAgents')}</div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {label('settings.general.showOpenCodeAgentsDetail')}
-            </p>
+            <Note>{label('settings.general.showOpenCodeAgentsDetail')}</Note>
           </div>
           <ToggleSwitch
             checked={showOpenCodeAgents}
             labelText={label('settings.general.showOpenCodeAgents')}
             onChange={() => void setShowOpenCodeAgents(!showOpenCodeAgents)}
           />
+        </div>
+        <div className="mt-3 border-t border-border/60 pt-3">
+          <div className="font-medium">{label('settings.general.modelDefaults')}</div>
+          <Note>{label('settings.general.modelDefaultsDetail')}</Note>
+          <div className="mt-2 grid gap-3 sm:grid-cols-2">
+            <ModelSlot
+              name={label('agents.freeModel')}
+              model={defaultFreeModel}
+              options={options}
+              clearLabel={label('settings.general.clearModel')}
+              onChange={(model) => void setAgentDefaults({ freeModel: model })}
+            />
+            <ModelSlot
+              name={label('agents.paidModel')}
+              model={defaultPaidModel}
+              options={options}
+              clearLabel={label('settings.general.clearModel')}
+              onChange={(model) => void setAgentDefaults({ paidModel: model })}
+            />
+          </div>
         </div>
       </Section>
       <Section title={label('settings.general.connection')}>

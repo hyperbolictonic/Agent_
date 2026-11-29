@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import type { CreateRoleInput, UpdateRoleInput } from '../../../shared/role-contracts'
-import type { Settings } from '../../../shared/settings'
-import type { AgentRole } from '../../../shared/types'
+import type { Settings, SetAgentDefaultsInput } from '../../../shared/settings'
+import type { AgentRole, ModelRef } from '../../../shared/types'
 import { settle } from './store-utils'
 
 interface AgentSettingsState {
@@ -9,6 +9,8 @@ interface AgentSettingsState {
   disabledAvatarPacks: string[]
   defaultAvatarPack: string | null
   defaultAvatarBackground: string | null
+  defaultFreeModel?: ModelRef
+  defaultPaidModel?: ModelRef
   error: string | null
 
   load(): Promise<void>
@@ -20,19 +22,22 @@ interface AgentSettingsState {
   setAvatarPackEnabled(id: string, enabled: boolean): Promise<void>
   setDefaultAvatarPack(id: string): Promise<void>
   setDefaultAvatarBackground(color: string | null): Promise<void>
+  setAgentDefaults(input: SetAgentDefaultsInput): Promise<void>
   clearError(): void
 }
 
-/** The avatar fields every settings response carries. */
-function avatarSettings(settings: Settings): Partial<AgentSettingsState> {
+/** The agent-related fields every settings response carries. */
+function settingsFields(settings: Settings): Partial<AgentSettingsState> {
   return {
     disabledAvatarPacks: settings.disabledAvatarPacks,
     defaultAvatarPack: settings.defaultAvatarPack ?? null,
-    defaultAvatarBackground: settings.defaultAvatarBackground ?? null
+    defaultAvatarBackground: settings.defaultAvatarBackground ?? null,
+    defaultFreeModel: settings.defaultFreeModel,
+    defaultPaidModel: settings.defaultPaidModel
   }
 }
 
-/** Role library and avatar-pack settings. */
+/** Role library, avatar packs, and the global model defaults. */
 export const useAgentSettingsStore = create<AgentSettingsState>()((set, get) => ({
   roles: [],
   disabledAvatarPacks: [],
@@ -56,7 +61,7 @@ export const useAgentSettingsStore = create<AgentSettingsState>()((set, get) => 
     await settle(
       set,
       () => window.api.getSettings(),
-      (settings) => avatarSettings(settings)
+      (settings) => settingsFields(settings)
     )
   },
 
@@ -92,7 +97,7 @@ export const useAgentSettingsStore = create<AgentSettingsState>()((set, get) => 
     await settle(
       set,
       () => window.api.setAvatarPack({ id, enabled }),
-      (settings) => avatarSettings(settings)
+      (settings) => settingsFields(settings)
     )
   },
 
@@ -100,7 +105,7 @@ export const useAgentSettingsStore = create<AgentSettingsState>()((set, get) => 
     await settle(
       set,
       () => window.api.setDefaultAvatarPack({ id }),
-      (settings) => avatarSettings(settings)
+      (settings) => settingsFields(settings)
     )
   },
 
@@ -108,7 +113,15 @@ export const useAgentSettingsStore = create<AgentSettingsState>()((set, get) => 
     await settle(
       set,
       () => window.api.setDefaultAvatarBackground({ color }),
-      (settings) => avatarSettings(settings)
+      (settings) => settingsFields(settings)
+    )
+  },
+
+  async setAgentDefaults(input) {
+    await settle(
+      set,
+      () => window.api.setAgentDefaults(input),
+      (settings) => settingsFields(settings)
     )
   },
 
