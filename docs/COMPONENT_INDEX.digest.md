@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-151 modules, 296 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+154 modules, 303 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -53,7 +53,10 @@
 | `renderer/src/components/chat/chat-participants.tsx` | 1: ChatParticipants |
 | `renderer/src/components/chat/composer-error.tsx` | 1: ComposerError |
 | `renderer/src/components/chat/composer.tsx` | 1: Composer |
+| `renderer/src/components/chat/mention-menu.tsx` | 1: MentionMenu |
+| `renderer/src/components/chat/mention.ts` | 4: mentionToken, applyMention, matchMentions, MentionToken |
 | `renderer/src/components/chat/turn-view.tsx` | 1: TurnView |
+| `renderer/src/components/chat/use-mentions.ts` | 2: useMentions, Mentions |
 | `renderer/src/components/common/background-swatches.tsx` | 1: BackgroundSwatches |
 | `renderer/src/components/common/create-dialog.tsx` | 1: CreateDialog |
 | `renderer/src/components/common/enum-select.tsx` | 2: EnumSelect, EnumOption |
@@ -123,11 +126,8 @@
 | `renderer/src/stores/agent-settings-store.ts` | 1: useAgentSettingsStore |
 | `renderer/src/stores/app-state.ts` | 3: BotProfilePatch, BotUpdate, AppState |
 | `renderer/src/stores/app-store.ts` | 1: useAppStore |
-| `renderer/src/stores/chat-store.ts` | 1: useChatStore |
-| `renderer/src/stores/event-reducer.ts` | 3: applyEvent, RunState, ReducerState |
-| `renderer/src/stores/store-utils.ts` | 3: messageOf, localID, settle |
 
-… and 18 more module(s) — grep the full index.
+… and 21 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

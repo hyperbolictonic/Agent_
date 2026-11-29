@@ -1074,6 +1074,10 @@ missions, boards, or dispatches: the conversation is the product.
   the thread still resolve. The stored `Chat` and the OpenCode agent list both
   update without restarting the session: OpenCode hot-reloads the workspace's
   agent files, and delivers ambient `AGENTS.md` changes before the next prompt.
+- The composer completes participants: typing `@` lists the chat's roster and
+  filters by handle or name; arrows move, Enter or Tab insert `@handle `, and
+  Escape dismisses. The menu only opens when `@` starts a word, so an email
+  address in a prompt does not trigger it.
 
 ### What an agent is
 
@@ -1123,7 +1127,7 @@ reasoning trail; the kit now ships the deterministic registry behind it.
 | 1     | Save a chat as a team               | **Shipped** | The chat header opens a prefilled team (name, brief, current roster); saving adds a normal team                                   |
 | 2     | Two teams in one chat               | **Shipped** | Applying a second team merges rosters; briefs keep their team headings; clearing resets                                           |
 | 3     | Edit participants in a running chat | **Shipped** | Add/remove agents without losing the thread; workspace roster and subagent files update; document what a live session can pick up |
-| 4     | @-mention autocomplete              | Planned     | Typing `@` lists current participants; selecting inserts the handle; keyboard-only usable                                         |
+| 4     | @-mention autocomplete              | **Shipped** | Typing `@` lists current participants; selecting inserts the handle; keyboard-only usable                                         |
 
 ### Deliberately not built
 

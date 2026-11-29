@@ -140,6 +140,7 @@
     "chat.addParticipant": "Add participant",
     "chat.removeParticipant": "Remove {name}",
     "chat.everyone": "Everyone is already in this chat.",
+    "chat.mentions": "Mention a participant",
     "chat.saveAsTeam": "Save as team",
     "chat.participantToggle": "Include {name}",
     "chat.participantPaid": "Use the paid model for {name}",

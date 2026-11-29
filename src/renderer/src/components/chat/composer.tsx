@@ -1,14 +1,109 @@
 import { CircleStopIcon, SendIcon } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
+import type { ChatParticipant } from '../../../../shared/chat-types'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { useAppStore } from '@/stores/app-store'
+import { useChatStore } from '@/stores/chat-store'
 import { ComposerError } from './composer-error'
+import { MentionMenu } from './mention-menu'
+import { useMentions } from './use-mentions'
+
+function ComposerInput({
+  disabled,
+  running,
+  placeholder,
+  participants,
+  onSend,
+  onStop
+}: {
+  disabled: boolean
+  running: boolean
+  placeholder: string
+  participants: ChatParticipant[]
+  onSend: (value: string) => void
+  onStop: () => void
+}): React.JSX.Element {
+  const textarea = useRef<HTMLTextAreaElement>(null)
+  const { text, caret, items, open, active, change, select, pick, keyDown, dismiss, reset } =
+    useMentions(participants)
+  const listID = 'mention-list'
+
+  useEffect(() => {
+    const element = textarea.current
+    if (element && document.activeElement === element) element.setSelectionRange(caret, caret)
+  }, [caret])
+
+  const submit = (): void => {
+    const value = text.trim()
+    if (!value || disabled || running) return
+    reset()
+    onSend(value)
+    textarea.current?.focus()
+  }
+
+  return (
+    <div className="relative">
+      {open ? (
+        <MentionMenu
+          id={listID}
+          items={items}
+          active={active}
+          onPick={(participant) => {
+            pick(participant)
+            textarea.current?.focus()
+          }}
+        />
+      ) : null}
+
+      <div className="flex items-end gap-2 rounded-xl border border-border/70 bg-card/40 p-2 focus-within:border-ring">
+        <Textarea
+          ref={textarea}
+          value={text}
+          disabled={disabled}
+          placeholder={placeholder}
+          rows={1}
+          aria-autocomplete="list"
+          aria-expanded={open}
+          aria-controls={open ? listID : undefined}
+          aria-activedescendant={open ? `${listID}-${active}` : undefined}
+          className="max-h-40 min-h-9 resize-none border-0 bg-transparent px-2 py-2 shadow-none focus-visible:ring-0"
+          onChange={(event) => change(event.target.value, event.target.selectionStart)}
+          onKeyUp={(event) => {
+            if (event.key.startsWith('Arrow') || event.key === 'Home' || event.key === 'End') {
+              select(event.currentTarget.selectionStart)
+            }
+          }}
+          onBlur={dismiss}
+          onKeyDown={(event) => {
+            if (keyDown(event)) return
+            if (event.key === 'Enter' && !event.shiftKey) {
+              event.preventDefault()
+              submit()
+            }
+          }}
+        />
+        {running ? (
+          <Button size="icon" variant="outline" aria-label="Stop" onClick={onStop}>
+            <CircleStopIcon />
+          </Button>
+        ) : (
+          <Button
+            size="icon"
+            aria-label="Send"
+            disabled={disabled || !text.trim()}
+            onClick={submit}
+          >
+            <SendIcon />
+          </Button>
+        )}
+      </div>
+    </div>
+  )
+}
 
 /** Capture a prompt and submit it to the active session. */
 export function Composer(): React.JSX.Element {
-  const [text, setText] = useState('')
-  const textarea = useRef<HTMLTextAreaElement>(null)
   const activeSessionID = useAppStore((state) => state.activeSessionID)
   const running = useAppStore((state) =>
     state.activeSessionID ? state.run[state.activeSessionID] === 'running' : false
@@ -17,58 +112,26 @@ export function Composer(): React.JSX.Element {
   const send = useAppStore((state) => state.send)
   const interrupt = useAppStore((state) => state.interrupt)
   const clearError = useAppStore((state) => state.clearError)
-
-  const submit = (): void => {
-    const value = text.trim()
-    if (!value || !activeSessionID || running) return
-    setText('')
-    void send(value)
-    textarea.current?.focus()
-  }
+  const chat = useChatStore((state) =>
+    state.chats.find((item) => item.sessionID === activeSessionID)
+  )
 
   return (
     <div className="shrink-0 border-t border-border/60 bg-background px-4 py-3">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-2">
         {error ? <ComposerError message={error} onDismiss={clearError} /> : null}
 
-        <div className="flex items-end gap-2 rounded-xl border border-border/70 bg-card/40 p-2 focus-within:border-ring">
-          <Textarea
-            ref={textarea}
-            value={text}
-            disabled={!activeSessionID}
-            placeholder={activeSessionID ? 'Ask anything' : 'Create a session to start'}
-            rows={1}
-            className="max-h-40 min-h-9 resize-none border-0 bg-transparent px-2 py-2 shadow-none focus-visible:ring-0"
-            onChange={(event) => setText(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' && !event.shiftKey) {
-                event.preventDefault()
-                submit()
-              }
-            }}
-          />
-          {running ? (
-            <Button
-              size="icon"
-              variant="outline"
-              aria-label="Stop"
-              onClick={() => void interrupt()}
-            >
-              <CircleStopIcon />
-            </Button>
-          ) : (
-            <Button
-              size="icon"
-              aria-label="Send"
-              disabled={!activeSessionID || !text.trim()}
-              onClick={submit}
-            >
-              <SendIcon />
-            </Button>
-          )}
-        </div>
+        <ComposerInput
+          disabled={!activeSessionID}
+          running={running}
+          placeholder={activeSessionID ? 'Ask anything' : 'Create a session to start'}
+          participants={chat?.participants ?? []}
+          onSend={(value) => void send(value)}
+          onStop={() => void interrupt()}
+        />
+
         <p className="px-1 text-[11px] text-muted-foreground">
-          Enter to send · Shift+Enter for a new line
+          Enter to send · Shift+Enter for a new line · @ to mention
         </p>
       </div>
     </div>

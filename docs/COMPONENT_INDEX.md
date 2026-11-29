@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 151 files, 296 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 154 files, 303 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -17,7 +17,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/layout.tsx` | `PageColumn` | Full-height page column whose inner area owns the scrolling. |
 | `renderer/src/components/common/layout.tsx` | `Row` | Inline group whose children sit side by side, vertically centred. |
 
-## Components (77)
+## Components (78)
 
 | File | Export | When to use |
 |---|---|---|
@@ -34,6 +34,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/chat-participants.tsx` | `ChatParticipants` | Participants, spend mode, roster edits, and actions for the active chat. |
 | `renderer/src/components/chat/composer-error.tsx` | `ComposerError` | Show the last prompt error above the composer. |
 | `renderer/src/components/chat/composer.tsx` | `Composer` | Capture a prompt and submit it to the active session. |
+| `renderer/src/components/chat/mention-menu.tsx` | `MentionMenu` | The @-mention listbox above the composer. Keyboard is handled by the textarea. |
 | `renderer/src/components/chat/turn-view.tsx` | `TurnView` | Render one chat turn, including text, reasoning, and tools.  * @primitive Renders one chat turn. |
 | `renderer/src/components/common/background-swatches.tsx` | `BackgroundSwatches` | Swatches for transparent, preset, and custom avatar backgrounds. |
 | `renderer/src/components/common/create-dialog.tsx` | `CreateDialog` | Dialog chrome for "name it, then create it" flows. |
@@ -123,7 +124,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/model-options.ts` | `modelFromValue` | Parse a select value back into a model reference. |
 | `renderer/src/lib/model-options.ts` | `modelSelectOptions` | Options for a grouped model select. |
 
-## Types (150)
+## Types (156)
 
 | File | Export | When to use |
 |---|---|---|
@@ -152,6 +153,12 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/roles/registry.ts` | `RolePatch` *(type)* | A partial update to a role. |
 | `main/teams/registry.ts` | `TeamRegistry` | Store reusable teams: a named roster plus the brief it works from. |
 | `main/teams/registry.ts` | `TeamPatch` *(type)* | A partial update to a team. |
+| `renderer/src/components/chat/mention.ts` | `mentionToken` | Find the mention token around the caret. |
+| `renderer/src/components/chat/mention.ts` | `applyMention` | Replace the token with `@handle`, keeping a single trailing space. |
+| `renderer/src/components/chat/mention.ts` | `matchMentions` | Participants whose handle or name matches, handle prefixes first. |
+| `renderer/src/components/chat/mention.ts` | `MentionToken` *(type)* | The `@query` the caret sits in, if any. |
+| `renderer/src/components/chat/use-mentions.ts` | `useMentions` | Track the composer text and complete `@handle` mentions in it. |
+| `renderer/src/components/chat/use-mentions.ts` | `Mentions` *(type)* | Text, caret, and the mention list the composer shows above it. |
 | `renderer/src/components/settings/role-filter.ts` | `filterRoles` | Filter roles by a case-insensitive name/summary query and built-in/custom origin. |
 | `renderer/src/components/settings/role-filter.ts` | `RoleKind` *(type)* | Which role origins a filter keeps. |
 | `renderer/src/components/shell/chat-candidates.ts` | `chatCandidates` | Build picker candidates from app agents and OpenCode agents. |
