@@ -22,6 +22,5 @@ One row per user-facing entry point. A capability owns exactly one surface.
 | `view.sessions` | `SessionsView` | Session list with search, filters, and new-session action. |
 | `view.settings` | `SettingsPane` | Settings surface with General, Agents, and Modules. |
 
-Find one before building one: `pnpm check:surfaces --list` (or `pnpm find:surface "add a chat"`).
-Rank the catalog by a job description with `node scripts/anti-slop/check-surfaces.mjs --find "<job>"`.
+Find one before building one: `node scripts/anti-slop/check-surfaces.mjs --find "<job>"`.
 
