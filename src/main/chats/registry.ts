@@ -29,17 +29,22 @@ export function chatHandle(name: string, taken: Set<string> = new Set()): string
 }
 
 /** The AGENTS.md brief that tells the coordinator who it can delegate to. */
-export function buildChatDocument(name: string, participants: ChatParticipant[]): string {
+export function buildChatDocument(
+  name: string,
+  participants: ChatParticipant[],
+  brief?: string
+): string {
   const roster = participants
     .map(
       (item) =>
         `- \`@${item.handle}\` - ${item.name} (${item.kind === 'agent' ? 'app agent' : 'OpenCode agent'}, ${item.spendMode ?? 'free'} models): ${item.description}`
     )
     .join('\n')
+  const purpose = brief?.trim() ? `## Brief\n\n${brief.trim()}\n\n` : ''
 
   return `# ${name}
 
-You coordinate this chat. These participants can be handed work:
+${purpose}You coordinate this chat. These participants can be handed work:
 
 ${roster}
 
@@ -80,14 +85,23 @@ export class ChatRegistry {
     return this.store.read()
   }
 
-  async create(name: string, botID: string, resolved: ResolvedParticipant[]): Promise<Chat> {
+  async create(
+    name: string,
+    botID: string,
+    resolved: ResolvedParticipant[],
+    brief?: string
+  ): Promise<Chat> {
     const id = randomUUID()
     const workspace = join(this.store.root, 'chats', id, 'workspace')
     const agentsDir = join(workspace, '.opencode', 'agents')
     await mkdir(agentsDir, { recursive: true })
 
     const participants = resolved.map((item) => item.participant)
-    await writeFile(join(workspace, 'AGENTS.md'), buildChatDocument(name, participants), 'utf8')
+    await writeFile(
+      join(workspace, 'AGENTS.md'),
+      buildChatDocument(name, participants, brief),
+      'utf8'
+    )
     await writeFile(
       join(workspace, '.opencode', 'opencode.json'),
       `${JSON.stringify({ $schema: 'https://opencode.ai/config.json' }, null, 2)}\n`,

@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog'
 import { useAppStore } from '@/stores/app-store'
 import { ChatParticipantPicker } from './chat-participant-picker'
+import { NewSessionTeam } from './new-session-team'
 import { useNewConversation } from './use-new-conversation'
 
 /**
@@ -42,6 +43,13 @@ export function NewSessionDialog(): React.JSX.Element {
             <DialogTitle>{label('sessions.new')}</DialogTitle>
             <DialogDescription>{label('sessions.new.description')}</DialogDescription>
           </DialogHeader>
+
+          <NewSessionTeam
+            teams={conversation.teams}
+            team={conversation.team}
+            missingMembers={conversation.missingMembers}
+            onSelect={conversation.applyTeam}
+          />
 
           <ChatParticipantPicker
             candidates={conversation.candidates}

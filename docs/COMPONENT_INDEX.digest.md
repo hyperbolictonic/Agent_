@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-147 modules, 284 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+148 modules, 285 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -94,6 +94,7 @@
 | `renderer/src/components/shell/create-agent-dialog.tsx` | 1: CreateAgentDialog |
 | `renderer/src/components/shell/model-picker.tsx` | 1: ModelPicker |
 | `renderer/src/components/shell/new-session-dialog.tsx` | 1: NewSessionDialog |
+| `renderer/src/components/shell/new-session-team.tsx` | 1: NewSessionTeam |
 | `renderer/src/components/shell/select-field.tsx` | 2: SelectField, SelectOption |
 | `renderer/src/components/shell/session-actions.tsx` | 1: SessionActions |
 | `renderer/src/components/shell/session-delete-dialog.tsx` | 1: SessionDeleteDialog |
@@ -125,9 +126,8 @@
 | `renderer/src/stores/store-utils.ts` | 3: messageOf, localID, settle |
 | `renderer/src/stores/team-store.ts` | 1: useTeamStore |
 | `shared/agent-config.ts` | 4: resolveInstructions, resolveTools, resolveModel, resolveAgentSummary |
-| `shared/api.ts` | 1: DesktopApi |
 
-… and 14 more module(s) — grep the full index.
+… and 15 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

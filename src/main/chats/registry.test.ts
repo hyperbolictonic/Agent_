@@ -111,6 +111,7 @@ describe('chats', () => {
     expect(brief).toContain('@ada-lovelace')
     expect(brief).toContain('@plan')
     expect(brief).toContain('delegate')
+    expect(brief).not.toContain('## Brief')
 
     const agent = await readFile(
       join(created.chat.workspace, '.opencode', 'agents', 'ada-lovelace.md'),
@@ -119,6 +120,19 @@ describe('chats', () => {
     expect(agent).toContain('mode: subagent')
     expect(agent).toContain('### Web research')
     expect(agent).toContain('model: open/small')
+  })
+
+  it('writes a team brief above the roster', async () => {
+    const runner = new ChatRunner(fakeBots(), chats, fakeRoles(), fakeSettings(), fakePort())
+    const created = await runner.create({
+      name: 'Launch crew',
+      brief: 'Ship the launch page: copy, assets, and a review pass.',
+      participants: [{ kind: 'agent', id: BOT.id, name: BOT.name }]
+    })
+
+    const document = await readFile(join(created.chat.workspace, 'AGENTS.md'), 'utf8')
+    expect(document).toContain('## Brief\n\nShip the launch page: copy, assets, and a review pass.')
+    expect(document.indexOf('## Brief')).toBeLessThan(document.indexOf('You coordinate this chat'))
   })
 
   it('uses the paid model slot for a participant set to paid', async () => {

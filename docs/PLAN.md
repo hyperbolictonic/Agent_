@@ -1061,6 +1061,9 @@ missions, boards, or dispatches: the conversation is the product.
   workspace's config or globally.
 - The chat session starts in that workspace with the first app agent as its
   owner, using that participant's resolved model.
+- A chat can be seeded from a team: its roster fills the selection and its brief
+  becomes a `## Brief` section in `AGENTS.md`, above the roster. A team always
+  opens a chat, even with one member, so the brief has somewhere to live.
 
 ### What an agent is
 
@@ -1093,8 +1096,7 @@ one — is a feature request for the anti-slop kit, not shipped here. See
 
 ### Deliberately not built
 
-A team can now be defined (name, brief, roster) in Settings → Agents → Teams,
-but it does not yet seed a chat: the team select in New session and writing the
-brief into a chat's `AGENTS.md` is the next slice. Also absent: chat
-rename/delete UI, per-chat workspace browsing in Explorer, and team-level
-coordination (a lead deciding who answers).
+Teams seed conversations now: choosing one in New session fills the roster and
+writes its brief into `AGENTS.md`. Not yet: merging several teams in one action,
+storing which team seeded a chat, chat rename/delete UI, per-chat workspace
+browsing in Explorer, and team-level coordination (a lead deciding who answers).
