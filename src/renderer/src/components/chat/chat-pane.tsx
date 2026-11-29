@@ -17,8 +17,10 @@ import {
   MessageScrollerViewport
 } from '@/components/ui/message-scroller'
 import { useAppStore } from '@/stores/app-store'
+import { useChatStore } from '@/stores/chat-store'
 import { useActiveTurns } from '@/hooks/use-active-session'
 import { ApprovalCard } from './approval-card'
+import { ChatParticipants } from './chat-participants'
 import { Composer } from './composer'
 import { TurnView } from './turn-view'
 
@@ -32,9 +34,13 @@ export function ChatPane(): React.JSX.Element {
   const pending = Object.values(approvals).filter(
     (approval) => approval.sessionID === activeSessionID
   )
+  const chat = useChatStore((state) =>
+    state.chats.find((item) => item.sessionID === activeSessionID)
+  )
 
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
+      {chat ? <ChatParticipants chat={chat} /> : null}
       {activeSessionID ? (
         visibleTurns.length === 0 ? (
           <div className="flex flex-1 items-center justify-center p-8">

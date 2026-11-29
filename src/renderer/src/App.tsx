@@ -7,6 +7,7 @@ import { ChatPane } from '@/components/chat'
 import { SettingsPane } from '@/components/settings'
 import { AppSidebar, SidebarNav, TopBar } from '@/components/shell'
 import { NewSessionDialog } from '@/components/shell/new-session-dialog'
+import { NewChatDialog } from '@/components/shell/new-chat-dialog'
 import { ToolPanel } from '@/components/tools'
 import { useAppStore } from '@/stores/app-store'
 
@@ -71,6 +72,7 @@ export default function App(): React.JSX.Element {
         </SidebarProvider>
       </div>
       <NewSessionDialog />
+      <NewChatDialog />
     </TooltipProvider>
   )
 }

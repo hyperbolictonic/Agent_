@@ -2,16 +2,20 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-121 modules, 227 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+137 modules, 265 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
 | `main/bots/registry.ts` | 2: BotRegistry, BotPatch |
 | `main/bots/workspace.ts` | 2: buildAgentsDocument, scaffoldWorkspace |
+| `main/chats/registry.ts` | 5: chatHandle, buildChatDocument, buildParticipantAgent, ChatRegistry, ResolvedParticipant |
+| `main/chats/runner.ts` | 1: ChatRunner |
+| `main/chats/store.ts` | 1: ChatStore |
 | `main/composition.ts` | 2: createServices, Services |
 | `main/computer/provider.ts` | 3: FileCapability, ComputerCapabilities, ComputerProvider |
 | `main/computer/workspace-provider.ts` | 1: WorkspaceProvider |
 | `main/ipc/handlers/app.ts` | 1: registerAppHandlers |
+| `main/ipc/handlers/chats.ts` | 1: registerChatHandlers |
 | `main/ipc/handlers/permissions.ts` | 1: registerPermissionHandlers |
 | `main/ipc/handlers/roles.ts` | 1: registerRoleHandlers |
 | `main/ipc/handlers/sessions.ts` | 1: registerSessionHandlers |
@@ -38,8 +42,10 @@
 | `renderer/src/components/activity/activity-list.tsx` | 1: ActivityList |
 | `renderer/src/components/agents/agent-avatar-dialog.tsx` | 1: AgentAvatarDialog |
 | `renderer/src/components/agents/agent-manager.tsx` | 1: AgentManager |
+| `renderer/src/components/agents/agent-setup.tsx` | 1: AgentSetup |
 | `renderer/src/components/chat/approval-card.tsx` | 1: ApprovalCard |
 | `renderer/src/components/chat/chat-pane.tsx` | 1: ChatPane |
+| `renderer/src/components/chat/chat-participants.tsx` | 1: ChatParticipants |
 | `renderer/src/components/chat/composer-error.tsx` | 1: ComposerError |
 | `renderer/src/components/chat/composer.tsx` | 1: Composer |
 | `renderer/src/components/chat/turn-view.tsx` | 1: TurnView |
@@ -49,7 +55,7 @@
 | `renderer/src/components/common/field-label.tsx` | 1: FieldLabel |
 | `renderer/src/components/common/hint-text.tsx` | 1: HintText |
 | `renderer/src/components/common/labeled-field.tsx` | 1: LabeledField |
-| `renderer/src/components/common/layout.tsx` | 5: Title, MetaText, Grow, Stack, PageColumn |
+| `renderer/src/components/common/layout.tsx` | 6: Title, MetaText, Grow, Stack, PageColumn, Row |
 | `renderer/src/components/common/search-field.tsx` | 1: SearchField |
 | `renderer/src/components/common/toggle-switch.tsx` | 1: ToggleSwitch |
 | `renderer/src/components/explorer/explorer-view.tsx` | 1: ExplorerView |
@@ -75,9 +81,11 @@
 | `renderer/src/components/shell/agent-preset-picker.tsx` | 1: AgentPresetPicker |
 | `renderer/src/components/shell/agents-view.tsx` | 1: AgentsView |
 | `renderer/src/components/shell/app-sidebar.tsx` | 1: AppSidebar |
+| `renderer/src/components/shell/chat-participant-picker.tsx` | 2: ChatParticipantPicker, ChatCandidate |
 | `renderer/src/components/shell/connection-badge.tsx` | 1: ConnectionBadge |
 | `renderer/src/components/shell/create-agent-dialog.tsx` | 1: CreateAgentDialog |
 | `renderer/src/components/shell/model-picker.tsx` | 1: ModelPicker |
+| `renderer/src/components/shell/new-chat-dialog.tsx` | 1: NewChatDialog |
 | `renderer/src/components/shell/new-session-dialog.tsx` | 1: NewSessionDialog |
 | `renderer/src/components/shell/select-field.tsx` | 2: SelectField, SelectOption |
 | `renderer/src/components/shell/session-actions.tsx` | 1: SessionActions |
@@ -89,6 +97,7 @@
 | `renderer/src/components/shell/sessions-view.tsx` | 1: SessionsView |
 | `renderer/src/components/shell/sidebar-nav.tsx` | 1: SidebarNav |
 | `renderer/src/components/shell/top-bar.tsx` | 1: TopBar |
+| `renderer/src/components/shell/use-chat-draft.ts` | 1: useChatDraft |
 | `renderer/src/components/tools/browser-pane.tsx` | 1: BrowserPane |
 | `renderer/src/components/tools/empty-pane.tsx` | 1: EmptyPane |
 | `renderer/src/components/tools/preview-pane.tsx` | 1: PreviewPane |
@@ -96,6 +105,7 @@
 | `renderer/src/components/tools/tool-panel.tsx` | 1: ToolPanel |
 | `renderer/src/hooks/use-active-session.ts` | 2: useActiveSession, useActiveTurns |
 | `renderer/src/lib/agent-icons.ts` | 4: agentIconFor, AGENT_BACKGROUND_COLORS, AGENT_ICON_PACKS, AgentIconPack |
+| `renderer/src/lib/model-options.ts` | 3: modelValue, modelFromValue, modelSelectOptions |
 | `renderer/src/plugins/builtin.ts` | 1: corePlugin |
 | `renderer/src/plugins/registry.ts` | 3: isModuleEnabled, moduleRegistry, ModuleRegistry |
 | `renderer/src/plugins/types.ts` | 6: PluginDefinition, ModuleDefinition, ModuleContributions, AgentPreset, ViewContribution, ToolPanelContribution |
@@ -103,16 +113,20 @@
 | `renderer/src/stores/agent-settings-store.ts` | 1: useAgentSettingsStore |
 | `renderer/src/stores/app-state.ts` | 2: BotUpdate, AppState |
 | `renderer/src/stores/app-store.ts` | 1: useAppStore |
+| `renderer/src/stores/chat-store.ts` | 1: useChatStore |
 | `renderer/src/stores/event-reducer.ts` | 3: applyEvent, RunState, ReducerState |
 | `renderer/src/stores/store-utils.ts` | 3: messageOf, localID, settle |
+| `shared/agent-config.ts` | 4: resolveInstructions, resolveTools, resolveModel, resolveAgentSummary |
 | `shared/api.ts` | 1: DesktopApi |
+| `shared/chat-contracts.ts` | 4: createChatSchema, chatIDSchema, CreateChatParticipant, CreateChatInput |
+| `shared/chat-types.ts` | 3: ChatParticipant, Chat, CreatedChat |
 | `shared/config.ts` | 1: appConfig |
 | `shared/contracts.ts` | 20: modelRefSchema, createBotSchema, updateBotSchema, createSessionSchema, sessionIDSchema, botIDSchema, workspaceListSchema, promptSchema, … (20) |
 | `shared/events.ts` | 2: ToolUpdate, AppEvent |
 | `shared/labels.ts` | 2: label, LabelKey |
 | `shared/role-contracts.ts` | 7: toolPermissionSchema, roleToolPolicySchema, createRoleSchema, updateRoleSchema, roleIDSchema, CreateRoleInput, UpdateRoleInput |
 | `shared/roles.ts` | 7: roleName, buildDefaultRoles, ROLE_TOOLS, DEFAULT_ROLE_TOOLS, AGENT_ROLES, DEFAULT_ROLE_ID, RoleTool |
-| `shared/settings.ts` | 12: settingsSchema, setModuleSchema, setOpenCodeAgentsSchema, setAvatarPackSchema, setDefaultAvatarPackSchema, setDefaultAvatarBackgroundSchema, Settings, SetModuleInput, … (12) |
-| `shared/types.ts` | 19: ConnectionStatus, ServerStatus, ModelRef, ModelOption, AgentOption, AgentIconRef, ToolPermission, AgentRole, … (19) |
+
+… and 4 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.

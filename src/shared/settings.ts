@@ -1,4 +1,7 @@
 import { z } from 'zod'
+import { modelRefSchema } from './contracts'
+import type { ModelRef } from './types'
+import type { SpendMode } from './spend'
 
 /** Persisted per-user settings; module and agent overrides start empty. */
 export interface Settings {
@@ -8,6 +11,9 @@ export interface Settings {
   disabledAvatarPacks: string[]
   defaultAvatarPack?: string
   defaultAvatarBackground: string | null
+  defaultFreeModel?: ModelRef
+  defaultPaidModel?: ModelRef
+  defaultSpendMode: SpendMode
 }
 
 /** Validate persisted user settings read from disk. */
@@ -21,7 +27,10 @@ export const settingsSchema = z.object({
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/)
     .nullable()
-    .optional()
+    .optional(),
+  defaultFreeModel: modelRefSchema.optional(),
+  defaultPaidModel: modelRefSchema.optional(),
+  defaultSpendMode: z.enum(['free', 'paid']).optional()
 })
 
 /** Validate a module enablement change. */
@@ -54,6 +63,13 @@ export const setDefaultAvatarBackgroundSchema = z.object({
     .nullable()
 })
 
+/** Validate a change to the global model defaults. */
+export const setAgentDefaultsSchema = z.object({
+  freeModel: modelRefSchema.nullable().optional(),
+  paidModel: modelRefSchema.nullable().optional(),
+  spendMode: z.enum(['free', 'paid']).optional()
+})
+
 /** Inferred input for toggling a module. */
 export type SetModuleInput = z.infer<typeof setModuleSchema>
 /** Inferred input for toggling OpenCode-agent visibility. */
@@ -64,3 +80,5 @@ export type SetAvatarPackInput = z.infer<typeof setAvatarPackSchema>
 export type SetDefaultAvatarPackInput = z.infer<typeof setDefaultAvatarPackSchema>
 /** Inferred input for choosing the default avatar background. */
 export type SetDefaultAvatarBackgroundInput = z.infer<typeof setDefaultAvatarBackgroundSchema>
+/** Inferred input for changing the global model defaults. */
+export type SetAgentDefaultsInput = z.infer<typeof setAgentDefaultsSchema>

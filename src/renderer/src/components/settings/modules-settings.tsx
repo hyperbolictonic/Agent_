@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { label } from '../../../../shared/labels'
-import { Grow, HintText, Stack, Title, ToggleSwitch } from '@/components/common'
+import { Grow, HintText, Row, Stack, Title, ToggleSwitch } from '@/components/common'
 import { Badge } from '@/components/ui/badge'
 import type { ModuleDefinition } from '@/plugins/types'
 import { useModules } from '@/plugins/use-modules'
@@ -26,10 +26,10 @@ function ModuleSettingsRow({
       <button className="group flex min-w-0 flex-1 items-start gap-3 text-left" onClick={onOpen}>
         <Icon className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
         <Grow>
-          <span className="flex items-center gap-2">
+          <Row>
             <Title className="group-hover:underline">{name}</Title>
             {module.required ? <Badge variant="secondary">{label('modules.core')}</Badge> : null}
-          </span>
+          </Row>
           <span className="mt-1 block text-sm text-muted-foreground">
             {label(module.summaryKey)}
           </span>

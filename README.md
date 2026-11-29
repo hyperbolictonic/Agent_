@@ -37,6 +37,15 @@ shadcn/ui is the surface.
 - Agents view as the per-agent manager: create, name, and personalize agents,
   choose an icon style/role and background, and inspect the workspace. OpenCode
   agents appear read-only.
+- Agent setup: each agent takes a **base role** (instructions + tool defaults),
+  names a **free model** and a **paid model**, and adds **skills** (web research,
+  browser, image generation, code review, shell tasks) on top of the role. A
+  chat's spend mode picks which model slot every participant resolves through.
+- Chats: **New chat** invites agents (yours and OpenCode's) into one
+  conversation. Each chat gets its own workspace with an `AGENTS.md` brief and a
+  `mode: subagent` file per app agent, so mentioning a participant hands them
+  the work and their result comes back in the thread. The header shows the
+  participants and whether the chat is spending free or paid.
 - Agent presets: Planner, Code reviewer, and Writer seed a new agent's
   standing instructions in its `AGENTS.md`.
 - One session list across agents, with a compact header: an expanding title

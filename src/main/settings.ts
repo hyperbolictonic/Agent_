@@ -1,4 +1,5 @@
 import { settingsSchema } from '../shared/settings'
+import type { SetAgentDefaultsInput } from '../shared/settings'
 import type { Settings } from '../shared/settings'
 import { JsonStore } from './storage/json-store'
 
@@ -7,10 +8,11 @@ const defaults = (): Settings => ({
   modules: {},
   showOpenCodeAgents: true,
   disabledAvatarPacks: [],
-  defaultAvatarBackground: null
+  defaultAvatarBackground: null,
+  defaultSpendMode: 'free'
 })
 
-/** Persist per-user settings (module overrides, visibility, avatar packs). */
+/** Persist per-user settings (module overrides, visibility, avatar packs, models). */
 export class SettingsService {
   private readonly store: JsonStore<Settings>
 
@@ -27,7 +29,10 @@ export class SettingsService {
       showOpenCodeAgents: parsed.data.showOpenCodeAgents ?? true,
       disabledAvatarPacks: parsed.data.disabledAvatarPacks ?? [],
       defaultAvatarPack: parsed.data.defaultAvatarPack,
-      defaultAvatarBackground: parsed.data.defaultAvatarBackground ?? null
+      defaultAvatarBackground: parsed.data.defaultAvatarBackground ?? null,
+      defaultFreeModel: parsed.data.defaultFreeModel,
+      defaultPaidModel: parsed.data.defaultPaidModel,
+      defaultSpendMode: parsed.data.defaultSpendMode ?? 'free'
     }
   }
 
@@ -71,6 +76,19 @@ export class SettingsService {
 
   async setDefaultAvatarBackground(color: string | null): Promise<Settings> {
     const next: Settings = { ...(await this.read()), defaultAvatarBackground: color }
+    await this.store.write(next)
+    return next
+  }
+
+  /** Change the global model defaults and the free/paid starting mode. */
+  async setAgentDefaults(input: SetAgentDefaultsInput): Promise<Settings> {
+    const current = await this.read()
+    const next: Settings = { ...current }
+    if (input.freeModel === null) delete next.defaultFreeModel
+    else if (input.freeModel) next.defaultFreeModel = input.freeModel
+    if (input.paidModel === null) delete next.defaultPaidModel
+    else if (input.paidModel) next.defaultPaidModel = input.paidModel
+    if (input.spendMode) next.defaultSpendMode = input.spendMode
     await this.store.write(next)
     return next
   }

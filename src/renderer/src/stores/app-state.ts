@@ -6,6 +6,7 @@ import type {
   Bot,
   ChatTurn,
   ModelOption,
+  ModelRef,
   ServerStatus,
   SessionSummary
 } from '../../../shared/types'
@@ -16,6 +17,12 @@ export interface BotUpdate {
   color?: string
   avatar?: AgentIconRef | null
   avatarBackground?: string | null
+  profile?: {
+    roleID?: string
+    freeModel?: ModelRef | null
+    paidModel?: ModelRef | null
+    skillIDs?: string[]
+  }
 }
 
 /** The renderer app state contract. */
@@ -37,6 +44,7 @@ export interface AppState {
   moduleOverrides: Record<string, boolean>
   settingsOpen: boolean
   newSessionOpen: boolean
+  newChatOpen: boolean
   showOpenCodeAgents: boolean
   sessionQuery: string
   sessionAgentFilter: string | null
@@ -52,6 +60,7 @@ export interface AppState {
   createBot(name: string, instructions?: string): Promise<void>
   updateBot(botID: string, patch: BotUpdate): Promise<void>
   selectSession(sessionID: string): Promise<void>
+  openSession(session: SessionSummary): Promise<void>
   createSession(botID?: string, agent?: string): Promise<void>
   removeSession(sessionID: string): Promise<void>
   send(text: string): Promise<void>
@@ -67,6 +76,7 @@ export interface AppState {
   selectFile(path: string | null): void
   setSettingsOpen(open: boolean): void
   setNewSessionOpen(open: boolean): void
+  setNewChatOpen(open: boolean): void
   setShowOpenCodeAgents(enabled: boolean): Promise<void>
   setSessionQuery(query: string): void
   setSessionAgentFilter(agentFilter: string | null): void

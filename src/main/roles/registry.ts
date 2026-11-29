@@ -31,6 +31,11 @@ export class RoleRegistry {
     return roles
   }
 
+  /** One role by id, or undefined when it no longer exists. */
+  async get(id: string): Promise<AgentRole | undefined> {
+    return (await this.list()).find((role) => role.id === id)
+  }
+
   async create(input: CreateRoleInput): Promise<AgentRole> {
     const roles = await this.list()
     const role: AgentRole = {

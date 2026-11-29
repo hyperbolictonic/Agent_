@@ -1,0 +1,146 @@
+import { randomUUID } from 'node:crypto'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import type { SpendMode } from '../../shared/spend'
+import type { Chat, ChatParticipant } from '../../shared/chat-types'
+import type { ChatStore } from './store'
+
+/** One participant plus the body its subagent file should carry. */
+export interface ResolvedParticipant {
+  participant: ChatParticipant
+  instructions: string
+  model?: string
+}
+
+/** Turn a display name into the handle and file stem used for delegation. */
+export function chatHandle(name: string, taken: Set<string> = new Set()): string {
+  const base =
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'agent'
+  let handle = base
+  let suffix = 2
+  while (taken.has(handle)) {
+    handle = `${base}-${suffix}`
+    suffix += 1
+  }
+  taken.add(handle)
+  return handle
+}
+
+/** The AGENTS.md brief that tells the coordinator who it can delegate to. */
+export function buildChatDocument(name: string, participants: ChatParticipant[]): string {
+  const roster = participants
+    .map(
+      (item) =>
+        `- \`@${item.handle}\` - ${item.name} (${item.kind === 'agent' ? 'app agent' : 'OpenCode agent'}): ${item.description}`
+    )
+    .join('\n')
+
+  return `# ${name}
+
+You coordinate this chat. These participants can be handed work:
+
+${roster}
+
+## How this chat works
+
+- When the human mentions a participant (\`@handle\` or their name), delegate that
+  work to them rather than doing it yourself.
+- Bring their result back into the thread, in your own words, including any
+  files or paths they produced.
+- If nobody is named, answer yourself or ask who should take it.
+`
+}
+
+/** The subagent file that makes an app agent callable from the chat. */
+export function buildParticipantAgent(
+  participant: ChatParticipant,
+  instructions: string,
+  model?: string
+): string {
+  const body =
+    instructions.trim() ||
+    `You are ${participant.name}. Do the work delegated to you and report back.`
+  const modelLine = model ? `model: ${model}\n` : ''
+  return `---
+description: ${participant.description.replace(/\r?\n/g, ' ')}
+mode: subagent
+${modelLine}---
+
+${body}
+`
+}
+
+/** Store chats and materialise their workspace into callable agents. */
+export class ChatRegistry {
+  constructor(private readonly store: ChatStore) {}
+
+  async list(): Promise<Chat[]> {
+    return this.store.read()
+  }
+
+  async create(
+    name: string,
+    spendMode: SpendMode,
+    botID: string,
+    resolved: ResolvedParticipant[]
+  ): Promise<Chat> {
+    const id = randomUUID()
+    const workspace = join(this.store.root, 'chats', id, 'workspace')
+    const agentsDir = join(workspace, '.opencode', 'agents')
+    await mkdir(agentsDir, { recursive: true })
+
+    const participants = resolved.map((item) => item.participant)
+    await writeFile(join(workspace, 'AGENTS.md'), buildChatDocument(name, participants), 'utf8')
+    await writeFile(
+      join(workspace, '.opencode', 'opencode.json'),
+      `${JSON.stringify({ $schema: 'https://opencode.ai/config.json' }, null, 2)}\n`,
+      'utf8'
+    )
+
+    for (const item of resolved) {
+      if (item.participant.kind !== 'agent') continue
+      await writeFile(
+        join(agentsDir, `${item.participant.handle}.md`),
+        buildParticipantAgent(item.participant, item.instructions, item.model),
+        'utf8'
+      )
+    }
+
+    const chat: Chat = {
+      id,
+      name,
+      workspace,
+      sessionID: '',
+      botID,
+      spendMode,
+      participants,
+      createdAt: Date.now(),
+      updatedAt: Date.now()
+    }
+    const chats = await this.store.read()
+    await this.store.write([...chats, chat])
+    return chat
+  }
+
+  async attachSession(id: string, sessionID: string): Promise<Chat> {
+    const chats = await this.store.read()
+    const index = chats.findIndex((chat) => chat.id === id)
+    if (index === -1) throw new Error('Chat not found')
+
+    const chat: Chat = { ...chats[index], sessionID, updatedAt: Date.now() }
+    const next = [...chats]
+    next[index] = chat
+    await this.store.write(next)
+    return chat
+  }
+
+  async remove(id: string): Promise<Chat[]> {
+    const chats = await this.store.read()
+    const next = chats.filter((chat) => chat.id !== id)
+    await this.store.write(next)
+    return next
+  }
+}

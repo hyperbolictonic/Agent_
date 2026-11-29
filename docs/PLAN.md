@@ -718,7 +718,7 @@ Open decisions: localhost-only first vs remote from day one; host vs container
 execution; headless approval policy; single-tenant first vs tenant isolation
 designed now.
 
-## 14. Post-v1 idea — memory and retrieval
+## 14. Post-v1 idea - memory and retrieval
 
 There is no first-class memory or vector store in v1. What exists today:
 
@@ -1036,3 +1036,44 @@ which one produced the work.
 Open questions: runtime per agent profile, per conversation, or per invited
 participant? Does A2A earn its keep before we have a second real use case? Do
 we ship FAL MCP first because it is the smallest path to generated media?
+
+## 17. Chats and agent definitions
+
+A chat is the primary surface. You start one, invite participants (your agents
+and OpenCode agents), and mention one by name to hand them work. There are no
+missions, boards, or dispatches: the conversation is the product.
+
+### What a chat is
+
+- `Chat` records name, spend mode, workspace, session, and participants.
+- Participants are `kind: 'agent'` (an app agent) or `kind: 'opencode'` (an
+  OpenCode agent). Each gets a handle (`@ada-lovelace`) used for delegation.
+- Opening a chat materialises `userData/chats/<id>/workspace` with an
+  `AGENTS.md` roster and one `.opencode/agents/<handle>.md` per app agent, using
+  `mode: subagent` plus that agent's resolved role/skill instructions and model.
+  OpenCode agents are referenced, not copied, so they must be defined in the
+  workspace's config or globally.
+- The chat session starts in that workspace with the first app agent as its
+  owner and the agent's resolved model for the chosen spend mode.
+
+### What an agent is
+
+Identity, a base role, two model slots, and extra skills.
+
+- **Role** supplies standing instructions and default tool access; the Roles
+  library already exists and agents point at it with `profile.roleID`.
+- **Free model / paid model**: each agent names one of each. Global defaults live
+  in settings. Resolution is `agent slot -> global default -> OpenCode default`,
+  so declaring which model counts as free is a user choice, not a pricing guess.
+- **Skills** are additive packs (`shared/skills.ts`): instructions appended to
+  the role, plus any tool grants they need. Roles keep a `skillIDs` field for
+  their own defaults.
+- **Spend mode** belongs to the chat (`free` by default), so the same agents can
+  work cheaply or expensively per conversation.
+
+### Deliberately not built
+
+No saved teams yet. The participant list is the team for now; once a team is
+just "a named roster plus a brief", it can be a preset that fills the invite
+list. Also absent: chat rename/delete UI, per-chat workspace browsing in
+Explorer, and team-level coordination (a lead deciding who answers).

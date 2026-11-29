@@ -1,6 +1,8 @@
 import type { AppEvent } from './events'
+import type { CreateChatInput } from './chat-contracts'
+import type { Chat, CreatedChat } from './chat-types'
 import type { CreateRoleInput, UpdateRoleInput } from './role-contracts'
-import type { Settings } from './settings'
+import type { Settings, SetAgentDefaultsInput } from './settings'
 import type {
   AgentIconRef,
   AgentRole,
@@ -22,10 +24,14 @@ export interface DesktopApi {
   setAvatarPack(input: { id: string; enabled: boolean }): Promise<Settings>
   setDefaultAvatarPack(input: { id: string }): Promise<Settings>
   setDefaultAvatarBackground(input: { color: string | null }): Promise<Settings>
+  setAgentDefaults(input: SetAgentDefaultsInput): Promise<Settings>
   listRoles(): Promise<AgentRole[]>
   createRole(input: CreateRoleInput): Promise<AgentRole>
   updateRole(input: UpdateRoleInput): Promise<AgentRole>
   removeRole(id: string): Promise<AgentRole[]>
+  listChats(): Promise<Chat[]>
+  createChat(input: CreateChatInput): Promise<CreatedChat>
+  removeChat(id: string): Promise<Chat[]>
   createBot(input: { name: string; instructions?: string }): Promise<Bot>
   updateBot(input: {
     botID: string

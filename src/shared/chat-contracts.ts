@@ -1,0 +1,23 @@
+import { z } from 'zod'
+
+const participant = z.object({
+  kind: z.enum(['agent', 'opencode']),
+  id: z.string().min(1),
+  name: z.string().trim().min(1).max(60),
+  description: z.string().trim().max(400).optional()
+})
+
+/** Validate a new chat and its invited participants. */
+export const createChatSchema = z.object({
+  name: z.string().trim().min(1).max(80).optional(),
+  spendMode: z.enum(['free', 'paid']).optional(),
+  participants: z.array(participant).min(1).max(12)
+})
+
+/** Validate a chat-scoped request. */
+export const chatIDSchema = z.object({ id: z.string().min(1) })
+
+/** One invited participant as the renderer sends it. */
+export type CreateChatParticipant = z.infer<typeof participant>
+/** Inferred input for opening a chat. */
+export type CreateChatInput = z.infer<typeof createChatSchema>

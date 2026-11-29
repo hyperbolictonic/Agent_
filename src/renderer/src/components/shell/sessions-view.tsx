@@ -20,6 +20,7 @@ export function SessionsView(): React.JSX.Element {
   const agentFilter = useAppStore((state) => state.sessionAgentFilter)
   const setAgentFilter = useAppStore((state) => state.setSessionAgentFilter)
   const setNewSessionOpen = useAppStore((state) => state.setNewSessionOpen)
+  const setNewChatOpen = useAppStore((state) => state.setNewChatOpen)
   const visible = filterSessions(sessions, query, agentFilter)
 
   return (
@@ -33,6 +34,7 @@ export function SessionsView(): React.JSX.Element {
         onQueryChange={setQuery}
         onAgentChange={setAgentFilter}
         onNewSession={() => setNewSessionOpen(true)}
+        onNewChat={() => setNewChatOpen(true)}
       />
       <SidebarGroupContent>
         <SidebarMenu>

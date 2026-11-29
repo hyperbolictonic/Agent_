@@ -4,6 +4,7 @@ import type { AppState } from './app-state'
 import { useAgentSettingsStore } from './agent-settings-store'
 import { applyEvent } from './event-reducer'
 import { localID, messageOf } from './store-utils'
+import { useChatStore } from './chat-store'
 
 let started = false
 let sessionRefreshTimer: ReturnType<typeof setTimeout> | null = null
@@ -27,6 +28,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
   moduleOverrides: {},
   settingsOpen: false,
   newSessionOpen: false,
+  newChatOpen: false,
   showOpenCodeAgents: true,
   sessionQuery: '',
   sessionAgentFilter: null,
@@ -53,7 +55,8 @@ export const useAppStore = create<AppState>()((set, get) => ({
       await Promise.allSettled([
         data.bots[0] ? get().refreshSessions() : Promise.resolve(),
         get().loadSettings(),
-        useAgentSettingsStore.getState().load()
+        useAgentSettingsStore.getState().load(),
+        useChatStore.getState().load()
       ])
       await get().loadApprovals()
     } catch (error) {
@@ -78,6 +81,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
       }))
       await get().refreshSessions()
       await useAgentSettingsStore.getState().load()
+      await useChatStore.getState().load()
       await get().loadApprovals()
     } catch (error) {
       set({ error: messageOf(error) })
@@ -160,6 +164,26 @@ export const useAppStore = create<AppState>()((set, get) => ({
       ...(botChanged ? { approvals: {}, selectedFile: null } : {})
     })
     await get().reloadTurns(sessionID)
+    void get().loadApprovals()
+  },
+
+  async openSession(session) {
+    const botChanged = session.botID !== get().activeBotID
+    set((state) => ({
+      sessions: state.sessions.some((item) => item.id === session.id)
+        ? state.sessions.map((item) => (item.id === session.id ? session : item))
+        : [session, ...state.sessions],
+      activeSessionID: session.id,
+      activeBotID: session.botID,
+      sidebarView: 'sessions',
+      settingsOpen: false,
+      newSessionOpen: false,
+      newChatOpen: false,
+      sessionQuery: '',
+      sessionAgentFilter: null,
+      ...(botChanged ? { approvals: {}, selectedFile: null } : {})
+    }))
+    await get().reloadTurns(session.id)
     void get().loadApprovals()
   },
 
@@ -412,6 +436,10 @@ export const useAppStore = create<AppState>()((set, get) => ({
 
   setNewSessionOpen(open) {
     set({ newSessionOpen: open })
+  },
+
+  setNewChatOpen(open) {
+    set({ newChatOpen: open })
   },
 
   setSessionQuery(query) {

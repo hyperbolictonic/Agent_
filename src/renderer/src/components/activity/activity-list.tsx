@@ -1,5 +1,5 @@
 import { WrenchIcon } from 'lucide-react'
-import { HintText } from '@/components/common'
+import { HintText, Row } from '@/components/common'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { useActiveTurns } from '@/hooks/use-active-session'
 import type { ToolPart } from '../../../../shared/types'
@@ -22,11 +22,11 @@ export function ActivityList(): React.JSX.Element {
               key={tool.id}
               className="rounded-md border border-border/60 bg-card/30 p-2 text-xs"
             >
-              <div className="flex items-center gap-2">
+              <Row>
                 <WrenchIcon className="size-3.5" />
                 <span className="truncate font-medium">{tool.name}</span>
                 <span className="ms-auto text-muted-foreground">{tool.status}</span>
-              </div>
+              </Row>
               {tool.output ? (
                 <pre className="mt-1 max-h-24 overflow-auto whitespace-pre-wrap text-[11px] text-muted-foreground">
                   {tool.output}

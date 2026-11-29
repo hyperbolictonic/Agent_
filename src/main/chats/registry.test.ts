@@ -1,0 +1,153 @@
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type { Bot, SessionSummary } from '../../shared/types'
+import type { BotRegistry } from '../bots/registry'
+import type { OpenCodePort } from '../opencode/port'
+import type { RoleRegistry } from '../roles/registry'
+import type { SettingsService } from '../settings'
+import { ChatRegistry, chatHandle } from './registry'
+import { ChatRunner } from './runner'
+import { ChatStore } from './store'
+
+const BOT: Bot = {
+  id: 'bot-1',
+  name: 'Ada Lovelace',
+  color: '#818cf8',
+  createdAt: 0,
+  workspace: '/tmp/ada',
+  profile: {
+    roleID: 'coder',
+    skillIDs: ['web-research'],
+    freeModel: { providerID: 'open', id: 'small' }
+  }
+}
+
+const SESSION: SessionSummary = {
+  id: 'ses_chat',
+  botID: BOT.id,
+  title: 'Planning',
+  createdAt: 0,
+  updatedAt: 0
+}
+
+let root: string
+let chats: ChatRegistry
+
+beforeEach(async () => {
+  root = await mkdtemp(join(tmpdir(), 'bot-factory-chats-'))
+  chats = new ChatRegistry(new ChatStore(root))
+})
+
+afterEach(async () => {
+  await rm(root, { recursive: true, force: true })
+})
+
+function fakeBots(): BotRegistry {
+  return {
+    list: async () => [BOT],
+    get: async (id: string) => (id === BOT.id ? BOT : undefined)
+  } as unknown as BotRegistry
+}
+
+function fakeRoles(): RoleRegistry {
+  return {
+    get: async () => ({
+      id: 'coder',
+      name: 'Coder',
+      summary: '',
+      iconRole: 'coder',
+      instructions: 'Write code that reads well.',
+      toolPolicy: { read: 'allow' },
+      skillIDs: [],
+      builtin: true
+    })
+  } as unknown as RoleRegistry
+}
+
+function fakeSettings(): SettingsService {
+  return {
+    read: async () => ({
+      version: 1,
+      modules: {},
+      showOpenCodeAgents: true,
+      disabledAvatarPacks: [],
+      defaultAvatarBackground: null,
+      defaultSpendMode: 'free' as const
+    })
+  } as unknown as SettingsService
+}
+
+function fakePort(): OpenCodePort {
+  return {
+    createSession: async (input: { botID: string }) => ({ ...SESSION, botID: input.botID })
+  } as unknown as OpenCodePort
+}
+
+describe('chats', () => {
+  it('turns participant names into unique delegation handles', () => {
+    const taken = new Set<string>()
+    expect(chatHandle('Ada Lovelace', taken)).toBe('ada-lovelace')
+    expect(chatHandle('Ada Lovelace', taken)).toBe('ada-lovelace-2')
+    expect(chatHandle('***', taken)).toBe('agent')
+  })
+
+  it('materialises the chat brief and the participant subagent file', async () => {
+    const runner = new ChatRunner(fakeBots(), chats, fakeRoles(), fakeSettings(), fakePort())
+    const created = await runner.create({
+      name: 'Planning',
+      participants: [
+        { kind: 'agent', id: BOT.id, name: BOT.name },
+        { kind: 'opencode', id: 'plan', name: 'Plan' }
+      ]
+    })
+
+    expect(created.chat.sessionID).toBe(SESSION.id)
+    expect(created.chat.spendMode).toBe('free')
+    expect(created.chat.participants.map((item) => item.handle)).toEqual(['ada-lovelace', 'plan'])
+
+    const brief = await readFile(join(created.chat.workspace, 'AGENTS.md'), 'utf8')
+    expect(brief).toContain('@ada-lovelace')
+    expect(brief).toContain('@plan')
+    expect(brief).toContain('delegate')
+
+    const agent = await readFile(
+      join(created.chat.workspace, '.opencode', 'agents', 'ada-lovelace.md'),
+      'utf8'
+    )
+    expect(agent).toContain('mode: subagent')
+    expect(agent).toContain('### Web research')
+    expect(agent).toContain('model: open/small')
+  })
+
+  it('uses the paid model slot when the chat is paid', async () => {
+    const paidBot: Bot = {
+      ...BOT,
+      profile: { ...BOT.profile, paidModel: { providerID: 'open', id: 'large' } }
+    }
+    const bots = {
+      list: async () => [paidBot],
+      get: async () => paidBot
+    } as unknown as BotRegistry
+    const runner = new ChatRunner(bots, chats, fakeRoles(), fakeSettings(), fakePort())
+    const created = await runner.create({
+      spendMode: 'paid',
+      participants: [{ kind: 'agent', id: paidBot.id, name: paidBot.name }]
+    })
+
+    const agent = await readFile(
+      join(created.chat.workspace, '.opencode', 'agents', 'ada-lovelace.md'),
+      'utf8'
+    )
+    expect(agent).toContain('model: open/large')
+  })
+
+  it('rejects an app agent that no longer exists', async () => {
+    const runner = new ChatRunner(fakeBots(), chats, fakeRoles(), fakeSettings(), fakePort())
+    await expect(
+      runner.create({ participants: [{ kind: 'agent', id: 'gone', name: 'Gone' }] })
+    ).rejects.toThrow('Agent not found')
+    expect(await chats.list()).toEqual([])
+  })
+})

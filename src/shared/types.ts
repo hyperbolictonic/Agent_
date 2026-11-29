@@ -42,6 +42,18 @@ export interface AgentIconRef {
 /** A permission for one tool capability. */
 export type ToolPermission = 'allow' | 'ask' | 'deny'
 
+/** What an agent is on top of its identity: a role, two model slots, and skills. */
+export interface AgentProfile {
+  /** Base role from the roles library. */
+  roleID: string
+  /** Model used when a chat spends nothing. */
+  freeModel?: ModelRef
+  /** Model used when a chat is set to paid. */
+  paidModel?: ModelRef
+  /** Extra capabilities on top of the role. */
+  skillIDs: string[]
+}
+
 /** A reusable agent role with default instructions and tool access. */
 export interface AgentRole {
   id: string
@@ -62,6 +74,7 @@ export interface Bot {
   createdAt: number
   workspace: string
   model?: ModelRef
+  profile: AgentProfile
   avatar?: AgentIconRef
   avatarBackground?: string | null
 }

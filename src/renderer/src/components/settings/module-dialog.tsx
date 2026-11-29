@@ -7,7 +7,7 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import type { ModuleDefinition } from '@/plugins/types'
-import { ToggleSwitch } from '@/components/common'
+import { Row, ToggleSwitch } from '@/components/common'
 
 /** Explain one module and let the user toggle it. */
 export function ModuleDialog({
@@ -35,9 +35,11 @@ export function ModuleDialog({
         {module && Icon ? (
           <>
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <Icon className="size-4" />
-                {name}
+              <DialogTitle>
+                <Row>
+                  <Icon className="size-4" />
+                  {name}
+                </Row>
               </DialogTitle>
               <DialogDescription>{label(module.summaryKey)}</DialogDescription>
             </DialogHeader>

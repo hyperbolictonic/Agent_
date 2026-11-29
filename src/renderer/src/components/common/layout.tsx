@@ -71,3 +71,14 @@ export function PageColumn({
 }): React.JSX.Element {
   return <Tag className={cn('flex h-full min-h-0 flex-col', className)}>{children}</Tag>
 }
+
+/** Inline group whose children sit side by side, vertically centred. */
+export function Row({
+  className,
+  children
+}: {
+  className?: string
+  children: React.ReactNode
+}): React.JSX.Element {
+  return <div className={cn('flex items-center gap-2', className)}>{children}</div>
+}

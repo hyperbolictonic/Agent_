@@ -7,7 +7,8 @@ const bot: Bot = {
   name: 'Ada',
   color: '#f97316',
   createdAt: 0,
-  workspace: 'C:/tmp/ada'
+  workspace: 'C:/tmp/ada',
+  profile: { roleID: 'personal-assistant', skillIDs: [] }
 }
 
 describe('buildAgentsDocument', () => {

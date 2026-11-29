@@ -8,6 +8,7 @@ import type { Bot } from '../../../../shared/types'
 import { useAppStore } from '@/stores/app-store'
 import { useAgentSettingsStore } from '@/stores/agent-settings-store'
 import { AgentAvatarDialog } from './agent-avatar-dialog'
+import { AgentSetup } from './agent-setup'
 
 function Row({ name, children }: { name: string; children: React.ReactNode }): React.JSX.Element {
   return (
@@ -109,7 +110,10 @@ export function AgentManager(): React.JSX.Element {
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-3xl px-6 py-6">
           {selected ? (
-            <AgentProfile bot={selected} onChangeAvatar={() => setAvatarOpen(true)} />
+            <>
+              <AgentProfile bot={selected} onChangeAvatar={() => setAvatarOpen(true)} />
+              <AgentSetup bot={selected} />
+            </>
           ) : (
             <HintText>{label('agents.empty')}</HintText>
           )}

@@ -1,4 +1,4 @@
-import { FunnelIcon, PlusIcon, SearchIcon, XIcon } from 'lucide-react'
+import { FunnelIcon, PlusIcon, SearchIcon, UsersRoundIcon, XIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
@@ -177,6 +177,50 @@ function AgentFilterMenu({
   )
 }
 
+/** New-chat and new-session buttons for the session list header. */
+function NewActions({
+  onNewChat,
+  onNewSession
+}: {
+  onNewChat: () => void
+  onNewSession: () => void
+}): React.JSX.Element {
+  return (
+    <>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={label('sessions.newChat')}
+              onClick={onNewChat}
+            >
+              <UsersRoundIcon />
+            </Button>
+          }
+        />
+        <TooltipContent>{label('sessions.newChat')}</TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={label('sessions.new')}
+              onClick={onNewSession}
+            >
+              <PlusIcon />
+            </Button>
+          }
+        />
+        <TooltipContent>{label('sessions.new')}</TooltipContent>
+      </Tooltip>
+    </>
+  )
+}
+
 /** Compact search, agent filter, and new-session actions for the session list. */
 export function SessionFilters({
   bots,
@@ -186,7 +230,8 @@ export function SessionFilters({
   agentFilter,
   onQueryChange,
   onAgentChange,
-  onNewSession
+  onNewSession,
+  onNewChat
 }: {
   bots: Bot[]
   agents: AgentOption[]
@@ -196,6 +241,7 @@ export function SessionFilters({
   onQueryChange: (query: string) => void
   onAgentChange: (filter: string | null) => void
   onNewSession: () => void
+  onNewChat: () => void
 }): React.JSX.Element {
   const [searchOpen, setSearchOpen] = useState(query !== '')
   const expanded = searchOpen || query !== ''
@@ -242,21 +288,7 @@ export function SessionFilters({
             onAgentChange={onAgentChange}
           />
 
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={label('sessions.new')}
-                  onClick={onNewSession}
-                >
-                  <PlusIcon />
-                </Button>
-              }
-            />
-            <TooltipContent>{label('sessions.new')}</TooltipContent>
-          </Tooltip>
+          <NewActions onNewChat={onNewChat} onNewSession={onNewSession} />
         </div>
       </div>
 

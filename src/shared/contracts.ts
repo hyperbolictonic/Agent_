@@ -32,6 +32,14 @@ export const updateBotSchema = z.object({
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/)
     .nullable()
+    .optional(),
+  profile: z
+    .object({
+      roleID: z.string().min(1).optional(),
+      freeModel: modelRefSchema.nullable().optional(),
+      paidModel: modelRefSchema.nullable().optional(),
+      skillIDs: z.array(z.string().min(1)).optional()
+    })
     .optional()
 })
 
@@ -39,7 +47,8 @@ export const updateBotSchema = z.object({
 export const createSessionSchema = z.object({
   botID: z.string().min(1),
   title: z.string().trim().max(120).optional(),
-  agent: z.string().min(1).optional()
+  agent: z.string().min(1).optional(),
+  spendMode: z.enum(['free', 'paid']).optional()
 })
 
 /** Validate a session-scoped IPC input. */

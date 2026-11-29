@@ -7,17 +7,22 @@ import {
   setAgentSchema,
   setModelSchema
 } from '../../../shared/contracts'
+import { resolveModel } from '../../../shared/agent-config'
 import type { Services } from '../../composition'
 import { requireBot } from '../require-bot'
 
 /** Register session lifecycle and prompt handlers. */
 export function registerSessionHandlers(services: Services): void {
   ipcMain.handle('session:list', async () => {
-    const bots = await services.registry.list()
+    const [bots, chats] = await Promise.all([services.registry.list(), services.chats.list()])
+    const directories = [
+      ...bots.map((bot) => ({ directory: bot.workspace, botID: bot.id })),
+      ...chats.map((chat) => ({ directory: chat.workspace, botID: chat.botID }))
+    ]
     const results = await Promise.allSettled(
-      bots.map((bot) => services.port.sessions(bot.workspace, bot.id))
+      directories.map((item) => services.port.sessions(item.directory, item.botID))
     )
-    if (bots.length > 0 && results.every((result) => result.status === 'rejected')) {
+    if (directories.length > 0 && results.every((result) => result.status === 'rejected')) {
       throw results[0].reason
     }
     return results
@@ -28,12 +33,20 @@ export function registerSessionHandlers(services: Services): void {
   ipcMain.handle('session:create', async (_event, input: unknown) => {
     const parsed = createSessionSchema.parse(input)
     const bot = await requireBot(services, parsed.botID)
+    const settings = await services.settings.read()
+    const mode = parsed.spendMode ?? settings.defaultSpendMode
+    const model =
+      resolveModel(
+        bot.profile,
+        { freeModel: settings.defaultFreeModel, paidModel: settings.defaultPaidModel },
+        mode
+      ) ?? bot.model
     return services.port.createSession({
       botID: bot.id,
       directory: bot.workspace,
       title: parsed.title,
       agent: parsed.agent,
-      model: bot.model
+      model
     })
   })
 

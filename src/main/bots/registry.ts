@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
-import type { AgentIconRef, Bot } from '../../shared/types'
+import type { AgentIconRef, AgentProfile, Bot, ModelRef } from '../../shared/types'
+import { DEFAULT_ROLE_ID } from '../../shared/roles'
 import { JsonStore } from '../storage/json-store'
 import { scaffoldWorkspace } from './workspace'
 
@@ -11,6 +12,23 @@ export interface BotPatch {
   color?: string
   avatar?: AgentIconRef | null
   avatarBackground?: string | null
+  profile?: {
+    roleID?: string
+    freeModel?: ModelRef | null
+    paidModel?: ModelRef | null
+    skillIDs?: string[]
+  }
+}
+
+/** Fill in a profile for agents saved before profiles existed. */
+function withProfile(bot: Bot): Bot {
+  const profile: AgentProfile = {
+    roleID: bot.profile?.roleID ?? DEFAULT_ROLE_ID,
+    skillIDs: bot.profile?.skillIDs ?? []
+  }
+  if (bot.profile?.freeModel) profile.freeModel = bot.profile.freeModel
+  if (bot.profile?.paidModel) profile.paidModel = bot.profile.paidModel
+  return { ...bot, profile }
 }
 
 /** Store and create bots, and keep every bot workspace scaffolded. */
@@ -22,7 +40,8 @@ export class BotRegistry {
   }
 
   async list(): Promise<Bot[]> {
-    return this.store.read()
+    const bots = await this.store.read()
+    return bots.map(withProfile)
   }
 
   async get(id: string): Promise<Bot | undefined> {
@@ -48,7 +67,8 @@ export class BotRegistry {
       name: name.trim() || 'Assistant',
       color: COLORS[bots.length % COLORS.length],
       createdAt: Date.now(),
-      workspace: join(this.root, id, 'home')
+      workspace: join(this.root, id, 'home'),
+      profile: { roleID: DEFAULT_ROLE_ID, skillIDs: [] }
     }
     await scaffoldWorkspace(bot, instructions)
     await this.store.write([...bots, bot])
@@ -67,6 +87,17 @@ export class BotRegistry {
     if (patch.avatarBackground === null) next.avatarBackground = null
     else if (patch.avatarBackground !== undefined) {
       next.avatarBackground = patch.avatarBackground
+    }
+
+    if (patch.profile) {
+      const profile: AgentProfile = { ...next.profile }
+      if (patch.profile.roleID) profile.roleID = patch.profile.roleID
+      if (patch.profile.skillIDs) profile.skillIDs = patch.profile.skillIDs
+      if (patch.profile.freeModel === null) delete profile.freeModel
+      else if (patch.profile.freeModel) profile.freeModel = patch.profile.freeModel
+      if (patch.profile.paidModel === null) delete profile.paidModel
+      else if (patch.profile.paidModel) profile.paidModel = patch.profile.paidModel
+      next.profile = profile
     }
 
     const updated = [...bots]
