@@ -20,7 +20,10 @@ const BOT: Bot = {
   profile: {
     roleID: 'coder',
     skillIDs: ['web-research'],
-    freeModel: { providerID: 'open', id: 'small' }
+    freeModel: { providerID: 'open', id: 'small' },
+    description: 'Reviews changes before a merge.',
+    persona: 'Direct and skeptical.',
+    steps: 6
   }
 }
 
@@ -120,6 +123,11 @@ describe('chats', () => {
     expect(agent).toContain('mode: subagent')
     expect(agent).toContain('### Web research')
     expect(agent).toContain('model: open/small')
+    expect(agent).toContain('description: Reviews changes before a merge.')
+    expect(agent).toContain('steps: 6')
+    expect(agent).toContain('permissions:')
+    expect(agent).toContain('  - action: read')
+    expect(agent).toContain('## Persona\n\nDirect and skeptical.')
   })
 
   it('writes a team brief above the roster', async () => {

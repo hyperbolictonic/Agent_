@@ -38,8 +38,11 @@ shadcn/ui is the surface.
   choose an icon style/role and background, and inspect the workspace. OpenCode
   agents appear read-only.
 - Agent setup: each agent takes a **base role** (instructions + tool defaults),
-  names a **free model** and a **paid model**, and adds **skills** (web research,
-  browser, image generation, code review, shell tasks) on top of the role.
+  names a **free model** and a **paid model**, adds **skills** (web research,
+  browser, image generation, code review, shell tasks), and carries a
+  **definition**: routing line, persona, method, output contract, and an optional
+  step budget. The role's allow/ask/deny tool policy is written into every chat
+  subagent as OpenCode `permissions`.
   Settings → General sets the global defaults used when an agent names no model.
 - One **New session** action with one roster. Choose a single agent and start: a
   plain session in its workspace. Choose several (yours and OpenCode's) and the

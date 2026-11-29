@@ -1,4 +1,4 @@
-import { resolveInstructions, resolveModel } from '../../shared/agent-config'
+import { resolveInstructions, resolveModel, resolvePermissions } from '../../shared/agent-config'
 import type { CreateChatInput } from '../../shared/chat-contracts'
 import type { ChatParticipant, CreatedChat } from '../../shared/chat-types'
 import type { SpendMode } from '../../shared/spend'
@@ -34,17 +34,24 @@ export class ChatRunner {
         const skillIDs = [...new Set([...bot.profile.skillIDs, ...(role?.skillIDs ?? [])])]
         const mode: SpendMode = entry.spendMode ?? settings.defaultSpendMode
         const model = resolveModel(bot.profile, defaults, mode)
+        const description =
+          entry.description?.trim() ||
+          bot.profile.description?.trim() ||
+          role?.summary.trim() ||
+          `${bot.name}, an agent in this chat.`
         resolved.push({
           participant: {
             kind: 'agent',
             id: bot.id,
             name: bot.name,
             handle: chatHandle(entry.name, taken),
-            description: entry.description?.trim() || `${bot.name}, an agent in this chat.`,
+            description,
             spendMode: mode
           },
-          instructions: resolveInstructions(role, skillIDs),
-          model: model ? `${model.providerID}/${model.id}` : undefined
+          instructions: resolveInstructions(role, skillIDs, bot.profile),
+          model: model ? `${model.providerID}/${model.id}` : undefined,
+          permissions: resolvePermissions(role, skillIDs),
+          steps: bot.profile.steps
         })
         continue
       }

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import type { PermissionRule } from '../../shared/agent-config'
 import type { Chat, ChatParticipant } from '../../shared/chat-types'
 import type { ChatStore } from './store'
 
@@ -9,6 +10,8 @@ export interface ResolvedParticipant {
   participant: ChatParticipant
   instructions: string
   model?: string
+  permissions?: PermissionRule[]
+  steps?: number
 }
 
 /** Turn a display name into the handle and file stem used for delegation. */
@@ -62,16 +65,25 @@ ${roster}
 export function buildParticipantAgent(
   participant: ChatParticipant,
   instructions: string,
-  model?: string
+  options: { model?: string; permissions?: PermissionRule[]; steps?: number } = {}
 ): string {
   const body =
     instructions.trim() ||
     `You are ${participant.name}. Do the work delegated to you and report back.`
-  const modelLine = model ? `model: ${model}\n` : ''
+  const modelLine = options.model ? `model: ${options.model}\n` : ''
+  const stepsLine = options.steps ? `steps: ${options.steps}\n` : ''
+  const permissionBlock = options.permissions?.length
+    ? `permissions:\n${options.permissions
+        .map(
+          (rule) =>
+            `  - action: ${rule.action}\n    resource: "${rule.resource}"\n    effect: ${rule.effect}`
+        )
+        .join('\n')}\n`
+    : ''
   return `---
 description: ${participant.description.replace(/\r?\n/g, ' ')}
 mode: subagent
-${modelLine}---
+${modelLine}${stepsLine}${permissionBlock}---
 
 ${body}
 `
@@ -112,7 +124,11 @@ export class ChatRegistry {
       if (item.participant.kind !== 'agent') continue
       await writeFile(
         join(agentsDir, `${item.participant.handle}.md`),
-        buildParticipantAgent(item.participant, item.instructions, item.model),
+        buildParticipantAgent(item.participant, item.instructions, {
+          model: item.model,
+          permissions: item.permissions,
+          steps: item.steps
+        }),
         'utf8'
       )
     }

@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 148 files, 285 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 150 files, 290 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -17,15 +17,17 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/layout.tsx` | `PageColumn` | Full-height page column whose inner area owns the scrolling. |
 | `renderer/src/components/common/layout.tsx` | `Row` | Inline group whose children sit side by side, vertically centred. |
 
-## Components (74)
+## Components (76)
 
 | File | Export | When to use |
 |---|---|---|
 | `renderer/src/App.tsx` | `App` | Render the application shell. |
 | `renderer/src/components/activity/activity-list.tsx` | `ActivityList` | Show the active session's tool calls in the activity tab. |
 | `renderer/src/components/agents/agent-avatar-dialog.tsx` | `AgentAvatarDialog` | Pick the icon style, role, and background for an agent avatar.  * @surface agent.avatar - Choose an agent icon style, role, and background. |
+| `renderer/src/components/agents/agent-definition.tsx` | `AgentDefinition` | Routing line, voice, method, output contract, and step budget for one agent. |
 | `renderer/src/components/agents/agent-manager.tsx` | `AgentManager` | Manage the selected agent's profile and appearance. |
-| `renderer/src/components/agents/agent-setup.tsx` | `AgentSetup` | Role, model slots, and extra skills for one agent. |
+| `renderer/src/components/agents/agent-setup.tsx` | `AgentSetup` | Role, model slots, definition, and extra skills for one agent. |
+| `renderer/src/components/agents/agent-skills.tsx` | `AgentSkills` | The additive skill packs an agent can turn on. |
 | `renderer/src/components/agents/model-slot.tsx` | `ModelSlot` | One free/paid model slot: a model select plus a reset to the inherited default. |
 | `renderer/src/components/chat/approval-card.tsx` | `ApprovalCard` | Ask the user to allow or deny a tool before it runs. |
 | `renderer/src/components/chat/chat-pane.tsx` | `ChatPane` | Render the active session's turns and the composer.  * @primitive Chat transcript, approvals, and composer, hosted by the session view. |
@@ -120,7 +122,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/model-options.ts` | `modelFromValue` | Parse a select value back into a model reference. |
 | `renderer/src/lib/model-options.ts` | `modelSelectOptions` | Options for a grouped model select. |
 
-## Types (141)
+## Types (148)
 
 | File | Export | When to use |
 |---|---|---|
@@ -167,11 +169,18 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/plugins/use-modules.ts` | `ResolvedView` *(type)* | A view contribution with the module that owns it. |
 | `renderer/src/plugins/use-modules.ts` | `ResolvedToolPanel` *(type)* | A tool panel contribution with the module that owns it. |
 | `renderer/src/plugins/use-modules.ts` | `ResolvedAgentPreset` *(type)* | An agent preset with the module that owns it. |
-| `renderer/src/stores/app-state.ts` | `BotUpdate` *(type)* | A partial update to an agent profile. |
+| `renderer/src/stores/app-state.ts` | `BotProfilePatch` *(type)* | A partial update to an agent profile. |
+| `renderer/src/stores/app-state.ts` | `BotUpdate` *(type)* | A partial update to an agent. |
 | `renderer/src/stores/app-state.ts` | `AppState` *(type)* | The renderer app state contract. |
 | `renderer/src/stores/event-reducer.ts` | `applyEvent` | Pure reducer that applies one app event to chat state. |
 | `renderer/src/stores/event-reducer.ts` | `RunState` *(type)* | The run lifecycle shown for a session. |
 | `renderer/src/stores/event-reducer.ts` | `ReducerState` *(type)* | The slice of state the event reducer owns. |
+| `shared/agent-config.ts` | `resolveInstructions` | A role's instructions, the agent's own sections, and each extra skill. |
+| `shared/agent-config.ts` | `resolveTools` | The role's tool defaults with skill grants layered on top. |
+| `shared/agent-config.ts` | `resolvePermissions` | The resolved tool policy as ordered OpenCode permission rules. |
+| `shared/agent-config.ts` | `resolveModel` | The model for a spend mode: the agent's slot, then the global default. |
+| `shared/agent-config.ts` | `resolveAgentSummary` | The role ids and skills an agent resolves to, for display. |
+| `shared/agent-config.ts` | `PermissionRule` *(type)* | One ordered OpenCode permission rule. |
 | `shared/api.ts` | `DesktopApi` *(type)* | The narrow IPC surface exposed to the renderer as window.api. |
 | `shared/chat-contracts.ts` | `createChatSchema` | Validate a new chat and its invited participants. |
 | `shared/chat-contracts.ts` | `chatIDSchema` | Validate a chat-scoped request. |
@@ -266,7 +275,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/types.ts` | `FileEntry` *(type)* | One entry in the workspace file pane. |
 | `shared/types.ts` | `Bootstrap` *(type)* | The initial payload the renderer needs to start. |
 
-## Modules (50)
+## Modules (46)
 
 | File | Export | When to use |
 |---|---|---|
@@ -315,10 +324,6 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/stores/store-utils.ts` | `localID` | Generate a temporary id for an optimistic local row. |
 | `renderer/src/stores/store-utils.ts` | `settle` | Run one store mutation and fold its result into state. |
 | `renderer/src/stores/team-store.ts` | `useTeamStore` | Reusable teams: a named roster plus the brief it works from. |
-| `shared/agent-config.ts` | `resolveInstructions` | A role's instructions with each extra skill appended as its own section. |
-| `shared/agent-config.ts` | `resolveTools` | The role's tool defaults with skill grants layered on top. |
-| `shared/agent-config.ts` | `resolveModel` | The model for a spend mode: the agent's slot, then the global default. |
-| `shared/agent-config.ts` | `resolveAgentSummary` | The role ids and skills an agent resolves to, for display. |
 | `shared/config.ts` | `appConfig` | Build-time configuration: user-facing labels and module defaults. |
 
 ## Manual Notes

@@ -1067,16 +1067,26 @@ missions, boards, or dispatches: the conversation is the product.
 
 ### What an agent is
 
-Identity, a base role, two model slots, and extra skills.
+Identity, a base role, two model slots, extra skills, and a definition.
 
 - **Role** supplies standing instructions and default tool access; the Roles
   library already exists and agents point at it with `profile.roleID`.
+- **Definition** adds what the role cannot know: a routing line
+  (`description`, shown to the coordinating model), persona, method, output
+  contract, and an optional `steps` cap. `resolveInstructions` appends persona,
+  method, and output as `## Persona` / `## How you work` / `## Output` sections
+  between the role and the skills.
 - **Free model / paid model**: each agent names one of each. Global defaults live
   in settings. Resolution is `agent slot -> global default -> OpenCode default`,
   so declaring which model counts as free is a user choice, not a pricing guess.
 - **Skills** are additive packs (`shared/skills.ts`): instructions appended to
   the role, plus any tool grants they need. Roles keep a `skillIDs` field for
   their own defaults.
+- **Permissions**: `resolvePermissions` turns the resolved role + skill tool
+  policy into OpenCode `permissions` rules, written into every chat subagent
+  file. `allow` / `ask` / `deny` in the Roles UI is therefore enforced, while
+  `glob`/`grep` stay allowed for discovery. Plain sessions still use the
+  workspace scaffold's fixed permissions.
 - **Spend mode** belongs to each participant (`free` by default), so a cheap
   model can do grunt work while the reviewer in the same conversation uses the
   paid slot. A chat-wide switch would throw that away.

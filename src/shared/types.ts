@@ -52,6 +52,16 @@ export interface AgentProfile {
   paidModel?: ModelRef
   /** Extra capabilities on top of the role. */
   skillIDs: string[]
+  /** When to delegate to this agent, shown to the coordinating model. */
+  description?: string
+  /** Voice and stance, above the role's baseline. */
+  persona?: string
+  /** How the agent works a task. */
+  method?: string
+  /** The shape of its answer. */
+  output?: string
+  /** Optional cap on model steps per turn. */
+  steps?: number
 }
 
 /** A reusable agent role with default instructions and tool access. */

@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-148 modules, 285 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+150 modules, 290 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -43,8 +43,10 @@
 | `renderer/src/App.tsx` | 1: App |
 | `renderer/src/components/activity/activity-list.tsx` | 1: ActivityList |
 | `renderer/src/components/agents/agent-avatar-dialog.tsx` | 1: AgentAvatarDialog |
+| `renderer/src/components/agents/agent-definition.tsx` | 1: AgentDefinition |
 | `renderer/src/components/agents/agent-manager.tsx` | 1: AgentManager |
 | `renderer/src/components/agents/agent-setup.tsx` | 1: AgentSetup |
+| `renderer/src/components/agents/agent-skills.tsx` | 1: AgentSkills |
 | `renderer/src/components/agents/model-slot.tsx` | 1: ModelSlot |
 | `renderer/src/components/chat/approval-card.tsx` | 1: ApprovalCard |
 | `renderer/src/components/chat/chat-pane.tsx` | 1: ChatPane |
@@ -119,15 +121,13 @@
 | `renderer/src/plugins/types.ts` | 6: PluginDefinition, ModuleDefinition, ModuleContributions, AgentPreset, ViewContribution, ToolPanelContribution |
 | `renderer/src/plugins/use-modules.ts` | 8: useModules, useEnabledViews, useEnabledToolPanels, useAgentPresets, ResolvedModule, ResolvedView, ResolvedToolPanel, ResolvedAgentPreset |
 | `renderer/src/stores/agent-settings-store.ts` | 1: useAgentSettingsStore |
-| `renderer/src/stores/app-state.ts` | 2: BotUpdate, AppState |
+| `renderer/src/stores/app-state.ts` | 3: BotProfilePatch, BotUpdate, AppState |
 | `renderer/src/stores/app-store.ts` | 1: useAppStore |
 | `renderer/src/stores/chat-store.ts` | 1: useChatStore |
 | `renderer/src/stores/event-reducer.ts` | 3: applyEvent, RunState, ReducerState |
 | `renderer/src/stores/store-utils.ts` | 3: messageOf, localID, settle |
-| `renderer/src/stores/team-store.ts` | 1: useTeamStore |
-| `shared/agent-config.ts` | 4: resolveInstructions, resolveTools, resolveModel, resolveAgentSummary |
 
-… and 15 more module(s) — grep the full index.
+… and 17 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

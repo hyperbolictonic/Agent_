@@ -1,14 +1,31 @@
 import type { AgentProfile, AgentRole, ModelRef, ToolPermission } from './types'
 import type { SpendMode } from './spend'
-import { DEFAULT_ROLE_TOOLS } from './roles'
+import { DEFAULT_ROLE_TOOLS, ROLE_TOOLS } from './roles'
 import { resolveSkills } from './skills'
 
-/** A role's instructions with each extra skill appended as its own section. */
-export function resolveInstructions(role: AgentRole | undefined, skillIDs: string[]): string {
+/** One ordered OpenCode permission rule. */
+export interface PermissionRule {
+  action: string
+  resource: string
+  effect: ToolPermission
+}
+
+/** A role's instructions, the agent's own sections, and each extra skill. */
+export function resolveInstructions(
+  role: AgentRole | undefined,
+  skillIDs: string[],
+  profile?: AgentProfile
+): string {
   const base = role?.instructions.trim() ?? ''
-  const skills = resolveSkills(skillIDs)
-  const sections = skills.map((skill) => `### ${skill.name}\n\n${skill.instructions.trim()}`)
-  return [base, ...sections].filter(Boolean).join('\n\n')
+  const agentSections = [
+    profile?.persona?.trim() ? `## Persona\n\n${profile.persona.trim()}` : '',
+    profile?.method?.trim() ? `## How you work\n\n${profile.method.trim()}` : '',
+    profile?.output?.trim() ? `## Output\n\n${profile.output.trim()}` : ''
+  ].filter(Boolean)
+  const skills = resolveSkills(skillIDs).map(
+    (skill) => `### ${skill.name}\n\n${skill.instructions.trim()}`
+  )
+  return [base, ...agentSections, ...skills].filter(Boolean).join('\n\n')
 }
 
 /** The role's tool defaults with skill grants layered on top. */
@@ -25,6 +42,29 @@ export function resolveTools(
     }
   }
   return policy
+}
+
+/**
+ * The resolved tool policy as ordered OpenCode permission rules.
+ *
+ * Local discovery (`glob`, `grep`) stays allowed; every role tool maps to its
+ * own action with the policy's effect, and anything the role does not name
+ * falls back to that tool's default.
+ */
+export function resolvePermissions(
+  role: AgentRole | undefined,
+  skillIDs: string[]
+): PermissionRule[] {
+  const policy = resolveTools(role, skillIDs)
+  return [
+    { action: 'glob', resource: '*', effect: 'allow' },
+    { action: 'grep', resource: '*', effect: 'allow' },
+    ...ROLE_TOOLS.map((tool) => ({
+      action: tool.id,
+      resource: '*',
+      effect: policy[tool.id] ?? tool.defaultPermission
+    }))
+  ]
 }
 
 /** The model for a spend mode: the agent's slot, then the global default. */

@@ -47,5 +47,5 @@ export function registerAppHandlers(services: Services): void {
 async function refreshAgentDocument(services: Services, bot: Bot): Promise<void> {
   const role = await services.roles.get(bot.profile.roleID)
   const skillIDs = [...new Set([...bot.profile.skillIDs, ...(role?.skillIDs ?? [])])]
-  await writeAgentsDocument(bot, resolveInstructions(role, skillIDs))
+  await writeAgentsDocument(bot, resolveInstructions(role, skillIDs, bot.profile))
 }

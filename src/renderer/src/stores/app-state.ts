@@ -13,16 +13,24 @@ import type {
 import type { RunState } from './event-reducer'
 
 /** A partial update to an agent profile. */
+export interface BotProfilePatch {
+  roleID?: string
+  freeModel?: ModelRef | null
+  paidModel?: ModelRef | null
+  skillIDs?: string[]
+  description?: string
+  persona?: string
+  method?: string
+  output?: string
+  steps?: number | null
+}
+
+/** A partial update to an agent. */
 export interface BotUpdate {
   color?: string
   avatar?: AgentIconRef | null
   avatarBackground?: string | null
-  profile?: {
-    roleID?: string
-    freeModel?: ModelRef | null
-    paidModel?: ModelRef | null
-    skillIDs?: string[]
-  }
+  profile?: BotProfilePatch
 }
 
 /** The renderer app state contract. */

@@ -1,23 +1,16 @@
 import { label } from '../../../../shared/labels'
-import type { Bot, ModelRef } from '../../../../shared/types'
-import { AGENT_SKILLS } from '../../../../shared/skills'
+import type { Bot } from '../../../../shared/types'
 import { DEFAULT_ROLE_ID } from '../../../../shared/roles'
-import {
-  EnumSelect,
-  FieldLabel,
-  HintText,
-  LabeledField,
-  MetaText,
-  Stack,
-  Title,
-  ToggleSwitch
-} from '@/components/common'
+import { EnumSelect, HintText, LabeledField, Stack, Title } from '@/components/common'
 import { modelSelectOptions } from '@/lib/model-options'
 import { useAppStore } from '@/stores/app-store'
 import { useAgentSettingsStore } from '@/stores/agent-settings-store'
+import type { BotProfilePatch } from '@/stores/app-state'
+import { AgentDefinition } from './agent-definition'
+import { AgentSkills } from './agent-skills'
 import { ModelSlot } from './model-slot'
 
-/** Role, model slots, and extra skills for one agent. */
+/** Role, model slots, definition, and extra skills for one agent. */
 export function AgentSetup({ bot }: { bot: Bot }): React.JSX.Element {
   const updateBot = useAppStore((state) => state.updateBot)
   const models = useAppStore((state) => state.models)
@@ -25,12 +18,7 @@ export function AgentSetup({ bot }: { bot: Bot }): React.JSX.Element {
   const options = modelSelectOptions(models)
   const profile = bot.profile ?? { roleID: DEFAULT_ROLE_ID, skillIDs: [] }
 
-  const setProfile = (patch: {
-    roleID?: string
-    freeModel?: ModelRef | null
-    paidModel?: ModelRef | null
-    skillIDs?: string[]
-  }): void => {
+  const setProfile = (patch: BotProfilePatch): void => {
     void updateBot(bot.id, { profile: patch })
   }
 
@@ -74,23 +62,8 @@ export function AgentSetup({ bot }: { bot: Bot }): React.JSX.Element {
         </div>
         <HintText className="p-0">{label('agents.modelHint')}</HintText>
 
-        <div className="flex flex-col gap-2">
-          <FieldLabel>{label('agents.skills')}</FieldLabel>
-          {AGENT_SKILLS.map((skill) => (
-            <div key={skill.id} className="flex items-start gap-3">
-              <div className="min-w-0 flex-1">
-                <div className="text-sm">{skill.name}</div>
-                <MetaText>{skill.summary}</MetaText>
-              </div>
-              <ToggleSwitch
-                checked={profile.skillIDs.includes(skill.id)}
-                labelText={skill.name}
-                onChange={() => toggleSkill(skill.id)}
-              />
-            </div>
-          ))}
-          <HintText className="p-0">{label('agents.skillsHint')}</HintText>
-        </div>
+        <AgentDefinition key={bot.id} profile={profile} onChange={setProfile} />
+        <AgentSkills skillIDs={profile.skillIDs} onToggle={toggleSkill} />
       </Stack>
     </div>
   )

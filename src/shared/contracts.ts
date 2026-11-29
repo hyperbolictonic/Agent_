@@ -38,7 +38,12 @@ export const updateBotSchema = z.object({
       roleID: z.string().min(1).optional(),
       freeModel: modelRefSchema.nullable().optional(),
       paidModel: modelRefSchema.nullable().optional(),
-      skillIDs: z.array(z.string().min(1)).optional()
+      skillIDs: z.array(z.string().min(1)).optional(),
+      description: z.string().max(300).optional(),
+      persona: z.string().max(4000).optional(),
+      method: z.string().max(4000).optional(),
+      output: z.string().max(4000).optional(),
+      steps: z.number().int().min(1).max(50).nullable().optional()
     })
     .optional()
 })

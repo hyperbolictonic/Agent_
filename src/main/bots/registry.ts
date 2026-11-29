@@ -17,18 +17,36 @@ export interface BotPatch {
     freeModel?: ModelRef | null
     paidModel?: ModelRef | null
     skillIDs?: string[]
+    description?: string
+    persona?: string
+    method?: string
+    output?: string
+    steps?: number | null
   }
+}
+
+/** Set or clear an optional free-text profile field. */
+function applyText(
+  profile: AgentProfile,
+  key: 'description' | 'persona' | 'method' | 'output',
+  value?: string
+): void {
+  if (value === undefined) return
+  const trimmed = value.trim()
+  if (trimmed) profile[key] = trimmed
+  else delete profile[key]
 }
 
 /** Fill in a profile for agents saved before profiles existed. */
 function withProfile(bot: Bot): Bot {
-  const profile: AgentProfile = {
-    roleID: bot.profile?.roleID ?? DEFAULT_ROLE_ID,
-    skillIDs: bot.profile?.skillIDs ?? []
+  return {
+    ...bot,
+    profile: {
+      ...bot.profile,
+      roleID: bot.profile?.roleID ?? DEFAULT_ROLE_ID,
+      skillIDs: bot.profile?.skillIDs ?? []
+    }
   }
-  if (bot.profile?.freeModel) profile.freeModel = bot.profile.freeModel
-  if (bot.profile?.paidModel) profile.paidModel = bot.profile.paidModel
-  return { ...bot, profile }
 }
 
 /** Store and create bots, and keep every bot workspace scaffolded. */
@@ -97,6 +115,12 @@ export class BotRegistry {
       else if (patch.profile.freeModel) profile.freeModel = patch.profile.freeModel
       if (patch.profile.paidModel === null) delete profile.paidModel
       else if (patch.profile.paidModel) profile.paidModel = patch.profile.paidModel
+      applyText(profile, 'description', patch.profile.description)
+      applyText(profile, 'persona', patch.profile.persona)
+      applyText(profile, 'method', patch.profile.method)
+      applyText(profile, 'output', patch.profile.output)
+      if (patch.profile.steps === null) delete profile.steps
+      else if (patch.profile.steps !== undefined) profile.steps = patch.profile.steps
       next.profile = profile
     }
 
