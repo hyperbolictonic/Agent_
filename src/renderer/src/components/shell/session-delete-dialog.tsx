@@ -10,7 +10,8 @@ import {
 import { useAppStore } from '@/stores/app-store'
 import type { SessionSummary } from '../../../../shared/types'
 
-/** Confirm and delete a session. */
+/** Confirm and delete a session.  * @surface session.delete - Confirm deleting a session.
+ */
 export function SessionDeleteDialog({
   session,
   open,

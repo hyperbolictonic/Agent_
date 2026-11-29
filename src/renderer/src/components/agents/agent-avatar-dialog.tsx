@@ -321,7 +321,8 @@ function AvatarPickerForm({
   )
 }
 
-/** Pick the icon style, role, and background for an agent avatar. */
+/** Pick the icon style, role, and background for an agent avatar.  * @surface agent.avatar - Choose an agent icon style, role, and background.
+ */
 export function AgentAvatarDialog({
   bot,
   open,

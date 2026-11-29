@@ -2,7 +2,8 @@ import { GlobeIcon } from 'lucide-react'
 import { label } from '../../../../shared/labels'
 import { EmptyPane } from './empty-pane'
 
-/** Placeholder until the browser provider is connected. */
+/** Placeholder until the browser provider is connected.  * @surface panel.browser - In-app browser tool panel.
+ */
 export function BrowserPane(): React.JSX.Element {
   return (
     <EmptyPane

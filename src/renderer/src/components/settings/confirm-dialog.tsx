@@ -8,7 +8,8 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 
-/** Confirm a destructive or discard action without leaving the current panel. */
+/** Confirm a destructive or discard action without leaving the current panel.  * @primitive Shared yes/no confirmation dialog.
+ */
 export function ConfirmDialog({
   open,
   title,

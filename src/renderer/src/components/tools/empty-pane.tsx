@@ -1,6 +1,7 @@
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 
-/** Centered empty state shared by the tool panels. */
+/** Centered empty state shared by the tool panels.  * @primitive Placeholder when a tool panel has nothing to show.
+ */
 export function EmptyPane({
   icon,
   title,

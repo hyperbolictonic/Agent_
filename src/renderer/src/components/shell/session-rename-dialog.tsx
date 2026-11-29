@@ -12,7 +12,8 @@ import { Input } from '@/components/ui/input'
 import { useAppStore } from '@/stores/app-store'
 import type { SessionSummary } from '../../../../shared/types'
 
-/** Edit a session's title in a dialog. */
+/** Edit a session's title in a dialog.  * @surface session.rename - Rename a session.
+ */
 export function SessionRenameDialog({
   session,
   open,

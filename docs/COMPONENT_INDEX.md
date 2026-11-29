@@ -23,15 +23,15 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 |---|---|---|
 | `renderer/src/App.tsx` | `App` | Render the application shell. |
 | `renderer/src/components/activity/activity-list.tsx` | `ActivityList` | Show the active session's tool calls in the activity tab. |
-| `renderer/src/components/agents/agent-avatar-dialog.tsx` | `AgentAvatarDialog` | Pick the icon style, role, and background for an agent avatar. |
+| `renderer/src/components/agents/agent-avatar-dialog.tsx` | `AgentAvatarDialog` | Pick the icon style, role, and background for an agent avatar.  * @surface agent.avatar - Choose an agent icon style, role, and background. |
 | `renderer/src/components/agents/agent-manager.tsx` | `AgentManager` | Manage the selected agent's profile and appearance. |
 | `renderer/src/components/agents/agent-setup.tsx` | `AgentSetup` | Role, model slots, and extra skills for one agent. |
 | `renderer/src/components/chat/approval-card.tsx` | `ApprovalCard` | Ask the user to allow or deny a tool before it runs. |
-| `renderer/src/components/chat/chat-pane.tsx` | `ChatPane` | Render the active session's turns and the composer. |
+| `renderer/src/components/chat/chat-pane.tsx` | `ChatPane` | Render the active session's turns and the composer.  * @primitive Chat transcript, approvals, and composer, hosted by the session view. |
 | `renderer/src/components/chat/chat-participants.tsx` | `ChatParticipants` | Participants and spend mode for the chat the active session belongs to. |
 | `renderer/src/components/chat/composer-error.tsx` | `ComposerError` | Show the last prompt error above the composer. |
 | `renderer/src/components/chat/composer.tsx` | `Composer` | Capture a prompt and submit it to the active session. |
-| `renderer/src/components/chat/turn-view.tsx` | `TurnView` | Render one chat turn, including text, reasoning, and tools. |
+| `renderer/src/components/chat/turn-view.tsx` | `TurnView` | Render one chat turn, including text, reasoning, and tools.  * @primitive Renders one chat turn. |
 | `renderer/src/components/common/background-swatches.tsx` | `BackgroundSwatches` | Swatches for transparent, preset, and custom avatar backgrounds. |
 | `renderer/src/components/common/create-dialog.tsx` | `CreateDialog` | Dialog chrome for "name it, then create it" flows. |
 | `renderer/src/components/common/enum-select.tsx` | `EnumSelect` | A compact select over a fixed set of string values. |
@@ -41,18 +41,18 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/labeled-field.tsx` | `LabeledField` | A form control stacked under its field label. |
 | `renderer/src/components/common/search-field.tsx` | `SearchField` | Single-line search input with a clear action. |
 | `renderer/src/components/common/toggle-switch.tsx` | `ToggleSwitch` | Accessible on/off switch used across settings. |
-| `renderer/src/components/explorer/explorer-view.tsx` | `ExplorerView` | Browse the active agent's workspace one folder at a time. |
+| `renderer/src/components/explorer/explorer-view.tsx` | `ExplorerView` | Browse the active agent's workspace one folder at a time.  * @surface view.explorer - Browse the active agent workspace files. |
 | `renderer/src/components/settings/agent-settings.tsx` | `AgentSettings` | Roles and avatar styles for the agent system. |
 | `renderer/src/components/settings/agent-settings.tsx` | `AgentSection` *(type)* | The agent-system settings sections. |
 | `renderer/src/components/settings/avatar-packs-settings.tsx` | `AvatarPacksSettings` | Enable or disable avatar styles, and choose the default style and background. |
-| `renderer/src/components/settings/confirm-dialog.tsx` | `ConfirmDialog` | Confirm a destructive or discard action without leaving the current panel. |
+| `renderer/src/components/settings/confirm-dialog.tsx` | `ConfirmDialog` | Confirm a destructive or discard action without leaving the current panel.  * @primitive Shared yes/no confirmation dialog. |
 | `renderer/src/components/settings/general-settings.tsx` | `GeneralSettings` | Read-only app and connection details. |
-| `renderer/src/components/settings/module-dialog.tsx` | `ModuleDialog` | Explain one module and let the user toggle it. |
+| `renderer/src/components/settings/module-dialog.tsx` | `ModuleDialog` | Explain one module and let the user toggle it.  * @surface module.details - Show one module summary and its toggle. |
 | `renderer/src/components/settings/modules-settings.tsx` | `ModulesSettings` | Settings tab listing every bundled module and its toggle. |
 | `renderer/src/components/settings/panel-flow.tsx` | `PanelFlow` | Show a list until an item is selected, then its detail. |
 | `renderer/src/components/settings/panel-flow.tsx` | `DetailHeader` | Back control at the top of a detail panel; focuses itself on open. |
 | `renderer/src/components/settings/role-browser.tsx` | `RoleBrowser` | Search and filter the role cards, with a New role card first. |
-| `renderer/src/components/settings/role-create-dialog.tsx` | `RoleCreateDialog` | Name a new role, then hand it to the editor. |
+| `renderer/src/components/settings/role-create-dialog.tsx` | `RoleCreateDialog` | Name a new role, then hand it to the editor.  * @surface role.create - Name a new role before editing it. |
 | `renderer/src/components/settings/role-editor.tsx` | `RoleEditor` | Edit one role and report whether it differs from the saved role. |
 | `renderer/src/components/settings/role-editor.tsx` | `RolePatch` *(type)* | Editable role fields. |
 | `renderer/src/components/settings/roles-settings.tsx` | `RolesSettings` | Role library: browse the grid, then edit one role at a time. |
@@ -61,34 +61,34 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/settings/settings-cards.tsx` | `AddCard` | Dashed grid card that creates a new item. |
 | `renderer/src/components/settings/settings-nav.tsx` | `SettingsNav` | Settings rail: top-level pages with the agent sections in an accordion. |
 | `renderer/src/components/settings/settings-nav.tsx` | `SettingsTab` *(type)* | Every page reachable from the settings rail. |
-| `renderer/src/components/settings/settings-pane.tsx` | `SettingsPane` | Full-width settings surface, opened from the far-left cog. |
+| `renderer/src/components/settings/settings-pane.tsx` | `SettingsPane` | Full-width settings surface, opened from the far-left cog.  * @surface view.settings - Settings surface with General, Agents, and Modules. |
 | `renderer/src/components/shell/agent-avatar.tsx` | `AgentAvatar` | Agent identity: a role icon on a background, or initials as a fallback. |
 | `renderer/src/components/shell/agent-avatar.tsx` | `OPEN_CODE_COLOR` | Neutral colour used for OpenCode agents. |
 | `renderer/src/components/shell/agent-picker.tsx` | `AgentPicker` | Change the active session's agent. |
 | `renderer/src/components/shell/agent-preset-picker.tsx` | `AgentPresetPicker` | Preset chooser for the create-agent dialog. |
-| `renderer/src/components/shell/agents-view.tsx` | `AgentsView` | List the app agents for management and show OpenCode agents read-only. |
+| `renderer/src/components/shell/agents-view.tsx` | `AgentsView` | List the app agents for management and show OpenCode agents read-only.  * @surface view.agents - Roster of app agents and OpenCode agents. |
 | `renderer/src/components/shell/app-sidebar.tsx` | `AppSidebar` | Host the agent header and the active panel view. |
-| `renderer/src/components/shell/chat-participant-picker.tsx` | `ChatParticipantPicker` | Two invite lists: the app's agents and the OpenCode agents. |
+| `renderer/src/components/shell/chat-participant-picker.tsx` | `ChatParticipantPicker` | Invite lists for app agents and OpenCode agents, with a paid slot per app agent. |
 | `renderer/src/components/shell/chat-participant-picker.tsx` | `ChatCandidate` *(type)* | One invite candidate: an app agent or an OpenCode agent. |
 | `renderer/src/components/shell/connection-badge.tsx` | `ConnectionBadge` | Show whether the OpenCode service is connected. |
-| `renderer/src/components/shell/create-agent-dialog.tsx` | `CreateAgentDialog` | Create a new agent with its own workspace. |
+| `renderer/src/components/shell/create-agent-dialog.tsx` | `CreateAgentDialog` | Create a new agent with its own workspace.  * @surface agent.create - Create a new agent with its own workspace. |
 | `renderer/src/components/shell/model-picker.tsx` | `ModelPicker` | Change the active session's model. |
-| `renderer/src/components/shell/new-chat-dialog.tsx` | `NewChatDialog` | Name a chat and invite the agents who take part. |
-| `renderer/src/components/shell/new-session-dialog.tsx` | `NewSessionDialog` | Pick the workspace agent and OpenCode agent for a new session. |
+| `renderer/src/components/shell/new-session-dialog.tsx` | `NewSessionDialog` | Pick who is in a new conversation; inviting extras turns it into a chat.  * @surface conversation.start - Pick agents and open a conversation; inviting extras makes it a chat workspace. |
 | `renderer/src/components/shell/select-field.tsx` | `SelectField` | Render a compact native select used by the session controls. |
 | `renderer/src/components/shell/select-field.tsx` | `SelectOption` *(type)* | One option in a compact select control. |
 | `renderer/src/components/shell/session-actions.tsx` | `SessionActions` | Offer rename and delete actions for a session. |
-| `renderer/src/components/shell/session-delete-dialog.tsx` | `SessionDeleteDialog` | Confirm and delete a session. |
+| `renderer/src/components/shell/session-delete-dialog.tsx` | `SessionDeleteDialog` | Confirm and delete a session.  * @surface session.delete - Confirm deleting a session. |
 | `renderer/src/components/shell/session-filters.tsx` | `SessionFilters` | Compact search, agent filter, and new-session actions for the session list. |
-| `renderer/src/components/shell/session-rename-dialog.tsx` | `SessionRenameDialog` | Edit a session's title in a dialog. |
+| `renderer/src/components/shell/session-invites.tsx` | `SessionInvites` | Optional invitees and their per-agent spend mode, under the host picker. |
+| `renderer/src/components/shell/session-rename-dialog.tsx` | `SessionRenameDialog` | Edit a session's title in a dialog.  * @surface session.rename - Rename a session. |
 | `renderer/src/components/shell/session-row.tsx` | `SessionRow` | One session row with its agent icon and hover actions. |
-| `renderer/src/components/shell/sessions-view.tsx` | `SessionsView` | List every agent's sessions with search and an agent filter. |
+| `renderer/src/components/shell/sessions-view.tsx` | `SessionsView` | List every agent's sessions with search and an agent filter.  * @surface view.sessions - Session list with search, filters, and new-session action. |
 | `renderer/src/components/shell/sidebar-nav.tsx` | `SidebarNav` | Far-left view nav for the sessions panel, VS Code style. |
 | `renderer/src/components/shell/top-bar.tsx` | `TopBar` | Show the active bot and session with the run controls. |
-| `renderer/src/components/tools/browser-pane.tsx` | `BrowserPane` | Placeholder until the browser provider is connected. |
-| `renderer/src/components/tools/empty-pane.tsx` | `EmptyPane` | Centered empty state shared by the tool panels. |
-| `renderer/src/components/tools/preview-pane.tsx` | `PreviewPane` | Show the file selected in Explorer, ready for real previews. |
-| `renderer/src/components/tools/terminal-pane.tsx` | `TerminalPane` | Placeholder until the persistent terminal lands. |
+| `renderer/src/components/tools/browser-pane.tsx` | `BrowserPane` | Placeholder until the browser provider is connected.  * @surface panel.browser - In-app browser tool panel. |
+| `renderer/src/components/tools/empty-pane.tsx` | `EmptyPane` | Centered empty state shared by the tool panels.  * @primitive Placeholder when a tool panel has nothing to show. |
+| `renderer/src/components/tools/preview-pane.tsx` | `PreviewPane` | Show the file selected in Explorer, ready for real previews.  * @surface panel.preview - Preview the file selected in Explorer. |
+| `renderer/src/components/tools/terminal-pane.tsx` | `TerminalPane` | Placeholder until the persistent terminal lands.  * @surface panel.terminal - Terminal tool panel for the active agent. |
 | `renderer/src/components/tools/tool-panel.tsx` | `ToolPanel` | Resizable right-hand surface driven by the enabled tool panel modules. |
 
 ## Services (7)
@@ -283,7 +283,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/session-filter.ts` | `botFilter` | Encode an app agent as a session filter value. |
 | `renderer/src/components/shell/session-filter.ts` | `openCodeFilter` | Encode an OpenCode agent as a session filter value. |
 | `renderer/src/components/shell/session-filter.ts` | `filterSessions` | Filter sessions by a case-insensitive title query and an encoded agent filter. |
-| `renderer/src/components/shell/use-chat-draft.ts` | `useChatDraft` | Draft state for the new-chat dialog: name, spend mode, and invitees. |
+| `renderer/src/components/shell/use-new-conversation.ts` | `useNewConversation` | Everything the new-conversation dialog needs to start a session or a chat. |
 | `renderer/src/hooks/use-active-session.ts` | `useActiveSession` | The session the app is currently showing, if any. |
 | `renderer/src/hooks/use-active-session.ts` | `useActiveTurns` | The active session's chat turns, empty when nothing is open. |
 | `renderer/src/plugins/builtin.ts` | `corePlugin` | The modules compiled into this build, in nav order. |

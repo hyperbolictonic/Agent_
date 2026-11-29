@@ -12,6 +12,7 @@ import {
 /**
  * Dialog chrome for "name it, then create it" flows.
  * Enter submits from a text field; the caller owns the field state.
+ * @primitive Shared dialog chrome for name-then-create forms.
  */
 export function CreateDialog({
   open,

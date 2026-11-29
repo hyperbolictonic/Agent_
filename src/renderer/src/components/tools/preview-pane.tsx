@@ -3,7 +3,8 @@ import { label } from '../../../../shared/labels'
 import { useAppStore } from '@/stores/app-store'
 import { EmptyPane } from './empty-pane'
 
-/** Show the file selected in Explorer, ready for real previews. */
+/** Show the file selected in Explorer, ready for real previews.  * @surface panel.preview - Preview the file selected in Explorer.
+ */
 export function PreviewPane(): React.JSX.Element {
   const selectedFile = useAppStore((state) => state.selectedFile)
 

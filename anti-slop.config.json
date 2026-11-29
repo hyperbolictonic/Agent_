@@ -38,6 +38,10 @@
   "encoding": {
     "ignorePaths": [".agents/**"]
   },
+  "surfaces": {
+    "src": "src/renderer/src/components",
+    "reportPath": "docs/SURFACES.md"
+  },
   "imports": {
     "deny": [
       { "from": "src/renderer/**", "forbid": "src/main/**" },

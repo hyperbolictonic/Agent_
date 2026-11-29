@@ -85,19 +85,19 @@
 | `renderer/src/components/shell/connection-badge.tsx` | 1: ConnectionBadge |
 | `renderer/src/components/shell/create-agent-dialog.tsx` | 1: CreateAgentDialog |
 | `renderer/src/components/shell/model-picker.tsx` | 1: ModelPicker |
-| `renderer/src/components/shell/new-chat-dialog.tsx` | 1: NewChatDialog |
 | `renderer/src/components/shell/new-session-dialog.tsx` | 1: NewSessionDialog |
 | `renderer/src/components/shell/select-field.tsx` | 2: SelectField, SelectOption |
 | `renderer/src/components/shell/session-actions.tsx` | 1: SessionActions |
 | `renderer/src/components/shell/session-delete-dialog.tsx` | 1: SessionDeleteDialog |
 | `renderer/src/components/shell/session-filter.ts` | 3: botFilter, openCodeFilter, filterSessions |
 | `renderer/src/components/shell/session-filters.tsx` | 1: SessionFilters |
+| `renderer/src/components/shell/session-invites.tsx` | 1: SessionInvites |
 | `renderer/src/components/shell/session-rename-dialog.tsx` | 1: SessionRenameDialog |
 | `renderer/src/components/shell/session-row.tsx` | 1: SessionRow |
 | `renderer/src/components/shell/sessions-view.tsx` | 1: SessionsView |
 | `renderer/src/components/shell/sidebar-nav.tsx` | 1: SidebarNav |
 | `renderer/src/components/shell/top-bar.tsx` | 1: TopBar |
-| `renderer/src/components/shell/use-chat-draft.ts` | 1: useChatDraft |
+| `renderer/src/components/shell/use-new-conversation.ts` | 1: useNewConversation |
 | `renderer/src/components/tools/browser-pane.tsx` | 1: BrowserPane |
 | `renderer/src/components/tools/empty-pane.tsx` | 1: EmptyPane |
 | `renderer/src/components/tools/preview-pane.tsx` | 1: PreviewPane |
@@ -130,3 +130,5 @@
 … and 4 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
+
+> 14 user-facing surface(s) (+5 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`pnpm find:surface "job"`).

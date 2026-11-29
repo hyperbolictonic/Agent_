@@ -5,7 +5,8 @@ import { CreateDialog } from '@/components/common'
 import { Input } from '@/components/ui/input'
 import { useAgentSettingsStore } from '@/stores/agent-settings-store'
 
-/** Name a new role, then hand it to the editor. */
+/** Name a new role, then hand it to the editor.  * @surface role.create - Name a new role before editing it.
+ */
 export function RoleCreateDialog({
   open,
   onOpenChange,

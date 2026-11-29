@@ -14,7 +14,8 @@ import { useAppStore } from '@/stores/app-store'
 import { AgentAvatar, OPEN_CODE_COLOR } from './agent-avatar'
 import { CreateAgentDialog } from './create-agent-dialog'
 
-/** List the app agents for management and show OpenCode agents read-only. */
+/** List the app agents for management and show OpenCode agents read-only.  * @surface view.agents - Roster of app agents and OpenCode agents.
+ */
 export function AgentsView(): React.JSX.Element {
   const bots = useAppStore((state) => state.bots)
   const agents = useAppStore((state) => state.agents)

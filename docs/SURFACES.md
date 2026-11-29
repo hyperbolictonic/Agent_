@@ -1,0 +1,26 @@
+# Surfaces
+
+<!-- generated: node scripts/anti-slop/check-surfaces.mjs --write -->
+
+One row per user-facing entry point. A capability owns exactly one surface.
+
+| Capability | Surface | What it does |
+|---|---|---|
+| `agent.avatar` | `AgentAvatarDialog` | Choose an agent icon style, role, and background. |
+| `agent.create` | `CreateAgentDialog` | Create a new agent with its own workspace. |
+| `conversation.start` | `NewSessionDialog` | Pick agents and open a conversation; inviting extras makes it a chat workspace. |
+| `module.details` | `ModuleDialog` | Show one module summary and its toggle. |
+| `panel.browser` | `BrowserPane` | In-app browser tool panel. |
+| `panel.preview` | `PreviewPane` | Preview the file selected in Explorer. |
+| `panel.terminal` | `TerminalPane` | Terminal tool panel for the active agent. |
+| `role.create` | `RoleCreateDialog` | Name a new role before editing it. |
+| `session.delete` | `SessionDeleteDialog` | Confirm deleting a session. |
+| `session.rename` | `SessionRenameDialog` | Rename a session. |
+| `view.agents` | `AgentsView` | Roster of app agents and OpenCode agents. |
+| `view.explorer` | `ExplorerView` | Browse the active agent workspace files. |
+| `view.sessions` | `SessionsView` | Session list with search, filters, and new-session action. |
+| `view.settings` | `SettingsPane` | Settings surface with General, Agents, and Modules. |
+
+Find one before building one: `pnpm check:surfaces --list` (or `pnpm find:surface "add a chat"`).
+Rank the catalog by a job description with `node scripts/anti-slop/check-surfaces.mjs --find "<job>"`.
+

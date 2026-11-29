@@ -39,13 +39,16 @@ shadcn/ui is the surface.
   agents appear read-only.
 - Agent setup: each agent takes a **base role** (instructions + tool defaults),
   names a **free model** and a **paid model**, and adds **skills** (web research,
-  browser, image generation, code review, shell tasks) on top of the role. A
-  chat's spend mode picks which model slot every participant resolves through.
-- Chats: **New chat** invites agents (yours and OpenCode's) into one
-  conversation. Each chat gets its own workspace with an `AGENTS.md` brief and a
-  `mode: subagent` file per app agent, so mentioning a participant hands them
-  the work and their result comes back in the thread. The header shows the
-  participants and whether the chat is spending free or paid.
+  browser, image generation, code review, shell tasks) on top of the role.
+- One **New session** action. Pick the host agent and start: no invites means a
+  plain session in that agent's workspace. Invite more agents (yours and
+  OpenCode's) and the same conversation becomes a chat: it gets its own
+  workspace with an `AGENTS.md` brief and a `mode: subagent` file per app agent,
+  so mentioning a participant hands them the work and their result comes back in
+  the thread.
+- Spend is per participant: each invited app agent carries its own free/paid
+  toggle, and the chat header shows `@name · Paid` for the ones using the paid
+  slot. The host has its own toggle in the invite list.
 - Agent presets: Planner, Code reviewer, and Writer seed a new agent's
   standing instructions in its `AGENTS.md`.
 - One session list across agents, with a compact header: an expanding title
@@ -81,6 +84,8 @@ pnpm dev
 | `pnpm check:docs`           | Exported-symbol documentation        |
 | `pnpm check:class-literals` | Repeated className literals          |
 | `pnpm check:ipc`            | Preload ↔ main IPC wiring gate       |
+| `pnpm check:surfaces`       | One surface per capability           |
+| `pnpm find:surface "job"`   | Rank surfaces before building one    |
 | `pnpm check:dupes`          | Duplicate-code gate                  |
 
 ## Architecture
@@ -125,7 +130,8 @@ working rules.
 
 Ports and adapters, one source of truth per state, a pure event reducer, thin
 IPC, feature public surfaces, and no speculative abstraction. The anti-slop
-gates enforce import direction, modularity, docs, duplicates, and encoding.
+gates enforce import direction, modularity, docs, duplicates, encoding, and one
+user-facing surface per capability (`docs/SURFACES.md`).
 
 ## Status
 

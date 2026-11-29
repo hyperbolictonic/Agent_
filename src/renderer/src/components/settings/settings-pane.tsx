@@ -9,7 +9,8 @@ import { GeneralSettings } from './general-settings'
 import { ModulesSettings } from './modules-settings'
 import { SettingsNav, type SettingsTab } from './settings-nav'
 
-/** Full-width settings surface, opened from the far-left cog. */
+/** Full-width settings surface, opened from the far-left cog.  * @surface view.settings - Settings surface with General, Agents, and Modules.
+ */
 export function SettingsPane(): React.JSX.Element {
   const setSettingsOpen = useAppStore((state) => state.setSettingsOpen)
   const [tab, setTab] = useState<SettingsTab>('general')
