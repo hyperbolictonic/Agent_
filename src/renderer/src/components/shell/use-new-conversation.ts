@@ -16,6 +16,7 @@ export function useNewConversation(): {
   busy: boolean
   toggle: (key: string) => void
   togglePaid: (key: string) => void
+  setHost: (key: string) => void
   reset: () => void
   submit: () => Promise<void>
 } {
@@ -29,6 +30,7 @@ export function useNewConversation(): {
 
   const [picked, setPicked] = useState<Set<string> | null>(null)
   const [paid, setPaid] = useState<Set<string>>(new Set())
+  const [pickedHost, setPickedHost] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   const candidates: ChatCandidate[] = [
@@ -53,17 +55,18 @@ export function useNewConversation(): {
       : [])
   ]
 
-  const fallbackHost = bots.some((bot) => bot.id === activeBotID)
+  const defaultHostKey = bots.some((bot) => bot.id === activeBotID)
     ? `agent:${activeBotID}`
     : bots[0]
       ? `agent:${bots[0].id}`
       : null
-  const initial = fallbackHost ? new Set([fallbackHost]) : new Set<string>()
+  const initial = defaultHostKey ? new Set([defaultHostKey]) : new Set<string>()
   const selected = picked ?? initial
   const chosen = candidates.filter((candidate) => selected.has(candidate.key))
   const agentsInChat = chosen.filter((candidate) => candidate.kind === 'agent')
-  const host =
+  const derivedHost =
     agentsInChat.find((candidate) => candidate.id === activeBotID) ?? agentsInChat[0] ?? null
+  const host = agentsInChat.find((candidate) => candidate.key === pickedHost) ?? derivedHost
 
   const toggle = (key: string): void => {
     setPicked((current) => {
@@ -86,6 +89,7 @@ export function useNewConversation(): {
   const reset = (): void => {
     setPicked(null)
     setPaid(new Set())
+    setPickedHost(null)
   }
 
   const submit = async (): Promise<void> => {
@@ -131,6 +135,7 @@ export function useNewConversation(): {
     busy,
     toggle,
     togglePaid,
+    setHost: (key) => setPickedHost(key),
     reset,
     submit
   }

@@ -179,7 +179,9 @@
     "module.browser.detail": "Connect the Hypagon Gateway to let the agent browse; without it this panel stays inert.",
     "sessions.new.hostHint": "The host owns the workspace and starts the conversation. It can hand work to anyone else in the list.",
     "sessions.new.pickHost": "Pick at least one of your agents to host the conversation.",
-    "chat.host": "Host"
+    "chat.host": "Host",
+    "chat.setHost": "Set host",
+    "chat.makeHost": "Make {name} the host"
   },
   "modules": {}
 }

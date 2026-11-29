@@ -50,6 +50,7 @@ export function NewSessionDialog(): React.JSX.Element {
             hostKey={conversation.hostKey}
             onToggle={conversation.toggle}
             onTogglePaid={conversation.togglePaid}
+            onSetHost={conversation.setHost}
           />
 
           {conversation.hostKey ? (

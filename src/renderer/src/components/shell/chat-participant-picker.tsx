@@ -1,5 +1,6 @@
 import { label } from '../../../../shared/labels'
 import { ToggleSwitch } from '@/components/common'
+import { Button } from '@/components/ui/button'
 import { AgentAvatar } from '@/components/shell/agent-avatar'
 
 /** One conversation candidate: an app agent or an OpenCode agent. */
@@ -20,7 +21,8 @@ function CandidateRow({
   paid,
   host,
   onToggle,
-  onTogglePaid
+  onTogglePaid,
+  onSetHost
 }: {
   candidate: ChatCandidate
   selected: boolean
@@ -28,7 +30,10 @@ function CandidateRow({
   host: boolean
   onToggle: () => void
   onTogglePaid: () => void
+  onSetHost?: () => void
 }): React.JSX.Element {
+  const canHost = candidate.kind === 'agent' && selected
+
   return (
     <div className="flex items-center gap-3 rounded-md border border-border px-3 py-2">
       <AgentAvatar
@@ -43,6 +48,16 @@ function CandidateRow({
         <span className="rounded-full border border-border px-1.5 py-0.5 text-[11px] text-muted-foreground">
           {label('chat.host')}
         </span>
+      ) : canHost && onSetHost ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="xs"
+          aria-label={label('chat.makeHost', { name: candidate.name })}
+          onClick={onSetHost}
+        >
+          {label('chat.setHost')}
+        </Button>
       ) : null}
       {candidate.kind === 'agent' && selected ? (
         <ToggleSwitch
@@ -67,7 +82,8 @@ export function ChatParticipantPicker({
   paid,
   hostKey,
   onToggle,
-  onTogglePaid
+  onTogglePaid,
+  onSetHost
 }: {
   candidates: ChatCandidate[]
   selected: Set<string>
@@ -75,6 +91,7 @@ export function ChatParticipantPicker({
   hostKey?: string | null
   onToggle: (key: string) => void
   onTogglePaid: (key: string) => void
+  onSetHost?: (key: string) => void
 }): React.JSX.Element {
   const appAgents = candidates.filter((candidate) => candidate.kind === 'agent')
   const openCodeAgents = candidates.filter((candidate) => candidate.kind === 'opencode')
@@ -91,6 +108,7 @@ export function ChatParticipantPicker({
           host={candidate.key === hostKey}
           onToggle={() => onToggle(candidate.key)}
           onTogglePaid={() => onTogglePaid(candidate.key)}
+          onSetHost={onSetHost ? () => onSetHost(candidate.key) : undefined}
         />
       ))}
       {openCodeAgents.length > 0 ? (
