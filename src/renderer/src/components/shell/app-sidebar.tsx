@@ -1,4 +1,4 @@
-import { UsersIcon } from 'lucide-react'
+import { UsersIcon, UsersRoundIcon } from 'lucide-react'
 import { label } from '../../../../shared/labels'
 import {
   Sidebar,
@@ -24,7 +24,12 @@ export function AppSidebar(): React.JSX.Element {
   const views = useEnabledViews()
   const active = views.find((view) => view.id === stored) ?? views[0] ?? null
   const View = active?.component
-  const managing = stored === 'agents' && !settingsOpen
+  const managingTeams = stored === 'teams' && !settingsOpen
+  const managingAgents = stored === 'agents' && !settingsOpen
+  const managing = managingTeams || managingAgents
+  const ManageIcon = managingTeams ? UsersRoundIcon : UsersIcon
+  const manageTitle = managingTeams ? label('module.teams.name') : label('module.agents.name')
+  const manageHint = managingTeams ? label('teams.manageHint') : label('agents.manageHint')
 
   // The vendored sidebar pins itself to the viewport edge; shift it past the
   // view nav, and fully off-screen when the panel is closed.
@@ -35,12 +40,10 @@ export function AppSidebar(): React.JSX.Element {
       <SidebarHeader>
         {managing ? (
           <div className="flex min-w-0 items-center gap-2 px-2 py-1">
-            <UsersIcon className="size-4 shrink-0 text-muted-foreground" />
+            <ManageIcon className="size-4 shrink-0 text-muted-foreground" />
             <div className="flex-1 basis-0 min-w-0">
-              <div className="truncate text-sm font-medium">{label('module.agents.name')}</div>
-              <div className="truncate text-[11px] text-muted-foreground">
-                {label('agents.manageHint')}
-              </div>
+              <div className="truncate text-sm font-medium">{manageTitle}</div>
+              <div className="truncate text-[11px] text-muted-foreground">{manageHint}</div>
             </div>
           </div>
         ) : (

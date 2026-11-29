@@ -1,0 +1,65 @@
+/** One ordered stage in a team workflow. */
+export interface TeamStage {
+  id: string
+  name: string
+  description?: string
+}
+
+/** A durable group of agents with a shared home and workflow. */
+export interface Team {
+  id: string
+  name: string
+  leaderID: string | null
+  memberIDs: string[]
+  home: string
+  instructions: string
+  stages: TeamStage[]
+  createdAt: number
+  updatedAt: number
+}
+
+/** One card on a mission board. */
+export interface MissionCard {
+  id: string
+  title: string
+  description: string
+  stageID: string
+  assigneeID: string | null
+  blockedBy: string[]
+  report: string
+  runSessionID?: string
+  createdAt: number
+  updatedAt: number
+}
+
+/** The lifecycle of a mission. */
+export type MissionStatus = 'active' | 'done' | 'archived'
+
+/** A goal with a board; its stages are snapshotted from the team workflow. */
+export interface Mission {
+  id: string
+  teamID: string
+  title: string
+  goal: string
+  workspace: string
+  status: MissionStatus
+  stages: TeamStage[]
+  cards: MissionCard[]
+  createdAt: number
+  updatedAt: number
+}
+
+import type { SessionSummary } from './types'
+
+/** All persisted team and mission data. */
+export interface TeamLibrary {
+  teams: Team[]
+  missions: Mission[]
+}
+
+/** The result of starting a card run. */
+export interface StartCardResult {
+  mission: Mission
+  card: MissionCard
+  session: SessionSummary
+}

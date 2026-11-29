@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-117 modules, 216 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+150 modules, 277 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -16,6 +16,7 @@
 | `main/ipc/handlers/roles.ts` | 1: registerRoleHandlers |
 | `main/ipc/handlers/sessions.ts` | 1: registerSessionHandlers |
 | `main/ipc/handlers/settings.ts` | 1: registerSettingsHandlers |
+| `main/ipc/handlers/teams.ts` | 1: registerTeamHandlers |
 | `main/ipc/handlers/workspace.ts` | 1: registerWorkspaceHandlers |
 | `main/ipc/require-bot.ts` | 1: requireBot |
 | `main/ipc/router.ts` | 1: registerIpc |
@@ -34,6 +35,11 @@
 | `main/roles/registry.ts` | 2: RoleRegistry, RolePatch |
 | `main/settings.ts` | 1: SettingsService |
 | `main/storage/json-store.ts` | 1: JsonStore |
+| `main/teams/missions.ts` | 1: MissionRegistry |
+| `main/teams/prompt.ts` | 1: buildCardPrompt |
+| `main/teams/registry.ts` | 1: TeamRegistry |
+| `main/teams/runner.ts` | 1: TeamRunner |
+| `main/teams/store.ts` | 1: TeamStore |
 | `renderer/src/App.tsx` | 1: App |
 | `renderer/src/components/activity/activity-list.tsx` | 1: ActivityList |
 | `renderer/src/components/agents/agent-avatar-dialog.tsx` | 1: AgentAvatarDialog |
@@ -44,10 +50,13 @@
 | `renderer/src/components/chat/composer.tsx` | 1: Composer |
 | `renderer/src/components/chat/turn-view.tsx` | 1: TurnView |
 | `renderer/src/components/common/background-swatches.tsx` | 1: BackgroundSwatches |
+| `renderer/src/components/common/create-dialog.tsx` | 1: CreateDialog |
+| `renderer/src/components/common/enum-select.tsx` | 2: EnumSelect, EnumOption |
 | `renderer/src/components/common/field-label.tsx` | 1: FieldLabel |
 | `renderer/src/components/common/hint-text.tsx` | 1: HintText |
 | `renderer/src/components/common/labeled-field.tsx` | 1: LabeledField |
 | `renderer/src/components/common/search-field.tsx` | 1: SearchField |
+| `renderer/src/components/common/section-heading.tsx` | 1: SectionHeading |
 | `renderer/src/components/common/toggle-switch.tsx` | 1: ToggleSwitch |
 | `renderer/src/components/explorer/explorer-view.tsx` | 1: ExplorerView |
 | `renderer/src/components/settings/agent-settings.tsx` | 2: AgentSettings, AgentSection |
@@ -66,6 +75,7 @@
 | `renderer/src/components/settings/settings-cards.tsx` | 3: CardGrid, SettingsCard, AddCard |
 | `renderer/src/components/settings/settings-nav.tsx` | 2: SettingsNav, SettingsTab |
 | `renderer/src/components/settings/settings-pane.tsx` | 1: SettingsPane |
+| `renderer/src/components/settings/teams-settings.tsx` | 1: TeamsSettings |
 | `renderer/src/components/settings/use-panel-flow.ts` | 1: usePanelFlow |
 | `renderer/src/components/shell/agent-avatar.tsx` | 2: AgentAvatar, OPEN_CODE_COLOR |
 | `renderer/src/components/shell/agent-picker.tsx` | 1: AgentPicker |
@@ -86,11 +96,29 @@
 | `renderer/src/components/shell/sessions-view.tsx` | 1: SessionsView |
 | `renderer/src/components/shell/sidebar-nav.tsx` | 1: SidebarNav |
 | `renderer/src/components/shell/top-bar.tsx` | 1: TopBar |
+| `renderer/src/components/teams/board-card.tsx` | 1: BoardCard |
+| `renderer/src/components/teams/card-sheet.tsx` | 1: CardSheet |
+| `renderer/src/components/teams/dependency-picker.tsx` | 1: DependencyPicker |
+| `renderer/src/components/teams/mission-board.tsx` | 1: MissionBoard |
+| `renderer/src/components/teams/mission-card.tsx` | 1: MissionCard |
+| `renderer/src/components/teams/mission-create-dialog.tsx` | 1: MissionCreateDialog |
+| `renderer/src/components/teams/mission-delete-button.tsx` | 1: MissionDeleteButton |
+| `renderer/src/components/teams/team-create-dialog.tsx` | 1: TeamCreateDialog |
+| `renderer/src/components/teams/team-draft.ts` | 1: useTeamDraft |
+| `renderer/src/components/teams/team-editor-actions.tsx` | 1: TeamEditorActions |
+| `renderer/src/components/teams/team-editor.tsx` | 1: TeamEditor |
+| `renderer/src/components/teams/team-fields.tsx` | 2: LeaderPicker, MemberList |
+| `renderer/src/components/teams/team-manager.tsx` | 1: TeamManager |
+| `renderer/src/components/teams/team-overview.tsx` | 1: TeamOverview |
+| `renderer/src/components/teams/team-summary.tsx` | 1: TeamSummary |
+| `renderer/src/components/teams/teams-view.tsx` | 1: TeamsView |
+| `renderer/src/components/teams/workflow-editor.tsx` | 1: WorkflowEditor |
 | `renderer/src/components/tools/browser-pane.tsx` | 1: BrowserPane |
 | `renderer/src/components/tools/empty-pane.tsx` | 1: EmptyPane |
 | `renderer/src/components/tools/preview-pane.tsx` | 1: PreviewPane |
 | `renderer/src/components/tools/terminal-pane.tsx` | 1: TerminalPane |
 | `renderer/src/components/tools/tool-panel.tsx` | 1: ToolPanel |
+| `renderer/src/hooks/use-active-session.ts` | 2: useActiveSession, useActiveTurns |
 | `renderer/src/lib/agent-icons.ts` | 4: agentIconFor, AGENT_BACKGROUND_COLORS, AGENT_ICON_PACKS, AgentIconPack |
 | `renderer/src/plugins/builtin.ts` | 1: corePlugin |
 | `renderer/src/plugins/registry.ts` | 3: isModuleEnabled, moduleRegistry, ModuleRegistry |
@@ -98,17 +126,7 @@
 | `renderer/src/plugins/use-modules.ts` | 8: useModules, useEnabledViews, useEnabledToolPanels, useAgentPresets, ResolvedModule, ResolvedView, ResolvedToolPanel, ResolvedAgentPreset |
 | `renderer/src/stores/agent-settings-store.ts` | 1: useAgentSettingsStore |
 | `renderer/src/stores/app-state.ts` | 2: BotUpdate, AppState |
-| `renderer/src/stores/app-store.ts` | 1: useAppStore |
-| `renderer/src/stores/event-reducer.ts` | 3: applyEvent, RunState, ReducerState |
-| `renderer/src/stores/store-utils.ts` | 2: messageOf, localID |
-| `shared/api.ts` | 1: DesktopApi |
-| `shared/config.ts` | 1: appConfig |
-| `shared/contracts.ts` | 20: modelRefSchema, createBotSchema, updateBotSchema, createSessionSchema, sessionIDSchema, botIDSchema, workspaceListSchema, promptSchema, … (20) |
-| `shared/events.ts` | 2: ToolUpdate, AppEvent |
-| `shared/labels.ts` | 2: label, LabelKey |
-| `shared/role-contracts.ts` | 7: toolPermissionSchema, roleToolPolicySchema, createRoleSchema, updateRoleSchema, roleIDSchema, CreateRoleInput, UpdateRoleInput |
-| `shared/roles.ts` | 7: roleName, buildDefaultRoles, ROLE_TOOLS, DEFAULT_ROLE_TOOLS, AGENT_ROLES, DEFAULT_ROLE_ID, RoleTool |
-| `shared/settings.ts` | 12: settingsSchema, setModuleSchema, setOpenCodeAgentsSchema, setAvatarPackSchema, setDefaultAvatarPackSchema, setDefaultAvatarBackgroundSchema, Settings, SetModuleInput, … (12) |
-| `shared/types.ts` | 19: ConnectionStatus, ServerStatus, ModelRef, ModelOption, AgentOption, AgentIconRef, ToolPermission, AgentRole, … (19) |
+
+… and 16 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.

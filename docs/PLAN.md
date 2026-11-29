@@ -401,14 +401,17 @@ changing files or running commands. Report what you did and where the result is.
   **Agents** turns the main column into the agent manager: the sidebar lists app
   agents for creation and selection, and the main column edits the selected
   agent's profile and avatar. OpenCode agents appear read-only with an `OC`
-  badge. Chat-level agent switching and multi-agent group chat stay in Sessions.
-  Closing the panel slides it away; the nav stays.
+  badge. **Teams** lists durable teams in the sidebar and shows the selected
+  team's summary, missions, and board in the main column. Chat-level agent
+  switching and multi-agent group chat stay in Sessions. Closing the panel
+  slides it away; the nav stays.
 - Center: chat thread in a `MessageScroller`, composer pinned at the bottom.
-  When **Agents** is selected, the agent manager replaces the chat and tool panel.
+  When **Agents** or **Teams** is selected, the manager replaces the chat and
+  tool panel.
 - Settings: the cog replaces the main column (chat and tool panel) with a
   full-width Settings pane and collapses the view sidebar, restoring it when
   Settings closes. The rail lists **General**, **Agents**, and **Modules**;
-  **Agents** expands in place to **Roles** and **Avatars**.
+  **Agents** expands in place to **Roles**, **Teams**, and **Avatars**.
   **Modules** manages bundled features; **General** shows app/OpenCode
   connection details and toggles OpenCode-agent visibility. **Roles** seeds the
   role library as a card grid with a search field and an All/Built-in/Custom
@@ -427,6 +430,26 @@ changing files or running commands. Report what you did and where the result is.
 - Right: resizable tool panel — **Terminal**, **Preview** (selected file), and
   **Browser**. Terminal and browser are placeholders until their providers land.
 - Top bar: session title, model and agent selectors, connection, interrupt.
+
+### Teams
+
+Teams are durable groups, not chat rosters. Each team has a leader, members, a
+team home folder, shared instructions, and an ordered workflow. The last stage
+is Done. Teams are designed in **Settings → Agents → Teams**; the top-level
+**Teams** view selects a team and runs its missions. Team homes hold durable
+context; each mission gets its own workspace for the work product.
+
+A mission snapshots the team workflow at creation, so editing the team template
+does not rewrite an in-flight mission. The mission board uses one column per
+stage; cards carry an assignee, blocked-by dependencies, a report, and an
+optional run session. A card is Ready when every dependency is in Done. Runs
+start a session in the mission workspace with the assigned agent and open in
+Sessions; the card keeps the session link. Reports are captured from the latest
+reply for now.
+
+Teams v1 is deliberately scoped: no rooms/group chat, routines or schedules,
+cross-team missions, automatic triggers, or workflow graphs yet. Those build on
+the same team/mission/card records.
 
 ### Component inventory
 

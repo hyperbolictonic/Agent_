@@ -2,11 +2,11 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 117 files, 216 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 150 files, 277 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
-## Components (61)
+## Components (83)
 
 | File | Export | When to use |
 |---|---|---|
@@ -20,13 +20,17 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/composer.tsx` | `Composer` | Capture a prompt and submit it to the active session. |
 | `renderer/src/components/chat/turn-view.tsx` | `TurnView` | Render one chat turn, including text, reasoning, and tools. |
 | `renderer/src/components/common/background-swatches.tsx` | `BackgroundSwatches` | Swatches for transparent, preset, and custom avatar backgrounds. |
+| `renderer/src/components/common/create-dialog.tsx` | `CreateDialog` | Dialog chrome for "name it, then create it" flows. |
+| `renderer/src/components/common/enum-select.tsx` | `EnumSelect` | A compact select over a fixed set of string values. |
+| `renderer/src/components/common/enum-select.tsx` | `EnumOption` *(type)* | A labelled value/label pair for a select control. |
 | `renderer/src/components/common/field-label.tsx` | `FieldLabel` | Small label used above compact form controls. |
 | `renderer/src/components/common/hint-text.tsx` | `HintText` | Small status or hint line inside a pane. |
 | `renderer/src/components/common/labeled-field.tsx` | `LabeledField` | A form control stacked under its field label. |
 | `renderer/src/components/common/search-field.tsx` | `SearchField` | Single-line search input with a clear action. |
+| `renderer/src/components/common/section-heading.tsx` | `SectionHeading` | Title and hint above a group of form controls or a list. |
 | `renderer/src/components/common/toggle-switch.tsx` | `ToggleSwitch` | Accessible on/off switch used across settings. |
 | `renderer/src/components/explorer/explorer-view.tsx` | `ExplorerView` | Browse the active agent's workspace one folder at a time. |
-| `renderer/src/components/settings/agent-settings.tsx` | `AgentSettings` | Roles and avatar styles for the agent system. |
+| `renderer/src/components/settings/agent-settings.tsx` | `AgentSettings` | Roles, teams, and avatar styles for the agent system. |
 | `renderer/src/components/settings/agent-settings.tsx` | `AgentSection` *(type)* | The agent-system settings sections. |
 | `renderer/src/components/settings/avatar-packs-settings.tsx` | `AvatarPacksSettings` | Enable or disable avatar styles, and choose the default style and background. |
 | `renderer/src/components/settings/confirm-dialog.tsx` | `ConfirmDialog` | Confirm a destructive or discard action without leaving the current panel. |
@@ -46,6 +50,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/settings/settings-nav.tsx` | `SettingsNav` | Settings rail: top-level pages with the agent sections in an accordion. |
 | `renderer/src/components/settings/settings-nav.tsx` | `SettingsTab` *(type)* | Every page reachable from the settings rail. |
 | `renderer/src/components/settings/settings-pane.tsx` | `SettingsPane` | Full-width settings surface, opened from the far-left cog. |
+| `renderer/src/components/settings/teams-settings.tsx` | `TeamsSettings` | Team grid and one-team editor for Settings. |
 | `renderer/src/components/shell/agent-avatar.tsx` | `AgentAvatar` | Agent identity: a role icon on a background, or initials as a fallback. |
 | `renderer/src/components/shell/agent-avatar.tsx` | `OPEN_CODE_COLOR` | Neutral colour used for OpenCode agents. |
 | `renderer/src/components/shell/agent-picker.tsx` | `AgentPicker` | Change the active session's agent. |
@@ -66,6 +71,23 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/sessions-view.tsx` | `SessionsView` | List every agent's sessions with search and an agent filter. |
 | `renderer/src/components/shell/sidebar-nav.tsx` | `SidebarNav` | Far-left view nav for the sessions panel, VS Code style. |
 | `renderer/src/components/shell/top-bar.tsx` | `TopBar` | Show the active bot and session with the run controls. |
+| `renderer/src/components/teams/board-card.tsx` | `BoardCard` | One board card: the body opens the edit sheet, the menu moves it between stages. |
+| `renderer/src/components/teams/card-sheet.tsx` | `CardSheet` | Left sheet that creates or edits one mission card. |
+| `renderer/src/components/teams/dependency-picker.tsx` | `DependencyPicker` | Pick the cards this one waits on: searchable, grouped by stage, chips for the chosen ones. |
+| `renderer/src/components/teams/mission-board.tsx` | `MissionBoard` | Kanban board for one mission: columns per stage, sheets for editing. |
+| `renderer/src/components/teams/mission-card.tsx` | `MissionCard` | A mission in the team overview, with progress and blocked work. |
+| `renderer/src/components/teams/mission-create-dialog.tsx` | `MissionCreateDialog` | Create a mission from a team's workflow. |
+| `renderer/src/components/teams/mission-delete-button.tsx` | `MissionDeleteButton` | Delete the open mission, leaving its workspace on disk. |
+| `renderer/src/components/teams/team-create-dialog.tsx` | `TeamCreateDialog` | Create a team, optionally with a leader as its first member. |
+| `renderer/src/components/teams/team-editor-actions.tsx` | `TeamEditorActions` | Save and destructive team actions, including the delete confirmation. |
+| `renderer/src/components/teams/team-editor.tsx` | `TeamEditor` | Edit a team's identity, members, workflow, home, and instructions. |
+| `renderer/src/components/teams/team-fields.tsx` | `LeaderPicker` | Choose the team leader from the app agents. |
+| `renderer/src/components/teams/team-fields.tsx` | `MemberList` | Toggle app agents into the team roster. |
+| `renderer/src/components/teams/team-manager.tsx` | `TeamManager` | Main column for the selected team: summary, missions, and board. |
+| `renderer/src/components/teams/team-overview.tsx` | `TeamOverview` | Team context plus its mission grid. |
+| `renderer/src/components/teams/team-summary.tsx` | `TeamSummary` | The durable identity, members, workflow, and home of a team. |
+| `renderer/src/components/teams/teams-view.tsx` | `TeamsView` | Sidebar roster of durable teams, selected for missions. |
+| `renderer/src/components/teams/workflow-editor.tsx` | `WorkflowEditor` | Edit the ordered stages of a team workflow. The last stage is Done. |
 | `renderer/src/components/tools/browser-pane.tsx` | `BrowserPane` | Placeholder until the browser provider is connected. |
 | `renderer/src/components/tools/empty-pane.tsx` | `EmptyPane` | Centered empty state shared by the tool panels. |
 | `renderer/src/components/tools/preview-pane.tsx` | `PreviewPane` | Show the file selected in Explorer, ready for real previews. |
@@ -93,7 +115,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/agent-icons.ts` | `AGENT_ICON_PACKS` | Every bundled style with its role-to-URL map, in menu order. |
 | `renderer/src/lib/agent-icons.ts` | `AgentIconPack` *(type)* | One bundled icon style and the role assets it contains. |
 
-## Types (109)
+## Types (132)
 
 | File | Export | When to use |
 |---|---|---|
@@ -187,6 +209,29 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/settings.ts` | `SetAvatarPackInput` *(type)* | Inferred input for toggling an avatar pack. |
 | `shared/settings.ts` | `SetDefaultAvatarPackInput` *(type)* | Inferred input for choosing the default avatar pack. |
 | `shared/settings.ts` | `SetDefaultAvatarBackgroundInput` *(type)* | Inferred input for choosing the default avatar background. |
+| `shared/team-contracts.ts` | `teamStageSchema` | Validate one ordered workflow stage. |
+| `shared/team-contracts.ts` | `createTeamSchema` | Validate a new team. |
+| `shared/team-contracts.ts` | `updateTeamSchema` | Validate a team update. |
+| `shared/team-contracts.ts` | `teamIDSchema` | Validate a team-scoped request. |
+| `shared/team-contracts.ts` | `createMissionSchema` | Validate a new mission. |
+| `shared/team-contracts.ts` | `updateMissionSchema` | Validate a mission update. |
+| `shared/team-contracts.ts` | `missionIDSchema` | Validate a mission-scoped request. |
+| `shared/team-contracts.ts` | `createCardSchema` | Validate a new mission card. |
+| `shared/team-contracts.ts` | `updateCardSchema` | Validate a card update. |
+| `shared/team-contracts.ts` | `cardRequestSchema` | Validate a card-scoped request. |
+| `shared/team-contracts.ts` | `CreateTeamInput` *(type)* | Inferred inputs for team and mission mutations. |
+| `shared/team-contracts.ts` | `UpdateTeamInput` *(type)* | Inferred input for a team update. |
+| `shared/team-contracts.ts` | `CreateMissionInput` *(type)* | Inferred input for creating a mission. |
+| `shared/team-contracts.ts` | `UpdateMissionInput` *(type)* | Inferred input for a mission update. |
+| `shared/team-contracts.ts` | `CreateCardInput` *(type)* | Inferred input for creating a card. |
+| `shared/team-contracts.ts` | `UpdateCardInput` *(type)* | Inferred input for updating a card. |
+| `shared/team-types.ts` | `TeamStage` *(type)* | One ordered stage in a team workflow. |
+| `shared/team-types.ts` | `Team` *(type)* | A durable group of agents with a shared home and workflow. |
+| `shared/team-types.ts` | `MissionCard` *(type)* | One card on a mission board. |
+| `shared/team-types.ts` | `MissionStatus` *(type)* | The lifecycle of a mission. |
+| `shared/team-types.ts` | `Mission` *(type)* | A goal with a board; its stages are snapshotted from the team workflow. |
+| `shared/team-types.ts` | `TeamLibrary` *(type)* | All persisted team and mission data. |
+| `shared/team-types.ts` | `StartCardResult` *(type)* | The result of starting a card run. |
 | `shared/types.ts` | `ConnectionStatus` *(type)* | Lifecycle of the OpenCode connection shown in the UI. |
 | `shared/types.ts` | `ServerStatus` *(type)* | Connection state plus the server identity when known. |
 | `shared/types.ts` | `ModelRef` *(type)* | A provider/model pair used by sessions and prompts. |
@@ -207,7 +252,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/types.ts` | `FileEntry` *(type)* | One entry in the workspace file pane. |
 | `shared/types.ts` | `Bootstrap` *(type)* | The initial payload the renderer needs to start. |
 
-## Modules (35)
+## Modules (51)
 
 | File | Export | When to use |
 |---|---|---|
@@ -219,6 +264,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/ipc/handlers/roles.ts` | `registerRoleHandlers` | Register role library reads and mutations. |
 | `main/ipc/handlers/sessions.ts` | `registerSessionHandlers` | Register session lifecycle and prompt handlers. |
 | `main/ipc/handlers/settings.ts` | `registerSettingsHandlers` | Register settings reads, module toggles, visibility, and avatar defaults. |
+| `main/ipc/handlers/teams.ts` | `registerTeamHandlers` | Register team, mission, and card handlers. |
 | `main/ipc/handlers/workspace.ts` | `registerWorkspaceHandlers` | Register read-only workspace listing handlers. |
 | `main/ipc/require-bot.ts` | `requireBot` | Resolve a bot by id, throwing when the id is unknown. |
 | `main/ipc/router.ts` | `registerIpc` | Register every IPC handler group against the main-process services. |
@@ -232,11 +278,19 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/supervisor.ts` | `OpenCodeSupervisor` | Own the event loop, reconnect with backoff, and broadcast status. |
 | `main/settings.ts` | `SettingsService` | Persist per-user settings (module overrides, visibility, avatar packs). |
 | `main/storage/json-store.ts` | `JsonStore` | Small atomic JSON persistence for bots and settings. |
+| `main/teams/missions.ts` | `MissionRegistry` | Store missions, their stage snapshots, and their cards. |
+| `main/teams/prompt.ts` | `buildCardPrompt` | The initial prompt for a card run. |
+| `main/teams/registry.ts` | `TeamRegistry` | Store teams, their homes, memberships, and workflow templates. |
+| `main/teams/runner.ts` | `TeamRunner` | Resolve a card to an agent, a workspace, and an OpenCode session. |
+| `main/teams/store.ts` | `TeamStore` | Shared JSON persistence for teams and their missions. |
 | `renderer/src/components/settings/role-icon.ts` | `roleIcon` | Resolve a role's icon role to the default pack asset and colour. |
-| `renderer/src/components/settings/use-panel-flow.ts` | `usePanelFlow` | Track which item in a collection is open in a detail panel. |
+| `renderer/src/components/settings/use-panel-flow.ts` | `usePanelFlow` | Track which item in a collection is open in a detail panel, and hand focus |
 | `renderer/src/components/shell/session-filter.ts` | `botFilter` | Encode an app agent as a session filter value. |
 | `renderer/src/components/shell/session-filter.ts` | `openCodeFilter` | Encode an OpenCode agent as a session filter value. |
 | `renderer/src/components/shell/session-filter.ts` | `filterSessions` | Filter sessions by a case-insensitive title query and an encoded agent filter. |
+| `renderer/src/components/teams/team-draft.ts` | `useTeamDraft` | Editable team draft plus its save/delete actions. |
+| `renderer/src/hooks/use-active-session.ts` | `useActiveSession` | The session the app is currently showing, if any. |
+| `renderer/src/hooks/use-active-session.ts` | `useActiveTurns` | The active session's chat turns, empty when nothing is open. |
 | `renderer/src/plugins/builtin.ts` | `corePlugin` | The modules compiled into this build, in nav order. |
 | `renderer/src/plugins/registry.ts` | `isModuleEnabled` | Resolve enablement: required wins, then user settings, build config, default. |
 | `renderer/src/plugins/registry.ts` | `moduleRegistry` | The registry populated by the bundled plugins. |
@@ -245,7 +299,14 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/stores/app-store.ts` | `useAppStore` | The renderer app store; select narrow slices from it. |
 | `renderer/src/stores/store-utils.ts` | `messageOf` | Turn an unknown thrown value into a display string. |
 | `renderer/src/stores/store-utils.ts` | `localID` | Generate a temporary id for an optimistic local row. |
+| `renderer/src/stores/store-utils.ts` | `settle` | Run one store mutation and fold its result into state. |
+| `renderer/src/stores/team-store.ts` | `useTeamStore` | Durable teams, missions, and mission cards. |
 | `shared/config.ts` | `appConfig` | Build-time configuration: user-facing labels and module defaults. |
+| `shared/team-workflow.ts` | `doneStageID` | The last stage of a workflow is its Done column. |
+| `shared/team-workflow.ts` | `isCardDone` | A card is done when it sits in the last stage. |
+| `shared/team-workflow.ts` | `isCardBlocked` | A card is blocked while any dependency is still outside the Done stage. |
+| `shared/team-workflow.ts` | `cardsByStage` | Group cards by their stage, keeping the workflow order. |
+| `shared/team-workflow.ts` | `createsDependencyCycle` | True when adding these dependencies would make the card part of a cycle. |
 
 ## Manual Notes
 

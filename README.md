@@ -22,9 +22,9 @@ shadcn/ui is the surface.
   string; **Settings → Modules** turns optional panels on and off and persists
   the choice to `userData/settings.json`.
 - Settings pane in the main column: a rail with General, Agents, and Modules;
-  Agents expands in place to Roles and Avatars. The cog sits at the bottom of
-  the view nav. Opening Settings collapses the view sidebar so the pane gets the
-  full width; closing Settings restores the sidebar.
+  Agents expands in place to Roles, Teams, and Avatars. The cog sits at the
+  bottom of the view nav. Opening Settings collapses the view sidebar so the
+  pane gets the full width; closing Settings restores the sidebar.
 - Roles are reusable defaults: name, icon role, standing instructions, and
   default tool permissions. Roles are starting points, not caps — agents can
   combine roles and add tools. The Roles page is a card grid with a **New role**
@@ -37,6 +37,13 @@ shadcn/ui is the surface.
 - Agents view as the per-agent manager: create, name, and personalize agents,
   choose an icon style/role and background, and inspect the workspace. OpenCode
   agents appear read-only.
+- Teams as durable groups: a leader, members, a shared team home, shared
+  instructions, and an ordered workflow. Teams are designed in **Settings →
+  Agents → Teams**; the **Teams** view selects one for its missions and kanban
+  board. Missions snapshot the workflow, get their own workspace, and hold
+  cards with assignees, blocked-by dependencies, reports, and a one-click run
+  with the assigned agent; runs start in the mission workspace and open in
+  Sessions.
 - Agent presets: Planner, Code reviewer, and Writer seed a new agent's
   standing instructions in its `AGENTS.md`.
 - One session list across agents, with a compact header: an expanding title

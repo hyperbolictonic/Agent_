@@ -1,0 +1,61 @@
+import { ipcMain } from 'electron'
+import {
+  cardRequestSchema,
+  createCardSchema,
+  createMissionSchema,
+  createTeamSchema,
+  missionIDSchema,
+  teamIDSchema,
+  updateCardSchema,
+  updateMissionSchema,
+  updateTeamSchema
+} from '../../../shared/team-contracts'
+import type { Services } from '../../composition'
+
+/** Register team, mission, and card handlers. */
+export function registerTeamHandlers(services: Services): void {
+  ipcMain.handle('team:list', () => services.teams.list())
+  ipcMain.handle('team:create', async (_event, input: unknown) => {
+    const parsed = createTeamSchema.parse(input)
+    return services.teams.createTeam(parsed)
+  })
+  ipcMain.handle('team:update', async (_event, input: unknown) => {
+    const parsed = updateTeamSchema.parse(input)
+    return services.teams.updateTeam(parsed)
+  })
+  ipcMain.handle('team:remove', async (_event, input: unknown) => {
+    const { id } = teamIDSchema.parse(input)
+    return services.teams.removeTeam(id)
+  })
+
+  ipcMain.handle('mission:create', async (_event, input: unknown) => {
+    const parsed = createMissionSchema.parse(input)
+    return services.missions.createMission(parsed)
+  })
+  ipcMain.handle('mission:update', async (_event, input: unknown) => {
+    const parsed = updateMissionSchema.parse(input)
+    return services.missions.updateMission(parsed)
+  })
+  ipcMain.handle('mission:remove', async (_event, input: unknown) => {
+    const { id } = missionIDSchema.parse(input)
+    return services.missions.removeMission(id)
+  })
+
+  ipcMain.handle('card:create', async (_event, input: unknown) => {
+    const parsed = createCardSchema.parse(input)
+    return services.missions.createCard(parsed)
+  })
+  ipcMain.handle('card:update', async (_event, input: unknown) => {
+    const parsed = updateCardSchema.parse(input)
+    return services.missions.updateCard(parsed)
+  })
+  ipcMain.handle('card:remove', async (_event, input: unknown) => {
+    const parsed = cardRequestSchema.parse(input)
+    return services.missions.removeCard(parsed.missionID, parsed.cardID)
+  })
+
+  ipcMain.handle('team:startCard', async (_event, input: unknown) => {
+    const parsed = cardRequestSchema.parse(input)
+    return services.teamRunner.start(parsed.missionID, parsed.cardID)
+  })
+}

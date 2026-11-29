@@ -1,5 +1,14 @@
 import type { AppEvent } from './events'
 import type { CreateRoleInput, UpdateRoleInput } from './role-contracts'
+import type {
+  CreateCardInput,
+  CreateMissionInput,
+  CreateTeamInput,
+  UpdateCardInput,
+  UpdateMissionInput,
+  UpdateTeamInput
+} from './team-contracts'
+import type { Mission, StartCardResult, Team, TeamLibrary } from './team-types'
 import type { Settings } from './settings'
 import type {
   AgentIconRef,
@@ -26,6 +35,17 @@ export interface DesktopApi {
   createRole(input: CreateRoleInput): Promise<AgentRole>
   updateRole(input: UpdateRoleInput): Promise<AgentRole>
   removeRole(id: string): Promise<AgentRole[]>
+  listTeams(): Promise<TeamLibrary>
+  createTeam(input: CreateTeamInput): Promise<Team>
+  updateTeam(input: UpdateTeamInput): Promise<Team>
+  removeTeam(id: string): Promise<TeamLibrary>
+  createMission(input: CreateMissionInput): Promise<Mission>
+  updateMission(input: UpdateMissionInput): Promise<Mission>
+  removeMission(id: string): Promise<TeamLibrary>
+  createCard(input: CreateCardInput): Promise<Mission>
+  updateCard(input: UpdateCardInput): Promise<Mission>
+  removeCard(input: { missionID: string; cardID: string }): Promise<Mission>
+  startCard(input: { missionID: string; cardID: string }): Promise<StartCardResult>
   createBot(input: { name: string; instructions?: string }): Promise<Bot>
   updateBot(input: {
     botID: string

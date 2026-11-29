@@ -10,7 +10,6 @@ import type {
   SessionSummary
 } from '../../../shared/types'
 import type { RunState } from './event-reducer'
-
 /** A partial update to an agent profile. */
 export interface BotUpdate {
   color?: string
@@ -52,6 +51,7 @@ export interface AppState {
   createBot(name: string, instructions?: string): Promise<void>
   updateBot(botID: string, patch: BotUpdate): Promise<void>
   selectSession(sessionID: string): Promise<void>
+  openSession(session: SessionSummary): Promise<void>
   createSession(botID?: string, agent?: string): Promise<void>
   removeSession(sessionID: string): Promise<void>
   send(text: string): Promise<void>
