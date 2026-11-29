@@ -16,6 +16,13 @@ import { join, resolve } from 'node:path'
 
 const BANNED = ['south', 'park', 'ghibli', 'tintin', 'moebius', 'seedream', 'bone']
 
+/** Pack-generator role names that differ from this app's canonical role ids. */
+const ROLE_ALIASES = {
+  'frontend-developer': 'frontend-dev',
+  'backend-developer': 'backend-dev',
+  'devops-engineer': 'devops'
+}
+
 const args = process.argv.slice(2)
 if (args.length === 0) {
   console.error(
@@ -75,30 +82,53 @@ try {
     throw new Error('roles.json not found in the archive.')
   }
 
-  const roles = JSON.parse(readFileSync(join(packRoot, 'roles.json'), 'utf8'))
-  if (!Array.isArray(roles) || roles.length === 0) {
-    throw new Error('roles.json must be a non-empty array.')
+  const rawRoles = JSON.parse(readFileSync(join(packRoot, 'roles.json'), 'utf8'))
+  const entries = Array.isArray(rawRoles)
+    ? rawRoles
+    : Array.isArray(rawRoles?.icons)
+      ? rawRoles.icons
+      : null
+  if (!entries || entries.length === 0) {
+    throw new Error('roles.json must be a non-empty array, or an object with an icons array.')
   }
-  for (const role of roles) {
-    if (typeof role !== 'string' || !/^[a-z0-9-]+$/.test(role)) {
-      throw new Error(`Invalid role slug: ${String(role)}`)
+
+  // Two pack shapes exist: a flat slug list, and `{ file: "01-researcher", role: "Researcher" }`.
+  // Normalise both to the file stem (for the asset) and the app's role slug (for the catalog).
+  const roles = entries.map((entry) => {
+    const file = typeof entry === 'string' ? entry : (entry?.file ?? entry?.id)
+    if (typeof file !== 'string' || !/^[a-z0-9-]+$/.test(file)) {
+      throw new Error(`Invalid role file: ${JSON.stringify(entry)}`)
     }
+    const slug = file.replace(/^\d+-/, '')
+    const role = ROLE_ALIASES[slug] ?? slug
+    if (!/^[a-z0-9-]+$/.test(role)) {
+      throw new Error(`Invalid role slug: ${role}`)
+    }
+    return { file, slug: role }
+  })
+  if (new Set(roles.map((role) => role.slug)).size !== roles.length) {
+    throw new Error('roles.json contains duplicate role slugs.')
   }
 
   rmSync(target, { recursive: true, force: true })
   mkdirSync(target, { recursive: true })
   let bytes = 0
   for (const role of roles) {
-    const source = join(packRoot, 'webp/128', `${role}.webp`)
+    const source = join(packRoot, 'webp/128', `${role.file}.webp`)
     if (!existsSync(source)) {
-      throw new Error(`Missing webp/128/${role}.webp`)
+      throw new Error(`Missing webp/128/${role.file}.webp`)
     }
     bytes += statSync(source).size
-    copyFileSync(source, join(target, `${role}.webp`))
+    copyFileSync(source, join(target, `${role.slug}.webp`))
   }
 
   const packs = existsSync(packsFile) ? JSON.parse(readFileSync(packsFile, 'utf8')) : []
-  const entry = { id, name: name.trim(), defaultColor: color, roles }
+  const entry = {
+    id,
+    name: name.trim(),
+    defaultColor: color,
+    roles: roles.map((role) => role.slug)
+  }
   const index = packs.findIndex((pack) => pack.id === id)
   if (index >= 0) {
     packs[index] = entry
