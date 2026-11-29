@@ -40,15 +40,17 @@ shadcn/ui is the surface.
 - Agent setup: each agent takes a **base role** (instructions + tool defaults),
   names a **free model** and a **paid model**, and adds **skills** (web research,
   browser, image generation, code review, shell tasks) on top of the role.
-- One **New session** action. Pick the host agent and start: no invites means a
-  plain session in that agent's workspace. Invite more agents (yours and
-  OpenCode's) and the same conversation becomes a chat: it gets its own
-  workspace with an `AGENTS.md` brief and a `mode: subagent` file per app agent,
-  so mentioning a participant hands them the work and their result comes back in
-  the thread.
-- Spend is per participant: each invited app agent carries its own free/paid
+- One **New session** action with one roster. Choose a single agent and start: a
+  plain session in its workspace. Choose several (yours and OpenCode's) and the
+  same conversation becomes a chat: it gets its own workspace with an `AGENTS.md`
+  brief and a `mode: subagent` file per app agent, so mentioning a participant
+  hands them the work and their result comes back in the thread.
+- The first of your agents in the roster hosts the conversation (marked **Host**),
+  owning the workspace and starting the session. At least one of your agents is
+  required; OpenCode-only rosters need a host from your side.
+- Spend is per participant: each app agent in the roster carries its own free/paid
   toggle, and the chat header shows `@name · Paid` for the ones using the paid
-  slot. The host has its own toggle in the invite list.
+  slot.
 - Agent presets: Planner, Code reviewer, and Writer seed a new agent's
   standing instructions in its `AGENTS.md`.
 - One session list across agents, with a compact header: an expanding title

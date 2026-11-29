@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 137 files, 266 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 136 files, 265 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -17,7 +17,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/layout.tsx` | `PageColumn` | Full-height page column whose inner area owns the scrolling. |
 | `renderer/src/components/common/layout.tsx` | `Row` | Inline group whose children sit side by side, vertically centred. |
 
-## Components (69)
+## Components (68)
 
 | File | Export | When to use |
 |---|---|---|
@@ -68,18 +68,17 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/agent-preset-picker.tsx` | `AgentPresetPicker` | Preset chooser for the create-agent dialog. |
 | `renderer/src/components/shell/agents-view.tsx` | `AgentsView` | List the app agents for management and show OpenCode agents read-only.  * @surface view.agents - Roster of app agents and OpenCode agents. |
 | `renderer/src/components/shell/app-sidebar.tsx` | `AppSidebar` | Host the agent header and the active panel view. |
-| `renderer/src/components/shell/chat-participant-picker.tsx` | `ChatParticipantPicker` | Invite lists for app agents and OpenCode agents, with a paid slot per app agent. |
-| `renderer/src/components/shell/chat-participant-picker.tsx` | `ChatCandidate` *(type)* | One invite candidate: an app agent or an OpenCode agent. |
+| `renderer/src/components/shell/chat-participant-picker.tsx` | `ChatParticipantPicker` | Conversation roster: app agents and OpenCode agents, one paid slot per agent. |
+| `renderer/src/components/shell/chat-participant-picker.tsx` | `ChatCandidate` *(type)* | One conversation candidate: an app agent or an OpenCode agent. |
 | `renderer/src/components/shell/connection-badge.tsx` | `ConnectionBadge` | Show whether the OpenCode service is connected. |
 | `renderer/src/components/shell/create-agent-dialog.tsx` | `CreateAgentDialog` | Create a new agent with its own workspace.  * @surface agent.create - Create a new agent with its own workspace. |
 | `renderer/src/components/shell/model-picker.tsx` | `ModelPicker` | Change the active session's model. |
-| `renderer/src/components/shell/new-session-dialog.tsx` | `NewSessionDialog` | Pick who is in a new conversation; inviting extras turns it into a chat.  * @surface conversation.start - Pick agents and open a conversation; inviting extras makes it a chat workspace. |
+| `renderer/src/components/shell/new-session-dialog.tsx` | `NewSessionDialog` | Choose one or many agents for a new conversation. |
 | `renderer/src/components/shell/select-field.tsx` | `SelectField` | Render a compact native select used by the session controls. |
 | `renderer/src/components/shell/select-field.tsx` | `SelectOption` *(type)* | One option in a compact select control. |
 | `renderer/src/components/shell/session-actions.tsx` | `SessionActions` | Offer rename and delete actions for a session. |
 | `renderer/src/components/shell/session-delete-dialog.tsx` | `SessionDeleteDialog` | Confirm and delete a session.  * @surface session.delete - Confirm deleting a session. |
 | `renderer/src/components/shell/session-filters.tsx` | `SessionFilters` | Compact search, agent filter, and new-session actions for the session list. |
-| `renderer/src/components/shell/session-invites.tsx` | `SessionInvites` | Optional invitees and their per-agent spend mode, under the host picker. |
 | `renderer/src/components/shell/session-rename-dialog.tsx` | `SessionRenameDialog` | Edit a session's title in a dialog.  * @surface session.rename - Rename a session. |
 | `renderer/src/components/shell/session-row.tsx` | `SessionRow` | One session row with its agent icon and hover actions. |
 | `renderer/src/components/shell/sessions-view.tsx` | `SessionsView` | List every agent's sessions with search and an agent filter.  * @surface view.sessions - Session list with search, filters, and new-session action. |
@@ -283,7 +282,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/session-filter.ts` | `botFilter` | Encode an app agent as a session filter value. |
 | `renderer/src/components/shell/session-filter.ts` | `openCodeFilter` | Encode an OpenCode agent as a session filter value. |
 | `renderer/src/components/shell/session-filter.ts` | `filterSessions` | Filter sessions by a case-insensitive title query and an encoded agent filter. |
-| `renderer/src/components/shell/use-new-conversation.ts` | `useNewConversation` | Everything the new-conversation dialog needs to start a session or a chat. |
+| `renderer/src/components/shell/use-new-conversation.ts` | `useNewConversation` | The conversation roster: pick one or many, and one of your agents hosts it. |
 | `renderer/src/hooks/use-active-session.ts` | `useActiveSession` | The session the app is currently showing, if any. |
 | `renderer/src/hooks/use-active-session.ts` | `useActiveTurns` | The active session's chat turns, empty when nothing is open. |
 | `renderer/src/plugins/builtin.ts` | `corePlugin` | The modules compiled into this build, in nav order. |

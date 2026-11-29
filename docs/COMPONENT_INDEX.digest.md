@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-137 modules, 266 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+136 modules, 265 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -91,7 +91,6 @@
 | `renderer/src/components/shell/session-delete-dialog.tsx` | 1: SessionDeleteDialog |
 | `renderer/src/components/shell/session-filter.ts` | 3: botFilter, openCodeFilter, filterSessions |
 | `renderer/src/components/shell/session-filters.tsx` | 1: SessionFilters |
-| `renderer/src/components/shell/session-invites.tsx` | 1: SessionInvites |
 | `renderer/src/components/shell/session-rename-dialog.tsx` | 1: SessionRenameDialog |
 | `renderer/src/components/shell/session-row.tsx` | 1: SessionRow |
 | `renderer/src/components/shell/sessions-view.tsx` | 1: SessionsView |
@@ -126,8 +125,9 @@
 | `shared/labels.ts` | 2: label, LabelKey |
 | `shared/role-contracts.ts` | 7: toolPermissionSchema, roleToolPolicySchema, createRoleSchema, updateRoleSchema, roleIDSchema, CreateRoleInput, UpdateRoleInput |
 | `shared/roles.ts` | 7: roleName, buildDefaultRoles, ROLE_TOOLS, DEFAULT_ROLE_TOOLS, AGENT_ROLES, DEFAULT_ROLE_ID, RoleTool |
+| `shared/settings.ts` | 14: settingsSchema, setModuleSchema, setOpenCodeAgentsSchema, setAvatarPackSchema, setDefaultAvatarPackSchema, setDefaultAvatarBackgroundSchema, setAgentDefaultsSchema, Settings, … (14) |
 
-… and 4 more module(s) — grep the full index.
+… and 3 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

@@ -4,7 +4,6 @@
     "app.assistant": "Assistant",
     "nav.views": "Main navigation",
     "sessions.new": "New session",
-
     "sessions.search": "Search sessions",
     "sessions.search.close": "Close search",
     "sessions.search.clear": "Clear search",
@@ -18,9 +17,7 @@
     "sessions.actionsFor": "Actions for {title}",
     "sessions.rename": "Rename",
     "sessions.delete": "Delete",
-    "sessions.new.description": "Choose the workspace agent and the OpenCode agent for this session.",
-    "sessions.new.appAgent": "App agent",
-    "sessions.new.openCodeAgent": "OpenCode agent",
+    "sessions.new.description": "Choose who is in the conversation. One of your agents hosts it; add more agents and it becomes a shared chat.",
     "sessions.new.start": "Start session",
     "sessions.new.noAgents": "Create an agent before starting a session.",
     "chat.empty.title": "No session selected",
@@ -122,19 +119,13 @@
     "agents.clearModel": "Use the default",
     "agents.skills": "Extra skills",
     "agents.skillsHint": "Added on top of the base role.",
-
     "chat.spend.free": "Free",
     "chat.spend.paid": "Paid",
-
     "chat.appAgents": "Your agents",
     "chat.openCodeAgents": "OpenCode agents",
     "chat.participants": "Participants",
-
     "chat.participantToggle": "Include {name}",
     "chat.participantPaid": "Use the paid model for {name}",
-    "sessions.new.invite": "Invite more agents",
-    "sessions.new.inviteHint": "Inviting anyone opens a shared chat workspace and lists them in the brief.",
-    "sessions.new.hostPaid": "Paid model for the host",
     "agentAvatar.title": "Change avatar",
     "agentAvatar.description": "Pick a style, role, and background. The sticker edge keeps the icon readable on any surface.",
     "agentAvatar.style": "Style",
@@ -182,7 +173,10 @@
     "module.preview.detail": "Image and text previews land next. The selected file path is already tracked.",
     "module.browser.name": "Browser",
     "module.browser.summary": "Drive a local Chromium through the Hypagon Gateway.",
-    "module.browser.detail": "Connect the Hypagon Gateway to let the agent browse; without it this panel stays inert."
+    "module.browser.detail": "Connect the Hypagon Gateway to let the agent browse; without it this panel stays inert.",
+    "sessions.new.hostHint": "The host owns the workspace and starts the conversation. It can hand work to anyone else in the list.",
+    "sessions.new.pickHost": "Pick at least one of your agents to host the conversation.",
+    "chat.host": "Host"
   },
   "modules": {}
 }

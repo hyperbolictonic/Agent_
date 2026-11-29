@@ -1039,15 +1039,18 @@ we ship FAL MCP first because it is the smallest path to generated media?
 
 ## 17. Chats and agent definitions
 
-A chat is the primary surface. You start one, invite participants (your agents
+A chat is the primary surface. You start one, choose participants (your agents
 and OpenCode agents), and mention one by name to hand them work. There are no
 missions, boards, or dispatches: the conversation is the product.
 
 ### What a chat is
 
-- There is one entry point: **New session**. Inviting nobody gives a plain
-  session; inviting anyone turns the same conversation into a chat. Two dialogs
-  for one job is the failure the surface gate exists to catch.
+- There is one entry point: **New session**, with one roster. Choosing a single
+  agent gives a plain session; choosing more turns the same conversation into a
+  chat. Two dialogs for one job is the failure the surface gate exists to catch.
+- One selected app agent hosts the session (marked **Host**), owning the
+  workspace and starting it. At least one app agent is required; an OpenCode-only
+  roster has no workspace owner.
 - `Chat` records name, workspace, session, owning `botID`, and participants.
 - Participants are `kind: 'agent'` (an app agent) or `kind: 'opencode'` (an
   OpenCode agent). Each gets a handle (`@ada-lovelace`) used for delegation.
@@ -1090,7 +1093,7 @@ one — is a feature request for the anti-slop kit, not shipped here. See
 
 ### Deliberately not built
 
-No saved teams yet. The participant list is the team for now; once a team is
-just "a named roster plus a brief", it can be a preset that fills the invite
+No saved teams yet. The participant roster is the team for now; once a team is
+just "a named roster plus a brief", it can be a preset that fills the roster
 list. Also absent: chat rename/delete UI, per-chat workspace browsing in
 Explorer, and team-level coordination (a lead deciding who answers).

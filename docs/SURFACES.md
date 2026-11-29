@@ -8,7 +8,7 @@ One row per user-facing entry point. A capability owns exactly one surface.
 |---|---|---|
 | `agent.avatar` | `AgentAvatarDialog` | Choose an agent icon style, role, and background. |
 | `agent.create` | `CreateAgentDialog` | Create a new agent with its own workspace. |
-| `conversation.start` | `NewSessionDialog` | Pick agents and open a conversation; inviting extras makes it a chat workspace. |
+| `conversation.start` | `NewSessionDialog` | Choose one or many agents; one of yours hosts, extras make it a chat. |
 | `module.details` | `ModuleDialog` | Show one module summary and its toggle. |
 | `panel.browser` | `BrowserPane` | In-app browser tool panel. |
 | `panel.preview` | `PreviewPane` | Preview the file selected in Explorer. |
