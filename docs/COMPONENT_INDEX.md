@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 150 files, 291 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 151 files, 294 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -80,7 +80,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/create-agent-dialog.tsx` | `CreateAgentDialog` | Create a new agent with its own workspace.  * @surface agent.create - Create a new agent with its own workspace. |
 | `renderer/src/components/shell/model-picker.tsx` | `ModelPicker` | Change the active session's model. |
 | `renderer/src/components/shell/new-session-dialog.tsx` | `NewSessionDialog` | Choose one or many agents for a new conversation. |
-| `renderer/src/components/shell/new-session-team.tsx` | `NewSessionTeam` | Optional team preset above the conversation roster. |
+| `renderer/src/components/shell/new-session-team.tsx` | `NewSessionTeam` | Teams applied to the conversation roster, with a way to add more or clear. |
 | `renderer/src/components/shell/select-field.tsx` | `SelectField` | Render a compact native select used by the session controls. |
 | `renderer/src/components/shell/select-field.tsx` | `SelectOption` *(type)* | One option in a compact select control. |
 | `renderer/src/components/shell/session-actions.tsx` | `SessionActions` | Offer rename and delete actions for a session. |
@@ -276,7 +276,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/types.ts` | `FileEntry` *(type)* | One entry in the workspace file pane. |
 | `shared/types.ts` | `Bootstrap` *(type)* | The initial payload the renderer needs to start. |
 
-## Modules (46)
+## Modules (49)
 
 | File | Export | When to use |
 |---|---|---|
@@ -326,6 +326,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/stores/store-utils.ts` | `settle` | Run one store mutation and fold its result into state. |
 | `renderer/src/stores/team-store.ts` | `useTeamStore` | Reusable teams: a named roster plus the brief it works from. |
 | `shared/config.ts` | `appConfig` | Build-time configuration: user-facing labels and module defaults. |
+| `shared/team-merge.ts` | `teamMemberKey` | The roster key for a team member, matching how chat candidates are keyed. |
+| `shared/team-merge.ts` | `teamMemberKeys` | Every member of the given teams as roster keys, de-duplicated. |
+| `shared/team-merge.ts` | `combineTeamBriefs` | Combine several team briefs under their own headings, in the order applied. |
 
 ## Manual Notes
 

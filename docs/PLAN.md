@@ -1051,7 +1051,7 @@ missions, boards, or dispatches: the conversation is the product.
 - One selected app agent hosts the session (marked **Host**), owning the
   workspace and starting it. At least one app agent is required; an OpenCode-only
   roster has no workspace owner.
-- `Chat` records name, workspace, session, owning `botID`, and participants.
+- `Chat` records name, workspace, session, owning `botID`, brief, and participants.
 - Participants are `kind: 'agent'` (an app agent) or `kind: 'opencode'` (an
   OpenCode agent). Each gets a handle (`@ada-lovelace`) used for delegation.
 - Opening a chat materialises `userData/chats/<id>/workspace` with an
@@ -1061,9 +1061,12 @@ missions, boards, or dispatches: the conversation is the product.
   workspace's config or globally.
 - The chat session starts in that workspace with the first app agent as its
   owner, using that participant's resolved model.
-- A chat can be seeded from a team: its roster fills the selection and its brief
-  becomes a `## Brief` section in `AGENTS.md`, above the roster. A team always
-  opens a chat, even with one member, so the brief has somewhere to live.
+- A chat can be seeded from one or more teams. Their rosters merge (a member in
+  two teams is added once) and each non-empty brief becomes a `### <team name>`
+  section under `## Brief` in `AGENTS.md`, in the order the teams were applied.
+  Removing a team recomputes the roster from the teams that remain; clearing
+  them returns the roster to the default host. A team always opens a chat, even
+  with one member, so the brief has somewhere to live.
 
 ### What an agent is
 
@@ -1111,13 +1114,12 @@ reasoning trail; the kit now ships the deterministic registry behind it.
 | Phase | Slice                               | Status      | Acceptance                                                                                                                        |
 | ----- | ----------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | 1     | Save a chat as a team               | **Shipped** | The chat header opens a prefilled team (name, brief, current roster); saving adds a normal team                                   |
-| 2     | Two teams in one chat               | Planned     | Applying a second team merges rosters; briefs keep their team headings; clearing resets                                           |
+| 2     | Two teams in one chat               | **Shipped** | Applying a second team merges rosters; briefs keep their team headings; clearing resets                                           |
 | 3     | Edit participants in a running chat | Planned     | Add/remove agents without losing the thread; workspace roster and subagent files update; document what a live session can pick up |
 | 4     | @-mention autocomplete              | Planned     | Typing `@` lists current participants; selecting inserts the handle; keyboard-only usable                                         |
 
 ### Deliberately not built
 
-Teams seed conversations and a chat can become a team. Not yet: merging several
-teams in one action, storing which team seeded a chat, chat rename/delete UI,
-per-chat workspace browsing in Explorer, and team-level coordination (a lead
-deciding who answers).
+Teams seed conversations and a chat can become a team. Not yet: storing which
+teams seeded a chat, chat rename/delete UI, per-chat workspace browsing in
+Explorer, and team-level coordination (a lead deciding who answers).

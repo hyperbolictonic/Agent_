@@ -46,9 +46,12 @@ export function NewSessionDialog(): React.JSX.Element {
 
           <NewSessionTeam
             teams={conversation.teams}
-            team={conversation.team}
+            applied={conversation.applied}
+            brief={conversation.brief}
             missingMembers={conversation.missingMembers}
-            onSelect={conversation.applyTeam}
+            onAdd={conversation.applyTeam}
+            onRemove={conversation.removeTeam}
+            onClear={conversation.clearTeams}
           />
 
           <ChatParticipantPicker

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { SpendMode } from '../../../../shared/spend'
 import type { Team } from '../../../../shared/team-types'
+import { combineTeamBriefs, teamMemberKeys } from '../../../../shared/team-merge'
 import { chatCandidates, type ChatCandidate } from './chat-candidates'
 import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
@@ -13,7 +14,7 @@ export function useNewConversation(): {
   paid: Set<string>
   hostKey: string | null
   teams: Team[]
-  team: Team | null
+  applied: Team[]
   brief: string
   missingMembers: number
   canStart: boolean
@@ -21,7 +22,9 @@ export function useNewConversation(): {
   toggle: (key: string) => void
   togglePaid: (key: string) => void
   setHost: (key: string) => void
-  applyTeam: (id: string | null) => void
+  applyTeam: (id: string) => void
+  removeTeam: (id: string) => void
+  clearTeams: () => void
   reset: () => void
   submit: () => Promise<void>
 } {
@@ -37,12 +40,14 @@ export function useNewConversation(): {
   const [picked, setPicked] = useState<Set<string> | null>(null)
   const [paid, setPaid] = useState<Set<string>>(new Set())
   const [pickedHost, setPickedHost] = useState<string | null>(null)
-  const [teamID, setTeamID] = useState<string | null>(null)
-  const [brief, setBrief] = useState('')
+  const [teamIDs, setTeamIDs] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
 
   const candidates: ChatCandidate[] = chatCandidates(bots, agents, showOpenCodeAgents)
-  const team = teams.find((item) => item.id === teamID) ?? null
+  const applied = teamIDs
+    .map((id) => teams.find((item) => item.id === id))
+    .filter((item): item is Team => Boolean(item))
+  const brief = combineTeamBriefs(applied)
 
   const defaultHostKey = bots.some((bot) => bot.id === activeBotID)
     ? `agent:${activeBotID}`
@@ -50,21 +55,19 @@ export function useNewConversation(): {
       ? `agent:${bots[0].id}`
       : null
   const initial = defaultHostKey ? new Set([defaultHostKey]) : new Set<string>()
-  const selected = picked ?? initial
+  const selected = picked ?? (applied.length ? teamMemberKeys(applied) : initial)
   const chosen = candidates.filter((candidate) => selected.has(candidate.key))
   const agentsInChat = chosen.filter((candidate) => candidate.kind === 'agent')
   const derivedHost =
     agentsInChat.find((candidate) => candidate.id === activeBotID) ?? agentsInChat[0] ?? null
   const host = agentsInChat.find((candidate) => candidate.key === pickedHost) ?? derivedHost
-  const missingMembers = team
-    ? team.members.filter(
-        (member) => !candidates.some((candidate) => candidate.key === `${member.kind}:${member.id}`)
-      ).length
-    : 0
+  const missingMembers = [...teamMemberKeys(applied)].filter(
+    (key) => !candidates.some((candidate) => candidate.key === key)
+  ).length
 
   const toggle = (key: string): void => {
     setPicked((current) => {
-      const next = new Set(current ?? initial)
+      const next = new Set(current ?? selected)
       if (next.has(key)) next.delete(key)
       else next.add(key)
       return next
@@ -80,27 +83,29 @@ export function useNewConversation(): {
     })
   }
 
-  const applyTeam = (id: string | null): void => {
-    if (!id) {
-      setTeamID(null)
-      setBrief('')
-      return
-    }
-    const next = teams.find((item) => item.id === id)
-    if (!next) return
-    setTeamID(id)
-    setBrief(next.brief)
-    setPaid(new Set())
+  const applyTeam = (id: string): void => {
+    if (!teams.some((item) => item.id === id)) return
+    setTeamIDs((current) => (current.includes(id) ? current : [...current, id]))
+    setPicked(null)
     setPickedHost(null)
-    setPicked(new Set(next.members.map((member) => `${member.kind}:${member.id}`)))
+  }
+
+  const removeTeam = (id: string): void => {
+    setTeamIDs((current) => current.filter((item) => item !== id))
+    setPicked(null)
+  }
+
+  const clearTeams = (): void => {
+    setTeamIDs([])
+    setPicked(null)
+    setPickedHost(null)
   }
 
   const reset = (): void => {
     setPicked(null)
     setPaid(new Set())
     setPickedHost(null)
-    setTeamID(null)
-    setBrief('')
+    setTeamIDs([])
   }
 
   const submit = async (): Promise<void> => {
@@ -110,7 +115,7 @@ export function useNewConversation(): {
       const modeOf = (candidate: ChatCandidate): SpendMode =>
         paid.has(candidate.key) ? 'paid' : 'free'
 
-      if (chosen.length === 1 && !team) {
+      if (chosen.length === 1 && applied.length === 0) {
         await createSession(host.id, undefined, { spendMode: modeOf(host) })
         reset()
         return
@@ -144,7 +149,7 @@ export function useNewConversation(): {
     paid,
     hostKey: host?.key ?? null,
     teams,
-    team,
+    applied,
     brief,
     missingMembers,
     canStart: Boolean(host) && !busy,
@@ -153,6 +158,8 @@ export function useNewConversation(): {
     togglePaid,
     setHost: (key) => setPickedHost(key),
     applyTeam,
+    removeTeam,
+    clearTeams,
     reset,
     submit
   }
