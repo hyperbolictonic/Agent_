@@ -1,6 +1,6 @@
 import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
-import { FieldLabel } from '@/components/common'
+import { FieldLabel, Title } from '@/components/common'
 import type { ResolvedAgentPreset } from '@/plugins/use-modules'
 
 function PresetOption({
@@ -24,7 +24,7 @@ function PresetOption({
         selected ? 'border-foreground/40 bg-muted' : 'border-border hover:bg-muted/40'
       )}
     >
-      <span className="text-sm font-medium">{name}</span>
+      <Title>{name}</Title>
       <span className="text-xs text-muted-foreground">{summary}</span>
     </button>
   )

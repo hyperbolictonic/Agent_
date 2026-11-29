@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { label } from '../../../../shared/labels'
 import { AGENT_ROLES, ROLE_TOOLS, roleName, type RoleTool } from '../../../../shared/roles'
 import type { AgentRole, ToolPermission } from '../../../../shared/types'
-import { HintText, LabeledField } from '@/components/common'
+import { HintText, LabeledField, Stack } from '@/components/common'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -86,7 +86,7 @@ function RoleIdentity({
   }) => void
 }): React.JSX.Element {
   return (
-    <div className="flex flex-col gap-3.5">
+    <Stack className="gap-3.5">
       <div className="grid gap-3 sm:grid-cols-2">
         <LabeledField as="label" label={label('roles.name')}>
           <Input
@@ -144,7 +144,7 @@ function RoleIdentity({
           onChange={(event) => onChange({ instructions: event.target.value })}
         />
       </LabeledField>
-    </div>
+    </Stack>
   )
 }
 

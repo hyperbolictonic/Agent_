@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-153 modules, 287 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+159 modules, 304 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -41,6 +41,8 @@
 | `main/teams/prompt.ts` | 1: buildCardPrompt |
 | `main/teams/registry.ts` | 1: TeamRegistry |
 | `main/teams/reports.ts` | 3: reportPath, lastAssistantText, ReportService |
+| `main/teams/room-runner.ts` | 1: RoomRunner |
+| `main/teams/rooms.ts` | 2: buildRoomDocument, RoomRegistry |
 | `main/teams/runner.ts` | 1: TeamRunner |
 | `main/teams/store.ts` | 1: TeamStore |
 | `renderer/src/App.tsx` | 1: App |
@@ -58,6 +60,7 @@
 | `renderer/src/components/common/field-label.tsx` | 1: FieldLabel |
 | `renderer/src/components/common/hint-text.tsx` | 1: HintText |
 | `renderer/src/components/common/labeled-field.tsx` | 1: LabeledField |
+| `renderer/src/components/common/layout.tsx` | 5: Title, MetaText, Grow, Stack, PageColumn |
 | `renderer/src/components/common/search-field.tsx` | 1: SearchField |
 | `renderer/src/components/common/section-heading.tsx` | 1: SectionHeading |
 | `renderer/src/components/common/toggle-switch.tsx` | 1: ToggleSwitch |
@@ -106,6 +109,8 @@
 | `renderer/src/components/teams/mission-card.tsx` | 1: MissionCard |
 | `renderer/src/components/teams/mission-create-dialog.tsx` | 1: MissionCreateDialog |
 | `renderer/src/components/teams/mission-delete-button.tsx` | 1: MissionDeleteButton |
+| `renderer/src/components/teams/room-name-dialog.tsx` | 1: RoomNameDialog |
+| `renderer/src/components/teams/room-view.tsx` | 1: RoomView |
 | `renderer/src/components/teams/team-create-dialog.tsx` | 1: TeamCreateDialog |
 | `renderer/src/components/teams/team-draft.ts` | 1: useTeamDraft |
 | `renderer/src/components/teams/team-editor-actions.tsx` | 1: TeamEditorActions |
@@ -121,12 +126,7 @@
 | `renderer/src/components/tools/preview-pane.tsx` | 1: PreviewPane |
 | `renderer/src/components/tools/terminal-pane.tsx` | 1: TerminalPane |
 | `renderer/src/components/tools/tool-panel.tsx` | 1: ToolPanel |
-| `renderer/src/hooks/use-active-session.ts` | 2: useActiveSession, useActiveTurns |
-| `renderer/src/lib/agent-icons.ts` | 4: agentIconFor, AGENT_BACKGROUND_COLORS, AGENT_ICON_PACKS, AgentIconPack |
-| `renderer/src/plugins/builtin.ts` | 1: corePlugin |
-| `renderer/src/plugins/registry.ts` | 3: isModuleEnabled, moduleRegistry, ModuleRegistry |
-| `renderer/src/plugins/types.ts` | 6: PluginDefinition, ModuleDefinition, ModuleContributions, AgentPreset, ViewContribution, ToolPanelContribution |
 
-… and 19 more module(s) — grep the full index.
+… and 25 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.

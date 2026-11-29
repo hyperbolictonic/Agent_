@@ -2,11 +2,21 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 153 files, 287 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 159 files, 304 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
-## Components (83)
+## Layouts (5)
+
+| File | Export | When to use |
+|---|---|---|
+| `renderer/src/components/common/layout.tsx` | `Title` | One-line title in a row, card, or pane header. |
+| `renderer/src/components/common/layout.tsx` | `MetaText` | Small muted line under a title or beside a row. |
+| `renderer/src/components/common/layout.tsx` | `Grow` | Takes the leftover width of a flex row and clips its content. |
+| `renderer/src/components/common/layout.tsx` | `Stack` | Vertical stack with the standard 12px rhythm. |
+| `renderer/src/components/common/layout.tsx` | `PageColumn` | Full-height page column whose inner area owns the scrolling. |
+
+## Components (85)
 
 | File | Export | When to use |
 |---|---|---|
@@ -78,13 +88,15 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/teams/mission-card.tsx` | `MissionCard` | A mission in the team overview, with progress and blocked work. |
 | `renderer/src/components/teams/mission-create-dialog.tsx` | `MissionCreateDialog` | Create a mission from a team's workflow. |
 | `renderer/src/components/teams/mission-delete-button.tsx` | `MissionDeleteButton` | Delete the open mission, leaving its workspace on disk. |
+| `renderer/src/components/teams/room-name-dialog.tsx` | `RoomNameDialog` | Name a room on create, or rename an existing one. |
+| `renderer/src/components/teams/room-view.tsx` | `RoomView` | Talk with a team's lead; the transcript is the room's session. |
 | `renderer/src/components/teams/team-create-dialog.tsx` | `TeamCreateDialog` | Create a team, optionally with a leader as its first member. |
 | `renderer/src/components/teams/team-editor-actions.tsx` | `TeamEditorActions` | Save and destructive team actions, including the delete confirmation. |
 | `renderer/src/components/teams/team-editor.tsx` | `TeamEditor` | Edit a team's identity, members, workflow, home, and instructions. |
 | `renderer/src/components/teams/team-fields.tsx` | `LeaderPicker` | Choose the team leader from the app agents. |
 | `renderer/src/components/teams/team-fields.tsx` | `MemberList` | Toggle app agents into the team roster. |
-| `renderer/src/components/teams/team-manager.tsx` | `TeamManager` | Main column for the selected team: summary, missions, and board. |
-| `renderer/src/components/teams/team-overview.tsx` | `TeamOverview` | Team context plus its mission grid. |
+| `renderer/src/components/teams/team-manager.tsx` | `TeamManager` | Main column for the selected team: rooms, missions, and their views. |
+| `renderer/src/components/teams/team-overview.tsx` | `TeamOverview` | Team context plus its rooms and mission grid. |
 | `renderer/src/components/teams/team-summary.tsx` | `TeamSummary` | The durable identity, members, workflow, and home of a team. |
 | `renderer/src/components/teams/teams-view.tsx` | `TeamsView` | Sidebar roster of durable teams, selected for missions. |
 | `renderer/src/components/teams/workflow-editor.tsx` | `WorkflowEditor` | Edit the ordered stages of a team workflow. The last stage is Done. |
@@ -115,7 +127,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/agent-icons.ts` | `AGENT_ICON_PACKS` | Every bundled style with its role-to-URL map, in menu order. |
 | `renderer/src/lib/agent-icons.ts` | `AgentIconPack` *(type)* | One bundled icon style and the role assets it contains. |
 
-## Types (134)
+## Types (141)
 
 | File | Export | When to use |
 |---|---|---|
@@ -197,6 +209,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/roles.ts` | `AGENT_ROLES` | The canonical icon role slugs, in display order. |
 | `shared/roles.ts` | `DEFAULT_ROLE_ID` | The role used when an agent has no explicit role. |
 | `shared/roles.ts` | `RoleTool` *(type)* | A capability that a role can expose to its agents by default. |
+| `shared/room-contracts.ts` | `createRoomSchema` | Validate a new room. |
+| `shared/room-contracts.ts` | `updateRoomSchema` | Validate a room rename. |
+| `shared/room-contracts.ts` | `roomIDSchema` | Validate a room-scoped request. |
+| `shared/room-contracts.ts` | `CreateRoomInput` *(type)* | Inferred input for opening a room. |
+| `shared/room-contracts.ts` | `UpdateRoomInput` *(type)* | Inferred input for renaming a room. |
 | `shared/settings.ts` | `settingsSchema` | Validate persisted user settings read from disk. |
 | `shared/settings.ts` | `setModuleSchema` | Validate a module enablement change. |
 | `shared/settings.ts` | `setOpenCodeAgentsSchema` | Validate the OpenCode-agent visibility change. |
@@ -231,6 +248,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/team-types.ts` | `MissionStatus` *(type)* | The lifecycle of a mission. |
 | `shared/team-types.ts` | `Mission` *(type)* | A goal with a board; its stages are snapshotted from the team workflow. |
 | `shared/team-types.ts` | `TeamLibrary` *(type)* | All persisted team and mission data. |
+| `shared/team-types.ts` | `Room` *(type)* | A standing conversation with a team's lead. |
+| `shared/team-types.ts` | `CreatedRoom` *(type)* | A new room plus the session that backs it. |
 | `shared/team-types.ts` | `StartCardResult` *(type)* | The result of starting a card run. |
 | `shared/team-types.ts` | `ReportSource` *(type)* | Where a captured card report came from. |
 | `shared/team-types.ts` | `CapturedReport` *(type)* | A card report captured from a run. |
@@ -254,7 +273,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/types.ts` | `FileEntry` *(type)* | One entry in the workspace file pane. |
 | `shared/types.ts` | `Bootstrap` *(type)* | The initial payload the renderer needs to start. |
 
-## Modules (59)
+## Modules (62)
 
 | File | Export | When to use |
 |---|---|---|
@@ -290,8 +309,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/teams/reports.ts` | `reportPath` | Where a card run should write its report. |
 | `main/teams/reports.ts` | `lastAssistantText` | The last assistant reply's text, used when no report file was written. |
 | `main/teams/reports.ts` | `ReportService` | Capture card reports from the report file, falling back to the transcript. |
+| `main/teams/room-runner.ts` | `RoomRunner` | Open a room: pick the lead, prepare the space, and start its session. |
+| `main/teams/rooms.ts` | `buildRoomDocument` | Compose the AGENTS.md that gives a room its standing role. |
+| `main/teams/rooms.ts` | `RoomRegistry` | Store rooms beside their teams, including the session that holds the talk. |
 | `main/teams/runner.ts` | `TeamRunner` | Resolve a card to an agent, a workspace, and an OpenCode session. |
-| `main/teams/store.ts` | `TeamStore` | Shared JSON persistence for teams and their missions. |
+| `main/teams/store.ts` | `TeamStore` | Shared JSON persistence for teams, their rooms, and their missions. |
 | `renderer/src/components/settings/role-icon.ts` | `roleIcon` | Resolve a role's icon role to the default pack asset and colour. |
 | `renderer/src/components/settings/use-panel-flow.ts` | `usePanelFlow` | Track which item in a collection is open in a detail panel, and hand focus |
 | `renderer/src/components/shell/session-filter.ts` | `botFilter` | Encode an app agent as a session filter value. |

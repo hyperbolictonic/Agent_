@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { label } from '../../../../shared/labels'
 import type { AgentRole } from '../../../../shared/types'
-import { EnumSelect, SearchField } from '@/components/common'
+import { EnumSelect, SearchField, Stack, Title } from '@/components/common'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { AgentAvatar } from '@/components/shell/agent-avatar'
@@ -24,7 +24,9 @@ function RoleCard({
       <span className="flex w-full items-center gap-3">
         <AgentAvatar name={role.name} color={icon.color} src={icon.src} />
         <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-          <span className="min-w-0 truncate text-sm font-medium">{role.name}</span>
+          <Title truncate className="min-w-0">
+            {role.name}
+          </Title>
           {role.builtin ? null : <Badge variant="secondary">{label('roles.custom')}</Badge>}
         </span>
       </span>
@@ -103,7 +105,7 @@ export function RoleBrowser({
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <Stack>
       <RoleFilters
         query={query}
         onQueryChange={setQuery}
@@ -151,6 +153,6 @@ export function RoleBrowser({
           ))}
         </CardGrid>
       )}
-    </div>
+    </Stack>
   )
 }

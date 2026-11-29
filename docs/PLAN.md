@@ -454,9 +454,18 @@ the last assistant reply is used instead. The card sheet also has a manual
 capture. Because the contract is a file, another runtime (Codex, Antigravity,
 FAL-MCP tools) reports the same way - see section 16.
 
-Teams v1 is deliberately scoped: no rooms/group chat, routines or schedules,
-cross-team missions, automatic triggers, or workflow graphs yet. Those build on
-the same team/mission/card records.
+Teams v1 is deliberately scoped: no routines or schedules, cross-team missions,
+automatic triggers, or workflow graphs yet. Those build on the same
+team/mission/card records.
+
+Rooms are the talk surface. A room is a standing conversation with the team's
+leader: opening one starts an OpenCode session in `teams/<teamID>/rooms/<roomID>/
+workspace`, with an `AGENTS.md` brief that names the lead, the room, the team
+home, and the "talk first, cut a card for tracked work" rule. The room view is
+the ordinary chat pane (transcript, approvals, composer) hosted inside Teams, so
+streaming, interrupts, and approvals need no room-specific code; the lead is the
+session's agent and the human steers. Missions stay the place for deliverables:
+a room produces conversation, a card produces a report.
 
 ### Component inventory
 

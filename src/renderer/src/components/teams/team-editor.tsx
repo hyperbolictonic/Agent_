@@ -1,7 +1,7 @@
 import { label } from '../../../../shared/labels'
 import type { Bot } from '../../../../shared/types'
 import type { Team } from '../../../../shared/team-types'
-import { HintText, LabeledField } from '@/components/common'
+import { HintText, LabeledField, Title } from '@/components/common'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { WorkflowEditor } from './workflow-editor'
@@ -58,7 +58,7 @@ export function TeamEditor({
       <WorkflowEditor stages={draft.stages} onChange={draft.setStages} />
 
       <div className="flex min-w-0 flex-col items-start gap-1">
-        <span className="text-sm font-medium leading-6">{label('teams.home')}</span>
+        <Title className="leading-6">{label('teams.home')}</Title>
         <span className="truncate font-mono text-xs text-muted-foreground" title={team.home}>
           {team.home}
         </span>

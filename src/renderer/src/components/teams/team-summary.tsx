@@ -4,7 +4,7 @@ import type { Bot } from '../../../../shared/types'
 import type { Team } from '../../../../shared/team-types'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { FieldLabel } from '@/components/common'
+import { FieldLabel, MetaText } from '@/components/common'
 import { AgentAvatar } from '@/components/shell/agent-avatar'
 import { agentIconFor } from '@/lib/agent-icons'
 
@@ -70,9 +70,7 @@ function TeamPeople({ leader, members }: { leader?: Bot; members: Bot[] }): Reac
               />
             </span>
           ))}
-          {members.length > 6 ? (
-            <span className="text-xs leading-4 text-muted-foreground">+{members.length - 6}</span>
-          ) : null}
+          {members.length > 6 ? <MetaText>+{members.length - 6}</MetaText> : null}
           {members.length === 0 ? (
             <span className="text-sm leading-5 text-muted-foreground">
               {label('teams.noMembers')}

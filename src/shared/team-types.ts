@@ -55,6 +55,28 @@ import type { SessionSummary } from './types'
 export interface TeamLibrary {
   teams: Team[]
   missions: Mission[]
+  rooms: Room[]
+}
+
+/** A standing conversation with a team's lead. */
+export interface Room {
+  id: string
+  teamID: string
+  name: string
+  /** Folder the lead session runs in; the team home stays read-only reference. */
+  workspace: string
+  /** The lead agent that answers in this room. */
+  botID: string
+  /** The OpenCode session that holds the transcript. */
+  sessionID: string
+  createdAt: number
+  updatedAt: number
+}
+
+/** A new room plus the session that backs it. */
+export interface CreatedRoom {
+  room: Room
+  session: SessionSummary
 }
 
 /** The result of starting a card run. */

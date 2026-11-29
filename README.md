@@ -39,12 +39,13 @@ shadcn/ui is the surface.
   agents appear read-only.
 - Teams as durable groups: a leader, members, a shared team home, shared
   instructions, and an ordered workflow. Teams are designed in **Settings →
-  Agents → Teams**; the **Teams** view selects one for its missions and kanban
-  board. Missions snapshot the workflow, get their own workspace, and hold
-  cards with assignees, blocked-by dependencies, reports, and a one-click run
-  with the assigned agent; runs start in the mission workspace and open in
-  Sessions. A finished run files its report automatically - the card prompt
-  writes `.bot-factory/reports/<cardID>.md`, with the last reply as fallback.
+  Agents → Teams**; the **Teams** view selects one for its rooms and missions.
+  A room is a standing chat with the team lead, inside the team's own workspace;
+  missions snapshot the workflow, get their own workspace, and hold cards with
+  assignees, blocked-by dependencies, reports, and a one-click run with the
+  assigned agent; runs start in the mission workspace and open in Sessions. A
+  finished run files its report automatically - the card prompt writes
+  `.bot-factory/reports/<cardID>.md`, with the last reply as fallback.
 - Agent presets: Planner, Code reviewer, and Writer seed a new agent's
   standing instructions in its `AGENTS.md`.
 - One session list across agents, with a compact header: an expanding title

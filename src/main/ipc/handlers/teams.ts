@@ -1,4 +1,5 @@
 import { ipcMain } from 'electron'
+import { createRoomSchema, roomIDSchema, updateRoomSchema } from '../../../shared/room-contracts'
 import {
   cardRequestSchema,
   createCardSchema,
@@ -62,5 +63,18 @@ export function registerTeamHandlers(services: Services): void {
   ipcMain.handle('report:capture', async (_event, input: unknown) => {
     const parsed = cardRequestSchema.parse(input)
     return services.reports.capture(parsed.missionID, parsed.cardID)
+  })
+
+  ipcMain.handle('room:create', async (_event, input: unknown) => {
+    const parsed = createRoomSchema.parse(input)
+    return services.roomRunner.create(parsed)
+  })
+  ipcMain.handle('room:update', async (_event, input: unknown) => {
+    const parsed = updateRoomSchema.parse(input)
+    return services.rooms.update(parsed)
+  })
+  ipcMain.handle('room:remove', async (_event, input: unknown) => {
+    const { id } = roomIDSchema.parse(input)
+    return services.rooms.remove(id)
   })
 }

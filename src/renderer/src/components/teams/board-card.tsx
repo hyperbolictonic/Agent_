@@ -4,6 +4,7 @@ import type { Bot } from '../../../../shared/types'
 import type { Mission, MissionCard, TeamStage } from '../../../../shared/team-types'
 import { isCardBlocked, isCardDone } from '../../../../shared/team-workflow'
 import { agentIconFor } from '@/lib/agent-icons'
+import { MetaText } from '@/components/common'
 import { AgentAvatar } from '@/components/shell/agent-avatar'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -98,9 +99,9 @@ export function BoardCard({
       >
         <span className="line-clamp-1 pe-6 text-sm leading-5 font-medium">{card.title}</span>
         {card.description ? (
-          <span className="line-clamp-2 text-xs leading-4 text-muted-foreground">
+          <MetaText as="div" className="line-clamp-2">
             {card.description}
-          </span>
+          </MetaText>
         ) : null}
       </div>
       <div className="flex items-center justify-between gap-2.5">

@@ -4,7 +4,7 @@ import { label } from '../../../../shared/labels'
 import type { Bot } from '../../../../shared/types'
 import type { Mission, MissionCard, Team, TeamStage } from '../../../../shared/team-types'
 import { cardsByStage } from '../../../../shared/team-workflow'
-import { FieldLabel, HintText } from '@/components/common'
+import { FieldLabel, HintText, Title } from '@/components/common'
 import { DetailHeader } from '@/components/settings/panel-flow'
 import { Button } from '@/components/ui/button'
 import { useTeamStore } from '@/stores/team-store'
@@ -84,7 +84,9 @@ function StageColumn({
   return (
     <section aria-label={stage.name} className="flex w-60 min-w-60 shrink-0 flex-col">
       <div className="flex items-center justify-between gap-2 px-1 pb-2">
-        <h3 className="min-w-0 truncate text-sm font-medium">{stage.name}</h3>
+        <Title as="h3" truncate>
+          {stage.name}
+        </Title>
         <span className="shrink-0 text-xs text-muted-foreground">
           {label('board.cardCount', { count: cards.length })}
         </span>

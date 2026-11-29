@@ -12,6 +12,8 @@ import { CardRegistry } from './teams/cards'
 import { MissionRegistry } from './teams/missions'
 import { TeamRegistry } from './teams/registry'
 import { ReportService } from './teams/reports'
+import { RoomRunner } from './teams/room-runner'
+import { RoomRegistry } from './teams/rooms'
 import { TeamRunner } from './teams/runner'
 import { TeamStore } from './teams/store'
 
@@ -22,7 +24,9 @@ export interface Services {
   teams: TeamRegistry
   missions: MissionRegistry
   cards: CardRegistry
+  rooms: RoomRegistry
   teamRunner: TeamRunner
+  roomRunner: RoomRunner
   reports: ReportService
   port: OpenCodePort
   supervisor: OpenCodeSupervisor
@@ -39,8 +43,10 @@ export function createServices(): Services {
   const teams = new TeamRegistry(teamStore)
   const missions = new MissionRegistry(teamStore)
   const cards = new CardRegistry(teamStore)
+  const rooms = new RoomRegistry(teamStore)
   const port: OpenCodePort = createOpenCodeAdapter()
   const teamRunner = new TeamRunner(teams, missions, cards, registry, port)
+  const roomRunner = new RoomRunner(teams, rooms, registry, port)
   const reports = new ReportService(missions, cards, port)
   const supervisor = new OpenCodeSupervisor(port)
   const settings = new SettingsService(join(app.getPath('userData'), 'settings.json'))
@@ -50,7 +56,9 @@ export function createServices(): Services {
     teams,
     missions,
     cards,
+    rooms,
     teamRunner,
+    roomRunner,
     reports,
     port,
     supervisor,

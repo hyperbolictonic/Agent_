@@ -166,7 +166,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
     void get().loadApprovals()
   },
 
-  async openSession(session) {
+  async openSession(session, options) {
     const botChanged = session.botID !== get().activeBotID
     set((state) => ({
       sessions: state.sessions.some((item) => item.id === session.id)
@@ -174,7 +174,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
         : [session, ...state.sessions],
       activeSessionID: session.id,
       activeBotID: session.botID,
-      sidebarView: 'sessions',
+      sidebarView: options?.keepView ? state.sidebarView : 'sessions',
       settingsOpen: false,
       sessionQuery: '',
       sessionAgentFilter: null,

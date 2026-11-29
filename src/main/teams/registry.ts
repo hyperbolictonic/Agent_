@@ -97,7 +97,8 @@ export class TeamRegistry {
     const library = await this.store.read()
     const next: TeamLibrary = {
       teams: library.teams.filter((team) => team.id !== id),
-      missions: library.missions.filter((mission) => mission.teamID !== id)
+      missions: library.missions.filter((mission) => mission.teamID !== id),
+      rooms: library.rooms.filter((room) => room.teamID !== id)
     }
     await this.store.write(next)
     return next

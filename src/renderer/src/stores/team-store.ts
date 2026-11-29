@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { CreateRoomInput, UpdateRoomInput } from '../../../shared/room-contracts'
 import type {
   CreateCardInput,
   CreateMissionInput,
@@ -7,19 +8,29 @@ import type {
   UpdateMissionInput,
   UpdateTeamInput
 } from '../../../shared/team-contracts'
-import type { CapturedReport, Mission, StartCardResult, Team } from '../../../shared/team-types'
+import type {
+  CapturedReport,
+  CreatedRoom,
+  Mission,
+  Room,
+  StartCardResult,
+  Team
+} from '../../../shared/team-types'
 import { messageOf, settle } from './store-utils'
 
 interface TeamState {
   teams: Team[]
   missions: Mission[]
+  rooms: Room[]
   selectedTeamID: string | null
   selectedMissionID: string | null
+  selectedRoomID: string | null
   error: string | null
 
   load(): Promise<void>
   selectTeam(id: string): void
   selectMission(id: string | null): void
+  selectRoom(id: string | null): void
   createTeam(input: CreateTeamInput): Promise<Team | undefined>
   updateTeam(input: UpdateTeamInput): Promise<Team | undefined>
   removeTeam(id: string): Promise<void>
@@ -31,6 +42,9 @@ interface TeamState {
   removeCard(input: { missionID: string; cardID: string }): Promise<Mission | undefined>
   startCard(input: { missionID: string; cardID: string }): Promise<StartCardResult | undefined>
   captureReport(input: { missionID: string; cardID: string }): Promise<CapturedReport | undefined>
+  createRoom(input: CreateRoomInput): Promise<CreatedRoom | undefined>
+  renameRoom(input: UpdateRoomInput): Promise<Room | undefined>
+  removeRoom(id: string): Promise<void>
   clearError(): void
 }
 
@@ -47,8 +61,10 @@ function withMission(mission: Mission, state: TeamState): Partial<TeamState> {
 export const useTeamStore = create<TeamState>()((set) => ({
   teams: [],
   missions: [],
+  rooms: [],
   selectedTeamID: null,
   selectedMissionID: null,
+  selectedRoomID: null,
   error: null,
 
   async load() {
@@ -57,6 +73,7 @@ export const useTeamStore = create<TeamState>()((set) => ({
       set((state) => ({
         teams: library.teams,
         missions: library.missions,
+        rooms: library.rooms,
         selectedTeamID:
           state.selectedTeamID && library.teams.some((team) => team.id === state.selectedTeamID)
             ? state.selectedTeamID
@@ -66,6 +83,10 @@ export const useTeamStore = create<TeamState>()((set) => ({
           library.missions.some((mission) => mission.id === state.selectedMissionID)
             ? state.selectedMissionID
             : null,
+        selectedRoomID:
+          state.selectedRoomID && library.rooms.some((room) => room.id === state.selectedRoomID)
+            ? state.selectedRoomID
+            : null,
         error: null
       }))
     } catch (error) {
@@ -74,11 +95,15 @@ export const useTeamStore = create<TeamState>()((set) => ({
   },
 
   selectTeam(id) {
-    set(() => ({ selectedTeamID: id, selectedMissionID: null }))
+    set(() => ({ selectedTeamID: id, selectedMissionID: null, selectedRoomID: null }))
   },
 
   selectMission(id) {
-    set(() => ({ selectedMissionID: id }))
+    set(() => ({ selectedMissionID: id, selectedRoomID: null }))
+  },
+
+  selectRoom(id) {
+    set(() => ({ selectedRoomID: id, selectedMissionID: null }))
   },
 
   async createTeam(input) {
@@ -88,7 +113,8 @@ export const useTeamStore = create<TeamState>()((set) => ({
       (team, state) => ({
         teams: [...state.teams, team],
         selectedTeamID: team.id,
-        selectedMissionID: null
+        selectedMissionID: null,
+        selectedRoomID: null
       })
     )
   },
@@ -110,9 +136,11 @@ export const useTeamStore = create<TeamState>()((set) => ({
       (library, state) => ({
         teams: library.teams,
         missions: library.missions,
+        rooms: library.rooms,
         selectedTeamID:
           state.selectedTeamID === id ? (library.teams[0]?.id ?? null) : state.selectedTeamID,
-        selectedMissionID: null
+        selectedMissionID: null,
+        selectedRoomID: null
       })
     )
   },
@@ -168,6 +196,39 @@ export const useTeamStore = create<TeamState>()((set) => ({
       set,
       () => window.api.captureReport(input),
       (result, state) => withMission(result.mission, state)
+    )
+  },
+
+  async createRoom(input) {
+    return settle(
+      set,
+      () => window.api.createRoom(input),
+      (created, state) => ({
+        rooms: [...state.rooms, created.room],
+        selectedRoomID: created.room.id,
+        selectedMissionID: null
+      })
+    )
+  },
+
+  async renameRoom(input) {
+    return settle(
+      set,
+      () => window.api.updateRoom(input),
+      (room, state) => ({
+        rooms: state.rooms.map((item) => (item.id === room.id ? room : item))
+      })
+    )
+  },
+
+  async removeRoom(id) {
+    await settle(
+      set,
+      () => window.api.removeRoom(id),
+      (library, state) => ({
+        rooms: library.rooms,
+        selectedRoomID: state.selectedRoomID === id ? null : state.selectedRoomID
+      })
     )
   },
 

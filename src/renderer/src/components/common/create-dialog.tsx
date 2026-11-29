@@ -19,6 +19,7 @@ export function CreateDialog({
   title,
   description,
   submitDisabled,
+  submitLabel,
   onSubmit,
   contentClassName,
   children
@@ -28,6 +29,7 @@ export function CreateDialog({
   title: string
   description: string
   submitDisabled: boolean
+  submitLabel?: string
   onSubmit: () => void | Promise<void>
   contentClassName?: string
   children: React.ReactNode
@@ -52,7 +54,7 @@ export function CreateDialog({
               {label('common.cancel')}
             </Button>
             <Button type="submit" disabled={submitDisabled}>
-              {label('common.create')}
+              {submitLabel ?? label('common.create')}
             </Button>
           </DialogFooter>
         </form>

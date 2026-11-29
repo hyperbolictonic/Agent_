@@ -3,6 +3,7 @@ import { label } from '../../../../shared/labels'
 import type { Bot } from '../../../../shared/types'
 import type { Team } from '../../../../shared/team-types'
 import { AgentAvatar } from '@/components/shell/agent-avatar'
+import { Grow, MetaText, Title } from '@/components/common'
 import { AddCard, CardGrid, SettingsCard } from '@/components/settings/settings-cards'
 import { DetailHeader, PanelFlow } from '@/components/settings/panel-flow'
 import { usePanelFlow } from '@/components/settings/use-panel-flow'
@@ -25,12 +26,12 @@ function TeamCard({
     <SettingsCard id={`team-card-${team.id}`} onClick={onOpen} className="flex-col">
       <span className="flex w-full items-center gap-3">
         <AgentAvatar name={team.name} color={leader?.color ?? '#818cf8'} />
-        <span className="flex-1 shrink basis-0 min-w-0">
-          <span className="block truncate text-sm font-medium">{team.name}</span>
-          <span className="text-xs leading-4 text-muted-foreground">
-            {label('teams.memberCount', { count: team.memberIDs.length })}
-          </span>
-        </span>
+        <Grow>
+          <Title truncate className="block">
+            {team.name}
+          </Title>
+          <MetaText>{label('teams.memberCount', { count: team.memberIDs.length })}</MetaText>
+        </Grow>
       </span>
       <span className="line-clamp-2 text-xs leading-5 text-muted-foreground">
         {team.stages.map((stage) => stage.name).join(' → ')}

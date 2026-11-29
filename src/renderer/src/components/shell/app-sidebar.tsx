@@ -8,6 +8,7 @@ import {
   useSidebar
 } from '@/components/ui/sidebar'
 import { agentIconFor } from '@/lib/agent-icons'
+import { Grow } from '@/components/common'
 import { useEnabledViews } from '@/plugins/use-modules'
 import { useAppStore } from '@/stores/app-store'
 import { AgentAvatar } from './agent-avatar'
@@ -58,12 +59,12 @@ export function AppSidebar(): React.JSX.Element {
             ) : (
               <AgentAvatar name={label('app.assistant')} color="#f97316" />
             )}
-            <div className="min-w-0 flex-1">
+            <Grow as="div">
               <div className="truncate text-sm font-medium">
                 {bot?.name ?? label('app.assistant')}
               </div>
               <div className="truncate text-[11px] text-muted-foreground">{status.status}</div>
-            </div>
+            </Grow>
           </div>
         )}
       </SidebarHeader>
