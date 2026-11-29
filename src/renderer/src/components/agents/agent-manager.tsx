@@ -7,6 +7,7 @@ import { agentIconFor } from '@/lib/agent-icons'
 import type { Bot } from '../../../../shared/types'
 import { useAppStore } from '@/stores/app-store'
 import { useAgentSettingsStore } from '@/stores/agent-settings-store'
+import { SidebarTrigger } from '@/components/ui/sidebar'
 import { AgentAvatarDialog } from './agent-avatar-dialog'
 import { AgentSetup } from './agent-setup'
 
@@ -97,6 +98,7 @@ export function AgentManager(): React.JSX.Element {
   return (
     <PageColumn>
       <header className="flex h-12 shrink-0 items-center border-b border-border/60 px-6">
+        <SidebarTrigger className="me-3" />
         <div className="min-w-0">
           <Title as="h1" truncate>
             {label('agents.manageTitle')}

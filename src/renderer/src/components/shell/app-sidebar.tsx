@@ -33,7 +33,12 @@ export function AppSidebar(): React.JSX.Element {
   const left = state === 'collapsed' ? 'calc(var(--sidebar-width) * -1)' : 'var(--nav-width)'
 
   return (
-    <Sidebar collapsible="offcanvas" className="border-r border-border/60" style={{ left }}>
+    <Sidebar
+      id="app-sidebar"
+      collapsible="offcanvas"
+      className="border-r border-border/60"
+      style={{ left }}
+    >
       <SidebarHeader>
         {managing ? (
           <div className="flex min-w-0 items-center gap-2 px-2 py-1">
@@ -74,8 +79,8 @@ export function AppSidebar(): React.JSX.Element {
           </div>
         ) : null}
       </SidebarContent>
-      <SidebarRail />
-      <SidebarResizeHandle />
+      {state === 'collapsed' ? <SidebarRail /> : null}
+      {state === 'expanded' ? <SidebarResizeHandle /> : null}
     </Sidebar>
   )
 }
