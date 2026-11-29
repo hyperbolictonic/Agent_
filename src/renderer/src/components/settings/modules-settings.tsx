@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { label } from '../../../../shared/labels'
-import { Grow, HintText, Stack, Title, ToggleSwitch } from '@/components/common'
+import { HintText, ToggleSwitch } from '@/components/common'
 import { Badge } from '@/components/ui/badge'
 import type { ModuleDefinition } from '@/plugins/types'
 import { useModules } from '@/plugins/use-modules'
@@ -25,15 +25,15 @@ function ModuleSettingsRow({
     <div className="flex items-start gap-3 p-4">
       <button className="group flex min-w-0 flex-1 items-start gap-3 text-left" onClick={onOpen}>
         <Icon className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
-        <Grow>
+        <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2">
-            <Title className="group-hover:underline">{name}</Title>
+            <span className="text-sm font-medium group-hover:underline">{name}</span>
             {module.required ? <Badge variant="secondary">{label('modules.core')}</Badge> : null}
           </span>
           <span className="mt-1 block text-sm text-muted-foreground">
             {label(module.summaryKey)}
           </span>
-        </Grow>
+        </span>
       </button>
       <ToggleSwitch
         checked={enabled}
@@ -53,7 +53,7 @@ export function ModulesSettings(): React.JSX.Element {
   const selected = modules.find((item) => item.module.id === selectedID) ?? null
 
   return (
-    <Stack>
+    <div className="flex flex-col gap-3">
       <p className="text-sm text-muted-foreground">{label('settings.modules.description')}</p>
       <div className="divide-y divide-border rounded-lg border border-border">
         {modules.map(({ module, enabled }) => (
@@ -76,6 +76,6 @@ export function ModulesSettings(): React.JSX.Element {
         }}
         onClose={() => setSelectedID(null)}
       />
-    </Stack>
+    </div>
   )
 }

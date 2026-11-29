@@ -1,6 +1,6 @@
 import { ChevronRightIcon, FileIcon, FolderIcon, RefreshCwIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { HintText, PageColumn } from '@/components/common'
+import { HintText } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { useAppStore } from '@/stores/app-store'
@@ -131,7 +131,7 @@ export function ExplorerView(): React.JSX.Element {
   }
 
   return (
-    <PageColumn>
+    <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center gap-1 px-2 py-1">
         <ExplorerBreadcrumb path={path} onNavigate={navigate} />
         <Button variant="ghost" size="icon-sm" aria-label="Refresh explorer" onClick={refresh}>
@@ -149,6 +149,6 @@ export function ExplorerView(): React.JSX.Element {
           ))}
         </div>
       </ScrollArea>
-    </PageColumn>
+    </div>
   )
 }

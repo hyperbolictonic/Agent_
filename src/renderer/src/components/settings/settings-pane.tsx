@@ -2,7 +2,6 @@ import { XIcon } from 'lucide-react'
 import { useState } from 'react'
 import { label } from '../../../../shared/labels'
 import { Button } from '@/components/ui/button'
-import { PageColumn, Title } from '@/components/common'
 import { useAppStore } from '@/stores/app-store'
 import { AgentSettings } from './agent-settings'
 import { GeneralSettings } from './general-settings'
@@ -15,9 +14,9 @@ export function SettingsPane(): React.JSX.Element {
   const [tab, setTab] = useState<SettingsTab>('general')
 
   return (
-    <PageColumn>
+    <div className="flex h-full min-h-0 flex-col">
       <header className="flex h-12 shrink-0 items-center border-b border-border/60 px-4">
-        <Title as="h1">{label('settings.title')}</Title>
+        <h1 className="text-sm font-medium">{label('settings.title')}</h1>
         <Button
           variant="ghost"
           size="sm"
@@ -43,6 +42,6 @@ export function SettingsPane(): React.JSX.Element {
           </div>
         </div>
       </div>
-    </PageColumn>
+    </div>
   )
 }

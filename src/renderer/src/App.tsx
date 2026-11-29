@@ -7,17 +7,14 @@ import { ChatPane } from '@/components/chat'
 import { SettingsPane } from '@/components/settings'
 import { AppSidebar, SidebarNav, TopBar } from '@/components/shell'
 import { NewSessionDialog } from '@/components/shell/new-session-dialog'
-import { TeamManager } from '@/components/teams'
 import { ToolPanel } from '@/components/tools'
 import { useAppStore } from '@/stores/app-store'
-import { useTeamStore } from '@/stores/team-store'
 
 /** Render the application shell. */
 export default function App(): React.JSX.Element {
   const init = useAppStore((state) => state.init)
   const settingsOpen = useAppStore((state) => state.settingsOpen)
   const sidebarView = useAppStore((state) => state.sidebarView)
-  const selectedTeamID = useTeamStore((state) => state.selectedTeamID)
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const sidebarBeforeSettings = useRef(true)
   const wasSettingsOpen = useRef(settingsOpen)
@@ -54,8 +51,6 @@ export default function App(): React.JSX.Element {
           <SidebarInset className="h-svh overflow-hidden">
             {settingsOpen ? (
               <SettingsPane />
-            ) : sidebarView === 'teams' ? (
-              <TeamManager key={selectedTeamID ?? 'none'} />
             ) : sidebarView === 'agents' ? (
               <AgentManager />
             ) : (

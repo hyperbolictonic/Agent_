@@ -5,12 +5,10 @@ import {
   ImageIcon,
   MessageSquareIcon,
   TerminalIcon,
-  UsersIcon,
-  UsersRoundIcon
+  UsersIcon
 } from 'lucide-react'
 import { ActivityList } from '@/components/activity'
 import { ExplorerView } from '@/components/explorer'
-import { TeamsView } from '@/components/teams'
 import { AgentsView } from '@/components/shell/agents-view'
 import { SessionsView } from '@/components/shell/sessions-view'
 import { BrowserPane, PreviewPane, TerminalPane } from '@/components/tools'
@@ -89,17 +87,6 @@ export const corePlugin: PluginDefinition = {
           }
         ]
       }
-    },
-    {
-      id: 'teams',
-      version: '0.1.0',
-      icon: UsersRoundIcon,
-      nameKey: 'module.teams.name',
-      summaryKey: 'module.teams.summary',
-      detailKey: 'module.teams.detail',
-      required: true,
-      defaultEnabled: true,
-      contributes: { views: [{ id: 'teams', order: 50, component: TeamsView }] }
     },
     {
       id: 'terminal',

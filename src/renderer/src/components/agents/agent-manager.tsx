@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { label } from '../../../../shared/labels'
-import { Grow, HintText, PageColumn, Title } from '@/components/common'
+import { HintText } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { AgentAvatar } from '@/components/shell/agent-avatar'
 import { agentIconFor } from '@/lib/agent-icons'
@@ -58,19 +58,17 @@ function AgentProfile({
           background={bot.avatarBackground}
           size="xl"
         />
-        <Grow as="div">
+        <div className="flex-1 basis-0 min-w-0">
           <h2 className="truncate text-lg font-medium">{bot.name}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{label('agents.avatarDescription')}</p>
           <Button variant="outline" size="sm" className="mt-3" onClick={onChangeAvatar}>
             {label('agents.changeAvatar')}
           </Button>
-        </Grow>
+        </div>
       </div>
 
       <div className="rounded-lg border border-border p-4 text-sm">
-        <Title as="h3" className="mb-2">
-          {label('agents.profile')}
-        </Title>
+        <h3 className="mb-2 text-sm font-medium">{label('agents.profile')}</h3>
         <div className="flex flex-col gap-2">
           <Row name={label('agents.workspace')}>{bot.workspace}</Row>
           <Row name={label('agents.created')}>{new Date(bot.createdAt).toLocaleDateString()}</Row>
@@ -94,12 +92,10 @@ export function AgentManager(): React.JSX.Element {
     bots[0]
 
   return (
-    <PageColumn>
+    <div className="flex h-full min-h-0 flex-col">
       <header className="flex h-12 shrink-0 items-center border-b border-border/60 px-6">
         <div className="min-w-0">
-          <Title as="h1" truncate>
-            {label('agents.manageTitle')}
-          </Title>
+          <h1 className="truncate text-sm font-medium">{label('agents.manageTitle')}</h1>
           <p className="truncate text-[11px] text-muted-foreground">
             {label('agents.manageDetail')}
           </p>
@@ -126,6 +122,6 @@ export function AgentManager(): React.JSX.Element {
           setAvatarOpen(false)
         }}
       />
-    </PageColumn>
+    </div>
   )
 }

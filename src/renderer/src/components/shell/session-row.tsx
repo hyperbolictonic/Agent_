@@ -24,7 +24,7 @@ export function SessionRow({
   return (
     <SidebarMenuItem className="group/session flex items-center gap-1">
       <SidebarMenuButton
-        className="basis-0 flex-1 min-w-0"
+        className="min-w-0 flex-1"
         isActive={active}
         onClick={onSelect}
         tooltip={session.title}

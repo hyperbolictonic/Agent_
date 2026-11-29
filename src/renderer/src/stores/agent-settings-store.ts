@@ -1,8 +1,7 @@
 import { create } from 'zustand'
 import type { CreateRoleInput, UpdateRoleInput } from '../../../shared/role-contracts'
-import type { Settings } from '../../../shared/settings'
 import type { AgentRole } from '../../../shared/types'
-import { settle } from './store-utils'
+import { messageOf } from './store-utils'
 
 interface AgentSettingsState {
   roles: AgentRole[]
@@ -23,15 +22,6 @@ interface AgentSettingsState {
   clearError(): void
 }
 
-/** The avatar fields every settings response carries. */
-function avatarSettings(settings: Settings): Partial<AgentSettingsState> {
-  return {
-    disabledAvatarPacks: settings.disabledAvatarPacks,
-    defaultAvatarPack: settings.defaultAvatarPack ?? null,
-    defaultAvatarBackground: settings.defaultAvatarBackground ?? null
-  }
-}
-
 /** Role library and avatar-pack settings. */
 export const useAgentSettingsStore = create<AgentSettingsState>()((set, get) => ({
   roles: [],
@@ -45,74 +35,96 @@ export const useAgentSettingsStore = create<AgentSettingsState>()((set, get) => 
   },
 
   async loadRoles() {
-    await settle(
-      set,
-      () => window.api.listRoles(),
-      (roles) => ({ roles })
-    )
+    try {
+      set({ roles: await window.api.listRoles(), error: null })
+    } catch (error) {
+      set({ error: messageOf(error) })
+    }
   },
 
   async loadAvatarPacks() {
-    await settle(
-      set,
-      () => window.api.getSettings(),
-      (settings) => avatarSettings(settings)
-    )
+    try {
+      const settings = await window.api.getSettings()
+      set({
+        disabledAvatarPacks: settings.disabledAvatarPacks,
+        defaultAvatarPack: settings.defaultAvatarPack ?? null,
+        defaultAvatarBackground: settings.defaultAvatarBackground ?? null,
+        error: null
+      })
+    } catch (error) {
+      set({ error: messageOf(error) })
+    }
   },
 
   async createRole(input) {
-    return settle(
-      set,
-      () => window.api.createRole(input),
-      (role, state) => ({
-        roles: [...state.roles, role]
-      })
-    )
+    try {
+      const role = await window.api.createRole(input)
+      set((state) => ({ roles: [...state.roles, role], error: null }))
+      return role
+    } catch (error) {
+      set({ error: messageOf(error) })
+      return undefined
+    }
   },
 
   async updateRole(input) {
-    return settle(
-      set,
-      () => window.api.updateRole(input),
-      (role, state) => ({
-        roles: state.roles.map((item) => (item.id === role.id ? role : item))
-      })
-    )
+    try {
+      const role = await window.api.updateRole(input)
+      set((state) => ({
+        roles: state.roles.map((item) => (item.id === role.id ? role : item)),
+        error: null
+      }))
+      return role
+    } catch (error) {
+      set({ error: messageOf(error) })
+      return undefined
+    }
   },
 
   async removeRole(id) {
-    await settle(
-      set,
-      () => window.api.removeRole(id),
-      (roles) => ({ roles })
-    )
+    try {
+      set({ roles: await window.api.removeRole(id), error: null })
+    } catch (error) {
+      set({ error: messageOf(error) })
+    }
   },
 
   async setAvatarPackEnabled(id, enabled) {
-    await settle(
-      set,
-      () => window.api.setAvatarPack({ id, enabled }),
-      (settings) => avatarSettings(settings)
-    )
+    try {
+      const settings = await window.api.setAvatarPack({ id, enabled })
+      set({
+        disabledAvatarPacks: settings.disabledAvatarPacks,
+        defaultAvatarPack: settings.defaultAvatarPack ?? null,
+        defaultAvatarBackground: settings.defaultAvatarBackground ?? null,
+        error: null
+      })
+    } catch (error) {
+      set({ error: messageOf(error) })
+    }
   },
 
   async setDefaultAvatarPack(id) {
-    await settle(
-      set,
-      () => window.api.setDefaultAvatarPack({ id }),
-      (settings) => avatarSettings(settings)
-    )
+    try {
+      const settings = await window.api.setDefaultAvatarPack({ id })
+      set({ defaultAvatarPack: settings.defaultAvatarPack ?? null, error: null })
+    } catch (error) {
+      set({ error: messageOf(error) })
+    }
   },
 
   async setDefaultAvatarBackground(color) {
-    await settle(
-      set,
-      () => window.api.setDefaultAvatarBackground({ color }),
-      (settings) => avatarSettings(settings)
-    )
+    try {
+      const settings = await window.api.setDefaultAvatarBackground({ color })
+      set({
+        defaultAvatarBackground: settings.defaultAvatarBackground ?? null,
+        error: null
+      })
+    } catch (error) {
+      set({ error: messageOf(error) })
+    }
   },
 
   clearError() {
-    set(() => ({ error: null }))
+    set({ error: null })
   }
 }))

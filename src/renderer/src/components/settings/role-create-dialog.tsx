@@ -1,7 +1,15 @@
 import { useState } from 'react'
 import { label } from '../../../../shared/labels'
 import type { AgentRole } from '../../../../shared/types'
-import { CreateDialog } from '@/components/common'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { useAgentSettingsStore } from '@/stores/agent-settings-store'
 
@@ -33,21 +41,31 @@ export function RoleCreateDialog({
   }
 
   return (
-    <CreateDialog
-      open={open}
-      onOpenChange={change}
-      title={label('roles.create.title')}
-      description={label('roles.create.description')}
-      submitDisabled={!name.trim()}
-      onSubmit={create}
-    >
-      <Input
-        aria-label={label('roles.create.name')}
-        value={name}
-        placeholder={label('roles.namePlaceholder')}
-        autoFocus
-        onChange={(event) => setName(event.target.value)}
-      />
-    </CreateDialog>
+    <Dialog open={open} onOpenChange={change}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{label('roles.create.title')}</DialogTitle>
+          <DialogDescription>{label('roles.create.description')}</DialogDescription>
+        </DialogHeader>
+        <Input
+          aria-label={label('roles.create.name')}
+          value={name}
+          placeholder={label('roles.namePlaceholder')}
+          autoFocus
+          onChange={(event) => setName(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') void create()
+          }}
+        />
+        <DialogFooter>
+          <Button variant="outline" onClick={() => change(false)}>
+            {label('common.cancel')}
+          </Button>
+          <Button onClick={() => void create()} disabled={!name.trim()}>
+            {label('common.create')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }

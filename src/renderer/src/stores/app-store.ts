@@ -4,7 +4,6 @@ import type { AppState } from './app-state'
 import { useAgentSettingsStore } from './agent-settings-store'
 import { applyEvent } from './event-reducer'
 import { localID, messageOf } from './store-utils'
-import { useTeamStore } from './team-store'
 
 let started = false
 let sessionRefreshTimer: ReturnType<typeof setTimeout> | null = null
@@ -54,8 +53,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
       await Promise.allSettled([
         data.bots[0] ? get().refreshSessions() : Promise.resolve(),
         get().loadSettings(),
-        useAgentSettingsStore.getState().load(),
-        useTeamStore.getState().load()
+        useAgentSettingsStore.getState().load()
       ])
       await get().loadApprovals()
     } catch (error) {
@@ -80,7 +78,6 @@ export const useAppStore = create<AppState>()((set, get) => ({
       }))
       await get().refreshSessions()
       await useAgentSettingsStore.getState().load()
-      await useTeamStore.getState().load()
       await get().loadApprovals()
     } catch (error) {
       set({ error: messageOf(error) })
@@ -163,24 +160,6 @@ export const useAppStore = create<AppState>()((set, get) => ({
       ...(botChanged ? { approvals: {}, selectedFile: null } : {})
     })
     await get().reloadTurns(sessionID)
-    void get().loadApprovals()
-  },
-
-  async openSession(session, options) {
-    const botChanged = session.botID !== get().activeBotID
-    set((state) => ({
-      sessions: state.sessions.some((item) => item.id === session.id)
-        ? state.sessions.map((item) => (item.id === session.id ? session : item))
-        : [session, ...state.sessions],
-      activeSessionID: session.id,
-      activeBotID: session.botID,
-      sidebarView: options?.keepView ? state.sidebarView : 'sessions',
-      settingsOpen: false,
-      sessionQuery: '',
-      sessionAgentFilter: null,
-      ...(botChanged ? { approvals: {}, selectedFile: null } : {})
-    }))
-    await get().reloadTurns(session.id)
     void get().loadApprovals()
   },
 
@@ -386,10 +365,6 @@ export const useAppStore = create<AppState>()((set, get) => ({
       sessionRefreshTimer = setTimeout(() => {
         void get().refreshSessions()
       }, 250)
-      return
-    }
-    if (event.type === 'teams.changed') {
-      void useTeamStore.getState().load()
       return
     }
     if (event.type === 'error') {

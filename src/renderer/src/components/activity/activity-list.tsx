@@ -1,13 +1,15 @@
 import { WrenchIcon } from 'lucide-react'
 import { HintText } from '@/components/common'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { useActiveTurns } from '@/hooks/use-active-session'
+import { useAppStore } from '@/stores/app-store'
 import type { ToolPart } from '../../../../shared/types'
 
 /** Show the active session's tool calls in the activity tab. */
 export function ActivityList(): React.JSX.Element {
-  const turns = useActiveTurns()
-  const tools = turns.flatMap((turn) =>
+  const turns = useAppStore((state) =>
+    state.activeSessionID ? state.turns[state.activeSessionID] : undefined
+  )
+  const tools = (turns ?? []).flatMap((turn) =>
     turn.parts.filter((part): part is ToolPart => part.type === 'tool')
   )
 

@@ -2,7 +2,7 @@ import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
 import { roleName } from '../../../../shared/roles'
 import { AGENT_ICON_PACKS } from '@/lib/agent-icons'
-import { BackgroundSwatches, HintText, Stack, Title, ToggleSwitch } from '@/components/common'
+import { BackgroundSwatches, HintText, ToggleSwitch } from '@/components/common'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { AgentAvatar } from '@/components/shell/agent-avatar'
@@ -26,10 +26,15 @@ function PackCard({
   onDefault: () => void
 }): React.JSX.Element {
   return (
-    <Stack className={cn('rounded-lg border border-border p-4', !enabled && 'opacity-60')}>
+    <div
+      className={cn(
+        'flex flex-col gap-3 rounded-lg border border-border p-4',
+        !enabled && 'opacity-60'
+      )}
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <Title as="div">{pack.name}</Title>
+          <div className="text-sm font-medium">{pack.name}</div>
           <HintText className="p-0">
             {label('avatars.packRoles', { count: Object.keys(pack.roles).length })}
           </HintText>
@@ -69,7 +74,7 @@ function PackCard({
           {label('avatars.setDefault')}
         </Button>
       </div>
-    </Stack>
+    </div>
   )
 }
 
@@ -90,17 +95,17 @@ export function AvatarPacksSettings(): React.JSX.Element {
     enabledPacks.find((pack) => pack.id === defaultPack)?.id ?? enabledPacks[0]?.id ?? null
 
   return (
-    <Stack>
-      <Stack className="rounded-lg border border-border p-4">
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3 rounded-lg border border-border p-4">
         <div>
-          <Title className="leading-5">{label('avatars.defaultBackground')}</Title>
+          <div className="text-sm font-medium leading-5">{label('avatars.defaultBackground')}</div>
           <HintText className="p-0">{label('avatars.defaultBackgroundHint')}</HintText>
         </div>
         <BackgroundSwatches
           value={defaultBackground}
           onChange={(color) => void setDefaultAvatarBackground(color)}
         />
-      </Stack>
+      </div>
       <HintText className="p-0">{label('avatars.disabledHint')}</HintText>
       {error ? <HintText tone="danger">{error}</HintText> : null}
       <div className="grid gap-3 md:grid-cols-2">
@@ -117,6 +122,6 @@ export function AvatarPacksSettings(): React.JSX.Element {
         ))}
       </div>
       <HintText className="p-0">{label('avatars.defaultHint')}</HintText>
-    </Stack>
+    </div>
   )
 }

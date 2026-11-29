@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { label } from '../../../../shared/labels'
 import type { AgentRole } from '../../../../shared/types'
 import { HintText } from '@/components/common'
@@ -82,14 +82,22 @@ export function RolesSettings(): React.JSX.Element {
   const removeRole = useAgentSettingsStore((state) => state.removeRole)
   const flow = usePanelFlow(roles, (role) => role.id)
   const [creating, setCreating] = useState(false)
+  const restoreFocusID = useRef<string | null>(null)
+
+  useLayoutEffect(() => {
+    if (flow.selected || !restoreFocusID.current) return
+    const target = document.getElementById(restoreFocusID.current)
+    restoreFocusID.current = null
+    target?.focus()
+  }, [flow.selected])
 
   const openRole = (role: AgentRole): void => {
-    flow.open(role, `role-card-${role.id}`)
+    restoreFocusID.current = `role-card-${role.id}`
+    flow.open(role)
   }
 
   const backToList = (): void => {
-    if (flow.selected) flow.back(`role-card-${flow.selected.id}`)
-    else flow.back()
+    flow.back()
   }
 
   const save = async (patch: RolePatch): Promise<void> => {
@@ -99,8 +107,9 @@ export function RolesSettings(): React.JSX.Element {
 
   const remove = async (): Promise<void> => {
     if (!flow.selected || flow.selected.builtin) return
+    restoreFocusID.current = 'role-add-card'
     await removeRole(flow.selected.id)
-    flow.back('role-add-card')
+    backToList()
   }
 
   return (

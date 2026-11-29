@@ -2,7 +2,7 @@ import { CheckIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
-import { FieldLabel, Grow, Title } from '@/components/common'
+import { FieldLabel } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -109,9 +109,7 @@ function AgentChoice({
         background={choice.background}
         badge={choice.badge}
       />
-      <Grow>
-        <Title truncate>{choice.name}</Title>
-      </Grow>
+      <span className="min-w-0 flex-1 truncate text-sm font-medium">{choice.name}</span>
       {selected ? <CheckIcon className="size-4 shrink-0" /> : null}
     </button>
   )
