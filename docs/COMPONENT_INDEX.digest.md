@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-154 modules, 303 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+157 modules, 309 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -108,6 +108,7 @@
 | `renderer/src/components/shell/session-row.tsx` | 1: SessionRow |
 | `renderer/src/components/shell/sessions-view.tsx` | 1: SessionsView |
 | `renderer/src/components/shell/sidebar-nav.tsx` | 1: SidebarNav |
+| `renderer/src/components/shell/sidebar-resize-handle.tsx` | 1: SidebarResizeHandle |
 | `renderer/src/components/shell/top-bar.tsx` | 1: TopBar |
 | `renderer/src/components/shell/use-new-conversation.ts` | 1: useNewConversation |
 | `renderer/src/components/teams/team-create-dialog.tsx` | 2: TeamCreateDialog, TeamSeed |
@@ -119,15 +120,14 @@
 | `renderer/src/hooks/use-active-session.ts` | 2: useActiveSession, useActiveTurns |
 | `renderer/src/lib/agent-icons.ts` | 4: agentIconFor, AGENT_BACKGROUND_COLORS, AGENT_ICON_PACKS, AgentIconPack |
 | `renderer/src/lib/model-options.ts` | 3: modelValue, modelFromValue, modelSelectOptions |
+| `renderer/src/lib/sidebar-width.ts` | 4: clampSidebarWidth, SIDEBAR_WIDTH_MIN, SIDEBAR_WIDTH_MAX, SIDEBAR_WIDTH_DEFAULT |
 | `renderer/src/plugins/builtin.ts` | 1: corePlugin |
 | `renderer/src/plugins/registry.ts` | 3: isModuleEnabled, moduleRegistry, ModuleRegistry |
 | `renderer/src/plugins/types.ts` | 6: PluginDefinition, ModuleDefinition, ModuleContributions, AgentPreset, ViewContribution, ToolPanelContribution |
 | `renderer/src/plugins/use-modules.ts` | 8: useModules, useEnabledViews, useEnabledToolPanels, useAgentPresets, ResolvedModule, ResolvedView, ResolvedToolPanel, ResolvedAgentPreset |
 | `renderer/src/stores/agent-settings-store.ts` | 1: useAgentSettingsStore |
-| `renderer/src/stores/app-state.ts` | 3: BotProfilePatch, BotUpdate, AppState |
-| `renderer/src/stores/app-store.ts` | 1: useAppStore |
 
-… and 21 more module(s) — grep the full index.
+… and 24 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

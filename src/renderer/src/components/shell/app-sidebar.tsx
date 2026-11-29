@@ -12,6 +12,7 @@ import { Grow, Title } from '@/components/common'
 import { useEnabledViews } from '@/plugins/use-modules'
 import { useAppStore } from '@/stores/app-store'
 import { AgentAvatar } from './agent-avatar'
+import { SidebarResizeHandle } from './sidebar-resize-handle'
 
 /** Host the agent header and the active panel view. */
 export function AppSidebar(): React.JSX.Element {
@@ -74,6 +75,7 @@ export function AppSidebar(): React.JSX.Element {
         ) : null}
       </SidebarContent>
       <SidebarRail />
+      <SidebarResizeHandle />
     </Sidebar>
   )
 }

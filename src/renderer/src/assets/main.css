@@ -13,6 +13,8 @@
 
 :root {
   --radius: 0.625rem;
+  --scrollbar-thumb: oklch(0.3156 0.0341 230.99 / 28%);
+  --scrollbar-thumb-hover: oklch(0.3156 0.0341 230.99 / 45%);
   /* Agent_ palette: paper, navy ink, coral underscore, teal tile, suit sand. */
   --background: oklch(0.9593 0.0184 86.15);
   --foreground: oklch(0.3156 0.0341 230.99);
@@ -49,6 +51,8 @@
 
 .dark {
   --background: oklch(0.2133 0.0197 225.97);
+  --scrollbar-thumb: oklch(0.95 0.01 180 / 22%);
+  --scrollbar-thumb-hover: oklch(0.95 0.01 180 / 38%);
   --foreground: oklch(0.95 0.01 180);
   --card: oklch(0.2531 0.0243 223.62);
   --card-foreground: oklch(0.95 0.01 180);
@@ -137,4 +141,38 @@ body,
 
 body {
   overflow: hidden;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 9999px;
+  background-color: var(--scrollbar-thumb);
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-button {
+  display: none;
+}
+
+/* The width transition is for collapsing; it would lag behind the drag cursor. */
+.sidebar-resizing [data-slot='sidebar-gap'],
+.sidebar-resizing [data-slot='sidebar-container'] {
+  transition: none;
 }

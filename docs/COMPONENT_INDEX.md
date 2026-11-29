@@ -2,11 +2,11 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 154 files, 303 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 157 files, 309 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
-## Layouts (6)
+## Layouts (7)
 
 | File | Export | When to use |
 |---|---|---|
@@ -16,8 +16,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/layout.tsx` | `Stack` | Vertical stack with the standard 12px rhythm. |
 | `renderer/src/components/common/layout.tsx` | `PageColumn` | Full-height page column whose inner area owns the scrolling. |
 | `renderer/src/components/common/layout.tsx` | `Row` | Inline group whose children sit side by side, vertically centred. |
+| `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (78)
+## Components (79)
 
 | File | Export | When to use |
 |---|---|---|
@@ -91,6 +92,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/session-row.tsx` | `SessionRow` | One session row with its agent icon and hover actions. |
 | `renderer/src/components/shell/sessions-view.tsx` | `SessionsView` | List every agent's sessions with search and an agent filter.  * @surface view.sessions - Session list with search, filters, and new-session action. |
 | `renderer/src/components/shell/sidebar-nav.tsx` | `SidebarNav` | Far-left view nav for the sessions panel, VS Code style. |
+| `renderer/src/components/shell/sidebar-resize-handle.tsx` | `SidebarResizeHandle` | Drag the sidebar's right edge to resize it. Double-click restores the default. |
 | `renderer/src/components/shell/top-bar.tsx` | `TopBar` | Show the active bot and session with the run controls. |
 | `renderer/src/components/teams/team-create-dialog.tsx` | `TeamCreateDialog` | Name a new team, then hand it to the editor. A seed turns it into "save this |
 | `renderer/src/components/teams/team-create-dialog.tsx` | `TeamSeed` *(type)* | Values a caller can prefill when saving an existing roster as a team. |
@@ -112,7 +114,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/adapter/permissions.ts` | `OpenCodePermissions` | Answer pending tool-permission requests from the UI. |
 | `main/opencode/adapter/sessions.ts` | `OpenCodeSessions` | Own session lifecycle, prompts, and model/agent switching. |
 
-## Utils (7)
+## Utils (11)
 
 | File | Export | When to use |
 |---|---|---|
@@ -123,6 +125,10 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/model-options.ts` | `modelValue` | Stable value for one model in a select control. |
 | `renderer/src/lib/model-options.ts` | `modelFromValue` | Parse a select value back into a model reference. |
 | `renderer/src/lib/model-options.ts` | `modelSelectOptions` | Options for a grouped model select. |
+| `renderer/src/lib/sidebar-width.ts` | `clampSidebarWidth` | Round and clamp a sidebar width to the range the layout can survive. |
+| `renderer/src/lib/sidebar-width.ts` | `SIDEBAR_WIDTH_MIN` | The narrowest sidebar the session list and activity view stay usable at. |
+| `renderer/src/lib/sidebar-width.ts` | `SIDEBAR_WIDTH_MAX` | The widest the sidebar can grow before it crowds the chat panes. |
+| `renderer/src/lib/sidebar-width.ts` | `SIDEBAR_WIDTH_DEFAULT` | Initial sidebar width, and the value a double-click restores. |
 
 ## Types (156)
 

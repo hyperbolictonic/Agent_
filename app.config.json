@@ -3,6 +3,7 @@
     "app.name": "Agent_",
     "app.assistant": "Assistant",
     "nav.views": "Main navigation",
+    "nav.resize": "Resize sidebar",
     "sessions.new": "New session",
     "sessions.search": "Search sessions",
     "sessions.search.close": "Close search",

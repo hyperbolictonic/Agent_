@@ -3,6 +3,7 @@ import type { ChatTurn } from '../../../shared/types'
 import type { AppState } from './app-state'
 import { useAgentSettingsStore } from './agent-settings-store'
 import { applyEvent } from './event-reducer'
+import { useLayoutStore } from './layout-store'
 import { localID, messageOf } from './store-utils'
 import { useChatStore } from './chat-store'
 import { useTeamStore } from './team-store'
@@ -51,6 +52,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
         selectedAgentID: data.bots[0]?.id ?? null,
         initialised: true
       })
+      useLayoutStore.getState().loadSidebarWidth()
       window.api.onEvent((event) => get().apply(event))
       await Promise.allSettled([
         data.bots[0] ? get().refreshSessions() : Promise.resolve(),

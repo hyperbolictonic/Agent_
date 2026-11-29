@@ -17,6 +17,8 @@ existing bots, chats, teams and settings survive the rename.
 - Session list, create, rename, delete, and model/agent pickers.
 - Streaming chat with markdown, reasoning traces, and tool traces.
 - Tool output collapses into a trace and mirrors in the Activity view.
+- The sidebar is resizable: drag its right edge to give the Activity view room for
+  tool output, or double-click the edge to reset. Scrollbars are slim and themed.
 - Approval prompts for `ask` permissions: Allow, Always, Deny, with recovery
   after a reload and auto-reject on interrupt.
 - VS Code-style view nav, Agents manager, collapsible sidebar, and resizable tool panel.
