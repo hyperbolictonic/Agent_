@@ -7,7 +7,8 @@ import { filterSessions } from './session-filter'
 import { SessionFilters } from './session-filters'
 import { SessionRow } from './session-row'
 
-/** List every agent's sessions with search and an agent filter. */
+/** List every agent's sessions with search and an agent filter.  * @surface view.sessions - Session list with search, filters, and new-session action.
+ */
 export function SessionsView(): React.JSX.Element {
   const sessions = useAppStore((state) => state.sessions)
   const bots = useAppStore((state) => state.bots)
@@ -20,7 +21,6 @@ export function SessionsView(): React.JSX.Element {
   const agentFilter = useAppStore((state) => state.sessionAgentFilter)
   const setAgentFilter = useAppStore((state) => state.setSessionAgentFilter)
   const setNewSessionOpen = useAppStore((state) => state.setNewSessionOpen)
-  const setNewChatOpen = useAppStore((state) => state.setNewChatOpen)
   const visible = filterSessions(sessions, query, agentFilter)
 
   return (
@@ -34,7 +34,6 @@ export function SessionsView(): React.JSX.Element {
         onQueryChange={setQuery}
         onAgentChange={setAgentFilter}
         onNewSession={() => setNewSessionOpen(true)}
-        onNewChat={() => setNewChatOpen(true)}
       />
       <SidebarGroupContent>
         <SidebarMenu>

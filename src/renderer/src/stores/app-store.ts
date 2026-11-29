@@ -28,7 +28,6 @@ export const useAppStore = create<AppState>()((set, get) => ({
   moduleOverrides: {},
   settingsOpen: false,
   newSessionOpen: false,
-  newChatOpen: false,
   showOpenCodeAgents: true,
   sessionQuery: '',
   sessionAgentFilter: null,
@@ -178,7 +177,6 @@ export const useAppStore = create<AppState>()((set, get) => ({
       sidebarView: 'sessions',
       settingsOpen: false,
       newSessionOpen: false,
-      newChatOpen: false,
       sessionQuery: '',
       sessionAgentFilter: null,
       ...(botChanged ? { approvals: {}, selectedFile: null } : {})
@@ -187,11 +185,15 @@ export const useAppStore = create<AppState>()((set, get) => ({
     void get().loadApprovals()
   },
 
-  async createSession(botID, agent) {
+  async createSession(botID, agent, options) {
     const target = botID ?? get().activeBotID
     if (!target) return
     try {
-      const session = await window.api.createSession({ botID: target, agent })
+      const session = await window.api.createSession({
+        botID: target,
+        agent,
+        spendMode: options?.spendMode
+      })
       set((state) => ({
         sessions: [session, ...state.sessions],
         activeBotID: target,
@@ -436,10 +438,6 @@ export const useAppStore = create<AppState>()((set, get) => ({
 
   setNewSessionOpen(open) {
     set({ newSessionOpen: open })
-  },
-
-  setNewChatOpen(open) {
-    set({ newChatOpen: open })
   },
 
   setSessionQuery(query) {

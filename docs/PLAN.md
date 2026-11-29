@@ -1045,7 +1045,10 @@ missions, boards, or dispatches: the conversation is the product.
 
 ### What a chat is
 
-- `Chat` records name, spend mode, workspace, session, and participants.
+- There is one entry point: **New session**. Inviting nobody gives a plain
+  session; inviting anyone turns the same conversation into a chat. Two dialogs
+  for one job is the failure the surface gate exists to catch.
+- `Chat` records name, workspace, session, owning `botID`, and participants.
 - Participants are `kind: 'agent'` (an app agent) or `kind: 'opencode'` (an
   OpenCode agent). Each gets a handle (`@ada-lovelace`) used for delegation.
 - Opening a chat materialises `userData/chats/<id>/workspace` with an
@@ -1054,7 +1057,7 @@ missions, boards, or dispatches: the conversation is the product.
   OpenCode agents are referenced, not copied, so they must be defined in the
   workspace's config or globally.
 - The chat session starts in that workspace with the first app agent as its
-  owner and the agent's resolved model for the chosen spend mode.
+  owner, using that participant's resolved model.
 
 ### What an agent is
 
@@ -1068,8 +1071,22 @@ Identity, a base role, two model slots, and extra skills.
 - **Skills** are additive packs (`shared/skills.ts`): instructions appended to
   the role, plus any tool grants they need. Roles keep a `skillIDs` field for
   their own defaults.
-- **Spend mode** belongs to the chat (`free` by default), so the same agents can
-  work cheaply or expensively per conversation.
+- **Spend mode** belongs to each participant (`free` by default), so a cheap
+  model can do grunt work while the reviewer in the same conversation uses the
+  paid slot. A chat-wide switch would throw that away.
+
+### Surfaces
+
+Dialogs, views, panes, and sheets are user-facing surfaces, and each declares
+`@surface <capability> - <summary>` (or `@primitive <reason>`). The gate fails
+when two surfaces claim one capability, so a second "start a conversation"
+entry point cannot arrive quietly under a different filename. `pnpm find:surface
+"<job>"` ranks the catalog before anything new is built; `docs/SURFACES.md` is
+generated, and the component-index digest links to it.
+
+The advisory half — asking JEV whether a proposed surface duplicates an existing
+one — is a feature request for the anti-slop kit, not shipped here. See
+[docs/ideas/jev-surface-discovery.md](ideas/jev-surface-discovery.md).
 
 ### Deliberately not built
 

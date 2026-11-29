@@ -1,6 +1,6 @@
 import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
-import { FieldLabel, Title } from '@/components/common'
+import { FieldLabel, MetaText, Title } from '@/components/common'
 import type { ResolvedAgentPreset } from '@/plugins/use-modules'
 
 function PresetOption({
@@ -25,7 +25,7 @@ function PresetOption({
       )}
     >
       <Title>{name}</Title>
-      <span className="text-xs text-muted-foreground">{summary}</span>
+      <MetaText>{summary}</MetaText>
     </button>
   )
 }

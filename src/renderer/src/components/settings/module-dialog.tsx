@@ -7,9 +7,10 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import type { ModuleDefinition } from '@/plugins/types'
-import { Row, ToggleSwitch } from '@/components/common'
+import { MetaText, Row, ToggleSwitch } from '@/components/common'
 
-/** Explain one module and let the user toggle it. */
+/** Explain one module and let the user toggle it.  * @surface module.details - Show one module summary and its toggle.
+ */
 export function ModuleDialog({
   module,
   enabled,
@@ -47,9 +48,7 @@ export function ModuleDialog({
               <p className="text-sm text-muted-foreground">{label(module.detailKey)}</p>
             ) : null}
             <div className="flex items-center justify-between gap-3">
-              <span className="text-xs text-muted-foreground">
-                {label('modules.version', { version: module.version })}
-              </span>
+              <MetaText>{label('modules.version', { version: module.version })}</MetaText>
               <ToggleSwitch
                 checked={enabled}
                 disabled={module.required}
@@ -57,9 +56,7 @@ export function ModuleDialog({
                 onChange={onToggle}
               />
             </div>
-            {module.required ? (
-              <p className="text-xs text-muted-foreground">{label('modules.locked')}</p>
-            ) : null}
+            {module.required ? <MetaText as="p">{label('modules.locked')}</MetaText> : null}
           </>
         ) : null}
       </DialogContent>

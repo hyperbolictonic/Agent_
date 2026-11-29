@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { SpendMode } from '../../shared/spend'
 import type { Chat, ChatParticipant } from '../../shared/chat-types'
 import type { ChatStore } from './store'
 
@@ -34,7 +33,7 @@ export function buildChatDocument(name: string, participants: ChatParticipant[])
   const roster = participants
     .map(
       (item) =>
-        `- \`@${item.handle}\` - ${item.name} (${item.kind === 'agent' ? 'app agent' : 'OpenCode agent'}): ${item.description}`
+        `- \`@${item.handle}\` - ${item.name} (${item.kind === 'agent' ? 'app agent' : 'OpenCode agent'}, ${item.spendMode ?? 'free'} models): ${item.description}`
     )
     .join('\n')
 
@@ -81,12 +80,7 @@ export class ChatRegistry {
     return this.store.read()
   }
 
-  async create(
-    name: string,
-    spendMode: SpendMode,
-    botID: string,
-    resolved: ResolvedParticipant[]
-  ): Promise<Chat> {
+  async create(name: string, botID: string, resolved: ResolvedParticipant[]): Promise<Chat> {
     const id = randomUUID()
     const workspace = join(this.store.root, 'chats', id, 'workspace')
     const agentsDir = join(workspace, '.opencode', 'agents')
@@ -115,7 +109,6 @@ export class ChatRegistry {
       workspace,
       sessionID: '',
       botID,
-      spendMode,
       participants,
       createdAt: Date.now(),
       updatedAt: Date.now()

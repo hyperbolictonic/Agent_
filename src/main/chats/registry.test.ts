@@ -104,8 +104,8 @@ describe('chats', () => {
     })
 
     expect(created.chat.sessionID).toBe(SESSION.id)
-    expect(created.chat.spendMode).toBe('free')
     expect(created.chat.participants.map((item) => item.handle)).toEqual(['ada-lovelace', 'plan'])
+    expect(created.chat.participants[0].spendMode).toBe('free')
 
     const brief = await readFile(join(created.chat.workspace, 'AGENTS.md'), 'utf8')
     expect(brief).toContain('@ada-lovelace')
@@ -121,7 +121,7 @@ describe('chats', () => {
     expect(agent).toContain('model: open/small')
   })
 
-  it('uses the paid model slot when the chat is paid', async () => {
+  it('uses the paid model slot for a participant set to paid', async () => {
     const paidBot: Bot = {
       ...BOT,
       profile: { ...BOT.profile, paidModel: { providerID: 'open', id: 'large' } }
@@ -132,8 +132,7 @@ describe('chats', () => {
     } as unknown as BotRegistry
     const runner = new ChatRunner(bots, chats, fakeRoles(), fakeSettings(), fakePort())
     const created = await runner.create({
-      spendMode: 'paid',
-      participants: [{ kind: 'agent', id: paidBot.id, name: paidBot.name }]
+      participants: [{ kind: 'agent', id: paidBot.id, name: paidBot.name, spendMode: 'paid' }]
     })
 
     const agent = await readFile(
@@ -141,6 +140,7 @@ describe('chats', () => {
       'utf8'
     )
     expect(agent).toContain('model: open/large')
+    expect(created.chat.participants[0].spendMode).toBe('paid')
   })
 
   it('rejects an app agent that no longer exists', async () => {

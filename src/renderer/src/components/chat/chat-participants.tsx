@@ -13,11 +13,9 @@ export function ChatParticipants({ chat }: { chat: Chat }): React.JSX.Element {
           className="rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground"
         >
           @{participant.handle}
+          {participant.spendMode === 'paid' ? ` · ${label('chat.spend.paid')}` : ''}
         </span>
       ))}
-      <span className="ms-auto rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground">
-        {label(chat.spendMode === 'paid' ? 'chat.spend.paid' : 'chat.spend.free')}
-      </span>
     </div>
   )
 }

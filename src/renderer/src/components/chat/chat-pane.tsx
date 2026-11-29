@@ -24,7 +24,8 @@ import { ChatParticipants } from './chat-participants'
 import { Composer } from './composer'
 import { TurnView } from './turn-view'
 
-/** Render the active session's turns and the composer. */
+/** Render the active session's turns and the composer.  * @primitive Chat transcript, approvals, and composer, hosted by the session view.
+ */
 export function ChatPane(): React.JSX.Element {
   const activeSessionID = useAppStore((state) => state.activeSessionID)
   const visibleTurns = useActiveTurns()

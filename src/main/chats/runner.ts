@@ -1,6 +1,7 @@
 import { resolveInstructions, resolveModel } from '../../shared/agent-config'
 import type { CreateChatInput } from '../../shared/chat-contracts'
 import type { ChatParticipant, CreatedChat } from '../../shared/chat-types'
+import type { SpendMode } from '../../shared/spend'
 import type { BotRegistry } from '../bots/registry'
 import type { OpenCodePort } from '../opencode/port'
 import type { RoleRegistry } from '../roles/registry'
@@ -20,7 +21,6 @@ export class ChatRunner {
   async create(input: CreateChatInput): Promise<CreatedChat> {
     const bots = await this.bots.list()
     const settings = await this.settings.read()
-    const mode = input.spendMode ?? settings.defaultSpendMode
     const defaults = { freeModel: settings.defaultFreeModel, paidModel: settings.defaultPaidModel }
     const byID = new Map(bots.map((bot) => [bot.id, bot]))
     const taken = new Set<string>()
@@ -32,6 +32,7 @@ export class ChatRunner {
         if (!bot) throw new Error(`Agent not found: ${entry.name}`)
         const role = await this.roles.get(bot.profile.roleID)
         const skillIDs = [...new Set([...bot.profile.skillIDs, ...(role?.skillIDs ?? [])])]
+        const mode: SpendMode = entry.spendMode ?? settings.defaultSpendMode
         const model = resolveModel(bot.profile, defaults, mode)
         resolved.push({
           participant: {
@@ -39,7 +40,8 @@ export class ChatRunner {
             id: bot.id,
             name: bot.name,
             handle: chatHandle(entry.name, taken),
-            description: entry.description?.trim() || `${bot.name}, an agent in this chat.`
+            description: entry.description?.trim() || `${bot.name}, an agent in this chat.`,
+            spendMode: mode
           },
           instructions: resolveInstructions(role, skillIDs),
           model: model ? `${model.providerID}/${model.id}` : undefined
@@ -64,17 +66,19 @@ export class ChatRunner {
     const host = resolved.find((item) => item.participant.kind === 'agent')
     const hostID = host?.participant.id ?? bots[0]?.id
     if (!hostID) throw new Error('Create an agent before starting a chat')
-    const hostModel = resolveModel(byID.get(hostID)?.profile, defaults, mode)
+    const hostMode = host?.participant.spendMode ?? settings.defaultSpendMode
+    const hostModel = resolveModel(byID.get(hostID)?.profile, defaults, hostMode)
 
     const name =
       input.name?.trim() || `Chat with ${resolved.map((item) => item.participant.name).join(', ')}`
 
-    const chat = await this.chats.create(name, mode, hostID, resolved)
+    const chat = await this.chats.create(name, hostID, resolved)
     try {
       const session = await this.port.createSession({
         botID: hostID,
         directory: chat.workspace,
         title: name,
+        agent: input.primaryAgent,
         model: hostModel
       })
       const linked = await this.chats.attachSession(chat.id, session.id)

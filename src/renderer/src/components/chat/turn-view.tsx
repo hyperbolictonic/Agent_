@@ -138,7 +138,8 @@ function PartView({ part }: { part: Part }): React.JSX.Element | null {
   return null
 }
 
-/** Render one chat turn, including text, reasoning, and tools. */
+/** Render one chat turn, including text, reasoning, and tools.  * @primitive Renders one chat turn.
+ */
 export function TurnView({ turn }: { turn: ChatTurn }): React.JSX.Element {
   if (turn.role === 'user') {
     const text = turn.parts

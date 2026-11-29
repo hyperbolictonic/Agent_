@@ -16,6 +16,8 @@ import { useAppStore } from '@/stores/app-store'
 import type { AgentOption, Bot } from '../../../../shared/types'
 import { agentIconFor } from '@/lib/agent-icons'
 import { AgentAvatar, OPEN_CODE_COLOR } from './agent-avatar'
+import { SessionInvites } from './session-invites'
+import { useNewConversation } from './use-new-conversation'
 
 interface Choice {
   id: string
@@ -50,7 +52,11 @@ function buildChoices(
 interface AgentPickerState {
   selected: string | null
   starting: boolean
-  start: (botID?: string | null, agent?: string | null) => Promise<void>
+  start: (
+    botID?: string | null,
+    agent?: string | null,
+    options?: { spendMode?: 'free' | 'paid' }
+  ) => Promise<void>
   setSelectedID: React.Dispatch<React.SetStateAction<string | null>>
 }
 
@@ -64,12 +70,13 @@ function useAgentPicker(bots: Bot[], activeBotID: string | null): AgentPickerSta
 
   const start = async (
     botID: string | null = selected,
-    agent: string | null = null
+    agent: string | null = null,
+    options?: { spendMode?: 'free' | 'paid' }
   ): Promise<void> => {
     if (!botID || starting) return
     setStarting(true)
     try {
-      await createSession(botID, agent ?? undefined)
+      await createSession(botID, agent ?? undefined, options)
     } finally {
       setStarting(false)
     }
@@ -242,7 +249,8 @@ function AgentPickerBody({
   )
 }
 
-/** Pick the workspace agent and OpenCode agent for a new session. */
+/** Pick who is in a new conversation; inviting extras turns it into a chat.  * @surface conversation.start - Pick agents and open a conversation; inviting extras makes it a chat workspace.
+ */
 export function NewSessionDialog(): React.JSX.Element {
   const open = useAppStore((state) => state.newSessionOpen)
   const setOpen = useAppStore((state) => state.setNewSessionOpen)
@@ -256,28 +264,27 @@ export function NewSessionDialog(): React.JSX.Element {
     ? agentID
     : (agents[0]?.id ?? null)
   const withAgent = showOpenCodeAgents && agents.length > 0
+  const primary = withAgent ? selectedAgent : null
   const { appChoices, agentChoices } = buildChoices(bots, agents)
-  const submit = (): void => {
-    void start(selected, withAgent ? selectedAgent : null)
+  const conversation = useNewConversation({ selected, primaryAgent: primary, start })
+
+  const close = (next: boolean): void => {
+    if (!next) {
+      setSelectedID(null)
+      setAgentID(null)
+      conversation.reset()
+    }
+    setOpen(next)
   }
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) {
-          setSelectedID(null)
-          setAgentID(null)
-        }
-        setOpen(next)
-      }}
-    >
+    <Dialog open={open} onOpenChange={close}>
       <DialogContent className="sm:max-w-2xl">
         <form
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault()
-            submit()
+            void conversation.submit()
           }}
         >
           <DialogHeader>
@@ -292,18 +299,27 @@ export function NewSessionDialog(): React.JSX.Element {
             withAgent={withAgent}
             onSelectApp={setSelectedID}
             onSelectAgent={setAgentID}
-            onStartApp={(botID) => void start(botID, withAgent ? selectedAgent : null)}
+            onStartApp={(botID) => void start(botID, primary)}
             onStartAgent={(agentID) => void start(selected, agentID)}
-            onSubmit={submit}
+            onSubmit={() => void conversation.submit()}
+          />
+          <SessionInvites
+            invites={conversation.invites}
+            invited={conversation.invited}
+            paid={conversation.paid}
+            hostPaid={conversation.hostPaid}
+            onToggle={conversation.toggleInvite}
+            onTogglePaid={conversation.togglePaid}
+            onHostPaid={conversation.setHostPaid}
           />
           {bots.length === 0 ? (
             <p className="p-2 text-xs text-muted-foreground">{label('sessions.new.noAgents')}</p>
           ) : null}
           <DialogFooter>
-            <Button variant="outline" type="button" onClick={() => setOpen(false)}>
+            <Button variant="outline" type="button" onClick={() => close(false)}>
               {label('common.cancel')}
             </Button>
-            <Button type="submit" disabled={!selected || starting}>
+            <Button type="submit" disabled={!selected || starting || conversation.busy}>
               {label('sessions.new.start')}
             </Button>
           </DialogFooter>

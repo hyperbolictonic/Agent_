@@ -10,6 +10,8 @@ export interface ChatParticipant {
   /** What the coordinator calls them with, without the @. */
   handle: string
   description: string
+  /** Which model slot this participant spends; app agents only. */
+  spendMode?: SpendMode
 }
 
 /** A conversation with invited participants and its own workspace. */
@@ -20,7 +22,6 @@ export interface Chat {
   sessionID: string
   /** The app agent that owns the session, for the session list. */
   botID: string
-  spendMode: SpendMode
   participants: ChatParticipant[]
   createdAt: number
   updatedAt: number
