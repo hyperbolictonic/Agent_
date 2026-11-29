@@ -52,6 +52,8 @@ shadcn/ui is the surface.
 - Spend is per participant: each app agent in the roster carries its own free/paid
   toggle, and the chat header shows `@name · Paid` for the ones using the paid
   slot.
+- Teams: Settings → Agents → Teams defines a named roster plus a brief, mixing
+  your agents and OpenCode agents. Seeding a chat from a team is the next slice.
 - Agent presets: Planner, Code reviewer, and Writer seed a new agent's
   standing instructions in its `AGENTS.md`.
 - One session list across agents, with a compact header: an expanding title

@@ -8,7 +8,13 @@ import type { AgentSection } from './agent-settings'
 /** Every page reachable from the settings rail. */
 export type SettingsTab = 'general' | AgentSection | 'modules'
 
-const AGENT_SECTIONS: AgentSection[] = ['roles', 'avatars']
+const AGENT_SECTIONS: AgentSection[] = ['roles', 'avatars', 'teams']
+
+const SECTION_LABELS = {
+  roles: 'settings.agents.roles',
+  avatars: 'settings.agents.avatars',
+  teams: 'settings.agents.teams'
+} as const
 
 function navClass(active: boolean): string {
   return cn(
@@ -81,9 +87,7 @@ export function SettingsNav({
                 {AGENT_SECTIONS.map((section) => (
                   <li key={section}>
                     <NavItem active={tab === section} onClick={() => onSelect(section)}>
-                      {label(
-                        section === 'roles' ? 'settings.agents.roles' : 'settings.agents.avatars'
-                      )}
+                      {label(SECTION_LABELS[section])}
                     </NavItem>
                   </li>
                 ))}

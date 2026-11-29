@@ -1093,7 +1093,8 @@ one — is a feature request for the anti-slop kit, not shipped here. See
 
 ### Deliberately not built
 
-No saved teams yet. The participant roster is the team for now; once a team is
-just "a named roster plus a brief", it can be a preset that fills the roster
-list. Also absent: chat rename/delete UI, per-chat workspace browsing in
-Explorer, and team-level coordination (a lead deciding who answers).
+A team can now be defined (name, brief, roster) in Settings → Agents → Teams,
+but it does not yet seed a chat: the team select in New session and writing the
+brief into a chat's `AGENTS.md` is the next slice. Also absent: chat
+rename/delete UI, per-chat workspace browsing in Explorer, and team-level
+coordination (a lead deciding who answers).

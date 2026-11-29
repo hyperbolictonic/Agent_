@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-137 modules, 266 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+147 modules, 284 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -20,6 +20,7 @@
 | `main/ipc/handlers/roles.ts` | 1: registerRoleHandlers |
 | `main/ipc/handlers/sessions.ts` | 1: registerSessionHandlers |
 | `main/ipc/handlers/settings.ts` | 1: registerSettingsHandlers |
+| `main/ipc/handlers/teams.ts` | 1: registerTeamHandlers |
 | `main/ipc/handlers/workspace.ts` | 1: registerWorkspaceHandlers |
 | `main/ipc/require-bot.ts` | 1: requireBot |
 | `main/ipc/router.ts` | 1: registerIpc |
@@ -38,6 +39,7 @@
 | `main/roles/registry.ts` | 2: RoleRegistry, RolePatch |
 | `main/settings.ts` | 1: SettingsService |
 | `main/storage/json-store.ts` | 1: JsonStore |
+| `main/teams/registry.ts` | 2: TeamRegistry, TeamPatch |
 | `renderer/src/App.tsx` | 1: App |
 | `renderer/src/components/activity/activity-list.tsx` | 1: ActivityList |
 | `renderer/src/components/agents/agent-avatar-dialog.tsx` | 1: AgentAvatarDialog |
@@ -76,13 +78,18 @@
 | `renderer/src/components/settings/settings-cards.tsx` | 3: CardGrid, SettingsCard, AddCard |
 | `renderer/src/components/settings/settings-nav.tsx` | 2: SettingsNav, SettingsTab |
 | `renderer/src/components/settings/settings-pane.tsx` | 1: SettingsPane |
+| `renderer/src/components/settings/team-browser.tsx` | 1: TeamBrowser |
+| `renderer/src/components/settings/team-create-dialog.tsx` | 1: TeamCreateDialog |
+| `renderer/src/components/settings/team-editor.tsx` | 2: TeamEditor, TeamPatch |
+| `renderer/src/components/settings/teams-settings.tsx` | 1: TeamsSettings |
 | `renderer/src/components/settings/use-panel-flow.ts` | 1: usePanelFlow |
 | `renderer/src/components/shell/agent-avatar.tsx` | 2: AgentAvatar, OPEN_CODE_COLOR |
 | `renderer/src/components/shell/agent-picker.tsx` | 1: AgentPicker |
 | `renderer/src/components/shell/agent-preset-picker.tsx` | 1: AgentPresetPicker |
 | `renderer/src/components/shell/agents-view.tsx` | 1: AgentsView |
 | `renderer/src/components/shell/app-sidebar.tsx` | 1: AppSidebar |
-| `renderer/src/components/shell/chat-participant-picker.tsx` | 2: ChatParticipantPicker, ChatCandidate |
+| `renderer/src/components/shell/chat-candidates.ts` | 2: chatCandidates, ChatCandidate |
+| `renderer/src/components/shell/chat-participant-picker.tsx` | 1: ChatParticipantPicker |
 | `renderer/src/components/shell/connection-badge.tsx` | 1: ConnectionBadge |
 | `renderer/src/components/shell/create-agent-dialog.tsx` | 1: CreateAgentDialog |
 | `renderer/src/components/shell/model-picker.tsx` | 1: ModelPicker |
@@ -116,19 +123,12 @@
 | `renderer/src/stores/chat-store.ts` | 1: useChatStore |
 | `renderer/src/stores/event-reducer.ts` | 3: applyEvent, RunState, ReducerState |
 | `renderer/src/stores/store-utils.ts` | 3: messageOf, localID, settle |
+| `renderer/src/stores/team-store.ts` | 1: useTeamStore |
 | `shared/agent-config.ts` | 4: resolveInstructions, resolveTools, resolveModel, resolveAgentSummary |
 | `shared/api.ts` | 1: DesktopApi |
-| `shared/chat-contracts.ts` | 4: createChatSchema, chatIDSchema, CreateChatParticipant, CreateChatInput |
-| `shared/chat-types.ts` | 3: ChatParticipant, Chat, CreatedChat |
-| `shared/config.ts` | 1: appConfig |
-| `shared/contracts.ts` | 20: modelRefSchema, createBotSchema, updateBotSchema, createSessionSchema, sessionIDSchema, botIDSchema, workspaceListSchema, promptSchema, … (20) |
-| `shared/events.ts` | 2: ToolUpdate, AppEvent |
-| `shared/labels.ts` | 2: label, LabelKey |
-| `shared/role-contracts.ts` | 7: toolPermissionSchema, roleToolPolicySchema, createRoleSchema, updateRoleSchema, roleIDSchema, CreateRoleInput, UpdateRoleInput |
-| `shared/roles.ts` | 7: roleName, buildDefaultRoles, ROLE_TOOLS, DEFAULT_ROLE_TOOLS, AGENT_ROLES, DEFAULT_ROLE_ID, RoleTool |
 
-… and 4 more module(s) — grep the full index.
+… and 14 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 
-> 14 user-facing surface(s) (+5 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`pnpm find:surface "job"`).
+> 15 user-facing surface(s) (+5 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`pnpm find:surface "job"`).

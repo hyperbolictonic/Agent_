@@ -16,6 +16,7 @@ One row per user-facing entry point. A capability owns exactly one surface.
 | `role.create` | `RoleCreateDialog` | Name a new role before editing it. |
 | `session.delete` | `SessionDeleteDialog` | Confirm deleting a session. |
 | `session.rename` | `SessionRenameDialog` | Rename a session. |
+| `team.create` | `TeamCreateDialog` | Name a new team before choosing its roster and brief. |
 | `view.agents` | `AgentsView` | Roster of app agents and OpenCode agents. |
 | `view.explorer` | `ExplorerView` | Browse the active agent workspace files. |
 | `view.sessions` | `SessionsView` | Session list with search, filters, and new-session action. |

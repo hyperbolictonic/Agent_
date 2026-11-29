@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import type { SpendMode } from '../../../../shared/spend'
-import type { ChatCandidate } from './chat-participant-picker'
-import { agentIconFor } from '@/lib/agent-icons'
-import { OPEN_CODE_COLOR } from './agent-avatar'
+import { chatCandidates, type ChatCandidate } from './chat-candidates'
 import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
 
@@ -33,27 +31,7 @@ export function useNewConversation(): {
   const [pickedHost, setPickedHost] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const candidates: ChatCandidate[] = [
-    ...bots.map((bot) => ({
-      key: `agent:${bot.id}`,
-      kind: 'agent' as const,
-      id: bot.id,
-      name: bot.name,
-      color: bot.color,
-      src: agentIconFor(bot.avatar),
-      background: bot.avatarBackground
-    })),
-    ...(showOpenCodeAgents
-      ? agents.map((agent) => ({
-          key: `opencode:${agent.id}`,
-          kind: 'opencode' as const,
-          id: agent.id,
-          name: agent.name,
-          color: OPEN_CODE_COLOR,
-          badge: 'OC'
-        }))
-      : [])
-  ]
+  const candidates: ChatCandidate[] = chatCandidates(bots, agents, showOpenCodeAgents)
 
   const defaultHostKey = bots.some((bot) => bot.id === activeBotID)
     ? `agent:${activeBotID}`

@@ -3,6 +3,8 @@ import type { CreateChatInput } from './chat-contracts'
 import type { Chat, CreatedChat } from './chat-types'
 import type { CreateRoleInput, UpdateRoleInput } from './role-contracts'
 import type { Settings, SetAgentDefaultsInput } from './settings'
+import type { CreateTeamInput, UpdateTeamInput } from './team-contracts'
+import type { Team } from './team-types'
 import type {
   AgentIconRef,
   AgentRole,
@@ -29,6 +31,10 @@ export interface DesktopApi {
   createRole(input: CreateRoleInput): Promise<AgentRole>
   updateRole(input: UpdateRoleInput): Promise<AgentRole>
   removeRole(id: string): Promise<AgentRole[]>
+  listTeams(): Promise<Team[]>
+  createTeam(input: CreateTeamInput): Promise<Team>
+  updateTeam(input: UpdateTeamInput): Promise<Team>
+  removeTeam(id: string): Promise<Team[]>
   listChats(): Promise<Chat[]>
   createChat(input: CreateChatInput): Promise<CreatedChat>
   removeChat(id: string): Promise<Chat[]>

@@ -2,24 +2,14 @@ import { label } from '../../../../shared/labels'
 import { ToggleSwitch } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { AgentAvatar } from '@/components/shell/agent-avatar'
-
-/** One conversation candidate: an app agent or an OpenCode agent. */
-export interface ChatCandidate {
-  key: string
-  kind: 'agent' | 'opencode'
-  id: string
-  name: string
-  color: string
-  src?: string
-  background?: string | null
-  badge?: string
-}
+import type { ChatCandidate } from './chat-candidates'
 
 function CandidateRow({
   candidate,
   selected,
   paid,
   host,
+  showPaid,
   onToggle,
   onTogglePaid,
   onSetHost
@@ -28,6 +18,7 @@ function CandidateRow({
   selected: boolean
   paid: boolean
   host: boolean
+  showPaid: boolean
   onToggle: () => void
   onTogglePaid: () => void
   onSetHost?: () => void
@@ -59,7 +50,7 @@ function CandidateRow({
           {label('chat.setHost')}
         </Button>
       ) : null}
-      {candidate.kind === 'agent' && selected ? (
+      {showPaid && candidate.kind === 'agent' && selected ? (
         <ToggleSwitch
           checked={paid}
           labelText={label('chat.participantPaid', { name: candidate.name })}
@@ -81,6 +72,7 @@ export function ChatParticipantPicker({
   selected,
   paid,
   hostKey,
+  showPaid = true,
   onToggle,
   onTogglePaid,
   onSetHost
@@ -89,6 +81,7 @@ export function ChatParticipantPicker({
   selected: Set<string>
   paid: Set<string>
   hostKey?: string | null
+  showPaid?: boolean
   onToggle: (key: string) => void
   onTogglePaid: (key: string) => void
   onSetHost?: (key: string) => void
@@ -106,6 +99,7 @@ export function ChatParticipantPicker({
           selected={selected.has(candidate.key)}
           paid={paid.has(candidate.key)}
           host={candidate.key === hostKey}
+          showPaid={showPaid}
           onToggle={() => onToggle(candidate.key)}
           onTogglePaid={() => onTogglePaid(candidate.key)}
           onSetHost={onSetHost ? () => onSetHost(candidate.key) : undefined}
@@ -123,6 +117,7 @@ export function ChatParticipantPicker({
           selected={selected.has(candidate.key)}
           paid={false}
           host={false}
+          showPaid={showPaid}
           onToggle={() => onToggle(candidate.key)}
           onTogglePaid={() => undefined}
         />

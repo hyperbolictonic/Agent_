@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 137 files, 266 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 147 files, 284 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -17,7 +17,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/layout.tsx` | `PageColumn` | Full-height page column whose inner area owns the scrolling. |
 | `renderer/src/components/common/layout.tsx` | `Row` | Inline group whose children sit side by side, vertically centred. |
 
-## Components (69)
+## Components (73)
 
 | File | Export | When to use |
 |---|---|---|
@@ -43,7 +43,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/search-field.tsx` | `SearchField` | Single-line search input with a clear action. |
 | `renderer/src/components/common/toggle-switch.tsx` | `ToggleSwitch` | Accessible on/off switch used across settings. |
 | `renderer/src/components/explorer/explorer-view.tsx` | `ExplorerView` | Browse the active agent's workspace one folder at a time.  * @surface view.explorer - Browse the active agent workspace files. |
-| `renderer/src/components/settings/agent-settings.tsx` | `AgentSettings` | Roles and avatar styles for the agent system. |
+| `renderer/src/components/settings/agent-settings.tsx` | `AgentSettings` | Roles, avatar styles, and teams for the agent system. |
 | `renderer/src/components/settings/agent-settings.tsx` | `AgentSection` *(type)* | The agent-system settings sections. |
 | `renderer/src/components/settings/avatar-packs-settings.tsx` | `AvatarPacksSettings` | Enable or disable avatar styles, and choose the default style and background. |
 | `renderer/src/components/settings/confirm-dialog.tsx` | `ConfirmDialog` | Confirm a destructive or discard action without leaving the current panel.  * @primitive Shared yes/no confirmation dialog. |
@@ -63,6 +63,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/settings/settings-nav.tsx` | `SettingsNav` | Settings rail: top-level pages with the agent sections in an accordion. |
 | `renderer/src/components/settings/settings-nav.tsx` | `SettingsTab` *(type)* | Every page reachable from the settings rail. |
 | `renderer/src/components/settings/settings-pane.tsx` | `SettingsPane` | Full-width settings surface, opened from the far-left cog.  * @surface view.settings - Settings surface with General, Agents, and Modules. |
+| `renderer/src/components/settings/team-browser.tsx` | `TeamBrowser` | Team cards with a New team card first. |
+| `renderer/src/components/settings/team-create-dialog.tsx` | `TeamCreateDialog` | Name a new team, then hand it to the editor. |
+| `renderer/src/components/settings/team-editor.tsx` | `TeamEditor` | Edit a team's name, brief, and roster. |
+| `renderer/src/components/settings/team-editor.tsx` | `TeamPatch` *(type)* | The editable fields of a team. |
+| `renderer/src/components/settings/teams-settings.tsx` | `TeamsSettings` | Team presets: browse the cards, then edit one team at a time. |
 | `renderer/src/components/shell/agent-avatar.tsx` | `AgentAvatar` | Agent identity: a role icon on a background, or initials as a fallback. |
 | `renderer/src/components/shell/agent-avatar.tsx` | `OPEN_CODE_COLOR` | Neutral colour used for OpenCode agents. |
 | `renderer/src/components/shell/agent-picker.tsx` | `AgentPicker` | Change the active session's agent. |
@@ -70,7 +75,6 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/agents-view.tsx` | `AgentsView` | List the app agents for management and show OpenCode agents read-only.  * @surface view.agents - Roster of app agents and OpenCode agents. |
 | `renderer/src/components/shell/app-sidebar.tsx` | `AppSidebar` | Host the agent header and the active panel view. |
 | `renderer/src/components/shell/chat-participant-picker.tsx` | `ChatParticipantPicker` | Conversation roster: app agents and OpenCode agents, one paid slot per agent. |
-| `renderer/src/components/shell/chat-participant-picker.tsx` | `ChatCandidate` *(type)* | One conversation candidate: an app agent or an OpenCode agent. |
 | `renderer/src/components/shell/connection-badge.tsx` | `ConnectionBadge` | Show whether the OpenCode service is connected. |
 | `renderer/src/components/shell/create-agent-dialog.tsx` | `CreateAgentDialog` | Create a new agent with its own workspace.  * @surface agent.create - Create a new agent with its own workspace. |
 | `renderer/src/components/shell/model-picker.tsx` | `ModelPicker` | Change the active session's model. |
@@ -115,7 +119,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/model-options.ts` | `modelFromValue` | Parse a select value back into a model reference. |
 | `renderer/src/lib/model-options.ts` | `modelSelectOptions` | Options for a grouped model select. |
 
-## Types (129)
+## Types (141)
 
 | File | Export | When to use |
 |---|---|---|
@@ -142,8 +146,12 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/port.ts` | `OpenCodePort` *(type)* | The OpenCode surface the rest of main depends on; adapters implement it. |
 | `main/roles/registry.ts` | `RoleRegistry` | Store the role library, seeding the shipped roles on first read. |
 | `main/roles/registry.ts` | `RolePatch` *(type)* | A partial update to a role. |
+| `main/teams/registry.ts` | `TeamRegistry` | Store reusable teams: a named roster plus the brief it works from. |
+| `main/teams/registry.ts` | `TeamPatch` *(type)* | A partial update to a team. |
 | `renderer/src/components/settings/role-filter.ts` | `filterRoles` | Filter roles by a case-insensitive name/summary query and built-in/custom origin. |
 | `renderer/src/components/settings/role-filter.ts` | `RoleKind` *(type)* | Which role origins a filter keeps. |
+| `renderer/src/components/shell/chat-candidates.ts` | `chatCandidates` | Build picker candidates from app agents and OpenCode agents. |
+| `renderer/src/components/shell/chat-candidates.ts` | `ChatCandidate` *(type)* | One conversation candidate: an app agent or an OpenCode agent. |
 | `renderer/src/plugins/types.ts` | `PluginDefinition` *(type)* | A bundled code unit that registers modules. |
 | `renderer/src/plugins/types.ts` | `ModuleDefinition` *(type)* | A user-facing feature with metadata and optional contributions. |
 | `renderer/src/plugins/types.ts` | `ModuleContributions` *(type)* | The extension points a module can fill. |
@@ -228,6 +236,14 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/skills.ts` | `AGENT_SKILLS` | The skills an agent can add; roles reference the same ids. |
 | `shared/skills.ts` | `AgentSkill` *(type)* | A capability an agent can add on top of its role. |
 | `shared/spend.ts` | `SpendMode` *(type)* | How a chat spends: free models by default, paid when asked. |
+| `shared/team-contracts.ts` | `teamMemberSchema` | One invited member of a team, sent from the renderer. |
+| `shared/team-contracts.ts` | `createTeamSchema` | Validate a new team and its roster. |
+| `shared/team-contracts.ts` | `updateTeamSchema` | Validate a team edit; absent fields are unchanged. |
+| `shared/team-contracts.ts` | `teamIDSchema` | Validate a team-scoped request. |
+| `shared/team-contracts.ts` | `CreateTeamInput` *(type)* | Inferred input for creating a team. |
+| `shared/team-contracts.ts` | `UpdateTeamInput` *(type)* | Inferred input for editing a team. |
+| `shared/team-types.ts` | `TeamMember` *(type)* | One member of a team: an app agent or an OpenCode agent. |
+| `shared/team-types.ts` | `Team` *(type)* | A named roster plus the brief that tells a chat what the team is for. |
 | `shared/types.ts` | `ConnectionStatus` *(type)* | Lifecycle of the OpenCode connection shown in the UI. |
 | `shared/types.ts` | `ServerStatus` *(type)* | Connection state plus the server identity when known. |
 | `shared/types.ts` | `ModelRef` *(type)* | A provider/model pair used by sessions and prompts. |
@@ -249,7 +265,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/types.ts` | `FileEntry` *(type)* | One entry in the workspace file pane. |
 | `shared/types.ts` | `Bootstrap` *(type)* | The initial payload the renderer needs to start. |
 
-## Modules (48)
+## Modules (50)
 
 | File | Export | When to use |
 |---|---|---|
@@ -265,6 +281,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/ipc/handlers/roles.ts` | `registerRoleHandlers` | Register role library reads and mutations. |
 | `main/ipc/handlers/sessions.ts` | `registerSessionHandlers` | Register session lifecycle and prompt handlers. |
 | `main/ipc/handlers/settings.ts` | `registerSettingsHandlers` | Register settings reads, module toggles, visibility, avatars, and model defaults. |
+| `main/ipc/handlers/teams.ts` | `registerTeamHandlers` | Register team list, create, update, and delete handlers. |
 | `main/ipc/handlers/workspace.ts` | `registerWorkspaceHandlers` | Register read-only workspace listing handlers. |
 | `main/ipc/require-bot.ts` | `requireBot` | Resolve a bot by id, throwing when the id is unknown. |
 | `main/ipc/router.ts` | `registerIpc` | Register every IPC handler group against the main-process services. |
@@ -296,6 +313,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/stores/store-utils.ts` | `messageOf` | Turn an unknown thrown value into a display string. |
 | `renderer/src/stores/store-utils.ts` | `localID` | Generate a temporary id for an optimistic local row. |
 | `renderer/src/stores/store-utils.ts` | `settle` | Run one store mutation and fold its result into state. |
+| `renderer/src/stores/team-store.ts` | `useTeamStore` | Reusable teams: a named roster plus the brief it works from. |
 | `shared/agent-config.ts` | `resolveInstructions` | A role's instructions with each extra skill appended as its own section. |
 | `shared/agent-config.ts` | `resolveTools` | The role's tool defaults with skill grants layered on top. |
 | `shared/agent-config.ts` | `resolveModel` | The model for a spend mode: the agent's slot, then the global default. |

@@ -11,11 +11,13 @@ import type { OpenCodePort } from './opencode/port'
 import { OpenCodeSupervisor } from './opencode/supervisor'
 import { RoleRegistry } from './roles/registry'
 import { SettingsService } from './settings'
+import { TeamRegistry } from './teams/registry'
 
 /** The wired services that IPC and the supervisor depend on. */
 export interface Services {
   registry: BotRegistry
   roles: RoleRegistry
+  teams: TeamRegistry
   chats: ChatRegistry
   chatRunner: ChatRunner
   port: OpenCodePort
@@ -29,6 +31,7 @@ export function createServices(): Services {
   const root = join(app.getPath('userData'), 'bots')
   const registry = new BotRegistry(root)
   const roles = new RoleRegistry(join(app.getPath('userData'), 'roles.json'))
+  const teams = new TeamRegistry(join(app.getPath('userData'), 'teams.json'))
   const chats = new ChatRegistry(new ChatStore(join(app.getPath('userData'), 'chats')))
   const port: OpenCodePort = createOpenCodeAdapter()
   const settings = new SettingsService(join(app.getPath('userData'), 'settings.json'))
@@ -37,6 +40,7 @@ export function createServices(): Services {
   return {
     registry,
     roles,
+    teams,
     chats,
     chatRunner,
     port,
