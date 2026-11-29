@@ -131,4 +131,4 @@
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 
-> 15 user-facing surface(s) (+5 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`pnpm find:surface "job"`).
+> 15 user-facing surface(s) (+5 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).

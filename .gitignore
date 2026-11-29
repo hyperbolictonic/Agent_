@@ -6,3 +6,4 @@ out
 *.log*
 data/
 *.tsbuildinfo
+anti-slop.local.json

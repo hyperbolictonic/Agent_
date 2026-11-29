@@ -96,6 +96,9 @@ pnpm dev
 | `pnpm check:ipc`            | Preload ↔ main IPC wiring gate       |
 | `pnpm check:surfaces`       | One surface per capability           |
 | `pnpm find:surface "job"`   | Rank surfaces before building one    |
+| `pnpm reuse "job"`          | Rank surfaces, exports, dependencies |
+| `pnpm reuse:scope`          | Reuse trigger for the current diff   |
+| `pnpm upgrade:check`        | Compare the vendored kit with npm    |
 | `pnpm check:dupes`          | Duplicate-code gate                  |
 
 ## Architecture

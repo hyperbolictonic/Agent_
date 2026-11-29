@@ -18,12 +18,18 @@ In order:
    neither exists, generate them first:
    `node scripts/anti-slop/generate-component-index.mjs`
    (paths are relative to the repo root; adjust only if the repo uses different locations).
-2. **Check the surface catalog.** Before adding or reshaping a dialog, view,
-   pane, or sheet, run `node scripts/anti-slop/check-surfaces.mjs --find "<job>"`
-   (`pnpm find:surface "<job>"`). It ranks `docs/SURFACES.md` by a plain-language
-   description of the job. If a surface already covers it, extend that surface;
-   if nothing does, name the new capability you are adding and say why nothing
-   existing covers it. Two entry points for one job is the failure this catches.
+2. **Check the reuse registry.** Before adding a surface, export or dependency,
+   run
+   `node scripts/anti-slop/find-reuse.mjs "<job>"`.
+   It ranks declared surfaces, documented exports and installed dependencies by
+   a plain-language description of the job. If one covers it, extend that entry;
+   if nothing does, name the new capability and say why nothing existing covers
+   it. Two entry points for one job is the failure this catches.
+   Add `--semantic` when the local OpenCode decision model is available: it
+   settles "is this the same job?" and prints reuse / ambiguous / new. Lexical
+   always works offline; a missing model or server falls back with a note.
+   If the verdict is ambiguous, run `/reuse` (experimental): the reuse guru reads
+   the candidates and returns the extend path.
 3. **Search the tree.** Grep/glob the source directories for anything that already
    solves the problem: components, layouts, hooks, utils, services, constants.
    Search by concept ("format date", "modal", "auth guard"), not just by exact name.
@@ -33,7 +39,7 @@ In order:
    library. Only suggest a new dependency if nothing installed fits, and say so
    explicitly with the reason.
 5. **Check for near-duplicates.** If an existing component solves 80% of the need,
-   the answer is to extend it (props, `children`, variants) - never to clone it
+   the answer is to extend it (props, `children`, variants) — never to clone it
    into a new file.
 
 ## 2. Hard rules
@@ -55,8 +61,8 @@ In order:
 
 ## 2b. What NOT to extract — framework scaffolding is not duplication
 
-- **Declarative config is shape, not logic.** Repetition a framework _makes you
-  write_ — collection/field definitions, route tables, schema registrations,
+- **Declarative config is shape, not logic.** Repetition a framework *makes you
+  write* — collection/field definitions, route tables, schema registrations,
   DI container setup — cannot "drift" the way two copies of logic can. The
   Rule of Two does not apply to it, and the clone gate excludes such files
   (list them under `ignore` in `anti-slop.config.json`). Do not wrap framework
@@ -67,10 +73,10 @@ In order:
   handling, background jobs. Reimplementing what the platform gives you
   creates a second source of truth — that is worse than repetition.
 - **The dividing line is drift.** Extract a repeated block only when its copies
-  could _behave differently_ — a rule enforced in two places, an algorithm
+  could *behave differently* — a rule enforced in two places, an algorithm
   fixed in two spots. Shape that stays identical by nature of being
   declarative needs no extraction. If a declarative block embeds a real rule
-  (e.g. who may read a record), extract that _rule_ into one place and have
+  (e.g. who may read a record), extract that *rule* into one place and have
   every block reference it — the config stays, the behavior is single-source.
 
 ## 3. Backend / Node rules

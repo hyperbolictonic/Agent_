@@ -5,34 +5,54 @@
  * Product-surface gate. Every dialog, view, pane and sheet is a user-facing
  * entry point, and two of them doing the same job is invisible to the other
  * gates: each file is small, the markup differs, and no token window repeats.
- * That is how "New session" and "New chat" could both exist.
+ * That is how "New session" and "New chat" can both exist while every other
+ * gate stays green.
  *
- * Each surface must declare `@surface <capability> - <summary>` in its JSDoc,
- * where the capability is a dotted slug such as `conversation.start`. A
- * capability owns exactly one surface, so a second entry point for the same job
- * fails until one of them is renamed or folded into the other. Shared building
- * blocks (a confirm dialog) declare `@primitive <reason>` instead.
+ * Each surface declares `@surface <capability> - <summary>` in its JSDoc, where
+ * the capability is a dotted slug such as `conversation.start`. A capability
+ * owns exactly one surface, so a second entry point for the same job fails until
+ * one of them is folded into the other. Shared building blocks (a confirm
+ * dialog, a layout shell) declare `@primitive <reason>` instead.
+ *
+ * `--find "<job>"` ranks the catalog against a plain-language description, so
+ * "does this already exist?" is one command instead of a grep with guessed
+ * words. It is lexical and offline; a semantic pass can sit on top later.
  *
  * Zero dependencies. Only runs when executed directly.
  *
- * Usage: node check-surfaces.mjs [--src src/renderer/src/components]
- *        [--list] [--write]
+ * Usage: node check-surfaces.mjs [--src src] [--list] [--write]
+ *        node check-surfaces.mjs --find "add a chat"
  * Config: anti-slop.config.json "surfaces" section (src, reportPath).
  */
 
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { walk } from './lib.mjs';
 import { gateArgs } from './cli.mjs';
 import { loadConfig } from './config.mjs';
+import { baselineGate } from './baseline.mjs';
 
 /** Exports that count as a surface. */
 const SURFACE_SUFFIX = /(Dialog|View|Pane|Sheet)$/;
-const DECL_RE = /^export function (?:([A-Z]\w*))[(<]/gm;
+/** Declaration heads that can export a component. Kept line-based on purpose:
+ * both forms start on one line, and a multi-line signature is still the same
+ * declaration start when formatted normally. */
+const DECL_RES = [
+  /^\s*export\s+(?:default\s+)?(?:async\s+)?(?:function|class)\s+([A-Z]\w*)/,
+  /^\s*export\s+const\s+([A-Z]\w*)\s*(?::[^=]+)?=/,
+];
+/** Extensions a surface can live in. .jsx matters: a JS React repo must not
+ * read as "0 surfaces, all declared" while dialogs go unchecked. */
+const SURFACE_EXT = ['.tsx', '.jsx'];
 const SURFACE_RE = /@surface\s+([a-z][a-z0-9-]*(?:\.[a-z0-9-]+)+)\s+-\s+(\S.*)/;
 const PRIMITIVE_RE = /@primitive\s+(\S.*)/;
+
+/** Strip a trailing comment terminator from a tag captured on a one-line JSDoc. */
+function tagText(value) {
+  return value?.replace(/\s*\*\/\s*$/, '').trim();
+}
 
 /** The JSDoc block directly above a declaration, if any. */
 function docAbove(lines, index) {
@@ -53,8 +73,7 @@ export function extractSurfaces(source) {
   const lines = source.split(/\r?\n/);
   const found = [];
   for (let index = 0; index < lines.length; index += 1) {
-    const match = DECL_RE.exec(lines[index]);
-    DECL_RE.lastIndex = 0;
+    const match = DECL_RES.map((re) => re.exec(lines[index])).find(Boolean);
     if (!match) continue;
     const name = match[1];
     if (!SURFACE_SUFFIX.test(name)) continue;
@@ -65,8 +84,8 @@ export function extractSurfaces(source) {
       name,
       line: index + 1,
       capability: surface?.[1],
-      summary: surface?.[2]?.trim(),
-      primitive: primitive?.[1]?.trim(),
+      summary: tagText(surface?.[2]),
+      primitive: tagText(primitive?.[1]),
       hasDoc: Boolean(doc),
     });
   }
@@ -164,34 +183,48 @@ export function rankSurfaces(surfaces, job) {
     .sort((a, b) => b.score - a.score);
 }
 
-function main() {
-  const cfg = loadConfig().surfaces ?? {};
-  const { args } = gateArgs({
-    argv: process.argv.slice(2),
-    usage:
-      'Usage: node check-surfaces.mjs [--src src/renderer/src/components] [--list] [--write]\n' +
-      '       node check-surfaces.mjs --find "add a chat"\n' +
-      'Config: anti-slop.config.json "surfaces" section (src, reportPath).\n' +
-      'Every Dialog/View/Pane/Sheet needs `@surface <capability> - <summary>`, or `@primitive <reason>`.\n' +
-      'One surface per capability: a second entry point for the same job fails.\n' +
-      '--find ranks existing surfaces against a job description (offline, lexical).',
-    spec: { '--src': 'string', '--list': 'flag', '--write': 'flag', '--find': 'string' },
-    defaults: { src: cfg.src ?? 'src/renderer/src/components' },
-  });
+/** Write the catalog markdown next to the component index. */
+function writeCatalog(target, surfaces) {
+  const lines = [
+    '# Surfaces',
+    '',
+    '<!-- generated: node scripts/anti-slop/check-surfaces.mjs --write -->',
+    '',
+    'One row per user-facing entry point. A capability owns exactly one surface.',
+    '',
+    '| Capability | Surface | What it does |',
+    '|---|---|---|',
+    ...surfaces
+      .sort((a, b) => a.capability.localeCompare(b.capability))
+      .map(
+        (entry) =>
+          `| \`${entry.capability}\` | \`${entry.name}\` | ${entry.summary.replace(/\|/g, '\\|')} |`,
+      ),
+    '',
+    'Find one before building one: `node scripts/anti-slop/check-surfaces.mjs --find "<job>"`.',
+    '',
+  ];
+  mkdirSync(path.dirname(target), { recursive: true });
+  writeFileSync(target, `${lines.join('\n')}\n`, 'utf8');
+}
 
-  const srcAbs = path.resolve(args.src);
-  if (!existsSync(srcAbs)) {
-    console.log(`[ok] No component sources under ${args.src} - the surface gate is INERT.`);
-    process.exit(0);
-  }
-
-  const files = walk(srcAbs, srcAbs, { extensions: ['.tsx'] });
+/**
+ * Every declared surface, primitive and undeclared surface under `srcAbs`.
+ * Exported so the digest footer counts exactly the set the gate enforces -
+ * a second walk with its own extension list would drift.
+ */
+export function collectSurfaces(srcAbs) {
+  const files = walk(srcAbs, srcAbs, { extensions: SURFACE_EXT });
   const surfaces = [];
+  const primitives = [];
   const missing = [];
   for (const file of files) {
     for (const entry of extractSurfaces(readFileSync(file.full, 'utf8'))) {
       const record = { ...entry, file: file.rel };
-      if (entry.primitive) continue;
+      if (entry.primitive) {
+        primitives.push(record);
+        continue;
+      }
       if (!entry.capability || !entry.summary) {
         missing.push(record);
         continue;
@@ -199,77 +232,47 @@ function main() {
       surfaces.push(record);
     }
   }
+  return { surfaces, primitives, missing };
+}
 
-  if (args.find) {
-    const ranked = rankSurfaces(surfaces, args.find).slice(0, 5);
-    if (ranked.length === 0) {
-      console.log(`No existing surface matches "${args.find}".`);
-      console.log(
-        'That is the signal the job is genuinely new: name the surface you will add and\n' +
-        'why no catalogued capability already covers it.',
-      );
-      process.exit(0);
-    }
-    console.log(`Closest existing surfaces for "${args.find}":\n`);
-    for (const entry of ranked) {
-      console.log(`  ${(entry.coverage * 100).toFixed(0).padStart(3)}% of the job  ${entry.capability}`);
-      console.log(`        ${entry.name} - ${entry.summary}`);
-      console.log(`        ${entry.file}:${entry.line}`);
-    }
-    console.log('\nReuse or extend the top match before creating a new surface.');
-    if (missing.length > 0) {
-      console.log(`(${missing.length} surface(s) are untagged and were not ranked.)`);
-    }
-    process.exit(0);
+/** Print the ranked catalog for a job description. */
+function emitFind(surfaces, missing, job) {
+  const ranked = rankSurfaces(surfaces, job).slice(0, 5);
+  if (ranked.length === 0) {
+    console.log(`No existing surface matches "${job}".`);
+    console.log(
+      'That is the signal the job is genuinely new: name the surface you will add and\n' +
+      'why no catalogued capability already covers it.',
+    );
+    return;
   }
-
-  if (args.list) {
-    for (const entry of surfaces.sort((a, b) => a.capability.localeCompare(b.capability))) {
-      console.log(`${entry.capability}\t${entry.name}\t${entry.summary}`);
-    }
-    if (missing.length === 0) process.exit(0);
+  console.log(`Closest existing surfaces for "${job}":\n`);
+  for (const entry of ranked) {
+    console.log(
+      `  ${(entry.coverage * 100).toFixed(0).padStart(3)}% of the job  ${entry.capability}`,
+    );
+    console.log(`        ${entry.name} - ${entry.summary}`);
+    console.log(`        ${entry.file}:${entry.line}`);
   }
-
-  if (args.write) {
-    const lines = [
-      '# Surfaces',
-      '',
-      '<!-- generated: node scripts/anti-slop/check-surfaces.mjs --write -->',
-      '',
-      'One row per user-facing entry point. A capability owns exactly one surface.',
-      '',
-      '| Capability | Surface | What it does |',
-      '|---|---|---|',
-      ...surfaces
-        .sort((a, b) => a.capability.localeCompare(b.capability))
-        .map(
-          (entry) =>
-            `| \`${entry.capability}\` | \`${entry.name}\` | ${entry.summary.replace(/\|/g, '\\|')} |`,
-        ),
-      '',
-      'Find one before building one: `pnpm check:surfaces --list` (or `pnpm find:surface "add a chat"`).\n' +
-      'Rank the catalog by a job description with `node scripts/anti-slop/check-surfaces.mjs --find "<job>"`.',
-      '',
-    ];
-    const target = path.resolve(cfg.reportPath ?? 'docs/SURFACES.md');
-    mkdirSync(path.dirname(target), { recursive: true });
-    writeFileSync(target, `${lines.join('\n')}\n`, 'utf8');
-    console.log(`Wrote ${path.relative(process.cwd(), target)} (${surfaces.length} surface(s)).`);
-    if (missing.length === 0) process.exit(0);
+  console.log('\nReuse or extend the top match before creating a new surface.');
+  if (missing.length > 0) {
+    console.log(`(${missing.length} surface(s) are untagged and were not ranked.)`);
   }
+}
 
+/** Capability -> first surface that claimed it. */
+function findCollisions(surfaces) {
   const seen = new Map();
   const duplicates = [];
   for (const entry of surfaces) {
     if (seen.has(entry.capability)) duplicates.push([seen.get(entry.capability), entry]);
     else seen.set(entry.capability, entry);
   }
+  return duplicates;
+}
 
-  if (missing.length === 0 && duplicates.length === 0) {
-    console.log(`[ok] ${surfaces.length} surface(s), one per capability, all declared.`);
-    process.exit(0);
-  }
-
+/** Print both classes of failure with the fix each one needs. */
+function reportFailures(missing, duplicates) {
   if (missing.length > 0) {
     console.log(`${missing.length} surface(s) without a declaration:\n`);
     for (const entry of missing) {
@@ -280,7 +283,6 @@ function main() {
       '  for a shared building block. See the reuse-before-create skill.',
     );
   }
-
   if (duplicates.length > 0) {
     console.log(`\n${duplicates.length} capability collision(s):\n`);
     for (const [first, second] of duplicates) {
@@ -293,8 +295,105 @@ function main() {
       '  different capabilities if they genuinely differ. Do not rename to dodge this.',
     );
   }
+}
 
-  process.exit(1);
+/** Per-file count of untagged surfaces, the shape the ratchet compares. */
+function missingByFile(missing) {
+  const counts = {};
+  for (const entry of missing) counts[entry.file] = (counts[entry.file] ?? 0) + 1;
+  return counts;
+}
+
+/** Grandfather legacy untagged surfaces; a collision is never baselined. */
+function ratchet(missing, args) {
+  const decision = baselineGate({
+    args,
+    section: 'surfaces',
+    current: missingByFile(missing),
+    unit: 'untagged surface(s)',
+    fixLine:
+      'Fix: add `@surface <capability> - <summary>`, or `@primitive <reason>` for a shared block.',
+  });
+  if (decision === 'ok') return 0;
+  if (decision === 'fail') return args.reportOnly ? 0 : 1;
+  return null;
+}
+
+function main() {
+  const cfg = loadConfig().surfaces ?? {};
+  const { args } = gateArgs({
+    argv: process.argv.slice(2),
+    usage:
+      'Usage: node check-surfaces.mjs [--src src] [--list] [--write] [--report-only]\n' +
+      '       node check-surfaces.mjs [--baseline file] [--update-baseline]\n' +
+      '       node check-surfaces.mjs --find "add a chat"\n' +
+      'Config: anti-slop.config.json "surfaces" section (src, reportPath).\n' +
+      'Every Dialog/View/Pane/Sheet needs `@surface <capability> - <summary>`, or `@primitive <reason>`.\n' +
+      'One surface per capability: a second entry point for the same job fails.\n' +
+      'With a baseline (default anti-slop.baseline.json) the gate fails only on NEW untagged surfaces,\n' +
+      'so enabling it on an existing repo does not require tagging everything first.\n' +
+      '--find ranks existing surfaces against a job description (offline, lexical).',
+    spec: {
+      '--src': 'string',
+      '--list': 'flag',
+      '--write': 'flag',
+      '--find': 'string',
+      '--report-only': 'flag',
+      '--baseline': 'string',
+      '--update-baseline': 'flag',
+    },
+    defaults: { src: cfg.src ?? 'src' },
+  });
+
+  const srcAbs = path.resolve(args.src);
+  if (!existsSync(srcAbs)) {
+    console.log(`[ok] No sources under ${args.src} - the surface gate is INERT.`);
+    process.exit(0);
+  }
+
+  const { surfaces, missing } = collectSurfaces(srcAbs);
+
+  if (args.find) {
+    emitFind(surfaces, missing, args.find);
+    process.exit(0);
+  }
+
+  if (args.list) {
+    for (const entry of [...surfaces].sort((a, b) => a.capability.localeCompare(b.capability))) {
+      console.log(`${entry.capability}\t${entry.name}\t${entry.summary}`);
+    }
+    if (missing.length > 0) {
+      console.log(`(${missing.length} surface(s) still need a declaration.)`);
+    }
+    process.exit(0);
+  }
+
+  if (args.write) {
+    const target = cfg.reportPath ?? 'docs/SURFACES.md';
+    writeCatalog(path.resolve(target), surfaces);
+    console.log(`Wrote ${target} (${surfaces.length} surface(s)).`);
+    process.exit(0);
+  }
+
+  // A collision is a design error in a surface that is already declared. It is
+  // never accepted by a baseline: baselines grandfather missing declarations,
+  // not two entry points doing the same job.
+  const duplicates = findCollisions(surfaces);
+  if (duplicates.length > 0) {
+    reportFailures([], duplicates);
+    process.exit(args.reportOnly ? 0 : 1);
+  }
+
+  if (missing.length === 0) {
+    console.log(`[ok] ${surfaces.length} surface(s), one per capability, all declared.`);
+    process.exit(0);
+  }
+
+  const decision = ratchet(missing, args);
+  if (decision !== null) process.exit(decision);
+
+  reportFailures(missing, []);
+  process.exit(args.reportOnly ? 0 : 1);
 }
 
 const isMain =
