@@ -58,7 +58,8 @@ shadcn/ui is the surface.
 - Teams: Settings → Agents → Teams defines a named roster plus a brief, mixing
   your agents and OpenCode agents. In New session, choosing a team fills the
   roster and carries its brief into the chat's `AGENTS.md`; a team always opens
-  a chat, so even a one-person team keeps its brief.
+  a chat, so even a one-person team keeps its brief. Any chat can be saved back
+  as a team from its header, prefilled with that roster and brief.
 - Agent presets: Planner, Code reviewer, and Writer seed a new agent's
   standing instructions in its `AGENTS.md`.
 - One session list across agents, with a compact header: an expanding title

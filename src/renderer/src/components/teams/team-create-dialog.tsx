@@ -1,35 +1,46 @@
 import { useState } from 'react'
 import { label } from '../../../../shared/labels'
-import type { Team } from '../../../../shared/team-types'
+import type { Team, TeamMember } from '../../../../shared/team-types'
 import { CreateDialog } from '@/components/common'
 import { Input } from '@/components/ui/input'
 import { useTeamStore } from '@/stores/team-store'
 
+/** Values a caller can prefill when saving an existing roster as a team. */
+export interface TeamSeed {
+  name?: string
+  brief?: string
+  members?: TeamMember[]
+}
+
 /**
- * Name a new team, then hand it to the editor.
+ * Name a new team, then hand it to the editor. A seed turns it into "save this
+ * roster as a team" without a second dialog.
  * @surface team.create - Name a new team before choosing its roster and brief.
  */
 export function TeamCreateDialog({
   open,
   onOpenChange,
-  onCreated
+  onCreated,
+  seed
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   onCreated: (team: Team) => void
+  seed?: TeamSeed
 }): React.JSX.Element {
   const createTeam = useTeamStore((state) => state.create)
-  const [name, setName] = useState('')
+  const initial = seed?.name ?? ''
+  const [name, setName] = useState(initial)
 
   const change = (next: boolean): void => {
-    if (!next) setName('')
+    if (!next) setName(initial)
     onOpenChange(next)
   }
 
   const create = async (): Promise<void> => {
     const value = name.trim()
     if (!value) return
-    const team = await createTeam({ name: value })
+    const team = await createTeam({ name: value, brief: seed?.brief, members: seed?.members })
     if (!team) return
     change(false)
     onCreated(team)
@@ -39,8 +50,8 @@ export function TeamCreateDialog({
     <CreateDialog
       open={open}
       onOpenChange={change}
-      title={label('teams.create.title')}
-      description={label('teams.create.description')}
+      title={label(seed ? 'teams.save.title' : 'teams.create.title')}
+      description={label(seed ? 'teams.save.description' : 'teams.create.description')}
       submitDisabled={name.trim() === ''}
       onSubmit={create}
     >

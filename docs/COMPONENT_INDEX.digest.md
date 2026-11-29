@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-150 modules, 290 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+150 modules, 291 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -81,7 +81,6 @@
 | `renderer/src/components/settings/settings-nav.tsx` | 2: SettingsNav, SettingsTab |
 | `renderer/src/components/settings/settings-pane.tsx` | 1: SettingsPane |
 | `renderer/src/components/settings/team-browser.tsx` | 1: TeamBrowser |
-| `renderer/src/components/settings/team-create-dialog.tsx` | 1: TeamCreateDialog |
 | `renderer/src/components/settings/team-editor.tsx` | 2: TeamEditor, TeamPatch |
 | `renderer/src/components/settings/teams-settings.tsx` | 1: TeamsSettings |
 | `renderer/src/components/settings/use-panel-flow.ts` | 1: usePanelFlow |
@@ -108,6 +107,7 @@
 | `renderer/src/components/shell/sidebar-nav.tsx` | 1: SidebarNav |
 | `renderer/src/components/shell/top-bar.tsx` | 1: TopBar |
 | `renderer/src/components/shell/use-new-conversation.ts` | 1: useNewConversation |
+| `renderer/src/components/teams/team-create-dialog.tsx` | 2: TeamCreateDialog, TeamSeed |
 | `renderer/src/components/tools/browser-pane.tsx` | 1: BrowserPane |
 | `renderer/src/components/tools/empty-pane.tsx` | 1: EmptyPane |
 | `renderer/src/components/tools/preview-pane.tsx` | 1: PreviewPane |

@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 150 files, 290 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 150 files, 291 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -17,7 +17,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/layout.tsx` | `PageColumn` | Full-height page column whose inner area owns the scrolling. |
 | `renderer/src/components/common/layout.tsx` | `Row` | Inline group whose children sit side by side, vertically centred. |
 
-## Components (76)
+## Components (77)
 
 | File | Export | When to use |
 |---|---|---|
@@ -31,7 +31,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/agents/model-slot.tsx` | `ModelSlot` | One free/paid model slot: a model select plus a reset to the inherited default. |
 | `renderer/src/components/chat/approval-card.tsx` | `ApprovalCard` | Ask the user to allow or deny a tool before it runs. |
 | `renderer/src/components/chat/chat-pane.tsx` | `ChatPane` | Render the active session's turns and the composer.  * @primitive Chat transcript, approvals, and composer, hosted by the session view. |
-| `renderer/src/components/chat/chat-participants.tsx` | `ChatParticipants` | Participants and spend mode for the chat the active session belongs to. |
+| `renderer/src/components/chat/chat-participants.tsx` | `ChatParticipants` | Participants, spend mode, and actions for the chat the active session belongs to. |
 | `renderer/src/components/chat/composer-error.tsx` | `ComposerError` | Show the last prompt error above the composer. |
 | `renderer/src/components/chat/composer.tsx` | `Composer` | Capture a prompt and submit it to the active session. |
 | `renderer/src/components/chat/turn-view.tsx` | `TurnView` | Render one chat turn, including text, reasoning, and tools.  * @primitive Renders one chat turn. |
@@ -66,7 +66,6 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/settings/settings-nav.tsx` | `SettingsTab` *(type)* | Every page reachable from the settings rail. |
 | `renderer/src/components/settings/settings-pane.tsx` | `SettingsPane` | Full-width settings surface, opened from the far-left cog.  * @surface view.settings - Settings surface with General, Agents, and Modules. |
 | `renderer/src/components/settings/team-browser.tsx` | `TeamBrowser` | Team cards with a New team card first. |
-| `renderer/src/components/settings/team-create-dialog.tsx` | `TeamCreateDialog` | Name a new team, then hand it to the editor. |
 | `renderer/src/components/settings/team-editor.tsx` | `TeamEditor` | Edit a team's name, brief, and roster. |
 | `renderer/src/components/settings/team-editor.tsx` | `TeamPatch` *(type)* | The editable fields of a team. |
 | `renderer/src/components/settings/teams-settings.tsx` | `TeamsSettings` | Team presets: browse the cards, then edit one team at a time. |
@@ -92,6 +91,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/sessions-view.tsx` | `SessionsView` | List every agent's sessions with search and an agent filter.  * @surface view.sessions - Session list with search, filters, and new-session action. |
 | `renderer/src/components/shell/sidebar-nav.tsx` | `SidebarNav` | Far-left view nav for the sessions panel, VS Code style. |
 | `renderer/src/components/shell/top-bar.tsx` | `TopBar` | Show the active bot and session with the run controls. |
+| `renderer/src/components/teams/team-create-dialog.tsx` | `TeamCreateDialog` | Name a new team, then hand it to the editor. A seed turns it into "save this |
+| `renderer/src/components/teams/team-create-dialog.tsx` | `TeamSeed` *(type)* | Values a caller can prefill when saving an existing roster as a team. |
 | `renderer/src/components/tools/browser-pane.tsx` | `BrowserPane` | Placeholder until the browser provider is connected.  * @surface panel.browser - In-app browser tool panel. |
 | `renderer/src/components/tools/empty-pane.tsx` | `EmptyPane` | Centered empty state shared by the tool panels.  * @primitive Placeholder when a tool panel has nothing to show. |
 | `renderer/src/components/tools/preview-pane.tsx` | `PreviewPane` | Show the file selected in Explorer, ready for real previews.  * @surface panel.preview - Preview the file selected in Explorer. |

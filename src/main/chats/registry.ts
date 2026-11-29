@@ -139,6 +139,7 @@ export class ChatRegistry {
       workspace,
       sessionID: '',
       botID,
+      brief: brief?.trim() || undefined,
       participants,
       createdAt: Date.now(),
       updatedAt: Date.now()

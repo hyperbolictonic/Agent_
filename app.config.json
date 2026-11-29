@@ -137,6 +137,7 @@
     "chat.appAgents": "Your agents",
     "chat.openCodeAgents": "OpenCode agents",
     "chat.participants": "Participants",
+    "chat.saveAsTeam": "Save as team",
     "chat.participantToggle": "Include {name}",
     "chat.participantPaid": "Use the paid model for {name}",
     "agentAvatar.title": "Change avatar",
@@ -222,6 +223,8 @@
     "teams.keepEditing": "Keep editing",
     "teams.create.title": "New team",
     "teams.create.description": "Name it, then choose who is on it and what the team is for.",
+    "teams.save.title": "Save chat as team",
+    "teams.save.description": "Save this chat’s roster and brief as a reusable team. It appears in Settings → Agents → Teams.",
     "teams.memberOne": "1 member"
   },
   "modules": {}

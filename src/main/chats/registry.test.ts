@@ -141,6 +141,7 @@ describe('chats', () => {
     const document = await readFile(join(created.chat.workspace, 'AGENTS.md'), 'utf8')
     expect(document).toContain('## Brief\n\nShip the launch page: copy, assets, and a review pass.')
     expect(document.indexOf('## Brief')).toBeLessThan(document.indexOf('You coordinate this chat'))
+    expect(created.chat.brief).toBe('Ship the launch page: copy, assets, and a review pass.')
   })
 
   it('uses the paid model slot for a participant set to paid', async () => {

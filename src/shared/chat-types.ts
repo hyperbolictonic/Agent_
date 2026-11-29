@@ -22,6 +22,8 @@ export interface Chat {
   sessionID: string
   /** The app agent that owns the session, for the session list. */
   botID: string
+  /** The team brief written into the workspace, when the chat was seeded. */
+  brief?: string
   participants: ChatParticipant[]
   createdAt: number
   updatedAt: number

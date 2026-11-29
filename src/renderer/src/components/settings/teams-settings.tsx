@@ -6,7 +6,7 @@ import { useTeamStore } from '@/stores/team-store'
 import { ConfirmDialog } from './confirm-dialog'
 import { DetailHeader, PanelFlow } from './panel-flow'
 import { TeamBrowser } from './team-browser'
-import { TeamCreateDialog } from './team-create-dialog'
+import { TeamCreateDialog } from '../teams/team-create-dialog'
 import { TeamEditor, type TeamPatch } from './team-editor'
 import { usePanelFlow } from './use-panel-flow'
 

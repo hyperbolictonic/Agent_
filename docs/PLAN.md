@@ -1096,17 +1096,28 @@ Identity, a base role, two model slots, extra skills, and a definition.
 Dialogs, views, panes, and sheets are user-facing surfaces, and each declares
 `@surface <capability> - <summary>` (or `@primitive <reason>`). The gate fails
 when two surfaces claim one capability, so a second "start a conversation"
-entry point cannot arrive quietly under a different filename. `pnpm find:surface
-"<job>"` ranks the catalog before anything new is built; `docs/SURFACES.md` is
-generated, and the component-index digest links to it.
+entry point cannot arrive quietly under a different filename. `pnpm reuse "<job>"`
+ranks surfaces, documented exports and dependencies before anything new is
+built; `--semantic` optionally asks the JEV decision model and falls back to the
+lexical result. `docs/SURFACES.md` is generated, and the component-index digest
+links to it.
 
-The advisory half — asking JEV whether a proposed surface duplicates an existing
-one — is a feature request for the anti-slop kit, not shipped here. See
-[docs/ideas/jev-surface-discovery.md](ideas/jev-surface-discovery.md).
+The original JEV proposal is kept in
+[docs/ideas/jev-surface-discovery.md](ideas/jev-surface-discovery.md) as the
+reasoning trail; the kit now ships the deterministic registry behind it.
+
+### Phases
+
+| Phase | Slice                               | Status      | Acceptance                                                                                                                        |
+| ----- | ----------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | Save a chat as a team               | **Shipped** | The chat header opens a prefilled team (name, brief, current roster); saving adds a normal team                                   |
+| 2     | Two teams in one chat               | Planned     | Applying a second team merges rosters; briefs keep their team headings; clearing resets                                           |
+| 3     | Edit participants in a running chat | Planned     | Add/remove agents without losing the thread; workspace roster and subagent files update; document what a live session can pick up |
+| 4     | @-mention autocomplete              | Planned     | Typing `@` lists current participants; selecting inserts the handle; keyboard-only usable                                         |
 
 ### Deliberately not built
 
-Teams seed conversations now: choosing one in New session fills the roster and
-writes its brief into `AGENTS.md`. Not yet: merging several teams in one action,
-storing which team seeded a chat, chat rename/delete UI, per-chat workspace
-browsing in Explorer, and team-level coordination (a lead deciding who answers).
+Teams seed conversations and a chat can become a team. Not yet: merging several
+teams in one action, storing which team seeded a chat, chat rename/delete UI,
+per-chat workspace browsing in Explorer, and team-level coordination (a lead
+deciding who answers).
