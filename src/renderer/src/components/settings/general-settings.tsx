@@ -1,5 +1,5 @@
 import { label } from '../../../../shared/labels'
-import { ToggleSwitch } from '@/components/common'
+import { Title, ToggleSwitch } from '@/components/common'
 import { useAppStore } from '@/stores/app-store'
 
 function Field({ name, value }: { name: string; value: string }): React.JSX.Element {
@@ -20,7 +20,9 @@ function Section({
 }): React.JSX.Element {
   return (
     <section className="rounded-lg border border-border p-4">
-      <h2 className="mb-3 text-sm font-medium">{title}</h2>
+      <Title as="h2" className="mb-3">
+        {title}
+      </Title>
       <div className="flex flex-col gap-2 text-sm">{children}</div>
     </section>
   )

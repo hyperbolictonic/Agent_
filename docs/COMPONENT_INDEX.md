@@ -2,11 +2,21 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 117 files, 216 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 121 files, 227 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
-## Components (61)
+## Layouts (5)
+
+| File | Export | When to use |
+|---|---|---|
+| `renderer/src/components/common/layout.tsx` | `Title` | One-line title in a row, card, or pane header. |
+| `renderer/src/components/common/layout.tsx` | `MetaText` | Small muted line under a title or beside a row. |
+| `renderer/src/components/common/layout.tsx` | `Grow` | Takes the leftover width of a flex row and clips its content. |
+| `renderer/src/components/common/layout.tsx` | `Stack` | Vertical stack with the standard 12px rhythm. |
+| `renderer/src/components/common/layout.tsx` | `PageColumn` | Full-height page column whose inner area owns the scrolling. |
+
+## Components (64)
 
 | File | Export | When to use |
 |---|---|---|
@@ -20,6 +30,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/composer.tsx` | `Composer` | Capture a prompt and submit it to the active session. |
 | `renderer/src/components/chat/turn-view.tsx` | `TurnView` | Render one chat turn, including text, reasoning, and tools. |
 | `renderer/src/components/common/background-swatches.tsx` | `BackgroundSwatches` | Swatches for transparent, preset, and custom avatar backgrounds. |
+| `renderer/src/components/common/create-dialog.tsx` | `CreateDialog` | Dialog chrome for "name it, then create it" flows. |
+| `renderer/src/components/common/enum-select.tsx` | `EnumSelect` | A compact select over a fixed set of string values. |
+| `renderer/src/components/common/enum-select.tsx` | `EnumOption` *(type)* | A labelled value/label pair for a select control. |
 | `renderer/src/components/common/field-label.tsx` | `FieldLabel` | Small label used above compact form controls. |
 | `renderer/src/components/common/hint-text.tsx` | `HintText` | Small status or hint line inside a pane. |
 | `renderer/src/components/common/labeled-field.tsx` | `LabeledField` | A form control stacked under its field label. |
@@ -207,7 +220,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/types.ts` | `FileEntry` *(type)* | One entry in the workspace file pane. |
 | `shared/types.ts` | `Bootstrap` *(type)* | The initial payload the renderer needs to start. |
 
-## Modules (35)
+## Modules (38)
 
 | File | Export | When to use |
 |---|---|---|
@@ -233,10 +246,12 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/settings.ts` | `SettingsService` | Persist per-user settings (module overrides, visibility, avatar packs). |
 | `main/storage/json-store.ts` | `JsonStore` | Small atomic JSON persistence for bots and settings. |
 | `renderer/src/components/settings/role-icon.ts` | `roleIcon` | Resolve a role's icon role to the default pack asset and colour. |
-| `renderer/src/components/settings/use-panel-flow.ts` | `usePanelFlow` | Track which item in a collection is open in a detail panel. |
+| `renderer/src/components/settings/use-panel-flow.ts` | `usePanelFlow` | Track which item in a collection is open in a detail panel, and hand focus |
 | `renderer/src/components/shell/session-filter.ts` | `botFilter` | Encode an app agent as a session filter value. |
 | `renderer/src/components/shell/session-filter.ts` | `openCodeFilter` | Encode an OpenCode agent as a session filter value. |
 | `renderer/src/components/shell/session-filter.ts` | `filterSessions` | Filter sessions by a case-insensitive title query and an encoded agent filter. |
+| `renderer/src/hooks/use-active-session.ts` | `useActiveSession` | The session the app is currently showing, if any. |
+| `renderer/src/hooks/use-active-session.ts` | `useActiveTurns` | The active session's chat turns, empty when nothing is open. |
 | `renderer/src/plugins/builtin.ts` | `corePlugin` | The modules compiled into this build, in nav order. |
 | `renderer/src/plugins/registry.ts` | `isModuleEnabled` | Resolve enablement: required wins, then user settings, build config, default. |
 | `renderer/src/plugins/registry.ts` | `moduleRegistry` | The registry populated by the bundled plugins. |
@@ -245,6 +260,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/stores/app-store.ts` | `useAppStore` | The renderer app store; select narrow slices from it. |
 | `renderer/src/stores/store-utils.ts` | `messageOf` | Turn an unknown thrown value into a display string. |
 | `renderer/src/stores/store-utils.ts` | `localID` | Generate a temporary id for an optimistic local row. |
+| `renderer/src/stores/store-utils.ts` | `settle` | Run one store mutation and fold its result into state. |
 | `shared/config.ts` | `appConfig` | Build-time configuration: user-facing labels and module defaults. |
 
 ## Manual Notes

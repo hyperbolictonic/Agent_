@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-117 modules, 216 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+121 modules, 227 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -44,9 +44,12 @@
 | `renderer/src/components/chat/composer.tsx` | 1: Composer |
 | `renderer/src/components/chat/turn-view.tsx` | 1: TurnView |
 | `renderer/src/components/common/background-swatches.tsx` | 1: BackgroundSwatches |
+| `renderer/src/components/common/create-dialog.tsx` | 1: CreateDialog |
+| `renderer/src/components/common/enum-select.tsx` | 2: EnumSelect, EnumOption |
 | `renderer/src/components/common/field-label.tsx` | 1: FieldLabel |
 | `renderer/src/components/common/hint-text.tsx` | 1: HintText |
 | `renderer/src/components/common/labeled-field.tsx` | 1: LabeledField |
+| `renderer/src/components/common/layout.tsx` | 5: Title, MetaText, Grow, Stack, PageColumn |
 | `renderer/src/components/common/search-field.tsx` | 1: SearchField |
 | `renderer/src/components/common/toggle-switch.tsx` | 1: ToggleSwitch |
 | `renderer/src/components/explorer/explorer-view.tsx` | 1: ExplorerView |
@@ -91,6 +94,7 @@
 | `renderer/src/components/tools/preview-pane.tsx` | 1: PreviewPane |
 | `renderer/src/components/tools/terminal-pane.tsx` | 1: TerminalPane |
 | `renderer/src/components/tools/tool-panel.tsx` | 1: ToolPanel |
+| `renderer/src/hooks/use-active-session.ts` | 2: useActiveSession, useActiveTurns |
 | `renderer/src/lib/agent-icons.ts` | 4: agentIconFor, AGENT_BACKGROUND_COLORS, AGENT_ICON_PACKS, AgentIconPack |
 | `renderer/src/plugins/builtin.ts` | 1: corePlugin |
 | `renderer/src/plugins/registry.ts` | 3: isModuleEnabled, moduleRegistry, ModuleRegistry |
@@ -100,7 +104,7 @@
 | `renderer/src/stores/app-state.ts` | 2: BotUpdate, AppState |
 | `renderer/src/stores/app-store.ts` | 1: useAppStore |
 | `renderer/src/stores/event-reducer.ts` | 3: applyEvent, RunState, ReducerState |
-| `renderer/src/stores/store-utils.ts` | 2: messageOf, localID |
+| `renderer/src/stores/store-utils.ts` | 3: messageOf, localID, settle |
 | `shared/api.ts` | 1: DesktopApi |
 | `shared/config.ts` | 1: appConfig |
 | `shared/contracts.ts` | 20: modelRefSchema, createBotSchema, updateBotSchema, createSessionSchema, sessionIDSchema, botIDSchema, workspaceListSchema, promptSchema, … (20) |

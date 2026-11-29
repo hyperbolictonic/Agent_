@@ -17,23 +17,18 @@ import {
   MessageScrollerViewport
 } from '@/components/ui/message-scroller'
 import { useAppStore } from '@/stores/app-store'
-import type { ChatTurn } from '../../../../shared/types'
+import { useActiveTurns } from '@/hooks/use-active-session'
 import { ApprovalCard } from './approval-card'
 import { Composer } from './composer'
 import { TurnView } from './turn-view'
 
-const NO_TURNS: ChatTurn[] = []
-
 /** Render the active session's turns and the composer. */
 export function ChatPane(): React.JSX.Element {
   const activeSessionID = useAppStore((state) => state.activeSessionID)
-  const turns = useAppStore((state) =>
-    state.activeSessionID ? state.turns[state.activeSessionID] : undefined
-  )
+  const visibleTurns = useActiveTurns()
   const approvals = useAppStore((state) => state.approvals)
   const setNewSessionOpen = useAppStore((state) => state.setNewSessionOpen)
   const resolveApproval = useAppStore((state) => state.resolveApproval)
-  const visibleTurns = turns ?? NO_TURNS
   const pending = Object.values(approvals).filter(
     (approval) => approval.sessionID === activeSessionID
   )

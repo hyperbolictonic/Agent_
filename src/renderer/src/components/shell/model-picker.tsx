@@ -1,3 +1,4 @@
+import { useActiveSession, useActiveTurns } from '@/hooks/use-active-session'
 import { useAppStore } from '@/stores/app-store'
 import { SelectField } from './select-field'
 
@@ -8,14 +9,10 @@ function modelKey(providerID: string, id: string): string {
 /** Change the active session's model. */
 export function ModelPicker(): React.JSX.Element {
   const models = useAppStore((state) => state.models)
-  const sessions = useAppStore((state) => state.sessions)
-  const activeSessionID = useAppStore((state) => state.activeSessionID)
-  const turns = useAppStore((state) =>
-    state.activeSessionID ? state.turns[state.activeSessionID] : undefined
-  )
+  const session = useActiveSession()
+  const turns = useActiveTurns()
   const setModel = useAppStore((state) => state.setModel)
-  const session = sessions.find((item) => item.id === activeSessionID)
-  const lastModel = [...(turns ?? [])]
+  const lastModel = [...turns]
     .reverse()
     .find((turn) => turn.role === 'assistant' && turn.model)?.model
   const activeModel = session?.model ?? lastModel

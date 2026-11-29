@@ -1,16 +1,9 @@
 import { useState } from 'react'
 import { label } from '../../../../shared/labels'
 import type { AgentRole } from '../../../../shared/types'
-import { SearchField } from '@/components/common'
+import { EnumSelect, SearchField, Stack, Title } from '@/components/common'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from '@/components/ui/select'
 import { AgentAvatar } from '@/components/shell/agent-avatar'
 import { filterRoles, type RoleKind } from './role-filter'
 import { roleIcon } from './role-icon'
@@ -31,7 +24,9 @@ function RoleCard({
       <span className="flex w-full items-center gap-3">
         <AgentAvatar name={role.name} color={icon.color} src={icon.src} />
         <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-          <span className="min-w-0 truncate text-sm font-medium">{role.name}</span>
+          <Title truncate className="min-w-0">
+            {role.name}
+          </Title>
           {role.builtin ? null : <Badge variant="secondary">{label('roles.custom')}</Badge>}
         </span>
       </span>
@@ -68,26 +63,17 @@ function RoleFilters({
         clearLabel={label('roles.search.clear')}
         className="min-w-48 flex-1 basis-64"
       />
-      <Select
+      <EnumSelect
         value={kind}
-        onValueChange={(next) => {
-          if (next === 'all' || next === 'builtin' || next === 'custom') onKindChange(next)
-        }}
-        items={[
+        options={[
           { value: 'all', label: label('roles.filter.all') },
           { value: 'builtin', label: label('roles.builtin') },
           { value: 'custom', label: label('roles.custom') }
         ]}
-      >
-        <SelectTrigger size="sm" className="w-32" aria-label={label('roles.filter.label')}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{label('roles.filter.all')}</SelectItem>
-          <SelectItem value="builtin">{label('roles.builtin')}</SelectItem>
-          <SelectItem value="custom">{label('roles.custom')}</SelectItem>
-        </SelectContent>
-      </Select>
+        ariaLabel={label('roles.filter.label')}
+        onChange={onKindChange}
+        className="w-32"
+      />
       <span className="text-xs text-muted-foreground tabular-nums">
         {filtering
           ? label('roles.count', { shown, total })
@@ -119,7 +105,7 @@ export function RoleBrowser({
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <Stack>
       <RoleFilters
         query={query}
         onQueryChange={setQuery}
@@ -167,6 +153,6 @@ export function RoleBrowser({
           ))}
         </CardGrid>
       )}
-    </div>
+    </Stack>
   )
 }

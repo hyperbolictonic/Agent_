@@ -8,6 +8,7 @@ import {
   useSidebar
 } from '@/components/ui/sidebar'
 import { agentIconFor } from '@/lib/agent-icons'
+import { Grow, Title } from '@/components/common'
 import { useEnabledViews } from '@/plugins/use-modules'
 import { useAppStore } from '@/stores/app-store'
 import { AgentAvatar } from './agent-avatar'
@@ -36,12 +37,12 @@ export function AppSidebar(): React.JSX.Element {
         {managing ? (
           <div className="flex min-w-0 items-center gap-2 px-2 py-1">
             <UsersIcon className="size-4 shrink-0 text-muted-foreground" />
-            <div className="flex-1 basis-0 min-w-0">
-              <div className="truncate text-sm font-medium">{label('module.agents.name')}</div>
+            <Grow as="div">
+              <Title truncate>{label('module.agents.name')}</Title>
               <div className="truncate text-[11px] text-muted-foreground">
                 {label('agents.manageHint')}
               </div>
-            </div>
+            </Grow>
           </div>
         ) : (
           <div className="flex min-w-0 items-center gap-2 px-2 py-1">
@@ -55,12 +56,12 @@ export function AppSidebar(): React.JSX.Element {
             ) : (
               <AgentAvatar name={label('app.assistant')} color="#f97316" />
             )}
-            <div className="min-w-0 flex-1">
+            <Grow as="div">
               <div className="truncate text-sm font-medium">
                 {bot?.name ?? label('app.assistant')}
               </div>
               <div className="truncate text-[11px] text-muted-foreground">{status.status}</div>
-            </div>
+            </Grow>
           </div>
         )}
       </SidebarHeader>

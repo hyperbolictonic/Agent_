@@ -962,3 +962,77 @@ app or plugin adds more through `contributes.agentPresets`.
 - **Persistence:** `userData/settings.json`, versioned and zod-validated.
 - **Agent presets:** contribute `{ nameKey, summaryKey, instructions }`; the
   dialog sends instructions as text, never code.
+
+## 16. Post-v1 idea - more than one agent runtime (A2A) and media generation
+
+Today the app speaks exactly one agent runtime: the OpenCode server behind
+`main/opencode/*`. The idea here is to run **Codex CLI** and possibly
+**Antigravity CLI** alongside it, so a chat can bring in the agent that suits
+the job. Near-term motivations:
+
+- Use Codex where it is stronger (for example image generation, which OpenCode
+  does not do natively) without leaving the app.
+- Keep a long refactor on one agent while another agent in the same
+  conversation handles a media or research request.
+- Avoid being stranded if one runtime changes its CLI or stops being viable.
+
+### Candidate: A2A (Agent2Agent) and `a2a-js`
+
+`https://github.com/a2aproject/a2a-js` implements the A2A protocol: an agent
+publishes an **agent card**, tasks move through a lifecycle, results stream as
+events, and deliverables come back as **artifacts**. That shape matches our
+`AppEvent` stream and file-based workspaces far better than screen-scraping a
+CLI.
+
+Questions to answer before adopting it:
+
+- Does `a2a-js` give us a hostable server in the main process (or a sidecar)
+  that wraps `codex exec` as a task, plus a client we call from our own code?
+  If yes, the seam is `AgentRuntimePort` with an `A2A` implementation next to
+  the current OpenCode one.
+- How do A2A task states map to our `RunState`
+  (`queued/running/succeeded/failed/cancelled` -> `running/succeeded/failed/
+interrupted`)?
+- A2A supports **cancel** but not granular tool approvals. Codex's sandbox and
+  approval model is coarser than OpenCode's per-tool permissions. Decide
+  whether a Codex-backed agent runs under "auto" (workspace-write, no prompts)
+  or must ask the human before risky commands.
+- Workspace semantics: Codex runs with an explicit working directory; keep the
+  one-runtime-per-workspace rule so two CLIs never write the same agent
+  workspace at once.
+- Identity: sessions currently come from OpenCode. A runtime-aware id
+  (`codex:<id>`) keeps transcripts, interrupts, and reloads unambiguous.
+
+If agents are invited into a conversation rather than dispatched as jobs, the
+runtime belongs on the **agent profile** (which chat agent is backed by which
+runtime) rather than on the work item. That is the simpler seam to aim for.
+
+### Cheaper alternative worth a spike first
+
+A direct adapter (`codex exec --json`, JSONL events -> `AppEvent`) needs no
+protocol, no server, and no agent card. If the only goal is "one more runtime,
+mostly for media", a `CodexCliPort` may be a day of work; A2A starts to pay off
+when third-party agents (other people's servers) join a conversation, or when
+we want the same abstraction for Antigravity CLI.
+
+### Media generation
+
+Three routes, not mutually exclusive:
+
+1. **Codex image tool** - an agent turn that asks for an image, with the file
+   landing in that agent's workspace and linked back into the chat.
+2. **FAL MCP server** - register FAL's MCP server with OpenCode, so any agent
+   can call image/video generation as a tool. Lowest effort, works with the
+   runtime we already have, and keeps the provider key in one place.
+3. **Our own image tool** - a thin FAL (or other) REST call behind a port,
+   exposed as a chat action or a structured tool.
+
+Whatever a runtime produces should arrive as a **file plus a short written
+summary**, so the chat can show it and the workspace can keep it. That artifact
+contract should stay runtime-neutral: an OpenCode turn, a Codex turn, and a
+FAL-MCP tool call should all report the same way, and the UI should not care
+which one produced the work.
+
+Open questions: runtime per agent profile, per conversation, or per invited
+participant? Does A2A earn its keep before we have a second real use case? Do
+we ship FAL MCP first because it is the smallest path to generated media?
