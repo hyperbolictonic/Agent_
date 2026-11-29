@@ -1067,6 +1067,13 @@ missions, boards, or dispatches: the conversation is the product.
   Removing a team recomputes the roster from the teams that remain; clearing
   them returns the roster to the default host. A team always opens a chat, even
   with one member, so the brief has somewhere to live.
+- A running chat's roster is editable from its participant strip: add any
+  candidate, remove anyone except the host, who owns the session. An edit
+  rewrites `AGENTS.md`, writes or deletes the affected `.opencode/agents/*.md`
+  file, and keeps every unchanged participant's handle, so mentions already in
+  the thread still resolve. The stored `Chat` and the OpenCode agent list both
+  update without restarting the session: OpenCode hot-reloads the workspace's
+  agent files, and delivers ambient `AGENTS.md` changes before the next prompt.
 
 ### What an agent is
 
@@ -1115,7 +1122,7 @@ reasoning trail; the kit now ships the deterministic registry behind it.
 | ----- | ----------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | 1     | Save a chat as a team               | **Shipped** | The chat header opens a prefilled team (name, brief, current roster); saving adds a normal team                                   |
 | 2     | Two teams in one chat               | **Shipped** | Applying a second team merges rosters; briefs keep their team headings; clearing resets                                           |
-| 3     | Edit participants in a running chat | Planned     | Add/remove agents without losing the thread; workspace roster and subagent files update; document what a live session can pick up |
+| 3     | Edit participants in a running chat | **Shipped** | Add/remove agents without losing the thread; workspace roster and subagent files update; document what a live session can pick up |
 | 4     | @-mention autocomplete              | Planned     | Typing `@` lists current participants; selecting inserts the handle; keyboard-only usable                                         |
 
 ### Deliberately not built

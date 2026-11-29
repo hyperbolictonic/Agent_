@@ -21,7 +21,15 @@ export const createChatSchema = z.object({
 /** Validate a chat-scoped request. */
 export const chatIDSchema = z.object({ id: z.string().min(1) })
 
+/** Validate a roster edit on an existing chat. */
+export const updateChatParticipantsSchema = z.object({
+  chatID: z.string().min(1),
+  participants: z.array(participant).min(1).max(12)
+})
+
 /** One invited participant as the renderer sends it. */
 export type CreateChatParticipant = z.infer<typeof participant>
 /** Inferred input for opening a chat. */
 export type CreateChatInput = z.infer<typeof createChatSchema>
+/** Inferred input for editing a chat roster. */
+export type UpdateChatParticipantsInput = z.infer<typeof updateChatParticipantsSchema>

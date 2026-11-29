@@ -60,7 +60,8 @@ shadcn/ui is the surface.
   merges their rosters and writes each brief into the chat's `AGENTS.md` under
   its own heading; a team always opens a chat, so even a one-person team keeps
   its brief. Any chat can be saved back as a team from its header, prefilled with
-  that roster and brief.
+  that roster and brief, and a running chat's participant strip can add or remove
+  people. The host stays because it owns the session; every other member can go.
 - Agent presets: Planner, Code reviewer, and Writer seed a new agent's
   standing instructions in its `AGENTS.md`.
 - One session list across agents, with a compact header: an expanding title

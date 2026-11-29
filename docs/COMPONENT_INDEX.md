@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 151 files, 294 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 151 files, 296 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -31,7 +31,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/agents/model-slot.tsx` | `ModelSlot` | One free/paid model slot: a model select plus a reset to the inherited default. |
 | `renderer/src/components/chat/approval-card.tsx` | `ApprovalCard` | Ask the user to allow or deny a tool before it runs. |
 | `renderer/src/components/chat/chat-pane.tsx` | `ChatPane` | Render the active session's turns and the composer.  * @primitive Chat transcript, approvals, and composer, hosted by the session view. |
-| `renderer/src/components/chat/chat-participants.tsx` | `ChatParticipants` | Participants, spend mode, and actions for the chat the active session belongs to. |
+| `renderer/src/components/chat/chat-participants.tsx` | `ChatParticipants` | Participants, spend mode, roster edits, and actions for the active chat. |
 | `renderer/src/components/chat/composer-error.tsx` | `ComposerError` | Show the last prompt error above the composer. |
 | `renderer/src/components/chat/composer.tsx` | `Composer` | Capture a prompt and submit it to the active session. |
 | `renderer/src/components/chat/turn-view.tsx` | `TurnView` | Render one chat turn, including text, reasoning, and tools.  * @primitive Renders one chat turn. |
@@ -123,7 +123,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/model-options.ts` | `modelFromValue` | Parse a select value back into a model reference. |
 | `renderer/src/lib/model-options.ts` | `modelSelectOptions` | Options for a grouped model select. |
 
-## Types (148)
+## Types (150)
 
 | File | Export | When to use |
 |---|---|---|
@@ -185,8 +185,10 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/api.ts` | `DesktopApi` *(type)* | The narrow IPC surface exposed to the renderer as window.api. |
 | `shared/chat-contracts.ts` | `createChatSchema` | Validate a new chat and its invited participants. |
 | `shared/chat-contracts.ts` | `chatIDSchema` | Validate a chat-scoped request. |
+| `shared/chat-contracts.ts` | `updateChatParticipantsSchema` | Validate a roster edit on an existing chat. |
 | `shared/chat-contracts.ts` | `CreateChatParticipant` *(type)* | One invited participant as the renderer sends it. |
 | `shared/chat-contracts.ts` | `CreateChatInput` *(type)* | Inferred input for opening a chat. |
+| `shared/chat-contracts.ts` | `UpdateChatParticipantsInput` *(type)* | Inferred input for editing a chat roster. |
 | `shared/chat-types.ts` | `ChatParticipant` *(type)* | Who can be handed work in a chat: an app agent or an OpenCode agent. |
 | `shared/chat-types.ts` | `Chat` *(type)* | A conversation with invited participants and its own workspace. |
 | `shared/chat-types.ts` | `CreatedChat` *(type)* | A new chat plus the session that runs it. |

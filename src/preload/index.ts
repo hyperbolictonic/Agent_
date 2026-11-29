@@ -22,6 +22,7 @@ const api: DesktopApi = {
   removeTeam: (id) => ipcRenderer.invoke('team:remove', { id }),
   listChats: () => ipcRenderer.invoke('chat:list'),
   createChat: (input) => ipcRenderer.invoke('chat:create', input),
+  updateChatParticipants: (input) => ipcRenderer.invoke('chat:updateParticipants', input),
   removeChat: (id) => ipcRenderer.invoke('chat:remove', { id }),
   createBot: (input) => ipcRenderer.invoke('bot:create', input),
   updateBot: (input) => ipcRenderer.invoke('bot:update', input),

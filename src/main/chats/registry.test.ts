@@ -173,4 +173,63 @@ describe('chats', () => {
     ).rejects.toThrow('Agent not found')
     expect(await chats.list()).toEqual([])
   })
+
+  it('edits a running roster in place and rewrites its workspace', async () => {
+    const helper: Bot = { ...BOT, id: 'bot-2', name: 'Grace Hopper' }
+    const bots = {
+      list: async () => [BOT, helper],
+      get: async (id: string) => [BOT, helper].find((bot) => bot.id === id)
+    } as unknown as BotRegistry
+    const runner = new ChatRunner(bots, chats, fakeRoles(), fakeSettings(), fakePort())
+    const created = await runner.create({
+      name: 'Launch crew',
+      brief: 'Ship the launch page.',
+      participants: [
+        { kind: 'agent', id: BOT.id, name: BOT.name },
+        { kind: 'agent', id: helper.id, name: helper.name }
+      ]
+    })
+    expect(created.chat.participants.map((item) => item.handle)).toEqual([
+      'ada-lovelace',
+      'grace-hopper'
+    ])
+
+    const next = await runner.updateParticipants({
+      chatID: created.chat.id,
+      participants: [
+        { kind: 'agent', id: BOT.id, name: BOT.name },
+        { kind: 'opencode', id: 'build', name: 'Build' }
+      ]
+    })
+
+    expect(next.participants.map((item) => item.handle)).toEqual(['ada-lovelace', 'build'])
+    expect(next.brief).toBe('Ship the launch page.')
+    const document = await readFile(join(next.workspace, 'AGENTS.md'), 'utf8')
+    expect(document).toContain('@ada-lovelace')
+    expect(document).toContain('@build')
+    expect(document).not.toContain('@grace-hopper')
+    expect(document).toContain('## Brief\n\nShip the launch page.')
+    await expect(
+      readFile(join(next.workspace, '.opencode', 'agents', 'grace-hopper.md'))
+    ).rejects.toThrow()
+  })
+
+  it('keeps the host agent in the roster', async () => {
+    const runner = new ChatRunner(fakeBots(), chats, fakeRoles(), fakeSettings(), fakePort())
+    const created = await runner.create({
+      participants: [
+        { kind: 'agent', id: BOT.id, name: BOT.name },
+        { kind: 'opencode', id: 'plan', name: 'Plan' }
+      ]
+    })
+
+    await expect(
+      runner.updateParticipants({
+        chatID: created.chat.id,
+        participants: [{ kind: 'opencode', id: 'plan', name: 'Plan' }]
+      })
+    ).rejects.toThrow('host agent')
+    const document = await readFile(join(created.chat.workspace, 'AGENTS.md'), 'utf8')
+    expect(document).toContain('@ada-lovelace')
+  })
 })

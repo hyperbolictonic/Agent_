@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { PermissionRule } from '../../shared/agent-config'
 import type { Chat, ChatParticipant } from '../../shared/chat-types'
@@ -155,6 +155,55 @@ export class ChatRegistry {
     if (index === -1) throw new Error('Chat not found')
 
     const chat: Chat = { ...chats[index], sessionID, updatedAt: Date.now() }
+    const next = [...chats]
+    next[index] = chat
+    await this.store.write(next)
+    return chat
+  }
+
+  /**
+   * Replace a chat's roster and rewrite the workspace it runs from.
+   * Removed app agents lose their subagent file; everyone left keeps theirs.
+   */
+  async updateParticipants(id: string, resolved: ResolvedParticipant[]): Promise<Chat> {
+    const chats = await this.store.read()
+    const index = chats.findIndex((chat) => chat.id === id)
+    if (index === -1) throw new Error('Chat not found')
+
+    const current = chats[index]
+    const participants = resolved.map((item) => item.participant)
+    const agentsDir = join(current.workspace, '.opencode', 'agents')
+    await mkdir(agentsDir, { recursive: true })
+
+    const kept = new Set(
+      resolved
+        .filter((item) => item.participant.kind === 'agent')
+        .map((item) => item.participant.handle)
+    )
+    for (const old of current.participants) {
+      if (old.kind !== 'agent' || kept.has(old.handle)) continue
+      await rm(join(agentsDir, `${old.handle}.md`), { force: true })
+    }
+    for (const item of resolved) {
+      if (item.participant.kind !== 'agent') continue
+      await writeFile(
+        join(agentsDir, `${item.participant.handle}.md`),
+        buildParticipantAgent(item.participant, item.instructions, {
+          model: item.model,
+          permissions: item.permissions,
+          steps: item.steps
+        }),
+        'utf8'
+      )
+    }
+
+    await writeFile(
+      join(current.workspace, 'AGENTS.md'),
+      buildChatDocument(current.name, participants, current.brief),
+      'utf8'
+    )
+
+    const chat: Chat = { ...current, participants, updatedAt: Date.now() }
     const next = [...chats]
     next[index] = chat
     await this.store.write(next)
