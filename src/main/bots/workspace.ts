@@ -82,3 +82,9 @@ export async function scaffoldWorkspace(bot: Bot, instructions?: string): Promis
   )
   await writeIfMissing(join(home, '.opencode', 'agents', 'assistant.md'), ASSISTANT(bot))
 }
+
+/** Rewrite AGENTS.md when the agent's role or skills change. */
+export async function writeAgentsDocument(bot: Bot, instructions: string): Promise<void> {
+  await mkdir(bot.workspace, { recursive: true })
+  await writeFile(join(bot.workspace, 'AGENTS.md'), buildAgentsDocument(bot, instructions), 'utf8')
+}

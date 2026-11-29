@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 137 files, 265 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 137 files, 266 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -249,12 +249,13 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/types.ts` | `FileEntry` *(type)* | One entry in the workspace file pane. |
 | `shared/types.ts` | `Bootstrap` *(type)* | The initial payload the renderer needs to start. |
 
-## Modules (47)
+## Modules (48)
 
 | File | Export | When to use |
 |---|---|---|
 | `main/bots/workspace.ts` | `buildAgentsDocument` | Compose the starter AGENTS.md, including optional standing instructions. |
 | `main/bots/workspace.ts` | `scaffoldWorkspace` | Create the files a new bot needs without overwriting user edits. |
+| `main/bots/workspace.ts` | `writeAgentsDocument` | Rewrite AGENTS.md when the agent's role or skills change. |
 | `main/chats/runner.ts` | `ChatRunner` | Open a chat: materialise its participants and start the coordinating session. |
 | `main/chats/store.ts` | `ChatStore` | Persist chats, their participants, and their workspace paths. |
 | `main/computer/workspace-provider.ts` | `WorkspaceProvider` | Expose one bot workspace directory through the computer port. |

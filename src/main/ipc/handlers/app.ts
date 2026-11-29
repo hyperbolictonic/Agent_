@@ -1,7 +1,9 @@
 import { app, ipcMain } from 'electron'
 import { createBotSchema, updateBotSchema } from '../../../shared/contracts'
-import type { Bootstrap } from '../../../shared/types'
+import { resolveInstructions } from '../../../shared/agent-config'
+import type { Bot, Bootstrap } from '../../../shared/types'
 import type { Services } from '../../composition'
+import { writeAgentsDocument } from '../../bots/workspace'
 
 async function bootstrap(services: Services): Promise<Bootstrap> {
   const version = app.getVersion()
@@ -33,6 +35,17 @@ export function registerAppHandlers(services: Services): void {
   })
   ipcMain.handle('bot:update', async (_event, input: unknown) => {
     const { botID, ...patch } = updateBotSchema.parse(input)
-    return services.registry.update(botID, patch)
+    const bot = await services.registry.update(botID, patch)
+    if (patch.profile) {
+      await refreshAgentDocument(services, bot)
+    }
+    return bot
   })
+}
+
+/** Keep the agent's own AGENTS.md in step with its role and skills. */
+async function refreshAgentDocument(services: Services, bot: Bot): Promise<void> {
+  const role = await services.roles.get(bot.profile.roleID)
+  const skillIDs = [...new Set([...bot.profile.skillIDs, ...(role?.skillIDs ?? [])])]
+  await writeAgentsDocument(bot, resolveInstructions(role, skillIDs))
 }

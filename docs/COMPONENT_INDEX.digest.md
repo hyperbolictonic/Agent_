@@ -2,12 +2,12 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-137 modules, 265 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+137 modules, 266 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
 | `main/bots/registry.ts` | 2: BotRegistry, BotPatch |
-| `main/bots/workspace.ts` | 2: buildAgentsDocument, scaffoldWorkspace |
+| `main/bots/workspace.ts` | 3: buildAgentsDocument, scaffoldWorkspace, writeAgentsDocument |
 | `main/chats/registry.ts` | 5: chatHandle, buildChatDocument, buildParticipantAgent, ChatRegistry, ResolvedParticipant |
 | `main/chats/runner.ts` | 1: ChatRunner |
 | `main/chats/store.ts` | 1: ChatStore |
