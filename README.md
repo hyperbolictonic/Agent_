@@ -1,9 +1,11 @@
-# Bot Factory
+# Agent_
 
 A local-first desktop agent. Chat is the interface, OpenCode is the harness, and
-shadcn/ui is the surface.
+shadcn/ui is the surface. The product is **Agent_** (Agent Underscore); the npm
+package and the on-disk data folder keep their original `bot-factory` names so
+existing bots, chats, teams and settings survive the rename.
 
-![Bot Factory with the view nav and the Settings modules panel](docs/app-screenshot.png)
+![Agent_ with the view nav, session list, and the mascot empty state](docs/app-screenshot.png)
 
 ## What works
 

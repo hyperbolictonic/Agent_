@@ -6,6 +6,11 @@ import type { AppEvent } from '../shared/events'
 import { createServices } from './composition'
 import { registerIpc } from './ipc/router'
 
+// The product is Agent_ now, but the data folder keeps its old name so bots,
+// chats, teams, settings and sessions saved before the rename still load.
+app.setName('Agent_')
+app.setPath('userData', join(app.getPath('appData'), 'bot-factory'))
+
 const services = createServices()
 let mainWindow: BrowserWindow | null = null
 
@@ -27,8 +32,8 @@ function createWindow(): void {
     minHeight: 640,
     show: false,
     autoHideMenuBar: true,
-    backgroundColor: '#0a0a0a',
-    ...(process.platform === 'linux' ? { icon } : {}),
+    backgroundColor: '#0f1b20',
+    icon,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: true,
@@ -58,7 +63,7 @@ function createWindow(): void {
 }
 
 app.whenReady().then(() => {
-  electronApp.setAppUserModelId('com.botfactory.app')
+  electronApp.setAppUserModelId('com.agentunderscore.app')
 
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)

@@ -68,6 +68,9 @@ export function SidebarNav(): React.JSX.Element {
       aria-label={label('nav.views')}
       className="relative z-20 flex h-svh w-(--nav-width) shrink-0 flex-col items-center gap-1 border-r border-border/60 bg-background py-2"
     >
+      <div className="mb-1 flex w-full justify-center" title={label('app.name')}>
+        <img src="brand/app-icon.png" alt={label('app.name')} className="size-8 rounded-[10px]" />
+      </div>
       {views.map((view) => {
         const Icon = view.module.icon
         return (

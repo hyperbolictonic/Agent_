@@ -1,4 +1,3 @@
-import { MessageSquareIcon } from 'lucide-react'
 import { useState } from 'react'
 import { label } from '../../../../shared/labels'
 import type { Chat } from '../../../../shared/chat-types'
@@ -42,8 +41,8 @@ function ChatBody({
       <div className="flex flex-1 items-center justify-center p-8">
         <Empty className="max-w-md">
           <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <MessageSquareIcon />
+            <EmptyMedia>
+              <img src="brand/mascot.png" alt="" className="size-28" />
             </EmptyMedia>
             <EmptyTitle>{label('chat.empty.title')}</EmptyTitle>
             <EmptyDescription>{label('chat.empty.description')}</EmptyDescription>
