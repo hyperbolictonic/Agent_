@@ -20,7 +20,8 @@ const BANNED = ['south', 'park', 'ghibli', 'tintin', 'moebius', 'seedream', 'bon
 const ROLE_ALIASES = {
   'frontend-developer': 'frontend-dev',
   'backend-developer': 'backend-dev',
-  'devops-engineer': 'devops'
+  'devops-engineer': 'devops',
+  'database-administrator': 'database-admin'
 }
 
 const args = process.argv.slice(2)
@@ -114,9 +115,12 @@ try {
   mkdirSync(target, { recursive: true })
   let bytes = 0
   for (const role of roles) {
-    const source = join(packRoot, 'webp/128', `${role.file}.webp`)
-    if (!existsSync(source)) {
-      throw new Error(`Missing webp/128/${role.file}.webp`)
+    const source = [
+      join(packRoot, 'webp/128', `${role.file}.webp`),
+      join(packRoot, 'icons/webp/128', `${role.file}.webp`)
+    ].find((path) => existsSync(path))
+    if (!source) {
+      throw new Error(`Missing webp/128 or icons/webp/128 asset for ${role.file}`)
     }
     bytes += statSync(source).size
     copyFileSync(source, join(target, `${role.slug}.webp`))

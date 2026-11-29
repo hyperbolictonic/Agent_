@@ -36,8 +36,10 @@ existing bots, chats, teams and settings survive the rename.
   a role swaps the panel to its editor with a back control, and a naming dialog
   creates a role before the editor opens. Unsaved edits ask before they are
   discarded. Avatars enables or disables icon styles and picks the default style
-  and background; avatars default to a transparent background, and individual
-  agents can override it in their avatar picker.
+  and background; the **Agent_** bot crew is the default of the 16 styles, agents
+  without an avatar use the Agent_ mascot, and avatars otherwise default to a
+  transparent background. Individual agents can override the background in their
+  avatar picker.
 - Agents view as the per-agent manager: create, name, and personalize agents,
   choose an icon style/role and background, and inspect the workspace. OpenCode
   agents appear read-only.

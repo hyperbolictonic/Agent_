@@ -19,15 +19,7 @@ const RADII = {
   xl: 'rounded-2xl'
 }
 
-function readableText(hex: string): string {
-  const value = hex.replace('#', '')
-  const r = parseInt(value.slice(0, 2), 16)
-  const g = parseInt(value.slice(2, 4), 16)
-  const b = parseInt(value.slice(4, 6), 16)
-  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#0a0a0a' : '#ffffff'
-}
-
-/** Agent identity: a role icon on a background, or initials as a fallback. */
+/** Agent identity: a role icon on a background, or the Agent_ mascot by default. */
 export function AgentAvatar({
   name,
   color,
@@ -75,11 +67,14 @@ export function AgentAvatar({
 
   return (
     <Avatar size={size} aria-label={name}>
-      <AvatarFallback
-        className="font-semibold"
-        style={{ backgroundColor: color, color: readableText(color) }}
-      >
-        {name.slice(0, 1).toUpperCase()}
+      <AvatarFallback className="p-0.5" style={{ backgroundColor: color }}>
+        <img
+          src="brand/mascot.png"
+          alt=""
+          aria-hidden
+          draggable={false}
+          className="size-full object-contain"
+        />
       </AvatarFallback>
       {badgeNode}
     </Avatar>
