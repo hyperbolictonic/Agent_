@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 150 files, 277 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 153 files, 287 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -115,7 +115,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/agent-icons.ts` | `AGENT_ICON_PACKS` | Every bundled style with its role-to-URL map, in menu order. |
 | `renderer/src/lib/agent-icons.ts` | `AgentIconPack` *(type)* | One bundled icon style and the role assets it contains. |
 
-## Types (132)
+## Types (134)
 
 | File | Export | When to use |
 |---|---|---|
@@ -232,6 +232,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/team-types.ts` | `Mission` *(type)* | A goal with a board; its stages are snapshotted from the team workflow. |
 | `shared/team-types.ts` | `TeamLibrary` *(type)* | All persisted team and mission data. |
 | `shared/team-types.ts` | `StartCardResult` *(type)* | The result of starting a card run. |
+| `shared/team-types.ts` | `ReportSource` *(type)* | Where a captured card report came from. |
+| `shared/team-types.ts` | `CapturedReport` *(type)* | A card report captured from a run. |
 | `shared/types.ts` | `ConnectionStatus` *(type)* | Lifecycle of the OpenCode connection shown in the UI. |
 | `shared/types.ts` | `ServerStatus` *(type)* | Connection state plus the server identity when known. |
 | `shared/types.ts` | `ModelRef` *(type)* | A provider/model pair used by sessions and prompts. |
@@ -252,7 +254,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/types.ts` | `FileEntry` *(type)* | One entry in the workspace file pane. |
 | `shared/types.ts` | `Bootstrap` *(type)* | The initial payload the renderer needs to start. |
 
-## Modules (51)
+## Modules (59)
 
 | File | Export | When to use |
 |---|---|---|
@@ -278,9 +280,16 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/supervisor.ts` | `OpenCodeSupervisor` | Own the event loop, reconnect with backoff, and broadcast status. |
 | `main/settings.ts` | `SettingsService` | Persist per-user settings (module overrides, visibility, avatar packs). |
 | `main/storage/json-store.ts` | `JsonStore` | Small atomic JSON persistence for bots and settings. |
-| `main/teams/missions.ts` | `MissionRegistry` | Store missions, their stage snapshots, and their cards. |
+| `main/teams/cards.ts` | `CardRegistry` | Store mission cards: their stages, dependencies, reports, and runs. |
+| `main/teams/library.ts` | `findMission` | Find one mission in the library, or fail loudly. |
+| `main/teams/library.ts` | `replaceMission` | Swap one mission in the library, keeping the rest in order. |
+| `main/teams/library.ts` | `findCard` | Find one card on a mission, or fail loudly. |
+| `main/teams/missions.ts` | `MissionRegistry` | Store missions and their stage snapshots. Cards live in CardRegistry. |
 | `main/teams/prompt.ts` | `buildCardPrompt` | The initial prompt for a card run. |
 | `main/teams/registry.ts` | `TeamRegistry` | Store teams, their homes, memberships, and workflow templates. |
+| `main/teams/reports.ts` | `reportPath` | Where a card run should write its report. |
+| `main/teams/reports.ts` | `lastAssistantText` | The last assistant reply's text, used when no report file was written. |
+| `main/teams/reports.ts` | `ReportService` | Capture card reports from the report file, falling back to the transcript. |
 | `main/teams/runner.ts` | `TeamRunner` | Resolve a card to an agent, a workspace, and an OpenCode session. |
 | `main/teams/store.ts` | `TeamStore` | Shared JSON persistence for teams and their missions. |
 | `renderer/src/components/settings/role-icon.ts` | `roleIcon` | Resolve a role's icon role to the default pack asset and colour. |
@@ -307,6 +316,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/team-workflow.ts` | `isCardBlocked` | A card is blocked while any dependency is still outside the Done stage. |
 | `shared/team-workflow.ts` | `cardsByStage` | Group cards by their stage, keeping the workflow order. |
 | `shared/team-workflow.ts` | `createsDependencyCycle` | True when adding these dependencies would make the card part of a cycle. |
+| `shared/team-workflow.ts` | `resolveDependencies` | Clean a proposed dependency list: unique, never self-referencing, existing, |
 
 ## Manual Notes
 

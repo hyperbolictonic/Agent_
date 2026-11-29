@@ -7,7 +7,7 @@ import type {
   UpdateMissionInput,
   UpdateTeamInput
 } from '../../../shared/team-contracts'
-import type { Mission, StartCardResult, Team } from '../../../shared/team-types'
+import type { CapturedReport, Mission, StartCardResult, Team } from '../../../shared/team-types'
 import { messageOf, settle } from './store-utils'
 
 interface TeamState {
@@ -30,6 +30,7 @@ interface TeamState {
   updateCard(input: UpdateCardInput): Promise<Mission | undefined>
   removeCard(input: { missionID: string; cardID: string }): Promise<Mission | undefined>
   startCard(input: { missionID: string; cardID: string }): Promise<StartCardResult | undefined>
+  captureReport(input: { missionID: string; cardID: string }): Promise<CapturedReport | undefined>
   clearError(): void
 }
 
@@ -158,6 +159,14 @@ export const useTeamStore = create<TeamState>()((set) => ({
     return settle(
       set,
       () => window.api.startCard(input),
+      (result, state) => withMission(result.mission, state)
+    )
+  },
+
+  async captureReport(input) {
+    return settle(
+      set,
+      () => window.api.captureReport(input),
       (result, state) => withMission(result.mission, state)
     )
   },

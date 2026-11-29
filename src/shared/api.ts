@@ -8,7 +8,7 @@ import type {
   UpdateMissionInput,
   UpdateTeamInput
 } from './team-contracts'
-import type { Mission, StartCardResult, Team, TeamLibrary } from './team-types'
+import type { CapturedReport, Mission, StartCardResult, Team, TeamLibrary } from './team-types'
 import type { Settings } from './settings'
 import type {
   AgentIconRef,
@@ -46,6 +46,7 @@ export interface DesktopApi {
   updateCard(input: UpdateCardInput): Promise<Mission>
   removeCard(input: { missionID: string; cardID: string }): Promise<Mission>
   startCard(input: { missionID: string; cardID: string }): Promise<StartCardResult>
+  captureReport(input: { missionID: string; cardID: string }): Promise<CapturedReport>
   createBot(input: { name: string; instructions?: string }): Promise<Bot>
   updateBot(input: {
     botID: string

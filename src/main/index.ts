@@ -64,7 +64,14 @@ app.whenReady().then(() => {
     optimizer.watchWindowShortcuts(window)
   })
 
-  services.supervisor.onEvent(broadcast)
+  services.supervisor.onEvent((event) => {
+    broadcast(event)
+    if (event.type === 'run.status' && event.status !== 'running') {
+      void services.reports.captureRun(event.sessionID).then((captured) => {
+        if (captured) broadcast({ type: 'teams.changed' })
+      })
+    }
+  })
   services.supervisor.onStatus((status) => broadcast({ type: 'server.status', status }))
 
   registerIpc(services)

@@ -6,12 +6,14 @@ export function buildCardPrompt({
   bot,
   team,
   mission,
-  card
+  card,
+  reportFile
 }: {
   bot: Bot
   team: { name: string; home: string; instructions: string }
   mission: Mission
   card: MissionCard
+  reportFile: string
 }): string {
   const stage = mission.stages.find((item) => item.id === card.stageID)?.name ?? 'Unknown stage'
   const teamRules = team.instructions.trim()
@@ -33,11 +35,17 @@ ${card.description || 'No extra detail on the card.'}
 The mission workspace is \`${mission.workspace}\`. Work inside it and keep deliverables there.
 The team home is \`${team.home}\`, a read-only reference for team context.
 ${teamRules}
-When you finish, end with a short report using these headings:
+When you finish, write your report to \`${reportFile}\` with these headings:
 
-- Outcome
-- Artifacts
-- Blockers
-- Next step
+## Outcome
+
+## Artifacts
+
+## Blockers
+
+## Next step
+
+Also end your final message with a short summary of the same points, so the
+human can read it without opening the file.
 `
 }

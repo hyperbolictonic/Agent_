@@ -45,3 +45,20 @@ export function createsDependencyCycle(
 
   return false
 }
+
+/**
+ * Clean a proposed dependency list: unique, never self-referencing, existing,
+ * and never cyclic. Throws with a human-readable reason when it is invalid.
+ */
+export function resolveDependencies(
+  cards: MissionCard[],
+  cardID: string,
+  blockedBy: string[] = []
+): string[] {
+  const ids = [...new Set(blockedBy)].filter((id) => id !== cardID)
+  for (const id of ids) {
+    if (!cards.some((card) => card.id === id)) throw new Error('Dependency not found')
+  }
+  if (createsDependencyCycle(cards, cardID, ids)) throw new Error('Dependency cycle')
+  return ids
+}

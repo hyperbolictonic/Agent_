@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { Mission, MissionCard } from './team-types'
-import { cardsByStage, createsDependencyCycle, isCardBlocked, isCardDone } from './team-workflow'
+import {
+  cardsByStage,
+  createsDependencyCycle,
+  isCardBlocked,
+  isCardDone,
+  resolveDependencies
+} from './team-workflow'
 
 const stages = [
   { id: 'brief', name: 'Brief' },
@@ -70,5 +76,13 @@ describe('team workflow helpers', () => {
     const b = card({ id: 'b' })
     expect(createsDependencyCycle([a, b], 'b', ['a'])).toBe(true)
     expect(createsDependencyCycle([a, b], 'b', [])).toBe(false)
+  })
+
+  it('cleans dependency lists and rejects invalid ones', () => {
+    const a = card({ id: 'a' })
+    const b = card({ id: 'b', blockedBy: ['a'] })
+    expect(resolveDependencies([a, b], 'b', ['a', 'a', 'b'])).toEqual(['a'])
+    expect(() => resolveDependencies([a, b], 'b', ['missing'])).toThrow('Dependency not found')
+    expect(() => resolveDependencies([a, b], 'a', ['b'])).toThrow('Dependency cycle')
   })
 })

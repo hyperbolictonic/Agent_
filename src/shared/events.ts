@@ -14,6 +14,7 @@ export interface ToolUpdate {
 export type AppEvent =
   | { type: 'server.status'; status: ServerStatus }
   | { type: 'sessions.changed' }
+  | { type: 'teams.changed' }
   | { type: 'text.delta'; sessionID: string; messageID: string; ordinal: number; delta: string }
   | { type: 'text.ended'; sessionID: string; messageID: string }
   | {

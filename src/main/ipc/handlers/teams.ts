@@ -43,19 +43,24 @@ export function registerTeamHandlers(services: Services): void {
 
   ipcMain.handle('card:create', async (_event, input: unknown) => {
     const parsed = createCardSchema.parse(input)
-    return services.missions.createCard(parsed)
+    return services.cards.createCard(parsed)
   })
   ipcMain.handle('card:update', async (_event, input: unknown) => {
     const parsed = updateCardSchema.parse(input)
-    return services.missions.updateCard(parsed)
+    return services.cards.updateCard(parsed)
   })
   ipcMain.handle('card:remove', async (_event, input: unknown) => {
     const parsed = cardRequestSchema.parse(input)
-    return services.missions.removeCard(parsed.missionID, parsed.cardID)
+    return services.cards.removeCard(parsed.missionID, parsed.cardID)
   })
 
   ipcMain.handle('team:startCard', async (_event, input: unknown) => {
     const parsed = cardRequestSchema.parse(input)
     return services.teamRunner.start(parsed.missionID, parsed.cardID)
+  })
+
+  ipcMain.handle('report:capture', async (_event, input: unknown) => {
+    const parsed = cardRequestSchema.parse(input)
+    return services.reports.capture(parsed.missionID, parsed.cardID)
   })
 }

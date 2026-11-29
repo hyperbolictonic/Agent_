@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-150 modules, 277 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+153 modules, 287 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -35,9 +35,12 @@
 | `main/roles/registry.ts` | 2: RoleRegistry, RolePatch |
 | `main/settings.ts` | 1: SettingsService |
 | `main/storage/json-store.ts` | 1: JsonStore |
+| `main/teams/cards.ts` | 1: CardRegistry |
+| `main/teams/library.ts` | 3: findMission, replaceMission, findCard |
 | `main/teams/missions.ts` | 1: MissionRegistry |
 | `main/teams/prompt.ts` | 1: buildCardPrompt |
 | `main/teams/registry.ts` | 1: TeamRegistry |
+| `main/teams/reports.ts` | 3: reportPath, lastAssistantText, ReportService |
 | `main/teams/runner.ts` | 1: TeamRunner |
 | `main/teams/store.ts` | 1: TeamStore |
 | `renderer/src/App.tsx` | 1: App |
@@ -123,10 +126,7 @@
 | `renderer/src/plugins/builtin.ts` | 1: corePlugin |
 | `renderer/src/plugins/registry.ts` | 3: isModuleEnabled, moduleRegistry, ModuleRegistry |
 | `renderer/src/plugins/types.ts` | 6: PluginDefinition, ModuleDefinition, ModuleContributions, AgentPreset, ViewContribution, ToolPanelContribution |
-| `renderer/src/plugins/use-modules.ts` | 8: useModules, useEnabledViews, useEnabledToolPanels, useAgentPresets, ResolvedModule, ResolvedView, ResolvedToolPanel, ResolvedAgentPreset |
-| `renderer/src/stores/agent-settings-store.ts` | 1: useAgentSettingsStore |
-| `renderer/src/stores/app-state.ts` | 2: BotUpdate, AppState |
 
-… and 16 more module(s) — grep the full index.
+… and 19 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.

@@ -388,6 +388,10 @@ export const useAppStore = create<AppState>()((set, get) => ({
       }, 250)
       return
     }
+    if (event.type === 'teams.changed') {
+      void useTeamStore.getState().load()
+      return
+    }
     if (event.type === 'error') {
       set({ error: event.message })
       return

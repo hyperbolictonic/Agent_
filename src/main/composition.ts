@@ -8,8 +8,10 @@ import type { OpenCodePort } from './opencode/port'
 import { OpenCodeSupervisor } from './opencode/supervisor'
 import { RoleRegistry } from './roles/registry'
 import { SettingsService } from './settings'
+import { CardRegistry } from './teams/cards'
 import { MissionRegistry } from './teams/missions'
 import { TeamRegistry } from './teams/registry'
+import { ReportService } from './teams/reports'
 import { TeamRunner } from './teams/runner'
 import { TeamStore } from './teams/store'
 
@@ -19,7 +21,9 @@ export interface Services {
   roles: RoleRegistry
   teams: TeamRegistry
   missions: MissionRegistry
+  cards: CardRegistry
   teamRunner: TeamRunner
+  reports: ReportService
   port: OpenCodePort
   supervisor: OpenCodeSupervisor
   settings: SettingsService
@@ -34,8 +38,10 @@ export function createServices(): Services {
   const teamStore = new TeamStore(join(app.getPath('userData'), 'teams'))
   const teams = new TeamRegistry(teamStore)
   const missions = new MissionRegistry(teamStore)
+  const cards = new CardRegistry(teamStore)
   const port: OpenCodePort = createOpenCodeAdapter()
-  const teamRunner = new TeamRunner(teams, missions, registry, port)
+  const teamRunner = new TeamRunner(teams, missions, cards, registry, port)
+  const reports = new ReportService(missions, cards, port)
   const supervisor = new OpenCodeSupervisor(port)
   const settings = new SettingsService(join(app.getPath('userData'), 'settings.json'))
   return {
@@ -43,7 +49,9 @@ export function createServices(): Services {
     roles,
     teams,
     missions,
+    cards,
     teamRunner,
+    reports,
     port,
     supervisor,
     settings,

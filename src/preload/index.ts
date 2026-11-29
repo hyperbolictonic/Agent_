@@ -26,6 +26,7 @@ const api: DesktopApi = {
   updateCard: (input) => ipcRenderer.invoke('card:update', input),
   removeCard: (input) => ipcRenderer.invoke('card:remove', input),
   startCard: (input) => ipcRenderer.invoke('team:startCard', input),
+  captureReport: (input) => ipcRenderer.invoke('report:capture', input),
   createBot: (input) => ipcRenderer.invoke('bot:create', input),
   updateBot: (input) => ipcRenderer.invoke('bot:update', input),
   listSessions: () => ipcRenderer.invoke('session:list'),

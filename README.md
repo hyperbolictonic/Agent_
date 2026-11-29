@@ -43,7 +43,8 @@ shadcn/ui is the surface.
   board. Missions snapshot the workflow, get their own workspace, and hold
   cards with assignees, blocked-by dependencies, reports, and a one-click run
   with the assigned agent; runs start in the mission workspace and open in
-  Sessions.
+  Sessions. A finished run files its report automatically - the card prompt
+  writes `.bot-factory/reports/<cardID>.md`, with the last reply as fallback.
 - Agent presets: Planner, Code reviewer, and Writer seed a new agent's
   standing instructions in its `AGENTS.md`.
 - One session list across agents, with a compact header: an expanding title

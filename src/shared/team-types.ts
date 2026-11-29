@@ -63,3 +63,13 @@ export interface StartCardResult {
   card: MissionCard
   session: SessionSummary
 }
+
+/** Where a captured card report came from. */
+export type ReportSource = 'file' | 'transcript'
+
+/** A card report captured from a run. */
+export interface CapturedReport {
+  mission: Mission
+  report: string
+  source: ReportSource
+}

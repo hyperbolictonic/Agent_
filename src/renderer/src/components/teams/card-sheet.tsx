@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { label } from '../../../../shared/labels'
 import type { CreateCardInput, UpdateCardInput } from '../../../../shared/team-contracts'
 import type { Mission, MissionCard, StartCardResult } from '../../../../shared/team-types'
 import { isCardBlocked } from '../../../../shared/team-workflow'
-import type { Bot, ChatTurn, SessionSummary } from '../../../../shared/types'
+import type { Bot, SessionSummary } from '../../../../shared/types'
 import { HintText, LabeledField } from '@/components/common'
 import { ConfirmDialog } from '@/components/settings/confirm-dialog'
 import { Button } from '@/components/ui/button'
@@ -25,54 +25,25 @@ import {
 } from '@/components/ui/sheet'
 import { Textarea } from '@/components/ui/textarea'
 import { useAppStore } from '@/stores/app-store'
+import { useTeamStore } from '@/stores/team-store'
 import { DependencyPicker } from './dependency-picker'
-
-/** The latest assistant reply: its text parts joined. */
-function lastAssistantText(turns: ChatTurn[]): string {
-  const last = turns.filter((turn) => turn.role === 'assistant').at(-1)
-  if (!last) return ''
-  return last.parts
-    .filter((part) => part.type === 'text')
-    .map((part) => part.text)
-    .join('\n\n')
-    .trim()
-}
 
 /** Read-only report with a capture action once a run exists. */
 function ReportSection({
   mission,
-  card,
-  onUpdate
+  card
 }: {
   mission: Mission
   card: MissionCard
-  onUpdate: (input: UpdateCardInput) => Promise<unknown>
 }): React.JSX.Element {
-  const sessionID = card.runSessionID
-  const [latest, setLatest] = useState<string | null>(null)
+  const captureReport = useTeamStore((state) => state.captureReport)
+  const error = useTeamStore((state) => state.error)
   const [capturing, setCapturing] = useState(false)
 
-  useEffect(() => {
-    if (!sessionID) return
-    let active = true
-    void window.api
-      .messages(sessionID)
-      .then((turns) => {
-        if (active) setLatest(lastAssistantText(turns))
-      })
-      .catch(() => {
-        if (active) setLatest('')
-      })
-    return () => {
-      active = false
-    }
-  }, [sessionID])
-
   const capture = async (): Promise<void> => {
-    if (!latest) return
     setCapturing(true)
     try {
-      await onUpdate({ missionID: mission.id, cardID: card.id, report: latest })
+      await captureReport({ missionID: mission.id, cardID: card.id })
     } finally {
       setCapturing(false)
     }
@@ -80,26 +51,34 @@ function ReportSection({
 
   return (
     <LabeledField label={label('cards.report')}>
-      {sessionID ? null : <HintText className="p-0">{label('cards.noRun')}</HintText>}
       {card.report ? (
         <pre className="max-h-48 overflow-y-auto rounded-lg border border-border p-2 text-xs whitespace-pre-wrap">
           {card.report}
         </pre>
       ) : (
-        <HintText className="p-0">{label('cards.noReport')}</HintText>
+        <HintText className="p-0">
+          {card.runSessionID ? label('cards.noReport') : label('cards.noRun')}
+        </HintText>
       )}
-      {sessionID ? (
+      {card.runSessionID ? (
         <Button
           type="button"
           variant="outline"
           size="sm"
           className="self-start"
-          disabled={!latest || capturing}
+          disabled={capturing}
           onClick={() => void capture()}
         >
           {label('cards.captureReport')}
         </Button>
       ) : null}
+      {error ? (
+        <HintText tone="danger" className="p-0">
+          {error}
+        </HintText>
+      ) : (
+        <HintText className="p-0">{label('cards.reportHint')}</HintText>
+      )}
     </LabeledField>
   )
 }
@@ -232,15 +211,13 @@ function CardFields({
   card,
   bots,
   draft,
-  onPatch,
-  onUpdate
+  onPatch
 }: {
   mission: Mission
   card: MissionCard | null
   bots: Bot[]
   draft: CardDraft
   onPatch: (patch: Partial<CardDraft>) => void
-  onUpdate: (input: UpdateCardInput) => Promise<unknown>
 }): React.JSX.Element {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4">
@@ -289,7 +266,7 @@ function CardFields({
           onChange={(next) => onPatch({ blockedBy: next })}
         />
       </LabeledField>
-      {card ? <ReportSection mission={mission} card={card} onUpdate={onUpdate} /> : null}
+      {card ? <ReportSection mission={mission} card={card} /> : null}
     </div>
   )
 }
@@ -411,14 +388,7 @@ function CardForm({
         void save()
       }}
     >
-      <CardFields
-        mission={mission}
-        card={card}
-        bots={bots}
-        draft={draft}
-        onUpdate={onUpdate}
-        onPatch={patch}
-      />
+      <CardFields mission={mission} card={card} bots={bots} draft={draft} onPatch={patch} />
       <CardFooter
         mission={mission}
         card={card}

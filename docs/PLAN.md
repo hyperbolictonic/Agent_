@@ -444,8 +444,15 @@ does not rewrite an in-flight mission. The mission board uses one column per
 stage; cards carry an assignee, blocked-by dependencies, a report, and an
 optional run session. A card is Ready when every dependency is in Done. Runs
 start a session in the mission workspace with the assigned agent and open in
-Sessions; the card keeps the session link. Reports are captured from the latest
-reply for now.
+Sessions; the card keeps the session link.
+
+Reports are runtime-neutral. The card prompt asks the run to write
+`.bot-factory/reports/<cardID>.md` in the mission workspace with fixed headings
+(Outcome, Artifacts, Blockers, Next step). When a run finishes, main captures
+that file onto the card and broadcasts `teams.changed`; if no file was written,
+the last assistant reply is used instead. The card sheet also has a manual
+capture. Because the contract is a file, another runtime (Codex, Antigravity,
+FAL-MCP tools) reports the same way - see section 16.
 
 Teams v1 is deliberately scoped: no rooms/group chat, routines or schedules,
 cross-team missions, automatic triggers, or workflow graphs yet. Those build on
@@ -985,3 +992,70 @@ app or plugin adds more through `contributes.agentPresets`.
 - **Persistence:** `userData/settings.json`, versioned and zod-validated.
 - **Agent presets:** contribute `{ nameKey, summaryKey, instructions }`; the
   dialog sends instructions as text, never code.
+
+## 16. Post-v1 idea - more than one agent runtime (A2A) and media generation
+
+Today the app speaks exactly one agent runtime: the OpenCode server behind
+`main/opencode/*`. The idea here is to run **Codex CLI** and possibly
+**Antigravity CLI** alongside it, so a team can pick the runtime that suits a
+card. Near-term motivations:
+
+- Use Codex where it is stronger (for example image generation inside our app,
+  which OpenCode does not do natively).
+- Keep long refactors on OpenCode while a different runtime handles media or
+  research cards in the same mission.
+- Avoid being stranded if one runtime changes its CLI or stops being viable.
+
+### Candidate: A2A (Agent2Agent) and `a2a-js`
+
+`https://github.com/a2aproject/a2a-js` implements the A2A protocol: an agent
+publishes an **agent card**, tasks move through a lifecycle, results stream as
+events, and deliverables come back as **artifacts**. That shape matches our
+`AppEvent` + report-file contract far better than screen-scraping a CLI.
+
+Questions to answer before adopting it:
+
+- Does `a2a-js` give us a hostable server in the main process (or a sidecar)
+  that wraps `codex exec` as a task, plus a client we call from our own code?
+  If yes, the seam is `AgentRuntimePort` with an `A2A` implementation.
+- How do A2A task states map to our `RunState` (`queued/running/succeeded/
+failed/cancelled` -> `running/succeeded/failed/interrupted`)?
+- A2A supports **cancel** but not granular tool approvals. Codex's sandbox and
+  approval model is coarser than OpenCode's per-tool permissions. Decide
+  whether a Codex-backed card runs under "auto" (workspace-write, no prompts)
+  or must ask the human before risky commands.
+- Workspace semantics: Codex runs with an explicit working directory; keep the
+  one-runtime-per-workspace rule so two CLIs never write the same mission
+  workspace at once.
+- Identity: sessions are currently identified by `runSessionID` from OpenCode.
+  A runtime-aware id (`codex:<id>`) keeps transcripts, interrupts, and reloads
+  unambiguous in Sessions.
+
+### Cheaper alternative worth a spike first
+
+A direct adapter (`codex exec --json`, JSONL events -> `AppEvent`) needs no
+protocol, no server, and no agent card. If the only goal is "one more runtime,
+mostly for media cards", a `CodexCliPort` may be a day of work; A2A starts to
+pay off when third-party agents (other people's servers) join a mission, or
+when we want the same abstraction for Antigravity CLI.
+
+### Media generation
+
+Three routes, not mutually exclusive:
+
+1. **Codex image tool** - a card whose runtime is Codex, prompt asks for an
+   image artifact in the mission workspace; the report lists the artifact.
+2. **FAL MCP server** - register FAL's MCP server with OpenCode, so any agent
+   can call image/video generation as a tool. Lowest effort, works with the
+   runtime we already have, and keeps the provider key in one place.
+3. **Our own `image` tool** - a thin FAL (or other) REST call behind a port,
+   invoked from a card action or a future structured tool.
+
+The reporting contract should stay runtime-neutral: a report is a file in the
+mission's `.bot-factory/reports/` folder with fixed headings, so a Codex card, a
+FAL-MCP card, and an OpenCode card all report the same way and the board does
+not care which runtime produced the work.
+
+Open questions: do we want runtime selection per bot, per card, or per team
+workflow stage? Does A2A earn its keep before we have a second real use case?
+Do we ship FAL MCP first because it is the smallest path to generated media?
