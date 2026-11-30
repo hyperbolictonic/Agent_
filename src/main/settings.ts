@@ -32,7 +32,8 @@ export class SettingsService {
       defaultAvatarBackground: parsed.data.defaultAvatarBackground ?? null,
       defaultFreeModel: parsed.data.defaultFreeModel,
       defaultPaidModel: parsed.data.defaultPaidModel,
-      defaultSpendMode: parsed.data.defaultSpendMode ?? 'free'
+      defaultSpendMode: parsed.data.defaultSpendMode ?? 'free',
+      workspaceRoot: parsed.data.workspaceRoot
     }
   }
 
@@ -89,6 +90,17 @@ export class SettingsService {
     if (input.paidModel === null) delete next.defaultPaidModel
     else if (input.paidModel) next.defaultPaidModel = input.paidModel
     if (input.spendMode) next.defaultSpendMode = input.spendMode
+    await this.store.write(next)
+    return next
+  }
+
+  /** Set or clear the parent folder for new workspaces. */
+  async setWorkspaceRoot(root: string | null): Promise<Settings> {
+    const current = await this.read()
+    const next: Settings = { ...current }
+    const trimmed = root?.trim()
+    if (trimmed) next.workspaceRoot = trimmed
+    else delete next.workspaceRoot
     await this.store.write(next)
     return next
   }

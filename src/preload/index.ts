@@ -5,6 +5,9 @@ import type { AppEvent } from '../shared/events'
 const api: DesktopApi = {
   bootstrap: () => ipcRenderer.invoke('app:bootstrap'),
   getSettings: () => ipcRenderer.invoke('settings:get'),
+  workspaceInfo: () => ipcRenderer.invoke('workspace:info'),
+  chooseWorkspaceFolder: () => ipcRenderer.invoke('workspace:chooseFolder'),
+  setWorkspaceRoot: (input) => ipcRenderer.invoke('settings:setWorkspaceRoot', input),
   setModule: (input) => ipcRenderer.invoke('settings:setModule', input),
   setShowOpenCodeAgents: (input) => ipcRenderer.invoke('settings:setOpenCodeAgents', input),
   setAvatarPack: (input) => ipcRenderer.invoke('settings:setAvatarPack', input),

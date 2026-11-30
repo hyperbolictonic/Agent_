@@ -3,6 +3,8 @@ import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { PermissionRule } from '../../shared/agent-config'
 import type { Chat, ChatParticipant, ChatTeamRef } from '../../shared/chat-types'
+import { initializeWorkspaceRepo } from '../workspaces/git'
+import { workspaceFolder } from '../workspaces/locations'
 import type { ChatStore } from './store'
 
 /** One participant plus the body its subagent file should carry. */
@@ -102,10 +104,12 @@ export class ChatRegistry {
     botID: string,
     resolved: ResolvedParticipant[],
     brief?: string,
-    teams?: ChatTeamRef[]
+    teams?: ChatTeamRef[],
+    workspaceParent?: string
   ): Promise<Chat> {
     const id = randomUUID()
-    const workspace = join(this.store.root, 'chats', id, 'workspace')
+    const parent = workspaceParent?.trim() || join(this.store.root, 'chats')
+    const workspace = join(parent, workspaceFolder(name, id))
     const agentsDir = join(workspace, '.opencode', 'agents')
     await mkdir(agentsDir, { recursive: true })
 
@@ -133,6 +137,7 @@ export class ChatRegistry {
         'utf8'
       )
     }
+    await initializeWorkspaceRepo(workspace)
 
     const chat: Chat = {
       id,
@@ -243,10 +248,12 @@ export class ChatRegistry {
 
   async remove(id: string): Promise<Chat[]> {
     const chats = await this.store.read()
-    const next = chats.filter((chat) => chat.id !== id)
+    const chat = chats.find((item) => item.id === id)
+    const next = chats.filter((item) => item.id !== id)
     await this.store.write(next)
+    if (!chat) return next
     // The record is the source of truth; a locked file must not resurrect it.
-    await rm(join(this.store.root, 'chats', id), { recursive: true, force: true }).catch(() => {})
+    await rm(chat.workspace, { recursive: true, force: true }).catch(() => {})
     return next
   }
 }

@@ -14,6 +14,8 @@ export interface Settings {
   defaultFreeModel?: ModelRef
   defaultPaidModel?: ModelRef
   defaultSpendMode: SpendMode
+  /** Parent folder for new agent and chat workspaces; absent means Documents/<app name>. */
+  workspaceRoot?: string
 }
 
 /** Validate persisted user settings read from disk. */
@@ -30,7 +32,8 @@ export const settingsSchema = z.object({
     .optional(),
   defaultFreeModel: modelRefSchema.optional(),
   defaultPaidModel: modelRefSchema.optional(),
-  defaultSpendMode: z.enum(['free', 'paid']).optional()
+  defaultSpendMode: z.enum(['free', 'paid']).optional(),
+  workspaceRoot: z.string().trim().min(1).max(1024).optional()
 })
 
 /** Validate a module enablement change. */
@@ -70,6 +73,11 @@ export const setAgentDefaultsSchema = z.object({
   spendMode: z.enum(['free', 'paid']).optional()
 })
 
+/** Validate a change to the workspace parent folder; null restores the default. */
+export const setWorkspaceRootSchema = z.object({
+  root: z.string().trim().min(1).max(1024).nullable()
+})
+
 /** Inferred input for toggling a module. */
 export type SetModuleInput = z.infer<typeof setModuleSchema>
 /** Inferred input for toggling OpenCode-agent visibility. */
@@ -82,3 +90,5 @@ export type SetDefaultAvatarPackInput = z.infer<typeof setDefaultAvatarPackSchem
 export type SetDefaultAvatarBackgroundInput = z.infer<typeof setDefaultAvatarBackgroundSchema>
 /** Inferred input for changing the global model defaults. */
 export type SetAgentDefaultsInput = z.infer<typeof setAgentDefaultsSchema>
+/** Inferred input for changing the workspace parent folder. */
+export type SetWorkspaceRootInput = z.infer<typeof setWorkspaceRootSchema>

@@ -7,6 +7,7 @@ import { useLayoutStore } from './layout-store'
 import { localID, messageOf } from './store-utils'
 import { useChatStore } from './chat-store'
 import { useTeamStore } from './team-store'
+import { createSettingsActions } from './settings-actions'
 
 let started = false
 let sessionRefreshTimer: ReturnType<typeof setTimeout> | null = null
@@ -31,6 +32,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
   settingsOpen: false,
   newSessionOpen: false,
   showOpenCodeAgents: true,
+  workspaceInfo: null,
   sessionQuery: '',
   sessionAgentFilter: null,
   appVersion: '',
@@ -459,33 +461,5 @@ export const useAppStore = create<AppState>()((set, get) => ({
     set({ selectedFile: path })
   },
 
-  async loadSettings() {
-    try {
-      const settings = await window.api.getSettings()
-      set({
-        moduleOverrides: settings.modules,
-        showOpenCodeAgents: settings.showOpenCodeAgents
-      })
-    } catch (error) {
-      set({ error: messageOf(error) })
-    }
-  },
-
-  async setShowOpenCodeAgents(enabled) {
-    try {
-      const settings = await window.api.setShowOpenCodeAgents({ enabled })
-      set({ showOpenCodeAgents: settings.showOpenCodeAgents })
-    } catch (error) {
-      set({ error: messageOf(error) })
-    }
-  },
-
-  async setModuleEnabled(id, enabled) {
-    try {
-      const settings = await window.api.setModule({ id, enabled })
-      set({ moduleOverrides: settings.modules })
-    } catch (error) {
-      set({ error: messageOf(error) })
-    }
-  }
+  ...createSettingsActions(set)
 }))

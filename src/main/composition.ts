@@ -13,6 +13,7 @@ import { OpenCodeSupervisor } from './opencode/supervisor'
 import { RoleRegistry } from './roles/registry'
 import { SettingsService } from './settings'
 import { TeamRegistry } from './teams/registry'
+import { WorkspaceLocations } from './workspaces/locations'
 
 /** The wired services that IPC and the supervisor depend on. */
 export interface Services {
@@ -24,21 +25,34 @@ export interface Services {
   port: OpenCodePort
   supervisor: OpenCodeSupervisor
   settings: SettingsService
+  locations: WorkspaceLocations
   workspaceFor(bot: Bot): WorkspaceProvider
   /** Chat workspaces expose `.opencode` so generated subagents can be inspected. */
   workspaceForChat(chat: Chat): WorkspaceProvider
 }
 
+/** Documents can be unavailable on a bare Linux session; fall back to home. */
+function documentsPath(): string {
+  try {
+    return app.getPath('documents')
+  } catch {
+    return app.getPath('home')
+  }
+}
+
 /** Construct the main-process services once at app startup. */
 export function createServices(): Services {
   const root = join(app.getPath('userData'), 'bots')
-  const registry = new BotRegistry(root)
+  const settings = new SettingsService(join(app.getPath('userData'), 'settings.json'))
+  const locations = new WorkspaceLocations(documentsPath(), settings)
+  const registry = new BotRegistry(root, () => locations.agentParent())
   const roles = new RoleRegistry(join(app.getPath('userData'), 'roles.json'))
   const teams = new TeamRegistry(join(app.getPath('userData'), 'teams.json'))
   const chats = new ChatRegistry(new ChatStore(join(app.getPath('userData'), 'chats')))
   const port: OpenCodePort = createOpenCodeAdapter()
-  const settings = new SettingsService(join(app.getPath('userData'), 'settings.json'))
-  const chatRunner = new ChatRunner(registry, chats, roles, settings, port)
+  const chatRunner = new ChatRunner(registry, chats, roles, settings, port, (parent) =>
+    locations.chatParent(parent)
+  )
   const supervisor = new OpenCodeSupervisor(port)
   return {
     registry,
@@ -49,6 +63,7 @@ export function createServices(): Services {
     port,
     supervisor,
     settings,
+    locations,
     workspaceFor: (bot) => new WorkspaceProvider(bot.workspace),
     workspaceForChat: (chat) =>
       new WorkspaceProvider(chat.workspace, { includeHidden: ['.opencode'] })

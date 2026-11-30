@@ -1,0 +1,57 @@
+import type { AppState } from './app-state'
+import { messageOf } from './store-utils'
+
+type SetState = (partial: Partial<AppState> | ((state: AppState) => Partial<AppState>)) => void
+
+/** Settings reads and writes shared by the app store. */
+export function createSettingsActions(
+  set: SetState
+): Pick<
+  AppState,
+  'loadSettings' | 'setShowOpenCodeAgents' | 'setModuleEnabled' | 'setWorkspaceRoot'
+> {
+  return {
+    async loadSettings() {
+      try {
+        const [settings, workspaceInfo] = await Promise.all([
+          window.api.getSettings(),
+          window.api.workspaceInfo()
+        ])
+        set({
+          moduleOverrides: settings.modules,
+          showOpenCodeAgents: settings.showOpenCodeAgents,
+          workspaceInfo
+        })
+      } catch (error) {
+        set({ error: messageOf(error) })
+      }
+    },
+
+    async setShowOpenCodeAgents(enabled) {
+      try {
+        const settings = await window.api.setShowOpenCodeAgents({ enabled })
+        set({ showOpenCodeAgents: settings.showOpenCodeAgents })
+      } catch (error) {
+        set({ error: messageOf(error) })
+      }
+    },
+
+    async setWorkspaceRoot(root) {
+      try {
+        await window.api.setWorkspaceRoot({ root })
+        set({ workspaceInfo: await window.api.workspaceInfo() })
+      } catch (error) {
+        set({ error: messageOf(error) })
+      }
+    },
+
+    async setModuleEnabled(id, enabled) {
+      try {
+        const settings = await window.api.setModule({ id, enabled })
+        set({ moduleOverrides: settings.modules })
+      } catch (error) {
+        set({ error: messageOf(error) })
+      }
+    }
+  }
+}

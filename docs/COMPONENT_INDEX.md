@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 157 files, 311 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 161 files, 319 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -130,7 +130,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/sidebar-width.ts` | `SIDEBAR_WIDTH_MAX` | The widest the sidebar can grow before it crowds the chat panes. |
 | `renderer/src/lib/sidebar-width.ts` | `SIDEBAR_WIDTH_DEFAULT` | Initial sidebar width, and the value a double-click restores. |
 
-## Types (159)
+## Types (162)
 
 | File | Export | When to use |
 |---|---|---|
@@ -253,6 +253,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/settings.ts` | `setDefaultAvatarPackSchema` | Validate a default avatar-pack change. |
 | `shared/settings.ts` | `setDefaultAvatarBackgroundSchema` | Validate a default avatar-background change. |
 | `shared/settings.ts` | `setAgentDefaultsSchema` | Validate a change to the global model defaults. |
+| `shared/settings.ts` | `setWorkspaceRootSchema` | Validate a change to the workspace parent folder; null restores the default. |
 | `shared/settings.ts` | `Settings` *(type)* | Persisted per-user settings; module and agent overrides start empty. |
 | `shared/settings.ts` | `SetModuleInput` *(type)* | Inferred input for toggling a module. |
 | `shared/settings.ts` | `SetOpenCodeAgentsInput` *(type)* | Inferred input for toggling OpenCode-agent visibility. |
@@ -260,6 +261,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/settings.ts` | `SetDefaultAvatarPackInput` *(type)* | Inferred input for choosing the default avatar pack. |
 | `shared/settings.ts` | `SetDefaultAvatarBackgroundInput` *(type)* | Inferred input for choosing the default avatar background. |
 | `shared/settings.ts` | `SetAgentDefaultsInput` *(type)* | Inferred input for changing the global model defaults. |
+| `shared/settings.ts` | `SetWorkspaceRootInput` *(type)* | Inferred input for changing the workspace parent folder. |
 | `shared/skills.ts` | `skillByID` | Look up a skill by id. |
 | `shared/skills.ts` | `resolveSkills` | Resolve a list of skill ids, dropping unknown ones. |
 | `shared/skills.ts` | `AGENT_SKILLS` | The skills an agent can add; roles reference the same ids. |
@@ -293,8 +295,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/types.ts` | `ChatTurn` *(type)* | One user or assistant turn in a session. |
 | `shared/types.ts` | `FileEntry` *(type)* | One entry in the workspace file pane. |
 | `shared/types.ts` | `Bootstrap` *(type)* | The initial payload the renderer needs to start. |
+| `shared/workspace.ts` | `WorkspaceInfo` *(type)* | Where new workspaces are created, resolved for Settings and New session. |
 
-## Modules (48)
+## Modules (53)
 
 | File | Export | When to use |
 |---|---|---|
@@ -308,9 +311,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/ipc/handlers/permissions.ts` | `registerPermissionHandlers` | Register permission listing and approval handlers. |
 | `main/ipc/handlers/roles.ts` | `registerRoleHandlers` | Register role library reads and mutations. |
 | `main/ipc/handlers/sessions.ts` | `registerSessionHandlers` | Register session lifecycle and prompt handlers. |
-| `main/ipc/handlers/settings.ts` | `registerSettingsHandlers` | Register settings reads, module toggles, visibility, avatars, and model defaults. |
+| `main/ipc/handlers/settings.ts` | `registerSettingsHandlers` | Register settings reads, module toggles, visibility, avatars, models, and workspace folders. |
 | `main/ipc/handlers/teams.ts` | `registerTeamHandlers` | Register team list, create, update, and delete handlers. |
-| `main/ipc/handlers/workspace.ts` | `registerWorkspaceHandlers` | Register read-only workspace listing handlers. |
+| `main/ipc/handlers/workspace.ts` | `registerWorkspaceHandlers` | Register read-only workspace listing plus the workspace-folder picker. |
 | `main/ipc/require-bot.ts` | `requireBot` | Resolve a bot by id, throwing when the id is unknown. |
 | `main/ipc/router.ts` | `registerIpc` | Register every IPC handler group against the main-process services. |
 | `main/opencode/normalize/content.ts` | `textFromContent` | Flatten OpenCode tool content into displayable text. |
@@ -323,6 +326,10 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/supervisor.ts` | `OpenCodeSupervisor` | Own the event loop, reconnect with backoff, and broadcast status. |
 | `main/settings.ts` | `SettingsService` | Persist per-user settings (module overrides, visibility, avatar packs, models). |
 | `main/storage/json-store.ts` | `JsonStore` | Small atomic JSON persistence for bots and settings. |
+| `main/workspaces/git.ts` | `initializeWorkspaceRepo` | Make a new workspace a Git worktree so OpenCode can snapshot and undo files. |
+| `main/workspaces/locations.ts` | `folderName` | Turn a display name into a safe single-folder name. |
+| `main/workspaces/locations.ts` | `workspaceFolder` | A stable, readable folder for one workspace, suffixed to avoid collisions. |
+| `main/workspaces/locations.ts` | `WorkspaceLocations` | Resolve the configured or default workspace root and its subfolders. |
 | `renderer/src/components/settings/role-icon.ts` | `roleIcon` | Resolve a role's icon role to the default pack asset and colour. |
 | `renderer/src/components/settings/use-panel-flow.ts` | `usePanelFlow` | Track which item in a collection is open in a detail panel, and hand focus |
 | `renderer/src/components/shell/session-filter.ts` | `botFilter` | Encode an app agent as a session filter value. |
@@ -338,6 +345,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/stores/agent-settings-store.ts` | `useAgentSettingsStore` | Role library, avatar packs, and the global model defaults. |
 | `renderer/src/stores/app-store.ts` | `useAppStore` | The renderer app store; select narrow slices from it. |
 | `renderer/src/stores/chat-store.ts` | `useChatStore` | Chats with invited participants, keyed to their OpenCode sessions. |
+| `renderer/src/stores/settings-actions.ts` | `createSettingsActions` | Settings reads and writes shared by the app store. |
 | `renderer/src/stores/store-utils.ts` | `messageOf` | Turn an unknown thrown value into a display string. |
 | `renderer/src/stores/store-utils.ts` | `localID` | Generate a temporary id for an optimistic local row. |
 | `renderer/src/stores/store-utils.ts` | `settle` | Run one store mutation and fold its result into state. |

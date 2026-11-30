@@ -10,6 +10,7 @@ import type {
   ServerStatus,
   SessionSummary
 } from '../../../shared/types'
+import type { WorkspaceInfo } from '../../../shared/workspace'
 import type { RunState } from './event-reducer'
 
 /** A partial update to an agent profile. */
@@ -53,6 +54,7 @@ export interface AppState {
   settingsOpen: boolean
   newSessionOpen: boolean
   showOpenCodeAgents: boolean
+  workspaceInfo: WorkspaceInfo | null
   sessionQuery: string
   sessionAgentFilter: string | null
   appVersion: string
@@ -88,6 +90,7 @@ export interface AppState {
   setSettingsOpen(open: boolean): void
   setNewSessionOpen(open: boolean): void
   setShowOpenCodeAgents(enabled: boolean): Promise<void>
+  setWorkspaceRoot(root: string | null): Promise<void>
   setSessionQuery(query: string): void
   setSessionAgentFilter(agentFilter: string | null): void
   loadSettings(): Promise<void>

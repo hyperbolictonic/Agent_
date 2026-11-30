@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-157 modules, 311 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+161 modules, 319 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -40,6 +40,8 @@
 | `main/settings.ts` | 1: SettingsService |
 | `main/storage/json-store.ts` | 1: JsonStore |
 | `main/teams/registry.ts` | 2: TeamRegistry, TeamPatch |
+| `main/workspaces/git.ts` | 1: initializeWorkspaceRepo |
+| `main/workspaces/locations.ts` | 3: folderName, workspaceFolder, WorkspaceLocations |
 | `renderer/src/App.tsx` | 1: App |
 | `renderer/src/components/activity/activity-list.tsx` | 1: ActivityList |
 | `renderer/src/components/agents/agent-avatar-dialog.tsx` | 1: AgentAvatarDialog |
@@ -124,10 +126,8 @@
 | `renderer/src/plugins/builtin.ts` | 1: corePlugin |
 | `renderer/src/plugins/registry.ts` | 3: isModuleEnabled, moduleRegistry, ModuleRegistry |
 | `renderer/src/plugins/types.ts` | 6: PluginDefinition, ModuleDefinition, ModuleContributions, AgentPreset, ViewContribution, ToolPanelContribution |
-| `renderer/src/plugins/use-modules.ts` | 8: useModules, useEnabledViews, useEnabledToolPanels, useAgentPresets, ResolvedModule, ResolvedView, ResolvedToolPanel, ResolvedAgentPreset |
-| `renderer/src/stores/agent-settings-store.ts` | 1: useAgentSettingsStore |
 
-… and 24 more module(s) — grep the full index.
+… and 28 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

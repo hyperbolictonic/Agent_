@@ -1,17 +1,26 @@
 import { ipcMain } from 'electron'
+import { isAbsolute } from 'node:path'
 import {
   setAgentDefaultsSchema,
   setAvatarPackSchema,
   setDefaultAvatarBackgroundSchema,
   setDefaultAvatarPackSchema,
   setModuleSchema,
-  setOpenCodeAgentsSchema
+  setOpenCodeAgentsSchema,
+  setWorkspaceRootSchema
 } from '../../../shared/settings'
 import type { Services } from '../../composition'
 
-/** Register settings reads, module toggles, visibility, avatars, and model defaults. */
+/** Register settings reads, module toggles, visibility, avatars, models, and workspace folders. */
 export function registerSettingsHandlers(services: Services): void {
   ipcMain.handle('settings:get', () => services.settings.read())
+  ipcMain.handle('settings:setWorkspaceRoot', async (_event, input: unknown) => {
+    const parsed = setWorkspaceRootSchema.parse(input)
+    if (parsed.root && !isAbsolute(parsed.root)) {
+      throw new Error('Workspace folder must be an absolute path')
+    }
+    return services.settings.setWorkspaceRoot(parsed.root)
+  })
   ipcMain.handle('settings:setModule', async (_event, input: unknown) => {
     const parsed = setModuleSchema.parse(input)
     return services.settings.setModule(parsed.id, parsed.enabled)

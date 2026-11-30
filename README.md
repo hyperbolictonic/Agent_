@@ -12,8 +12,11 @@ existing bots, chats, teams and settings survive the rename.
 - Electron + React + TypeScript + Tailwind v4 + shadcn/ui.
 - Connects to the OpenCode service (discover or spawn) and reuses the existing
   provider credentials.
-- Each bot gets an app-managed workspace under
-  `app.getPath('userData')/bots/<id>/home`.
+- Each bot and chat gets an app-managed workspace. By default they live under
+  `Documents/Agent_` (`agents/` and `chats/`), and each is initialized as its own
+  Git worktree so OpenCode can undo file changes. **Settings → General** changes
+  the parent folder for new workspaces; **New session** can put one chat's
+  workspace in another folder. Existing workspaces keep their stored paths.
 - Session list, create, rename, delete, and model/agent pickers.
 - Streaming chat with markdown, reasoning traces, and tool traces.
 - Tool output collapses into a trace and mirrors in the Activity view.
@@ -137,7 +140,9 @@ generated component inventory.
 
 - `app.config.json` is the only source of user-facing labels. Rename anything
   there — including `app.name` — without touching code. Removing a key used by
-  the UI is a compile error, not a blank string.
+  the UI is a compile error, not a blank string. The default workspace folder is
+  `Documents/<app.name>`, so a white-label build follows the renamed app unless
+  Settings pins a folder.
 - The same file can set build defaults under `"modules"` (for example
   `{ "browser": false }`).
 - User toggles live in `userData/settings.json` and take precedence over build

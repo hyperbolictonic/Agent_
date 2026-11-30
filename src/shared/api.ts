@@ -5,6 +5,7 @@ import type { CreateRoleInput, UpdateRoleInput } from './role-contracts'
 import type { Settings, SetAgentDefaultsInput } from './settings'
 import type { CreateTeamInput, UpdateTeamInput } from './team-contracts'
 import type { Team } from './team-types'
+import type { WorkspaceInfo } from './workspace'
 import type {
   AgentIconRef,
   AgentRole,
@@ -21,6 +22,9 @@ import type {
 export interface DesktopApi {
   bootstrap(): Promise<Bootstrap>
   getSettings(): Promise<Settings>
+  workspaceInfo(): Promise<WorkspaceInfo>
+  chooseWorkspaceFolder(): Promise<string | null>
+  setWorkspaceRoot(input: { root: string | null }): Promise<Settings>
   setModule(input: { id: string; enabled: boolean }): Promise<Settings>
   setShowOpenCodeAgents(input: { enabled: boolean }): Promise<Settings>
   setAvatarPack(input: { id: string; enabled: boolean }): Promise<Settings>

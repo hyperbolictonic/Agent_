@@ -21,7 +21,8 @@ export class ChatRunner {
     private readonly chats: ChatRegistry,
     private readonly roles: RoleRegistry,
     private readonly settings: SettingsService,
-    private readonly port: OpenCodePort
+    private readonly port: OpenCodePort,
+    private readonly chatParent?: (override?: string) => Promise<string>
   ) {}
 
   async create(input: CreateChatInput): Promise<CreatedChat> {
@@ -41,8 +42,11 @@ export class ChatRunner {
     )
     const name =
       input.name?.trim() || `Chat with ${resolved.map((item) => item.participant.name).join(', ')}`
+    const parent = this.chatParent
+      ? await this.chatParent(input.workspaceParent)
+      : input.workspaceParent
 
-    const chat = await this.chats.create(name, hostID, resolved, input.brief, input.teams)
+    const chat = await this.chats.create(name, hostID, resolved, input.brief, input.teams, parent)
     try {
       const session = await this.port.createSession({
         botID: hostID,

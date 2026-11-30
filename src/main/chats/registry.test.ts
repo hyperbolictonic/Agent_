@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -273,5 +274,29 @@ describe('chats', () => {
     await chats.removeBySession(created.chat.sessionID)
     expect(await chats.list()).toEqual([])
     await expect(readFile(join(created.chat.workspace, 'AGENTS.md'))).rejects.toThrow()
+  })
+
+  it('puts a chat workspace inside a chosen parent and keeps the parent on delete', async () => {
+    const parent = join(root, 'Marketing')
+    const runner = new ChatRunner(fakeBots(), chats, fakeRoles(), fakeSettings(), fakePort())
+    const first = await runner.create({
+      name: 'Campaign',
+      workspaceParent: parent,
+      participants: [{ kind: 'agent', id: BOT.id, name: BOT.name }]
+    })
+    const second = await runner.create({
+      name: 'Launch',
+      workspaceParent: parent,
+      participants: [{ kind: 'agent', id: BOT.id, name: BOT.name }]
+    })
+
+    expect(first.chat.workspace.startsWith(parent)).toBe(true)
+    expect(second.chat.workspace.startsWith(parent)).toBe(true)
+    expect(first.chat.workspace).not.toBe(second.chat.workspace)
+
+    await chats.remove(first.chat.id)
+    expect(existsSync(first.chat.workspace)).toBe(false)
+    expect(existsSync(second.chat.workspace)).toBe(true)
+    expect(existsSync(parent)).toBe(true)
   })
 })

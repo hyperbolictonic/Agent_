@@ -3,6 +3,8 @@ import { join } from 'node:path'
 import type { AgentIconRef, AgentProfile, Bot, ModelRef } from '../../shared/types'
 import { DEFAULT_ROLE_ID } from '../../shared/roles'
 import { JsonStore } from '../storage/json-store'
+import { initializeWorkspaceRepo } from '../workspaces/git'
+import { workspaceFolder } from '../workspaces/locations'
 import { scaffoldWorkspace } from './workspace'
 
 const COLORS = ['#f97316', '#22d3ee', '#a3e635', '#f472b6', '#818cf8']
@@ -53,7 +55,10 @@ function withProfile(bot: Bot): Bot {
 export class BotRegistry {
   private readonly store: JsonStore<Bot[]>
 
-  constructor(private readonly root: string) {
+  constructor(
+    root: string,
+    private readonly agentParent: () => Promise<string> = async () => join(root, 'agents')
+  ) {
     this.store = new JsonStore(join(root, 'bots.json'), () => [])
   }
 
@@ -80,15 +85,17 @@ export class BotRegistry {
   async create(name: string, instructions?: string): Promise<Bot> {
     const bots = await this.list()
     const id = randomUUID()
+    const workspace = join(await this.agentParent(), workspaceFolder(name, id))
     const bot: Bot = {
       id,
       name: name.trim() || 'Assistant',
       color: COLORS[bots.length % COLORS.length],
       createdAt: Date.now(),
-      workspace: join(this.root, id, 'home'),
+      workspace,
       profile: { roleID: DEFAULT_ROLE_ID, skillIDs: [] }
     }
     await scaffoldWorkspace(bot, instructions)
+    await initializeWorkspaceRepo(bot.workspace)
     await this.store.write([...bots, bot])
     return bot
   }

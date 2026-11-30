@@ -345,24 +345,43 @@ and REST/MCP on `127.0.0.1:4111`. Intended integration when we get there:
 The computer story stays additive: one adapter and one capability, never a second
 architecture.
 
-## 7. Bot workspace
+## 7. Workspaces
+
+App records stay in the pinned userData folder; workspaces live in a separate
+parent so they are visible to the user and safe to back up.
 
 ```
-%APPDATA%/<app>/bots/<botId>/
-  bot.json                 app metadata (name, color, model, createdAt)
-  home/                    OpenCode location.directory
-    AGENTS.md              bot identity + standing instructions
+%APPDATA%/bot-factory/
+  bots/bots.json             agent records
+  chats/chats.json           chat records
+  teams.json, roles.json, settings.json
+
+Documents/<app name>/         default parent; Settings can change it
+  agents/<slug>-<id>/         agent workspace (OpenCode location.directory)
+    AGENTS.md
+    .gitignore                .opencode/
+    .git/                     OpenCode snapshots + undo
     .opencode/
-      opencode.json        model, permissions, MCP servers
-      agents/assistant.md  the bot's primary agent
-      skills/              optional bot skills
+      opencode.json
+      agents/assistant.md
     notes/
     downloads/
     outputs/
+  chats/<slug>-<id>/          chat workspace
+    AGENTS.md
+    .opencode/agents/<handle>.md
 ```
 
-`bot.json` stays outside `home/` so the agent never reads app metadata. Config
-files live inside `home/` because that is how OpenCode discovers them.
+Each new workspace is a Git worktree (`git init`, no app commits) because
+OpenCode's file undo requires Git; its own snapshots live in OpenCode's data
+folder. A workspace created inside another repository is added to that repo's
+`.gitignore`, so the parent stays clean while the nested workspace still has its
+own Git history for undo.
+
+Settings → General changes the parent for new agents and chats. New session can
+override the parent for one chat. Existing records keep their stored absolute
+`workspace` paths, so nothing moves or is lost. A future Project keeps its repo
+at the project root and uses that root as the session workspace.
 
 Starter agent (generated, then user-editable):
 
@@ -1136,8 +1155,11 @@ reasoning trail; the kit now ships the deterministic registry behind it.
 | 4     | @-mention autocomplete              | **Shipped** | Typing `@` lists current participants; selecting inserts the handle; keyboard-only usable                                         |
 | 5     | Chat lifecycle + team provenance    | **Shipped** | Rename rewrites the chat and `AGENTS.md`; delete removes chat and workspace; the header names the teams that seeded it            |
 | 6     | Per-chat workspace in Explorer      | **Shipped** | A chat session browses its chat workspace (`AGENTS.md`, generated subagents); a plain session still browses the agent workspace   |
+| 7     | App-owned workspace locations       | **Shipped** | Default `Documents/<app name>`, Settings parent, per-chat parent, every workspace is a Git worktree for OpenCode undo             |
 
 ### Deliberately not built
 
-Teams seed conversations and a chat can become a team. Not yet: team-level
-coordination (a lead deciding who answers).
+Teams seed conversations and a chat can become a team. Not yet: first-class
+Projects (a project root used directly as the session workspace, with its own
+repo and several sessions attached), and team-level coordination (a lead deciding
+who answers).

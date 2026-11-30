@@ -17,6 +17,8 @@ export function useNewConversation(): {
   applied: Team[]
   brief: string
   missingMembers: number
+  isChat: boolean
+  workspaceParent: string | null
   canStart: boolean
   busy: boolean
   toggle: (key: string) => void
@@ -25,6 +27,8 @@ export function useNewConversation(): {
   applyTeam: (id: string) => void
   removeTeam: (id: string) => void
   clearTeams: () => void
+  chooseWorkspaceParent: () => Promise<void>
+  clearWorkspaceParent: () => void
   reset: () => void
   submit: () => Promise<void>
 } {
@@ -41,6 +45,7 @@ export function useNewConversation(): {
   const [paid, setPaid] = useState<Set<string>>(new Set())
   const [pickedHost, setPickedHost] = useState<string | null>(null)
   const [teamIDs, setTeamIDs] = useState<string[]>([])
+  const [workspaceParent, setWorkspaceParent] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   const candidates: ChatCandidate[] = chatCandidates(bots, agents, showOpenCodeAgents)
@@ -64,6 +69,7 @@ export function useNewConversation(): {
   const missingMembers = [...teamMemberKeys(applied)].filter(
     (key) => !candidates.some((candidate) => candidate.key === key)
   ).length
+  const isChat = chosen.length > 1 || applied.length > 0
 
   const toggle = (key: string): void => {
     setPicked((current) => {
@@ -101,11 +107,19 @@ export function useNewConversation(): {
     setPickedHost(null)
   }
 
+  const clearWorkspaceParent = (): void => setWorkspaceParent(null)
+
+  const chooseWorkspaceParent = async (): Promise<void> => {
+    const folder = await window.api.chooseWorkspaceFolder()
+    if (folder) setWorkspaceParent(folder)
+  }
+
   const reset = (): void => {
     setPicked(null)
     setPaid(new Set())
     setPickedHost(null)
     setTeamIDs([])
+    setWorkspaceParent(null)
   }
 
   const submit = async (): Promise<void> => {
@@ -126,6 +140,7 @@ export function useNewConversation(): {
         teams: applied.length
           ? applied.map((team) => ({ id: team.id, name: team.name }))
           : undefined,
+        workspaceParent: isChat ? (workspaceParent ?? undefined) : undefined,
         participants: [
           { kind: 'agent', id: host.id, name: host.name, spendMode: modeOf(host) },
           ...chosen
@@ -155,6 +170,8 @@ export function useNewConversation(): {
     applied,
     brief,
     missingMembers,
+    isChat,
+    workspaceParent,
     canStart: Boolean(host) && !busy,
     busy,
     toggle,
@@ -163,6 +180,8 @@ export function useNewConversation(): {
     applyTeam,
     removeTeam,
     clearTeams,
+    chooseWorkspaceParent,
+    clearWorkspaceParent,
     reset,
     submit
   }

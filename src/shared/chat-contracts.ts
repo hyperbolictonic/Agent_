@@ -20,6 +20,8 @@ export const createChatSchema = z.object({
   brief: z.string().trim().max(4000).optional(),
   /** Teams applied when the chat started, for provenance in the header. */
   teams: z.array(teamRef).max(12).optional(),
+  /** Parent folder for this chat's workspace; defaults to the global workspace root. */
+  workspaceParent: z.string().trim().min(1).max(1024).optional(),
   /** OpenCode agent that runs the conversation; defaults to OpenCode's own. */
   primaryAgent: z.string().min(1).optional(),
   participants: z.array(participant).min(1).max(12)

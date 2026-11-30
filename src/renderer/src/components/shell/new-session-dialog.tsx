@@ -14,6 +14,41 @@ import { ChatParticipantPicker } from './chat-participant-picker'
 import { NewSessionTeam } from './new-session-team'
 import { useNewConversation } from './use-new-conversation'
 
+function WorkspaceLocation({
+  parent,
+  defaultPath,
+  onChoose,
+  onClear
+}: {
+  parent: string | null
+  defaultPath?: string
+  onChoose: () => void
+  onClear: () => void
+}): React.JSX.Element {
+  const current = parent ?? `${label('settings.general.workspaceDefault')}: ${defaultPath ?? '…'}`
+  return (
+    <div className="rounded-lg border border-border p-3">
+      <div className="text-sm font-medium">{label('sessions.new.workspace')}</div>
+      <p className="mt-0.5 text-xs text-muted-foreground">
+        {label('sessions.new.workspaceDetail')}
+      </p>
+      <div className="mt-2 flex items-center gap-2">
+        <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground" title={current}>
+          {current}
+        </span>
+        {parent ? (
+          <Button variant="ghost" size="sm" type="button" onClick={onClear}>
+            {label('sessions.new.useDefault')}
+          </Button>
+        ) : null}
+        <Button variant="outline" size="sm" type="button" onClick={onChoose}>
+          {label('sessions.new.chooseFolder')}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
 /**
  * Choose one or many agents for a new conversation.
  * @surface conversation.start - Choose one or many agents; one of yours hosts, extras make it a chat.
@@ -22,6 +57,7 @@ export function NewSessionDialog(): React.JSX.Element {
   const open = useAppStore((state) => state.newSessionOpen)
   const setOpen = useAppStore((state) => state.setNewSessionOpen)
   const bots = useAppStore((state) => state.bots)
+  const workspaceInfo = useAppStore((state) => state.workspaceInfo)
   const conversation = useNewConversation()
 
   const close = (next: boolean): void => {
@@ -63,6 +99,15 @@ export function NewSessionDialog(): React.JSX.Element {
             onTogglePaid={conversation.togglePaid}
             onSetHost={conversation.setHost}
           />
+
+          {conversation.isChat ? (
+            <WorkspaceLocation
+              parent={conversation.workspaceParent}
+              defaultPath={workspaceInfo?.chats}
+              onChoose={() => void conversation.chooseWorkspaceParent()}
+              onClear={conversation.clearWorkspaceParent}
+            />
+          ) : null}
 
           {conversation.hostKey ? (
             <HintText className="p-0">{label('sessions.new.hostHint')}</HintText>
