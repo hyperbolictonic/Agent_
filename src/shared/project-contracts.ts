@@ -2,12 +2,22 @@ import { z } from 'zod'
 import { chatTeamRefSchema } from './chat-contracts'
 
 /** Validate a new project; the folder must be absolute and exist. */
-export const createProjectSchema = z.object({
-  name: z.string().trim().min(1).max(60),
-  folder: z.string().trim().min(1).max(1024),
-  brief: z.string().trim().max(4000).optional(),
-  teams: z.array(chatTeamRefSchema).max(12).optional()
-})
+export const createProjectSchema = z
+  .object({
+    name: z.string().trim().min(1).max(60),
+    folder: z.string().trim().min(1).max(1024).optional(),
+    /** Create a new project folder under this existing parent. */
+    newFolder: z.boolean().optional(),
+    parent: z.string().trim().min(1).max(1024).optional(),
+    brief: z.string().trim().max(4000).optional(),
+    teams: z.array(chatTeamRefSchema).max(12).optional()
+  })
+  .refine((value) => Boolean(value.folder) !== Boolean(value.newFolder), {
+    message: 'Provide a folder or create a new one'
+  })
+  .refine((value) => !value.newFolder || Boolean(value.parent), {
+    message: 'A new project folder needs a parent'
+  })
 
 /** Validate a project edit; absent fields are unchanged. */
 export const updateProjectSchema = z.object({

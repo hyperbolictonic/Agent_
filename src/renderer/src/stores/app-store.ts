@@ -27,7 +27,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
   run: {},
   approvals: {},
   sidebarView: 'sessions',
-  toolPanelTab: 'terminal',
+  toolPanelTab: 'explorer',
   selectedFile: null,
   moduleOverrides: {},
   settingsOpen: false,

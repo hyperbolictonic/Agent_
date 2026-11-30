@@ -1,4 +1,5 @@
-import { mkdir, mkdtemp, rm } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { mkdir, mkdtemp, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -41,6 +42,22 @@ describe('projects', () => {
     expect(updated.teams?.map((team) => team.name)).toEqual(['Launch crew', 'Review crew'])
   })
 
+  it('creates a new project folder under a parent and initializes Git', async () => {
+    const root = await tempRoot()
+    const parent = join(root, 'projects')
+    const registry = new ProjectRegistry(join(root, 'projects.json'))
+    const project = await registry.create({
+      name: 'Launch site',
+      newFolder: true,
+      parent
+    })
+
+    expect(project.folder.startsWith(parent)).toBe(true)
+    expect(project.folder).toContain('launch-site-')
+    expect((await stat(project.folder)).isDirectory()).toBe(true)
+    expect(existsSync(join(project.folder, '.gitignore'))).toBe(true)
+  })
+
   it('rejects a relative or missing folder', async () => {
     const root = await tempRoot()
     const registry = new ProjectRegistry(join(root, 'projects.json'))
@@ -61,7 +78,6 @@ describe('projects', () => {
 
     expect(await registry.remove(project.id)).toEqual([])
     expect(await registry.list()).toEqual([])
-    const { stat } = await import('node:fs/promises')
     expect((await stat(folder)).isDirectory()).toBe(true)
   })
 })

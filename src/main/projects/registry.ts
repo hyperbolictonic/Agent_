@@ -1,9 +1,11 @@
 import { randomUUID } from 'node:crypto'
-import { stat } from 'node:fs/promises'
-import { isAbsolute } from 'node:path'
+import { mkdir, stat } from 'node:fs/promises'
+import { isAbsolute, join } from 'node:path'
 import type { ChatParticipant } from '../../shared/chat-types'
 import type { CreateProjectInput } from '../../shared/project-contracts'
 import type { Project, ProjectTeamRef } from '../../shared/project-types'
+import { initializeWorkspaceRepo } from '../workspaces/git'
+import { workspaceFolder } from '../workspaces/locations'
 import { JsonStore } from '../storage/json-store'
 
 /** A partial update to a project. */
@@ -24,6 +26,14 @@ export async function requireProjectFolder(folder: string): Promise<string> {
   return value
 }
 
+/** Create the app-owned projects parent on first use, then validate it. */
+async function requireProjectParent(parent: string): Promise<string> {
+  const value = parent.trim()
+  if (!isAbsolute(value)) throw new Error('Project folder must be an absolute path')
+  await mkdir(value, { recursive: true })
+  return requireProjectFolder(value)
+}
+
 /** Store projects: a folder plus the roster and brief that run inside it. */
 export class ProjectRegistry {
   private readonly store: JsonStore<Project[]>
@@ -42,10 +52,21 @@ export class ProjectRegistry {
 
   async create(input: CreateProjectInput): Promise<Project> {
     const projects = await this.list()
-    const folder = await requireProjectFolder(input.folder)
+    const id = randomUUID()
+    let folder: string
+    if (input.newFolder) {
+      if (!input.parent) throw new Error('A new project folder needs a parent')
+      const parent = await requireProjectParent(input.parent)
+      folder = join(parent, workspaceFolder(input.name, id))
+      await mkdir(folder, { recursive: true })
+      await initializeWorkspaceRepo(folder)
+    } else {
+      if (!input.folder) throw new Error('Project folder is required')
+      folder = await requireProjectFolder(input.folder)
+    }
     const now = Date.now()
     const project: Project = {
-      id: randomUUID(),
+      id,
       name: input.name.trim(),
       folder,
       brief: input.brief?.trim() ?? '',

@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-177 modules, 353 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+181 modules, 360 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -113,21 +113,21 @@
 | `renderer/src/components/shell/model-picker.tsx` | 1: ModelPicker |
 | `renderer/src/components/shell/new-session-dialog.tsx` | 1: NewSessionDialog |
 | `renderer/src/components/shell/new-session-team.tsx` | 1: NewSessionTeam |
+| `renderer/src/components/shell/project-group.tsx` | 1: ProjectGroup |
 | `renderer/src/components/shell/select-field.tsx` | 2: SelectField, SelectOption |
 | `renderer/src/components/shell/session-actions.tsx` | 1: SessionActions |
 | `renderer/src/components/shell/session-delete-dialog.tsx` | 1: SessionDeleteDialog |
-| `renderer/src/components/shell/session-filter.ts` | 3: botFilter, openCodeFilter, filterSessions |
+| `renderer/src/components/shell/session-empty.tsx` | 1: SessionEmptyState |
+| `renderer/src/components/shell/session-filter.ts` | 4: botFilter, openCodeFilter, filterSessions, sortSessions |
 | `renderer/src/components/shell/session-filters.tsx` | 1: SessionFilters |
 | `renderer/src/components/shell/session-move-dialog.tsx` | 1: SessionMoveDialog |
 | `renderer/src/components/shell/session-rename-dialog.tsx` | 1: SessionRenameDialog |
 | `renderer/src/components/shell/session-row.tsx` | 1: SessionRow |
+| `renderer/src/components/shell/session-tree-list.tsx` | 1: SessionTreeList |
+| `renderer/src/components/shell/session-tree.ts` | 3: buildSessionTree, SessionTreeItem, SessionTreeInput |
 | `renderer/src/components/shell/sessions-view.tsx` | 1: SessionsView |
-| `renderer/src/components/shell/sidebar-nav.tsx` | 1: SidebarNav |
-| `renderer/src/components/shell/sidebar-resize-handle.tsx` | 1: SidebarResizeHandle |
-| `renderer/src/components/shell/top-bar.tsx` | 1: TopBar |
-| `renderer/src/components/shell/use-new-conversation.ts` | 1: useNewConversation |
 
-… and 44 more module(s) — grep the full index.
+… and 48 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

@@ -1,4 +1,4 @@
-import { FunnelIcon, PlusIcon, SearchIcon, XIcon } from 'lucide-react'
+import { FolderPlusIcon, FunnelIcon, PlusIcon, SearchIcon, XIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
@@ -198,6 +198,27 @@ function NewSessionAction({ onNewSession }: { onNewSession: () => void }): React
   )
 }
 
+/** New-project button for the session list header. */
+function NewProjectAction({ onNewProject }: { onNewProject: () => void }): React.JSX.Element {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={label('projects.new')}
+            onClick={onNewProject}
+          >
+            <FolderPlusIcon />
+          </Button>
+        }
+      />
+      <TooltipContent>{label('projects.new')}</TooltipContent>
+    </Tooltip>
+  )
+}
+
 /** Compact search, agent filter, and new-session actions for the session list. */
 export function SessionFilters({
   bots,
@@ -207,7 +228,8 @@ export function SessionFilters({
   agentFilter,
   onQueryChange,
   onAgentChange,
-  onNewSession
+  onNewSession,
+  onNewProject
 }: {
   bots: Bot[]
   agents: AgentOption[]
@@ -217,6 +239,7 @@ export function SessionFilters({
   onQueryChange: (query: string) => void
   onAgentChange: (filter: string | null) => void
   onNewSession: () => void
+  onNewProject: () => void
 }): React.JSX.Element {
   const [searchOpen, setSearchOpen] = useState(query !== '')
   const expanded = searchOpen || query !== ''
@@ -262,6 +285,8 @@ export function SessionFilters({
             agentFilter={agentFilter}
             onAgentChange={onAgentChange}
           />
+
+          <NewProjectAction onNewProject={onNewProject} />
 
           <NewSessionAction onNewSession={onNewSession} />
         </div>

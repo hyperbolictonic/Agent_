@@ -440,16 +440,18 @@ when its team brief or roster changes, and workspace migration.
 ### Shell
 
 - Far left: an always-visible view nav (VS Code style) switching the panel
-  between **Sessions**, **Explorer**, **Activity**, and **Agents**, with a
-  settings cog and the connection dot at the bottom.
+  between **Sessions**, **Activity**, and **Agents**, with a settings cog and
+  the connection dot at the bottom.
 - Left: collapsible `Sidebar` panel — the active agent header, then the selected
-  view. **Sessions** lists every agent's sessions with a compact header: an
-  icon that expands the title search, an agent-filter dropdown that shows the
-  active agent's avatar when filtering, and a new-session action. **New session**
-  asks for the workspace agent and the OpenCode agent together. **Explorer**
-  follows the active session: a plain session browses the agent workspace, and a
-  chat browses its own workspace, including `AGENTS.md` and the generated
-  `.opencode/agents/*.md` files. **Activity** is the tool timeline.
+  view. **Sessions** is one navigator for sessions and projects: loose sessions
+  first, then expandable project groups with their sessions nested like a file
+  tree. One search filters session titles and project names, and one agent filter
+  applies to both. The header holds the search, agent filter, new-project, and
+  new-session actions. Active or running sessions float to the top, as do
+  projects that contain them, and both carry a running dot. Selecting a row
+  switches the chat column; multiple sessions keep running without tabs.
+  **New session** asks for the workspace agent and the OpenCode agent together.
+  **Activity** is the tool timeline.
   **Agents** turns the main column into the agent manager: the sidebar lists app
   agents for creation and selection, and the main column edits the selected
   agent's profile and avatar. OpenCode agents appear read-only with an `OC`
@@ -476,8 +478,12 @@ when its team brief or roster changes, and workspace migration.
   agents can override it in the avatar picker. Per-agent settings live in the
   Agents manager. Skills, connections, and access methods come next. The
   sidebar stays visible.
-- Right: resizable tool panel — **Terminal**, **Preview** (selected file), and
-  **Browser**. Terminal and browser are placeholders until their providers land.
+- Right: resizable tool panel — **Explorer**, **Terminal**, **Preview** (selected
+  file), and **Browser**. Explorer follows the active session (a plain session
+  browses the agent workspace; a chat browses its own workspace, including
+  `AGENTS.md` and the generated `.opencode/agents/*.md` files) and stays visible
+  beside the chat; selecting a file switches the panel to Preview. Terminal and
+  browser are placeholders until their providers land.
 - Top bar: session title, model and agent selectors, connection, interrupt.
 
 ### Component inventory
@@ -828,9 +834,9 @@ Decisions made before implementation:
 - **Bundled only.** No runtime plugin loading; plugins are trusted code compiled
   into the app. This is a security boundary, not a limitation to work around
   later.
-- **The current app surface is required.** Sessions, Explorer, Activity, and
-  Agents stay on. Optional modules are tool panels and future integrations (for
-  example yt-dlp).
+- **The current app surface is required.** Sessions, Activity, and Agents views,
+  plus the Explorer tool panel, stay on. Optional modules are other tool panels
+  and future integrations (for example yt-dlp).
 - **One labels file**, `app.config.json` at the repo root.
 
 Goals:
@@ -924,8 +930,8 @@ not receive host-specific props. New contribution kinds are additive.
 - Order: registry default, then build config, then user settings, then org
   policy (later).
 - `required` modules ignore user settings and policy and show a Core badge. The
-  required set is the current nav surface: Sessions, Explorer, Activity, and
-  Agents.
+  required set is the current app surface: the Sessions, Activity, and Agents
+  views plus the Explorer tool panel.
 - If the active view or tool panel is disabled, the app falls back to the first
   enabled contribution by order. No blank panel and no invalid state.
 - Toggles apply immediately; a disable never needs a restart.
@@ -1008,8 +1014,9 @@ app or plugin adds more through `contributes.agentPresets`.
 
 - **Plugin loading:** bundled only. A runtime host is out of scope and would
   require an out-of-process capability model.
-- **Required modules:** the current nav surface (Sessions, Explorer, Activity,
-  Agents) is locked. Tool panels and future integrations toggle.
+- **Required modules:** the current app surface (Sessions, Activity, Agents, and
+  the Explorer tool panel) is locked. Other tool panels and future integrations
+  toggle.
 - **Labels file:** JSON at the repo root, imported and typed at build time.
 - **Persistence:** `userData/settings.json`, versioned and zod-validated.
 - **Agent presets:** contribute `{ nameKey, summaryKey, instructions }`; the

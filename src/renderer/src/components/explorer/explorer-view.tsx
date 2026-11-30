@@ -149,7 +149,7 @@ function useWorkspaceFiles(chatID: string | null, botID: string | null): Workspa
   }
 }
 
-/** Browse the active agent or chat workspace one folder at a time.  * @surface view.explorer - Browse the active agent or chat workspace files.
+/** Browse the active agent or chat workspace one folder at a time.  * @surface panel.explorer - Browse the active agent or chat workspace files.
  */
 export function ExplorerView(): React.JSX.Element {
   const botID = useAppStore((state) => state.activeBotID)

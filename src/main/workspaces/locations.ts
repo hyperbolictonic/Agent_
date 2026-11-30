@@ -41,7 +41,8 @@ export class WorkspaceLocations {
       root,
       configuredRoot: override,
       agents: join(root, 'agents'),
-      chats: join(root, 'chats')
+      chats: join(root, 'chats'),
+      projects: join(root, 'projects')
     }
   }
 

@@ -8,4 +8,6 @@ export interface WorkspaceInfo {
   agents: string
   /** Parent for new chat workspaces. */
   chats: string
+  /** Parent for projects created from scratch. */
+  projects: string
 }

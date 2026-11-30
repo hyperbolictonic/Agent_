@@ -39,7 +39,7 @@ export const corePlugin: PluginDefinition = {
       detailKey: 'module.explorer.detail',
       required: true,
       defaultEnabled: true,
-      contributes: { views: [{ id: 'explorer', order: 20, component: ExplorerView }] }
+      contributes: { toolPanels: [{ id: 'explorer', order: 5, component: ExplorerView }] }
     },
     {
       id: 'activity',

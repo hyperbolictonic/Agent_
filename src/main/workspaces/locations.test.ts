@@ -32,6 +32,7 @@ describe('workspace folders', () => {
     expect(info.root).toBe(join(documents, 'Agent_'))
     expect(info.agents).toBe(join(documents, 'Agent_', 'agents'))
     expect(info.chats).toBe(join(documents, 'Agent_', 'chats'))
+    expect(info.projects).toBe(join(documents, 'Agent_', 'projects'))
     expect(info.configuredRoot).toBeUndefined()
   })
 

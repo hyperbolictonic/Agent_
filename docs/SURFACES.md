@@ -11,6 +11,7 @@ One row per user-facing entry point. A capability owns exactly one surface.
 | `conversation.start` | `NewSessionDialog` | Choose one or many agents; one of yours hosts, extras make it a chat. |
 | `module.details` | `ModuleDialog` | Show one module summary and its toggle. |
 | `panel.browser` | `BrowserPane` | In-app browser tool panel. |
+| `panel.explorer` | `ExplorerView` | Browse the active agent or chat workspace files. |
 | `panel.preview` | `PreviewPane` | Preview the file selected in Explorer. |
 | `panel.terminal` | `TerminalPane` | Terminal tool panel for the active agent. |
 | `project.create` | `ProjectCreateDialog` | Choose a folder and name for a new project. |
@@ -20,8 +21,7 @@ One row per user-facing entry point. A capability owns exactly one surface.
 | `session.rename` | `SessionRenameDialog` | Rename a session. |
 | `team.create` | `TeamCreateDialog` | Name a new team before choosing its roster and brief. |
 | `view.agents` | `AgentsView` | Roster of app agents and OpenCode agents. |
-| `view.explorer` | `ExplorerView` | Browse the active agent or chat workspace files. |
-| `view.sessions` | `SessionsView` | Session list with search, filters, and new-session action. |
+| `view.sessions` | `SessionsView` | Sessions and projects with search, quick creation, and activity markers. |
 | `view.settings` | `SettingsPane` | Settings surface with General, Agents, and Modules. |
 
 Find one before building one: `node scripts/anti-slop/check-surfaces.mjs --find "<job>"`.

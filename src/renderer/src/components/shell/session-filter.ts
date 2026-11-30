@@ -25,3 +25,16 @@ export function filterSessions(
     return term === '' || session.title.toLowerCase().includes(term)
   })
 }
+
+/** Put sessions with active work or the current selection first, then newest. */
+export function sortSessions(
+  sessions: SessionSummary[],
+  isActive: (session: SessionSummary) => boolean
+): SessionSummary[] {
+  return [...sessions].sort((left, right) => {
+    const leftActive = isActive(left)
+    const rightActive = isActive(right)
+    if (leftActive !== rightActive) return leftActive ? -1 : 1
+    return right.updatedAt - left.updatedAt
+  })
+}
