@@ -70,6 +70,8 @@ existing bots, chats, teams and settings survive the rename.
   its brief. Any chat can be saved back as a team from its header, prefilled with
   that roster and brief, and a running chat's participant strip can add or remove
   people. The host stays because it owns the session; every other member can go.
+  The header also remembers which teams seeded the chat, and renaming or deleting
+  the session keeps the chat record and workspace in step.
 - Agent presets: Planner, Code reviewer, and Writer seed a new agent's
   standing instructions in its `AGENTS.md`.
 - One session list across agents, with a compact header: an expanding title
@@ -91,27 +93,27 @@ pnpm dev
 
 ## Scripts
 
-| Script                      | Purpose                              |
-| --------------------------- | ------------------------------------ |
-| `pnpm dev`                  | Electron + Vite dev with HMR         |
-| `pnpm build`                | Typecheck + production build         |
-| `pnpm build:win`            | Windows installer                    |
-| `pnpm test`                 | Vitest                               |
-| `pnpm typecheck`            | Main and renderer types              |
-| `pnpm lint`                 | ESLint                               |
-| `pnpm index:components`     | Regenerate `docs/COMPONENT_INDEX.md` |
-| `pnpm check:modularity`     | Anti-slop size and class budgets     |
-| `pnpm check:imports`        | Import direction and cycles          |
-| `pnpm check:docs`           | Exported-symbol documentation        |
-| `pnpm check:class-literals` | Repeated className literals          |
-| `pnpm check:ipc`            | Preload ↔ main IPC wiring gate       |
-| `pnpm check:surfaces`       | One surface per capability           |
-| `pnpm check:surfaces --candidates` | Advisory candidate discovery  |
-| `pnpm find:surface "job"`   | Rank surfaces before building one    |
-| `pnpm reuse "job"`          | Rank surfaces, exports, dependencies |
-| `pnpm reuse:scope`          | Reuse trigger for the current diff   |
-| `pnpm upgrade:check`        | Compare the vendored kit with npm    |
-| `pnpm check:dupes`          | Duplicate-code gate                  |
+| Script                             | Purpose                              |
+| ---------------------------------- | ------------------------------------ |
+| `pnpm dev`                         | Electron + Vite dev with HMR         |
+| `pnpm build`                       | Typecheck + production build         |
+| `pnpm build:win`                   | Windows installer                    |
+| `pnpm test`                        | Vitest                               |
+| `pnpm typecheck`                   | Main and renderer types              |
+| `pnpm lint`                        | ESLint                               |
+| `pnpm index:components`            | Regenerate `docs/COMPONENT_INDEX.md` |
+| `pnpm check:modularity`            | Anti-slop size and class budgets     |
+| `pnpm check:imports`               | Import direction and cycles          |
+| `pnpm check:docs`                  | Exported-symbol documentation        |
+| `pnpm check:class-literals`        | Repeated className literals          |
+| `pnpm check:ipc`                   | Preload ↔ main IPC wiring gate       |
+| `pnpm check:surfaces`              | One surface per capability           |
+| `pnpm check:surfaces --candidates` | Advisory candidate discovery         |
+| `pnpm find:surface "job"`          | Rank surfaces before building one    |
+| `pnpm reuse "job"`                 | Rank surfaces, exports, dependencies |
+| `pnpm reuse:scope`                 | Reuse trigger for the current diff   |
+| `pnpm upgrade:check`               | Compare the vendored kit with npm    |
+| `pnpm check:dupes`                 | Duplicate-code gate                  |
 
 ## Architecture
 

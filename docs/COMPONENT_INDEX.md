@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 157 files, 309 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 157 files, 310 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -130,7 +130,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/sidebar-width.ts` | `SIDEBAR_WIDTH_MAX` | The widest the sidebar can grow before it crowds the chat panes. |
 | `renderer/src/lib/sidebar-width.ts` | `SIDEBAR_WIDTH_DEFAULT` | Initial sidebar width, and the value a double-click restores. |
 
-## Types (156)
+## Types (157)
 
 | File | Export | When to use |
 |---|---|---|
@@ -203,6 +203,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/chat-contracts.ts` | `CreateChatInput` *(type)* | Inferred input for opening a chat. |
 | `shared/chat-contracts.ts` | `UpdateChatParticipantsInput` *(type)* | Inferred input for editing a chat roster. |
 | `shared/chat-types.ts` | `ChatParticipant` *(type)* | Who can be handed work in a chat: an app agent or an OpenCode agent. |
+| `shared/chat-types.ts` | `ChatTeamRef` *(type)* | A team that seeded a chat, snapshotted so a later rename or delete still shows. |
 | `shared/chat-types.ts` | `Chat` *(type)* | A conversation with invited participants and its own workspace. |
 | `shared/chat-types.ts` | `CreatedChat` *(type)* | A new chat plus the session that runs it. |
 | `shared/contracts.ts` | `modelRefSchema` | Validate a provider/model reference at the IPC boundary. |

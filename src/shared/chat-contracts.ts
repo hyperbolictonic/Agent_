@@ -8,11 +8,18 @@ const participant = z.object({
   spendMode: z.enum(['free', 'paid']).optional()
 })
 
+const teamRef = z.object({
+  id: z.string().min(1),
+  name: z.string().trim().min(1).max(60)
+})
+
 /** Validate a new chat and its invited participants. */
 export const createChatSchema = z.object({
   name: z.string().trim().min(1).max(80).optional(),
   /** Team brief carried into the chat's AGENTS.md. */
   brief: z.string().trim().max(4000).optional(),
+  /** Teams applied when the chat started, for provenance in the header. */
+  teams: z.array(teamRef).max(12).optional(),
   /** OpenCode agent that runs the conversation; defaults to OpenCode's own. */
   primaryAgent: z.string().min(1).optional(),
   participants: z.array(participant).min(1).max(12)

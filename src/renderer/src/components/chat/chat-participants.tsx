@@ -89,30 +89,37 @@ export function ChatParticipants({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5 border-b border-border/60 px-4 py-2">
-      <MetaText className="me-1">{label('chat.participants')}</MetaText>
-      {chat.participants.map((participant) => (
-        <span
-          key={participant.handle}
-          className="flex items-center gap-0.5 rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground"
-        >
-          @{participant.handle}
-          {participant.spendMode === 'paid' ? ` · ${label('chat.spend.paid')}` : ''}
-          {isHost(participant) ? ` · ${label('chat.host')}` : ''}
-          {isHost(participant) ? null : (
-            <button
-              type="button"
-              aria-label={label('chat.removeParticipant', { name: participant.name })}
-              className="rounded-full p-0.5 leading-none text-muted-foreground hover:text-foreground"
-              onClick={() => remove(participant)}
-            >
-              <XIcon className="size-3" />
-            </button>
-          )}
-        </span>
-      ))}
-      <AddParticipant chat={chat} />
-      {action ? <div className="ms-auto flex items-center">{action}</div> : null}
+    <div className="border-b border-border/60 px-4 py-2">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <MetaText className="me-1">{label('chat.participants')}</MetaText>
+        {chat.participants.map((participant) => (
+          <span
+            key={participant.handle}
+            className="flex items-center gap-0.5 rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground"
+          >
+            @{participant.handle}
+            {participant.spendMode === 'paid' ? ` · ${label('chat.spend.paid')}` : ''}
+            {isHost(participant) ? ` · ${label('chat.host')}` : ''}
+            {isHost(participant) ? null : (
+              <button
+                type="button"
+                aria-label={label('chat.removeParticipant', { name: participant.name })}
+                className="rounded-full p-0.5 leading-none text-muted-foreground hover:text-foreground"
+                onClick={() => remove(participant)}
+              >
+                <XIcon className="size-3" />
+              </button>
+            )}
+          </span>
+        ))}
+        <AddParticipant chat={chat} />
+        {action ? <div className="ms-auto flex items-center">{action}</div> : null}
+      </div>
+      {chat.teams?.length ? (
+        <MetaText as="div" className="mt-1">
+          {label('chat.fromTeams', { names: chat.teams.map((team) => team.name).join(', ') })}
+        </MetaText>
+      ) : null}
     </div>
   )
 }

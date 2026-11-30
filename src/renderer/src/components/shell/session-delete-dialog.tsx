@@ -7,7 +7,9 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
+import { label } from '../../../../shared/labels'
 import { useAppStore } from '@/stores/app-store'
+import { useChatStore } from '@/stores/chat-store'
 import type { SessionSummary } from '../../../../shared/types'
 
 /** Confirm and delete a session.  * @surface session.delete - Confirm deleting a session.
@@ -22,6 +24,7 @@ export function SessionDeleteDialog({
   onOpenChange: (open: boolean) => void
 }): React.JSX.Element {
   const removeSession = useAppStore((state) => state.removeSession)
+  const chat = useChatStore((state) => state.chats.find((item) => item.sessionID === session.id))
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -30,6 +33,7 @@ export function SessionDeleteDialog({
           <DialogTitle>Delete session?</DialogTitle>
           <DialogDescription>
             This removes “{session.title}” and its transcript. This cannot be undone.
+            {chat ? <span className="mt-2 block">{label('sessions.deleteChatHint')}</span> : null}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

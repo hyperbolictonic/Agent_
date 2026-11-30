@@ -123,6 +123,9 @@ export function useNewConversation(): {
 
       const created = await createChat({
         brief: brief.trim() || undefined,
+        teams: applied.length
+          ? applied.map((team) => ({ id: team.id, name: team.name }))
+          : undefined,
         participants: [
           { kind: 'agent', id: host.id, name: host.name, spendMode: modeOf(host) },
           ...chosen

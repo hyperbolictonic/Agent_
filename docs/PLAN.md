@@ -1074,6 +1074,10 @@ missions, boards, or dispatches: the conversation is the product.
   the thread still resolve. The stored `Chat` and the OpenCode agent list both
   update without restarting the session: OpenCode hot-reloads the workspace's
   agent files, and delivers ambient `AGENTS.md` changes before the next prompt.
+- A chat snapshots the teams that seeded it, so the header keeps showing
+  provenance even after a team is renamed or deleted. Renaming the session also
+  renames the chat record and writes the new `AGENTS.md` heading; deleting it
+  removes the session, the chat record, and the chat's workspace together.
 - The composer completes participants: typing `@` lists the chat's roster and
   filters by handle or name; arrows move, Enter or Tab insert `@handle `, and
   Escape dismisses. The menu only opens when `@` starts a word, so an email
@@ -1128,9 +1132,10 @@ reasoning trail; the kit now ships the deterministic registry behind it.
 | 2     | Two teams in one chat               | **Shipped** | Applying a second team merges rosters; briefs keep their team headings; clearing resets                                           |
 | 3     | Edit participants in a running chat | **Shipped** | Add/remove agents without losing the thread; workspace roster and subagent files update; document what a live session can pick up |
 | 4     | @-mention autocomplete              | **Shipped** | Typing `@` lists current participants; selecting inserts the handle; keyboard-only usable                                         |
+| 5     | Chat lifecycle + team provenance    | **Shipped** | Rename rewrites the chat and `AGENTS.md`; delete removes chat and workspace; the header names the teams that seeded it            |
 
 ### Deliberately not built
 
-Teams seed conversations and a chat can become a team. Not yet: storing which
-teams seeded a chat, chat rename/delete UI, per-chat workspace browsing in
-Explorer, and team-level coordination (a lead deciding who answers).
+Teams seed conversations and a chat can become a team. Not yet: per-chat
+workspace browsing in Explorer and team-level coordination (a lead deciding who
+answers).

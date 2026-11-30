@@ -42,7 +42,7 @@ export class ChatRunner {
     const name =
       input.name?.trim() || `Chat with ${resolved.map((item) => item.participant.name).join(', ')}`
 
-    const chat = await this.chats.create(name, hostID, resolved, input.brief)
+    const chat = await this.chats.create(name, hostID, resolved, input.brief, input.teams)
     try {
       const session = await this.port.createSession({
         botID: hostID,

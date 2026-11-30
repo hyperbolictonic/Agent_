@@ -230,6 +230,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
           activeSessionID: state.activeSessionID === sessionID ? null : state.activeSessionID
         }
       })
+      await useChatStore.getState().load()
     } catch (error) {
       set({ error: messageOf(error) })
     }
@@ -335,6 +336,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
           session.id === sessionID ? { ...session, title: trimmed } : session
         )
       }))
+      await useChatStore.getState().load()
     } catch (error) {
       set({ error: messageOf(error) })
     }

@@ -232,4 +232,46 @@ describe('chats', () => {
     const document = await readFile(join(created.chat.workspace, 'AGENTS.md'), 'utf8')
     expect(document).toContain('@ada-lovelace')
   })
+
+  it('records the teams that seeded a chat', async () => {
+    const runner = new ChatRunner(fakeBots(), chats, fakeRoles(), fakeSettings(), fakePort())
+    const created = await runner.create({
+      name: 'Launch crew',
+      teams: [
+        { id: 'team-1', name: 'Launch crew' },
+        { id: 'team-2', name: 'Review crew' }
+      ],
+      participants: [{ kind: 'agent', id: BOT.id, name: BOT.name }]
+    })
+
+    expect(created.chat.teams).toEqual([
+      { id: 'team-1', name: 'Launch crew' },
+      { id: 'team-2', name: 'Review crew' }
+    ])
+  })
+
+  it('renames a chat with its session and rewrites the AGENTS.md heading', async () => {
+    const runner = new ChatRunner(fakeBots(), chats, fakeRoles(), fakeSettings(), fakePort())
+    const created = await runner.create({
+      name: 'Old name',
+      participants: [{ kind: 'agent', id: BOT.id, name: BOT.name }]
+    })
+
+    const renamed = await chats.renameBySession(created.chat.sessionID, 'New name')
+    expect(renamed?.name).toBe('New name')
+    expect((await chats.list())[0].name).toBe('New name')
+    const document = await readFile(join(created.chat.workspace, 'AGENTS.md'), 'utf8')
+    expect(document.startsWith('# New name')).toBe(true)
+  })
+
+  it('removes the chat workspace when its session is deleted', async () => {
+    const runner = new ChatRunner(fakeBots(), chats, fakeRoles(), fakeSettings(), fakePort())
+    const created = await runner.create({
+      participants: [{ kind: 'agent', id: BOT.id, name: BOT.name }]
+    })
+
+    await chats.removeBySession(created.chat.sessionID)
+    expect(await chats.list()).toEqual([])
+    await expect(readFile(join(created.chat.workspace, 'AGENTS.md'))).rejects.toThrow()
+  })
 })

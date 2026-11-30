@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { PermissionRule } from '../../shared/agent-config'
-import type { Chat, ChatParticipant } from '../../shared/chat-types'
+import type { Chat, ChatParticipant, ChatTeamRef } from '../../shared/chat-types'
 import type { ChatStore } from './store'
 
 /** One participant plus the body its subagent file should carry. */
@@ -101,7 +101,8 @@ export class ChatRegistry {
     name: string,
     botID: string,
     resolved: ResolvedParticipant[],
-    brief?: string
+    brief?: string,
+    teams?: ChatTeamRef[]
   ): Promise<Chat> {
     const id = randomUUID()
     const workspace = join(this.store.root, 'chats', id, 'workspace')
@@ -140,6 +141,7 @@ export class ChatRegistry {
       sessionID: '',
       botID,
       brief: brief?.trim() || undefined,
+      teams: teams?.length ? teams : undefined,
       participants,
       createdAt: Date.now(),
       updatedAt: Date.now()
@@ -210,10 +212,41 @@ export class ChatRegistry {
     return chat
   }
 
+  /** Rename the chat that owns a session and keep its AGENTS.md heading in step. */
+  async renameBySession(sessionID: string, name: string): Promise<Chat | undefined> {
+    const chats = await this.store.read()
+    const index = chats.findIndex((chat) => chat.sessionID === sessionID)
+    if (index === -1) return undefined
+
+    const current = chats[index]
+    const trimmed = name.trim()
+    if (!trimmed || trimmed === current.name) return current
+
+    const chat: Chat = { ...current, name: trimmed, updatedAt: Date.now() }
+    await writeFile(
+      join(current.workspace, 'AGENTS.md'),
+      buildChatDocument(trimmed, current.participants, current.brief),
+      'utf8'
+    )
+    const next = [...chats]
+    next[index] = chat
+    await this.store.write(next)
+    return chat
+  }
+
+  /** Remove the chat a session belonged to, including its workspace. */
+  async removeBySession(sessionID: string): Promise<Chat[]> {
+    const chats = await this.store.read()
+    const chat = chats.find((item) => item.sessionID === sessionID)
+    return chat ? this.remove(chat.id) : chats
+  }
+
   async remove(id: string): Promise<Chat[]> {
     const chats = await this.store.read()
     const next = chats.filter((chat) => chat.id !== id)
     await this.store.write(next)
+    // The record is the source of truth; a locked file must not resurrect it.
+    await rm(join(this.store.root, 'chats', id), { recursive: true, force: true }).catch(() => {})
     return next
   }
 }

@@ -14,6 +14,12 @@ export interface ChatParticipant {
   spendMode?: SpendMode
 }
 
+/** A team that seeded a chat, snapshotted so a later rename or delete still shows. */
+export interface ChatTeamRef {
+  id: string
+  name: string
+}
+
 /** A conversation with invited participants and its own workspace. */
 export interface Chat {
   id: string
@@ -24,6 +30,8 @@ export interface Chat {
   botID: string
   /** The team brief written into the workspace, when the chat was seeded. */
   brief?: string
+  /** Teams applied when the chat started, in the order they were added. */
+  teams?: ChatTeamRef[]
   participants: ChatParticipant[]
   createdAt: number
   updatedAt: number

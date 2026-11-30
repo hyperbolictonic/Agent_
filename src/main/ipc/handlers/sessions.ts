@@ -78,10 +78,12 @@ export function registerSessionHandlers(services: Services): void {
   ipcMain.handle('session:rename', async (_event, input: unknown) => {
     const parsed = renameSessionSchema.parse(input)
     await services.port.renameSession(parsed.sessionID, parsed.title)
+    await services.chats.renameBySession(parsed.sessionID, parsed.title)
   })
 
   ipcMain.handle('session:remove', async (_event, input: unknown) => {
     const { sessionID } = sessionIDSchema.parse(input)
     await services.port.removeSession(sessionID)
+    await services.chats.removeBySession(sessionID)
   })
 }
