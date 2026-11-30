@@ -71,7 +71,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/settings/team-editor.tsx` | `TeamEditor` | Edit a team's name, brief, and roster. |
 | `renderer/src/components/settings/team-editor.tsx` | `TeamPatch` *(type)* | The editable fields of a team. |
 | `renderer/src/components/settings/teams-settings.tsx` | `TeamsSettings` | Team presets: browse the cards, then edit one team at a time. |
-| `renderer/src/components/shell/agent-avatar.tsx` | `AgentAvatar` | Agent identity: a role icon on a background, or initials as a fallback. |
+| `renderer/src/components/shell/agent-avatar.tsx` | `AgentAvatar` | Agent identity: a role icon on a background, or the Agent_ mascot by default. |
 | `renderer/src/components/shell/agent-avatar.tsx` | `OPEN_CODE_COLOR` | Neutral colour used for OpenCode agents. |
 | `renderer/src/components/shell/agent-picker.tsx` | `AgentPicker` | Change the active session's agent. |
 | `renderer/src/components/shell/agent-preset-picker.tsx` | `AgentPresetPicker` | Preset chooser for the create-agent dialog. |

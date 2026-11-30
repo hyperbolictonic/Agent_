@@ -106,6 +106,7 @@ pnpm dev
 | `pnpm check:class-literals` | Repeated className literals          |
 | `pnpm check:ipc`            | Preload ↔ main IPC wiring gate       |
 | `pnpm check:surfaces`       | One surface per capability           |
+| `pnpm check:surfaces --candidates` | Advisory candidate discovery  |
 | `pnpm find:surface "job"`   | Rank surfaces before building one    |
 | `pnpm reuse "job"`          | Rank surfaces, exports, dependencies |
 | `pnpm reuse:scope`          | Reuse trigger for the current diff   |

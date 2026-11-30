@@ -7,3 +7,4 @@ out
 data/
 *.tsbuildinfo
 anti-slop.local.json
+.anti-slop/
