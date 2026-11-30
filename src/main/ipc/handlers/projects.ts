@@ -13,8 +13,7 @@ import { removeProjectConfig } from '../../projects/config'
 async function createProject(services: Services, input: CreateProjectInput): Promise<Project> {
   const project = await services.projects.create(input)
   try {
-    await services.chatRunner.syncProject(project)
-    return project
+    return await services.chatRunner.syncProject(project)
   } catch (error) {
     await services.projects.remove(project.id)
     throw error
@@ -30,9 +29,7 @@ export function registerProjectHandlers(services: Services): void {
   ipcMain.handle('project:update', async (_event, input: unknown) => {
     const { projectID, ...patch } = updateProjectSchema.parse(input)
     const project = await services.projects.update(projectID, patch)
-    await services.chatRunner.syncProject(project)
-    await services.chats.updateProjectRoster(project.id, project.participants)
-    return project
+    return services.chatRunner.syncProject(project)
   })
   ipcMain.handle('project:remove', async (_event, input: unknown) => {
     const { id } = projectIDSchema.parse(input)

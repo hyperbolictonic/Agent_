@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 174 files, 344 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 177 files, 353 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -59,7 +59,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/settings/panel-flow.tsx` | `DetailHeader` | Back control at the top of a detail panel; focuses itself on open. |
 | `renderer/src/components/settings/project-browser.tsx` | `ProjectBrowser` | Project cards with a New project card first. |
 | `renderer/src/components/settings/project-create-dialog.tsx` | `ProjectCreateDialog` | Name a new project and choose its root folder. |
-| `renderer/src/components/settings/project-editor.tsx` | `ProjectEditor` | Edit a project's name, brief, and shared roster. |
+| `renderer/src/components/settings/project-editor.tsx` | `ProjectEditor` | Edit a project's name, brief, and attached teams. |
 | `renderer/src/components/settings/project-editor.tsx` | `ProjectPatch` *(type)* | The editable fields of a project. |
 | `renderer/src/components/settings/projects-settings.tsx` | `ProjectsSettings` | Project folders: browse the cards, then edit one project at a time. |
 | `renderer/src/components/settings/role-browser.tsx` | `RoleBrowser` | Search and filter the role cards, with a New role card first. |
@@ -109,7 +109,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-pane.tsx` | `TerminalPane` | Placeholder until the persistent terminal lands.  * @surface panel.terminal - Terminal tool panel for the active agent. |
 | `renderer/src/components/tools/tool-panel.tsx` | `ToolPanel` | Resizable right-hand surface driven by the enabled tool panel modules. |
 
-## Services (8)
+## Services (9)
 
 | File | Export | When to use |
 |---|---|---|
@@ -118,6 +118,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/adapter/connection.ts` | `Client` *(type)* | The generated OpenCode client type shared by the adapters. |
 | `main/opencode/adapter/events.ts` | `OpenCodeEvents` | Turn the OpenCode SSE stream into normalized app events. |
 | `main/opencode/adapter/index.ts` | `createOpenCodeAdapter` | Compose the OpenCode adapters into the port the supervisor consumes. |
+| `main/opencode/adapter/instructions.ts` | `setInstruction` | Set one API-managed instruction entry on a session. |
 | `main/opencode/adapter/move.ts` | `moveSession` | Move an existing session to another project directory. |
 | `main/opencode/adapter/permissions.ts` | `OpenCodePermissions` | Answer pending tool-permission requests from the UI. |
 | `main/opencode/adapter/sessions.ts` | `OpenCodeSessions` | Own session lifecycle, prompts, and model/agent switching. |
@@ -138,7 +139,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/sidebar-width.ts` | `SIDEBAR_WIDTH_MAX` | The widest the sidebar can grow before it crowds the chat panes. |
 | `renderer/src/lib/sidebar-width.ts` | `SIDEBAR_WIDTH_DEFAULT` | Initial sidebar width, and the value a double-click restores. |
 
-## Types (174)
+## Types (176)
 
 | File | Export | When to use |
 |---|---|---|
@@ -210,6 +211,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/agent-config.ts` | `PermissionRule` *(type)* | One ordered OpenCode permission rule. |
 | `shared/api.ts` | `DesktopApi` *(type)* | The narrow IPC surface exposed to the renderer as window.api. |
 | `shared/chat-contracts.ts` | `chatParticipantSchema` | One invited participant, shared by chat and project contracts. |
+| `shared/chat-contracts.ts` | `chatTeamRefSchema` | A team reference carried by a chat or project. |
 | `shared/chat-contracts.ts` | `createChatSchema` | Validate a new chat and its invited participants. |
 | `shared/chat-contracts.ts` | `chatIDSchema` | Validate a chat-scoped request. |
 | `shared/chat-contracts.ts` | `updateChatParticipantsSchema` | Validate a roster edit on an existing chat. |
@@ -251,7 +253,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/project-contracts.ts` | `CreateProjectInput` *(type)* | Inferred input for creating a project. |
 | `shared/project-contracts.ts` | `UpdateProjectInput` *(type)* | Inferred input for editing a project. |
 | `shared/project-contracts.ts` | `MoveSessionToProjectInput` *(type)* | Inferred input for moving a session into a project. |
-| `shared/project-types.ts` | `Project` *(type)* | A user project: a real folder with its own repo, roster, and brief. |
+| `shared/project-types.ts` | `ProjectTeamRef` *(type)* | A team attached to a project, snapshotted so a later rename or delete still shows. |
+| `shared/project-types.ts` | `Project` *(type)* | A user project: a real folder with its own repo, teams, and shared agent pool. |
 | `shared/role-contracts.ts` | `toolPermissionSchema` | Validate one role tool permission. |
 | `shared/role-contracts.ts` | `roleToolPolicySchema` | Validate a role's tool policy. |
 | `shared/role-contracts.ts` | `createRoleSchema` | Validate a new role. |
@@ -317,13 +320,18 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/types.ts` | `Bootstrap` *(type)* | The initial payload the renderer needs to start. |
 | `shared/workspace.ts` | `WorkspaceInfo` *(type)* | Where new workspaces are created, resolved for Settings and New session. |
 
-## Modules (58)
+## Modules (64)
 
 | File | Export | When to use |
 |---|---|---|
 | `main/bots/workspace.ts` | `buildAgentsDocument` | Compose the starter AGENTS.md, including optional standing instructions. |
 | `main/bots/workspace.ts` | `scaffoldWorkspace` | Create the files a new bot needs without overwriting user edits. |
 | `main/bots/workspace.ts` | `writeAgentsDocument` | Rewrite AGENTS.md when the agent's role or skills change. |
+| `main/chats/participants.ts` | `resolveParticipants` | Turn a requested roster into participants plus the files each one needs. |
+| `main/chats/project-session.ts` | `projectTeams` | All teams attached to a project, skipping ones that no longer exist. |
+| `main/chats/project-session.ts` | `resolveProjectPool` | Resolve the shared agent pool; legacy projects use their single roster. |
+| `main/chats/project-session.ts` | `teamParticipants` | Limit the project pool to the members of one team. |
+| `main/chats/project-session.ts` | `requireTeam` | Pick the requested team, or fail when none was chosen. |
 | `main/chats/runner.ts` | `ChatRunner` | Open a chat: materialise its participants and start the coordinating session. |
 | `main/chats/store.ts` | `ChatStore` | Persist chats, their participants, and their workspace paths. |
 | `main/ipc/handlers/app.ts` | `registerAppHandlers` | Register bootstrap and bot-creation handlers. |
@@ -345,6 +353,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/normalize/session.ts` | `toApprovalPart` | Project a pending permission request into the approval card shape. |
 | `main/opencode/normalize/session.ts` | `toChatTurns` | Project persisted OpenCode messages into renderable chat turns. |
 | `main/opencode/supervisor.ts` | `OpenCodeSupervisor` | Own the event loop, reconnect with backoff, and broadcast status. |
+| `main/projects/config.ts` | `teamInstruction` | The per-session instruction that scopes a project session to one team. |
 | `main/projects/config.ts` | `removeProjectConfig` | Remove the managed AGENTS.md block and managed agent files from a project. |
 | `main/projects/config.ts` | `applyManagedBlock` | Replace the managed block, preserving anything the project already had. |
 | `main/projects/config.ts` | `writeProjectConfig` | Write the project's AGENTS.md block and managed subagent files in place. |

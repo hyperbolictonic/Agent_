@@ -1,22 +1,21 @@
-import { resolveInstructions, resolveModel, resolvePermissions } from '../../shared/agent-config'
-import type {
-  CreateChatInput,
-  CreateChatParticipant,
-  UpdateChatParticipantsInput
-} from '../../shared/chat-contracts'
+import { resolveModel } from '../../shared/agent-config'
+import type { CreateChatInput, UpdateChatParticipantsInput } from '../../shared/chat-contracts'
 import type { Chat, ChatParticipant, CreatedChat } from '../../shared/chat-types'
 import type { MoveSessionToProjectInput } from '../../shared/project-contracts'
 import type { Project } from '../../shared/project-types'
 import type { Settings } from '../../shared/settings'
-import type { SpendMode } from '../../shared/spend'
+import type { Team } from '../../shared/team-types'
 import type { Bot } from '../../shared/types'
 import type { BotRegistry } from '../bots/registry'
 import type { OpenCodePort } from '../opencode/port'
-import { writeProjectConfig } from '../projects/config'
+import { teamInstruction, writeProjectConfig } from '../projects/config'
 import type { ProjectRegistry } from '../projects/registry'
 import type { RoleRegistry } from '../roles/registry'
 import type { SettingsService } from '../settings'
-import { chatHandle, type ChatRegistry, type ResolvedParticipant } from './registry'
+import type { TeamRegistry } from '../teams/registry'
+import { resolveParticipants } from './participants'
+import { requireTeam, resolveProjectPool, teamParticipants } from './project-session'
+import type { ChatRegistry, ResolvedParticipant } from './registry'
 
 /** Open a chat: materialise its participants and start the coordinating session. */
 export class ChatRunner {
@@ -27,7 +26,8 @@ export class ChatRunner {
     private readonly settings: SettingsService,
     private readonly port: OpenCodePort,
     private readonly chatParent?: (override?: string) => Promise<string>,
-    private readonly projects?: ProjectRegistry
+    private readonly projects?: ProjectRegistry,
+    private readonly teams?: TeamRegistry
   ) {}
 
   async create(input: CreateChatInput): Promise<CreatedChat> {
@@ -37,8 +37,17 @@ export class ChatRunner {
     if (project && input.teams?.length) {
       throw new Error('Choose either a project or teams, not both')
     }
-    const entries = project ? project.participants : input.participants
-    const resolved = await this.resolveParticipants(entries, settings, bots, project?.participants)
+
+    let resolved: ResolvedParticipant[]
+    let team: Team | undefined
+    if (project) {
+      const prepared = await this.prepareProject(project, input.teamID, bots, settings)
+      resolved = prepared.resolved
+      team = prepared.team
+    } else {
+      resolved = await resolveParticipants(input.participants, settings, bots, this.roles)
+    }
+
     const host = resolved.find((item) => item.participant.kind === 'agent')
     const hostID = host?.participant.id ?? bots[0]?.id
     if (!hostID) throw new Error('Create an agent before starting a chat')
@@ -50,16 +59,8 @@ export class ChatRunner {
       defaults,
       hostMode
     )
-    const name =
-      input.name?.trim() ||
-      project?.name ||
-      `Chat with ${resolved.map((item) => item.participant.name).join(', ')}`
-    const parent =
-      project || !this.chatParent
-        ? input.workspaceParent
-        : await this.chatParent(input.workspaceParent)
+    const { name, parent } = await this.target(input, project, resolved)
 
-    if (project) await writeProjectConfig(project, resolved)
     const chat = await this.chats.create(
       name,
       hostID,
@@ -67,8 +68,16 @@ export class ChatRunner {
       project?.brief ?? input.brief,
       input.teams,
       parent,
-      project ? { id: project.id, workspace: project.folder } : undefined
+      project
+        ? {
+            id: project.id,
+            workspace: project.folder,
+            teamID: team?.id,
+            teamName: team?.name
+          }
+        : undefined
     )
+    let sessionID: string | undefined
     try {
       const session = await this.port.createSession({
         botID: hostID,
@@ -77,50 +86,146 @@ export class ChatRunner {
         agent: input.primaryAgent,
         model: hostModel
       })
+      sessionID = session.id
+      if (team) {
+        await this.port.setInstruction(
+          session.id,
+          'team',
+          teamInstruction(
+            team,
+            resolved.map((item) => item.participant)
+          )
+        )
+      }
       const linked = await this.chats.attachSession(chat.id, session.id)
       return { chat: linked, session }
     } catch (error) {
+      if (sessionID) await this.port.removeSession(sessionID).catch(() => {})
       await this.chats.remove(chat.id)
       throw error
     }
   }
 
-  /** Rewrite a project's managed AGENTS.md block and subagent files. */
-  async syncProject(project: Project): Promise<void> {
-    const bots = await this.bots.list()
-    const settings = await this.settings.read()
-    const resolved = await this.resolveParticipants(
-      project.participants,
-      settings,
-      bots,
-      project.participants
-    )
-    await writeProjectConfig(project, resolved)
+  /** Resolve the chat name and workspace parent before creating it. */
+  private async target(
+    input: CreateChatInput,
+    project: Project | undefined,
+    resolved: ResolvedParticipant[]
+  ): Promise<{ name: string; parent?: string }> {
+    const name =
+      input.name?.trim() ||
+      project?.name ||
+      `Chat with ${resolved.map((item) => item.participant.name).join(', ')}`
+    const parent =
+      project || !this.chatParent
+        ? input.workspaceParent
+        : await this.chatParent(input.workspaceParent)
+    return { name, parent: parent || undefined }
   }
 
-  /** Move an existing session to a project and adopt the project roster. */
+  /** Resolve the project pool, write its files, and pick the session team. */
+  private async prepareProject(
+    project: Project,
+    teamID: string | undefined,
+    bots: Bot[],
+    settings: Settings
+  ): Promise<{ resolved: ResolvedParticipant[]; team?: Team }> {
+    const info = await resolveProjectPool({
+      project,
+      bots,
+      settings,
+      roles: this.roles,
+      teams: this.teams
+    })
+    let resolved = info.resolved
+    const team = info.teams.length > 0 ? requireTeam(info.teams, teamID) : undefined
+    if (team) resolved = teamParticipants(team, resolved)
+    const updated = this.projects
+      ? await this.projects.setRoster(
+          project.id,
+          info.resolved.map((item) => item.participant)
+        )
+      : project
+    await writeProjectConfig(updated, info.teams, info.resolved)
+    return { resolved, team }
+  }
+
+  /** Rewrite a project's managed files and return the refreshed union roster. */
+  async syncProject(project: Project): Promise<Project> {
+    const bots = await this.bots.list()
+    const settings = await this.settings.read()
+    const { teams, resolved } = await resolveProjectPool({
+      project,
+      bots,
+      settings,
+      roles: this.roles,
+      teams: this.teams
+    })
+    const updated = this.projects
+      ? await this.projects.setRoster(
+          project.id,
+          resolved.map((item) => item.participant)
+        )
+      : {
+          ...project,
+          participants: resolved.map((item) => item.participant)
+        }
+    await writeProjectConfig(updated, teams, resolved)
+    const byTeam = new Map<string, ChatParticipant[]>()
+    for (const team of teams) {
+      byTeam.set(
+        team.id,
+        teamParticipants(team, resolved).map((item) => item.participant)
+      )
+    }
+    await this.chats.syncProjectRosters(project.id, byTeam, updated.participants)
+    return updated
+  }
+
+  /** Move an existing session to a project and adopt one of its teams. */
   async moveToProject(input: MoveSessionToProjectInput): Promise<Chat> {
     const project = await this.requireProject(input.projectID)
     const bots = await this.bots.list()
     const settings = await this.settings.read()
-    const resolved = await this.resolveParticipants(
-      project.participants,
-      settings,
+    const { teams, resolved } = await resolveProjectPool({
+      project,
       bots,
-      project.participants
-    )
-    const host = resolved.find((item) => item.participant.kind === 'agent')
+      settings,
+      roles: this.roles,
+      teams: this.teams
+    })
+    const team = teams.length > 0 ? requireTeam(teams, input.teamID) : undefined
+    const roster = team ? teamParticipants(team, resolved) : resolved
+    const host = roster.find((item) => item.participant.kind === 'agent')
     if (!host) throw new Error('Add one of your agents to the project first')
 
-    await writeProjectConfig(project, resolved)
+    const updated = this.projects
+      ? await this.projects.setRoster(
+          project.id,
+          resolved.map((item) => item.participant)
+        )
+      : project
+    await writeProjectConfig(updated, teams, resolved)
     await this.port.moveSession(input.sessionID, project.folder)
+    if (team) {
+      await this.port.setInstruction(
+        input.sessionID,
+        'team',
+        teamInstruction(
+          team,
+          roster.map((item) => item.participant)
+        )
+      )
+    }
     return this.chats.linkToProject({
       sessionID: input.sessionID,
       name: input.title?.trim() || project.name,
       botID: host.participant.id,
       workspace: project.folder,
       projectID: project.id,
-      participants: project.participants
+      teamID: team?.id,
+      teamName: team?.name,
+      participants: roster.map((item) => item.participant)
     })
   }
 
@@ -135,10 +240,11 @@ export class ChatRunner {
 
     const bots = await this.bots.list()
     const settings = await this.settings.read()
-    const resolved = await this.resolveParticipants(
+    const resolved = await resolveParticipants(
       input.participants,
       settings,
       bots,
+      this.roles,
       chat.participants
     )
     const host = resolved.find(
@@ -160,74 +266,4 @@ export class ChatRunner {
    * participants keep their handle, so mentions already in the thread still
    * resolve after an edit.
    */
-  private async resolveParticipants(
-    entries: CreateChatParticipant[],
-    settings: Settings,
-    bots: Bot[],
-    existing: ChatParticipant[] = []
-  ): Promise<ResolvedParticipant[]> {
-    const defaults = {
-      freeModel: settings.defaultFreeModel,
-      paidModel: settings.defaultPaidModel
-    }
-    const byID = new Map(bots.map((bot) => [bot.id, bot]))
-    const previous = new Map(existing.map((item) => [`${item.kind}:${item.id}`, item]))
-    const taken = new Set(existing.map((item) => item.handle))
-    const seen = new Set<string>()
-    const resolved: ResolvedParticipant[] = []
-
-    for (const entry of entries) {
-      const key = `${entry.kind}:${entry.id}`
-      if (seen.has(key)) throw new Error(`Duplicate participant: ${entry.name}`)
-      seen.add(key)
-      const before = previous.get(key)
-
-      if (entry.kind === 'agent') {
-        const bot = byID.get(entry.id)
-        if (!bot) throw new Error(`Agent not found: ${entry.name}`)
-        const role = await this.roles.get(bot.profile.roleID)
-        const skillIDs = [...new Set([...bot.profile.skillIDs, ...(role?.skillIDs ?? [])])]
-        const mode: SpendMode = entry.spendMode ?? before?.spendMode ?? settings.defaultSpendMode
-        const model = resolveModel(bot.profile, defaults, mode)
-        const description =
-          entry.description?.trim() ||
-          bot.profile.description?.trim() ||
-          role?.summary.trim() ||
-          `${bot.name}, an agent in this chat.`
-        resolved.push({
-          participant: {
-            kind: 'agent',
-            id: bot.id,
-            name: bot.name,
-            handle: before?.handle ?? chatHandle(entry.name, taken),
-            description,
-            spendMode: mode
-          },
-          instructions: resolveInstructions(role, skillIDs, bot.profile),
-          model: model ? `${model.providerID}/${model.id}` : undefined,
-          permissions: resolvePermissions(role, skillIDs),
-          steps: bot.profile.steps
-        })
-        continue
-      }
-
-      const handle = before?.handle ?? entry.id
-      if (!before && taken.has(handle)) {
-        throw new Error(`Two participants share the handle ${handle}`)
-      }
-      taken.add(handle)
-      resolved.push({
-        participant: {
-          kind: 'opencode',
-          id: entry.id,
-          name: entry.name,
-          handle,
-          description: entry.description?.trim() || `${entry.name}, an OpenCode agent.`
-        },
-        instructions: ''
-      })
-    }
-
-    return resolved
-  }
 }

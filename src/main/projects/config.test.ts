@@ -68,7 +68,7 @@ describe('project config', () => {
     const folder = await tempFolder()
     await writeFile(join(folder, 'AGENTS.md'), '# Repo rules\n', 'utf8')
 
-    await writeProjectConfig(project(folder), resolved())
+    await writeProjectConfig(project(folder), [], resolved())
 
     const document = await readFile(join(folder, 'AGENTS.md'), 'utf8')
     expect(document).toContain('# Repo rules')
@@ -86,7 +86,7 @@ describe('project config', () => {
     const folder = await tempFolder()
     await mkdir(join(folder, '.opencode', 'agents'), { recursive: true })
     await writeFile(join(folder, '.opencode', 'agents', 'ada-lovelace.md'), 'mine\n', 'utf8')
-    await expect(writeProjectConfig(project(folder), resolved())).rejects.toThrow(
+    await expect(writeProjectConfig(project(folder), [], resolved())).rejects.toThrow(
       'already exists in this project'
     )
 
@@ -95,7 +95,7 @@ describe('project config', () => {
       '<!-- agent-platform:managed -->\n',
       'utf8'
     )
-    await writeProjectConfig(project(folder), [])
+    await writeProjectConfig(project(folder), [], [])
     expect(existsSync(join(folder, '.opencode', 'agents', 'ada-lovelace.md'))).toBe(false)
   })
 })

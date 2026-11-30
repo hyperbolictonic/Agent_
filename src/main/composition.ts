@@ -60,7 +60,8 @@ export function createServices(): Services {
     settings,
     port,
     (parent) => locations.chatParent(parent),
-    projects
+    projects,
+    teams
   )
   const supervisor = new OpenCodeSupervisor(port)
   return {

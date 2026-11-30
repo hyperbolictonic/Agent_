@@ -106,7 +106,7 @@ export class ChatRegistry {
     brief?: string,
     teams?: ChatTeamRef[],
     workspaceParent?: string,
-    project?: { id: string; workspace: string }
+    project?: { id: string; workspace: string; teamID?: string; teamName?: string }
   ): Promise<Chat> {
     const id = randomUUID()
     const participants = resolved.map((item) => item.participant)
@@ -151,6 +151,8 @@ export class ChatRegistry {
       brief: brief?.trim() || undefined,
       teams: teams?.length ? teams : undefined,
       projectID: project?.id,
+      projectTeamID: project?.teamID,
+      projectTeamName: project?.teamName,
       participants,
       createdAt: Date.now(),
       updatedAt: Date.now()
@@ -170,6 +172,8 @@ export class ChatRegistry {
     botID: string
     workspace: string
     projectID: string
+    teamID?: string
+    teamName?: string
     participants: ChatParticipant[]
   }): Promise<Chat> {
     const chats = await this.store.read()
@@ -180,6 +184,8 @@ export class ChatRegistry {
         ...chats[index],
         workspace: input.workspace,
         projectID: input.projectID,
+        projectTeamID: input.teamID,
+        projectTeamName: input.teamName,
         participants: input.participants,
         updatedAt: now
       }
@@ -196,6 +202,8 @@ export class ChatRegistry {
       sessionID: input.sessionID,
       botID: input.botID,
       projectID: input.projectID,
+      projectTeamID: input.teamID,
+      projectTeamName: input.teamName,
       participants: input.participants,
       createdAt: now,
       updatedAt: now
@@ -204,14 +212,20 @@ export class ChatRegistry {
     return chat
   }
 
-  /** Keep the header roster in step when its project changes. */
-  async updateProjectRoster(projectID: string, participants: ChatParticipant[]): Promise<void> {
+  /** Keep every linked chat's header in step with its project team. */
+  async syncProjectRosters(
+    projectID: string,
+    byTeam: Map<string, ChatParticipant[]>,
+    fallback: ChatParticipant[]
+  ): Promise<void> {
     const chats = await this.store.read()
     const now = Date.now()
     await this.store.write(
-      chats.map((chat) =>
-        chat.projectID === projectID ? { ...chat, participants, updatedAt: now } : chat
-      )
+      chats.map((chat) => {
+        if (chat.projectID !== projectID) return chat
+        const teamRoster = chat.projectTeamID ? byTeam.get(chat.projectTeamID) : undefined
+        return { ...chat, participants: teamRoster ?? fallback, updatedAt: now }
+      })
     )
   }
 

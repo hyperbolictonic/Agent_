@@ -9,7 +9,8 @@ export const chatParticipantSchema = z.object({
   spendMode: z.enum(['free', 'paid']).optional()
 })
 
-const teamRef = z.object({
+/** A team reference carried by a chat or project. */
+export const chatTeamRefSchema = z.object({
   id: z.string().min(1),
   name: z.string().trim().min(1).max(60)
 })
@@ -20,7 +21,9 @@ export const createChatSchema = z.object({
   /** Team brief carried into the chat's AGENTS.md. */
   brief: z.string().trim().max(4000).optional(),
   /** Teams applied when the chat started, for provenance in the header. */
-  teams: z.array(teamRef).max(12).optional(),
+  teams: z.array(chatTeamRefSchema).max(12).optional(),
+  /** Project team this session is scoped to, when starting in a project. */
+  teamID: z.string().min(1).optional(),
   /** Parent folder for this chat's workspace; defaults to the global workspace root. */
   workspaceParent: z.string().trim().min(1).max(1024).optional(),
   /** Project that owns the workspace and roster, when the chat belongs to one. */

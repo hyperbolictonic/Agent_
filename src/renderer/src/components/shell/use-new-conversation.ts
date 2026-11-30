@@ -19,6 +19,9 @@ export function useNewConversation(): {
   projects: Project[]
   project: Project | null
   projectID: string | null
+  projectTeams: Team[]
+  projectTeam: Team | null
+  teamID: string | null
   applied: Team[]
   brief: string
   missingMembers: number
@@ -30,6 +33,7 @@ export function useNewConversation(): {
   togglePaid: (key: string) => void
   setHost: (key: string) => void
   setProject: (id: string | null) => void
+  setTeam: (id: string | null) => void
   applyTeam: (id: string) => void
   removeTeam: (id: string) => void
   clearTeams: () => void
@@ -53,6 +57,7 @@ export function useNewConversation(): {
   const [pickedHost, setPickedHost] = useState<string | null>(null)
   const [teamIDs, setTeamIDs] = useState<string[]>([])
   const [projectID, setProjectID] = useState<string | null>(null)
+  const [projectTeamID, setProjectTeamID] = useState<string | null>(null)
   const [workspaceParent, setWorkspaceParent] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -62,13 +67,27 @@ export function useNewConversation(): {
     .filter((item): item is Team => Boolean(item))
   const brief = combineTeamBriefs(applied)
   const project = projects.find((item) => item.id === projectID) ?? null
+  const projectTeams = (project?.teams ?? [])
+    .map((ref) => teams.find((team) => team.id === ref.id))
+    .filter((team): team is Team => Boolean(team))
+  const projectTeam =
+    projectTeams.find((team) => team.id === projectTeamID) ?? projectTeams[0] ?? null
   const projectKeys = new Set(
-    project?.participants.map((member) => `${member.kind}:${member.id}`) ?? []
+    project
+      ? project.teams?.length
+        ? (projectTeam?.members.map((member) => `${member.kind}:${member.id}`) ?? [])
+        : project.participants.map((member) => `${member.kind}:${member.id}`)
+      : []
   )
   const projectPaid = new Set(
-    project?.participants
-      .filter((member) => member.spendMode === 'paid')
-      .map((member) => `${member.kind}:${member.id}`) ?? []
+    project
+      ? project.participants
+          .filter(
+            (member) =>
+              member.spendMode === 'paid' && projectKeys.has(`${member.kind}:${member.id}`)
+          )
+          .map((member) => `${member.kind}:${member.id}`)
+      : []
   )
 
   const defaultHostKey = bots.some((bot) => bot.id === activeBotID)
@@ -121,14 +140,18 @@ export function useNewConversation(): {
 
   const setProject = (id: string | null): void => {
     setProjectID(id)
+    setProjectTeamID(null)
     setPicked(null)
     setPickedHost(null)
     setTeamIDs([])
   }
 
+  const setTeam = (id: string | null): void => setProjectTeamID(id)
+
   const applyTeam = (id: string): void => {
     if (!teams.some((item) => item.id === id)) return
     setProjectID(null)
+    setProjectTeamID(null)
     setTeamIDs((current) => (current.includes(id) ? current : [...current, id]))
     setPicked(null)
     setPickedHost(null)
@@ -158,6 +181,7 @@ export function useNewConversation(): {
     setPickedHost(null)
     setTeamIDs([])
     setProjectID(null)
+    setProjectTeamID(null)
     setWorkspaceParent(null)
   }
 
@@ -171,6 +195,7 @@ export function useNewConversation(): {
       if (project) {
         const created = await createChat({
           projectID: project.id,
+          teamID: projectTeam?.id,
           participants: project.participants.map((member) => ({
             kind: member.kind,
             id: member.id,
@@ -225,6 +250,9 @@ export function useNewConversation(): {
     projects,
     project,
     projectID,
+    projectTeams,
+    projectTeam,
+    teamID: projectTeam?.id ?? null,
     applied,
     brief,
     missingMembers,
@@ -236,6 +264,7 @@ export function useNewConversation(): {
     togglePaid,
     setHost: (key) => setPickedHost(key),
     setProject,
+    setTeam,
     applyTeam,
     removeTeam,
     clearTeams,

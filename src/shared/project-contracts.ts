@@ -1,12 +1,12 @@
 import { z } from 'zod'
-import { chatParticipantSchema } from './chat-contracts'
+import { chatTeamRefSchema } from './chat-contracts'
 
 /** Validate a new project; the folder must be absolute and exist. */
 export const createProjectSchema = z.object({
   name: z.string().trim().min(1).max(60),
   folder: z.string().trim().min(1).max(1024),
   brief: z.string().trim().max(4000).optional(),
-  participants: z.array(chatParticipantSchema).max(12).optional()
+  teams: z.array(chatTeamRefSchema).max(12).optional()
 })
 
 /** Validate a project edit; absent fields are unchanged. */
@@ -15,13 +15,14 @@ export const updateProjectSchema = z.object({
   name: z.string().trim().min(1).max(60).optional(),
   folder: z.string().trim().min(1).max(1024).optional(),
   brief: z.string().trim().max(4000).optional(),
-  participants: z.array(chatParticipantSchema).max(12).optional()
+  teams: z.array(chatTeamRefSchema).max(12).optional()
 })
 
 /** Validate moving a session into a project. */
 export const moveSessionToProjectSchema = z.object({
   sessionID: z.string().min(1),
   projectID: z.string().min(1),
+  teamID: z.string().min(1).optional(),
   title: z.string().trim().min(1).max(200).optional()
 })
 

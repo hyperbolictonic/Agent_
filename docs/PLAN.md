@@ -407,25 +407,33 @@ changing files or running commands. Report what you did and where the result is.
 ## 8. Projects
 
 A project is a user folder that stays a normal repo. The app stores a `Project`
-record (name, absolute folder, brief, roster) in `userData/projects.json`; it
-never moves or deletes the folder.
+record (name, absolute folder, brief, attached teams, union roster) in
+`userData/projects.json`; it never moves or deletes the folder.
 
 - Project sessions run at the project root, so files, `.git`, and `.gitignore`
   stay where they are.
-- The project owns one roster and brief. Its `AGENTS.md` gets one managed block
-  between markers; existing project instructions are preserved.
+- A project can hold several teams. Every team agent is written into one shared
+  `.opencode/agents` pool with stable handles, and the managed `AGENTS.md` block
+  lists each team with its brief and roster while preserving existing project
+  instructions.
+- Each session picks one team. The app writes a per-session OpenCode instruction
+  naming the active team and its handles, so concurrent sessions at the same root
+  can use different rosters without overwriting the project files.
 - Generated `.opencode/agents/*.md` files carry a managed marker. The app refuses
   to overwrite an unmanaged agent file with the same handle.
-- New session uses the project roster read-only. Settings → Agents → Projects
-  edits the roster, brief, and name.
+- New session selects a project and one of its teams; the roster is read-only
+  because the team owns it. Settings → Agents → Projects edits the name, brief,
+  folder (fixed after creation), and attached teams.
 - Moving a session uses OpenCode's native `session.move`; the transcript and
-  session ID stay, the chat record is rebound, and the old workspace is kept.
+  session ID stay, the chat record is rebound to the selected team, and the old
+  workspace is kept.
 - Deleting a chat in a project removes only its record. Deleting a project is
   blocked while chats reference it; after that it removes the managed block and
   managed agents, never the folder.
 
 Not yet: changing a project folder, creating a blank folder in-app (the picker
-starts from an existing directory), project-level teams, and workspace migration.
+starts from an existing directory), refreshing a running session's instruction
+when its team brief or roster changes, and workspace migration.
 
 ## 9. UI plan
 
@@ -1180,7 +1188,7 @@ reasoning trail; the kit now ships the deterministic registry behind it.
 | 6     | Per-chat workspace in Explorer      | **Shipped** | A chat session browses its chat workspace (`AGENTS.md`, generated subagents); a plain session still browses the agent workspace   |
 | 7     | App-owned workspace locations       | **Shipped** | Default `Documents/<app name>`, Settings parent, per-chat parent, every workspace is a Git worktree for OpenCode undo             |
 
-| 8 | Projects + moving sessions | **Shipped** | A project folder is the session cwd with one shared roster; sessions move with OpenCode `session.move`; deleting never removes the folder |
+| 8 | Projects + multiple teams | **Shipped** | A project folder is the session cwd with one shared agent pool; each session is scoped to a team; sessions move with OpenCode `session.move`; deleting never removes the folder |
 
 ### Deliberately not built
 

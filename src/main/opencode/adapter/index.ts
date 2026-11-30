@@ -2,6 +2,7 @@ import type { OpenCodePort } from '../port'
 import { OpenCodeCatalog } from './catalog'
 import { OpenCodeConnection } from './connection'
 import { OpenCodeEvents } from './events'
+import { setInstruction } from './instructions'
 import { moveSession } from './move'
 import { OpenCodePermissions } from './permissions'
 import { OpenCodeSessions } from './sessions'
@@ -26,6 +27,7 @@ export function createOpenCodeAdapter(): OpenCodePort {
     setModel: (sessionID, model) => sessions.setModel(sessionID, model),
     setAgent: (sessionID, agent) => sessions.setAgent(sessionID, agent),
     moveSession: (sessionID, directory) => moveSession(connection, sessionID, directory),
+    setInstruction: (sessionID, key, value) => setInstruction(connection, sessionID, key, value),
     renameSession: (sessionID, title) => sessions.rename(sessionID, title),
     removeSession: (sessionID) => sessions.remove(sessionID),
     pendingPermissions: (directory) => permissions.pending(directory),

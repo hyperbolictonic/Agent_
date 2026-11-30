@@ -2,6 +2,8 @@ import { existsSync } from 'node:fs'
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Project } from '../../shared/project-types'
+import type { ChatParticipant } from '../../shared/chat-types'
+import type { Team } from '../../shared/team-types'
 import {
   buildChatDocument,
   buildParticipantAgent,
@@ -11,6 +13,18 @@ import {
 const BEGIN = '<!-- agent-platform:begin -->'
 const END = '<!-- agent-platform:end -->'
 const MANAGED = '<!-- agent-platform:managed -->'
+
+/** The per-session instruction that scopes a project session to one team. */
+export function teamInstruction(team: Team, participants: ChatParticipant[]): string {
+  const roster = participants
+    .map(
+      (member) =>
+        `- \`@${member.handle}\` - ${member.name} (${member.kind === 'agent' ? 'app agent' : 'OpenCode agent'}): ${member.description}`
+    )
+    .join('\n')
+  const brief = team.brief.trim() ? `\n\n${team.brief.trim()}` : ''
+  return `# Active team: ${team.name}${brief}\n\nDelegate only to these participants:\n\n${roster}\n\nOther teams in this project belong to other sessions. Do not delegate to their handles.`
+}
 
 /** Remove the managed AGENTS.md block and managed agent files from a project. */
 export async function removeProjectConfig(project: Project): Promise<void> {
@@ -44,9 +58,33 @@ export function applyManagedBlock(existing: string, block: string): string {
   return `${existing.trimEnd()}${separator}${block}\n`
 }
 
+/** One team's section inside the project's managed AGENTS.md block. */
+function teamSection(team: Team, project: Project): string {
+  const participants = new Map(
+    project.participants.map((member) => [`${member.kind}:${member.id}`, member])
+  )
+  const roster = team.members
+    .map((member) => {
+      const participant = participants.get(`${member.kind}:${member.id}`)
+      return `- \`@${participant?.handle ?? member.name}\` - ${member.name}`
+    })
+    .join('\n')
+  const brief = team.brief.trim() ? `\n\n${team.brief.trim()}` : ''
+  return `### ${team.name}${brief}\n\n${roster || '- No members yet.'}`
+}
+
+/** The project's managed block, including every team and its brief. */
+function projectDocument(project: Project, teams: Team[]): string {
+  const base = buildChatDocument(project.name, project.participants, project.brief)
+  if (teams.length === 0) return base
+  const sections = teams.map((team) => teamSection(team, project)).join('\n\n')
+  return `${base}\n## Teams\n\n${sections}\n\nEach session names the team it belongs to. Delegate only to that team's handles.`
+}
+
 /** Write the project's AGENTS.md block and managed subagent files in place. */
 export async function writeProjectConfig(
   project: Project,
+  teams: Team[],
   resolved: ResolvedParticipant[]
 ): Promise<void> {
   const agentsDir = join(project.folder, '.opencode', 'agents')
@@ -56,7 +94,7 @@ export async function writeProjectConfig(
     existsSync(join(project.folder, 'AGENTS.md'))
       ? await readFile(join(project.folder, 'AGENTS.md'), 'utf8')
       : '',
-    `${BEGIN}\n${buildChatDocument(project.name, project.participants, project.brief)}${END}`
+    `${BEGIN}\n${projectDocument(project, teams)}${END}`
   )
   await writeFile(join(project.folder, 'AGENTS.md'), document, 'utf8')
 

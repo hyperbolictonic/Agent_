@@ -102,6 +102,74 @@ function SessionHints({
   )
 }
 
+function ProjectTeamPicker({
+  teams,
+  teamID,
+  onChange
+}: {
+  teams: { id: string; name: string }[]
+  teamID: string | null
+  onChange: (id: string | null) => void
+}): React.JSX.Element {
+  return (
+    <>
+      <div className="flex items-center gap-2">
+        <span className="text-sm font-medium">{label('sessions.new.projectTeam')}</span>
+        <SelectField
+          label={label('sessions.new.projectTeam')}
+          value={teamID ?? 'none'}
+          options={[
+            { value: 'none', label: label('sessions.new.projectTeam') },
+            ...teams.map((team) => ({ value: team.id, label: team.name }))
+          ]}
+          onChange={(value) => onChange(value === 'none' ? null : value)}
+        />
+      </div>
+      <HintText className="p-0">{label('sessions.new.projectTeamHint')}</HintText>
+    </>
+  )
+}
+
+function SessionBody({
+  conversation,
+  defaultChats,
+  botCount
+}: {
+  conversation: ReturnType<typeof useNewConversation>
+  defaultChats?: string
+  botCount: number
+}): React.JSX.Element {
+  return (
+    <>
+      <ChatParticipantPicker
+        candidates={conversation.candidates}
+        selected={conversation.selected}
+        paid={conversation.paid}
+        hostKey={conversation.hostKey}
+        readOnly={Boolean(conversation.project)}
+        onToggle={conversation.toggle}
+        onTogglePaid={conversation.togglePaid}
+        onSetHost={conversation.setHost}
+      />
+
+      {conversation.isChat && !conversation.project ? (
+        <WorkspaceLocation
+          parent={conversation.workspaceParent}
+          defaultPath={defaultChats}
+          onChoose={() => void conversation.chooseWorkspaceParent()}
+          onClear={conversation.clearWorkspaceParent}
+        />
+      ) : null}
+
+      <SessionHints
+        hostKey={conversation.hostKey}
+        project={Boolean(conversation.project)}
+        bots={botCount}
+      />
+    </>
+  )
+}
+
 function StartFooter({
   canStart,
   onCancel
@@ -159,6 +227,14 @@ export function NewSessionDialog(): React.JSX.Element {
             onChange={conversation.setProject}
           />
 
+          {conversation.projectTeams.length > 0 ? (
+            <ProjectTeamPicker
+              teams={conversation.projectTeams}
+              teamID={conversation.teamID}
+              onChange={conversation.setTeam}
+            />
+          ) : null}
+
           {conversation.project ? null : (
             <NewSessionTeam
               teams={conversation.teams}
@@ -171,30 +247,10 @@ export function NewSessionDialog(): React.JSX.Element {
             />
           )}
 
-          <ChatParticipantPicker
-            candidates={conversation.candidates}
-            selected={conversation.selected}
-            paid={conversation.paid}
-            hostKey={conversation.hostKey}
-            readOnly={Boolean(conversation.project)}
-            onToggle={conversation.toggle}
-            onTogglePaid={conversation.togglePaid}
-            onSetHost={conversation.setHost}
-          />
-
-          {conversation.isChat && !conversation.project ? (
-            <WorkspaceLocation
-              parent={conversation.workspaceParent}
-              defaultPath={workspaceInfo?.chats}
-              onChoose={() => void conversation.chooseWorkspaceParent()}
-              onClear={conversation.clearWorkspaceParent}
-            />
-          ) : null}
-
-          <SessionHints
-            hostKey={conversation.hostKey}
-            project={Boolean(conversation.project)}
-            bots={bots.length}
+          <SessionBody
+            conversation={conversation}
+            defaultChats={workspaceInfo?.chats}
+            botCount={bots.length}
           />
 
           <StartFooter canStart={conversation.canStart} onCancel={() => close(false)} />

@@ -17,10 +17,14 @@ function ProjectCard({
           {project.name}
         </Title>
         <span className="ms-auto text-xs text-muted-foreground">
-          {label(
-            project.participants.length === 1 ? 'projects.memberOne' : 'projects.memberCount',
-            { count: project.participants.length }
-          )}
+          {project.teams?.length
+            ? label(project.teams.length === 1 ? 'projects.teamOne' : 'projects.teamCount', {
+                count: project.teams.length
+              })
+            : label(
+                project.participants.length === 1 ? 'projects.memberOne' : 'projects.memberCount',
+                { count: project.participants.length }
+              )}
         </span>
       </span>
       <span className="line-clamp-2 text-xs leading-5 text-muted-foreground">

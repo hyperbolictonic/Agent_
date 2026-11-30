@@ -2,12 +2,14 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-174 modules, 344 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+177 modules, 353 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
 | `main/bots/registry.ts` | 2: BotRegistry, BotPatch |
 | `main/bots/workspace.ts` | 3: buildAgentsDocument, scaffoldWorkspace, writeAgentsDocument |
+| `main/chats/participants.ts` | 1: resolveParticipants |
+| `main/chats/project-session.ts` | 4: projectTeams, resolveProjectPool, teamParticipants, requireTeam |
 | `main/chats/registry.ts` | 5: chatHandle, buildChatDocument, buildParticipantAgent, ChatRegistry, ResolvedParticipant |
 | `main/chats/runner.ts` | 1: ChatRunner |
 | `main/chats/store.ts` | 1: ChatStore |
@@ -29,6 +31,7 @@
 | `main/opencode/adapter/connection.ts` | 2: OpenCodeConnection, Client |
 | `main/opencode/adapter/events.ts` | 1: OpenCodeEvents |
 | `main/opencode/adapter/index.ts` | 1: createOpenCodeAdapter |
+| `main/opencode/adapter/instructions.ts` | 1: setInstruction |
 | `main/opencode/adapter/move.ts` | 1: moveSession |
 | `main/opencode/adapter/permissions.ts` | 1: OpenCodePermissions |
 | `main/opencode/adapter/sessions.ts` | 1: OpenCodeSessions |
@@ -38,7 +41,7 @@
 | `main/opencode/normalize/types.ts` | 7: RawEvent, RawSessionInfo, RawToolState, RawAssistantContent, RawUserMessage, RawAssistantMessage, RawMessage |
 | `main/opencode/port.ts` | 2: CreateSessionRequest, OpenCodePort |
 | `main/opencode/supervisor.ts` | 1: OpenCodeSupervisor |
-| `main/projects/config.ts` | 3: removeProjectConfig, applyManagedBlock, writeProjectConfig |
+| `main/projects/config.ts` | 4: teamInstruction, removeProjectConfig, applyManagedBlock, writeProjectConfig |
 | `main/projects/registry.ts` | 3: requireProjectFolder, ProjectRegistry, ProjectPatch |
 | `main/roles/registry.ts` | 2: RoleRegistry, RolePatch |
 | `main/settings.ts` | 1: SettingsService |
@@ -123,11 +126,8 @@
 | `renderer/src/components/shell/sidebar-resize-handle.tsx` | 1: SidebarResizeHandle |
 | `renderer/src/components/shell/top-bar.tsx` | 1: TopBar |
 | `renderer/src/components/shell/use-new-conversation.ts` | 1: useNewConversation |
-| `renderer/src/components/teams/team-create-dialog.tsx` | 2: TeamCreateDialog, TeamSeed |
-| `renderer/src/components/tools/browser-pane.tsx` | 1: BrowserPane |
-| `renderer/src/components/tools/empty-pane.tsx` | 1: EmptyPane |
 
-… and 41 more module(s) — grep the full index.
+… and 44 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

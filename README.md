@@ -76,11 +76,12 @@ existing bots, chats, teams and settings survive the rename.
   The header also remembers which teams seeded the chat, and renaming or deleting
   the session keeps the chat record and workspace in step.
 - Projects: **Settings → Agents → Projects** points at a folder with its own repo
-  and files. A project owns one roster and brief; sessions run at the project root
-  and share the managed section of its `AGENTS.md` plus the generated subagents.
-  New session can start in a project, and any session's menu can move it into one
-  without losing the transcript. Deleting a project removes its record and managed
-  files, never the folder.
+  and files. A project holds one or more teams. All team agents share the
+  project's agent pool, and each session picks one team: an OpenCode per-session
+  instruction scopes it to that team's handles, so concurrent sessions can use
+  different rosters at the same project root. New session can start in a project,
+  and any session's menu can move it into one without losing the transcript.
+  Deleting a project removes its record and managed files, never the folder.
 - Explorer follows the active session: a plain session browses its agent
   workspace, while a chat browses the chat's own workspace, including its
   `AGENTS.md` and the generated `.opencode/agents/*.md` files.

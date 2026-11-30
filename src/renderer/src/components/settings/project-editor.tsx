@@ -1,66 +1,25 @@
 import { useEffect, useState } from 'react'
 import { label } from '../../../../shared/labels'
-import type { CreateChatParticipant } from '../../../../shared/chat-contracts'
-import type { Project } from '../../../../shared/project-types'
+import type { Project, ProjectTeamRef } from '../../../../shared/project-types'
+import type { Team } from '../../../../shared/team-types'
 import { HintText, LabeledField, Stack } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { ChatParticipantPicker } from '@/components/shell/chat-participant-picker'
-import { chatCandidates, type ChatCandidate } from '@/components/shell/chat-candidates'
-import { useAppStore } from '@/stores/app-store'
+import { NewSessionTeam } from '@/components/shell/new-session-team'
+import { useTeamStore } from '@/stores/team-store'
 
 /** The editable fields of a project. */
 export interface ProjectPatch {
   name: string
   brief: string
-  participants: CreateChatParticipant[]
+  teams: ProjectTeamRef[]
 }
 
-function memberKeys(participants: { kind: string; id: string }[]): string {
-  return participants
-    .map((member) => `${member.kind}:${member.id}`)
-    .sort()
-    .join('|')
+function teamIDs(project: Project): string[] {
+  return (project.teams ?? []).map((team) => team.id)
 }
 
-function paidKeys(participants: Project['participants']): string {
-  return participants
-    .filter((member) => member.spendMode === 'paid')
-    .map((member) => `${member.kind}:${member.id}`)
-    .sort()
-    .join('|')
-}
-
-function ProjectRoster({
-  candidates,
-  selected,
-  paid,
-  onToggle,
-  onTogglePaid
-}: {
-  candidates: ChatCandidate[]
-  selected: Set<string>
-  paid: Set<string>
-  onToggle: (key: string) => void
-  onTogglePaid: (key: string) => void
-}): React.JSX.Element {
-  return (
-    <LabeledField label={label('projects.members')}>
-      <ChatParticipantPicker
-        candidates={candidates}
-        selected={selected}
-        paid={paid}
-        hostKey={null}
-        onToggle={onToggle}
-        onTogglePaid={onTogglePaid}
-      />
-      <HintText className="p-0">{label('projects.membersHint')}</HintText>
-    </LabeledField>
-  )
-}
-
-/** Own the editable project fields and the dirty check. */
 function useProjectDraft(
   project: Project,
   onDirtyChange: (dirty: boolean) => void
@@ -69,84 +28,48 @@ function useProjectDraft(
   setName: (value: string) => void
   brief: string
   setBrief: (value: string) => void
-  candidates: ChatCandidate[]
-  selected: Set<string>
-  paid: Set<string>
-  participants: CreateChatParticipant[]
+  allTeams: Team[]
+  applied: Team[]
+  teams: ProjectTeamRef[]
   dirty: boolean
-  toggle: (key: string) => void
-  togglePaid: (key: string) => void
+  add: (id: string) => void
+  remove: (id: string) => void
+  clear: () => void
 } {
-  const bots = useAppStore((state) => state.bots)
-  const agents = useAppStore((state) => state.agents)
-  const showOpenCodeAgents = useAppStore((state) => state.showOpenCodeAgents)
-  const candidates = chatCandidates(bots, agents, showOpenCodeAgents)
+  const allTeams = useTeamStore((state) => state.teams)
   const [name, setName] = useState(project.name)
   const [brief, setBrief] = useState(project.brief)
-  const [selected, setSelected] = useState(
-    () => new Set(project.participants.map((member) => `${member.kind}:${member.id}`))
-  )
-  const [paid, setPaid] = useState(
-    () =>
-      new Set(
-        project.participants
-          .filter((member) => member.spendMode === 'paid')
-          .map((member) => `${member.kind}:${member.id}`)
-      )
-  )
+  const [selected, setSelected] = useState<string[]>(() => teamIDs(project))
 
-  const participants: CreateChatParticipant[] = candidates
-    .filter((candidate) => selected.has(candidate.key))
-    .map((candidate) => ({
-      kind: candidate.kind,
-      id: candidate.id,
-      name: candidate.name,
-      spendMode: candidate.kind === 'agent' && paid.has(candidate.key) ? 'paid' : undefined
-    }))
+  const applied = selected
+    .map((id) => allTeams.find((team) => team.id === id))
+    .filter((team): team is Team => Boolean(team))
+  const teams = applied.map((team) => ({ id: team.id, name: team.name }))
   const dirty =
     name.trim() !== project.name ||
     brief.trim() !== project.brief ||
-    memberKeys(participants) !== memberKeys(project.participants) ||
-    [...paid].sort().join('|') !== paidKeys(project.participants)
+    selected.join('|') !== teamIDs(project).join('|')
 
   useEffect(() => {
     onDirtyChange(dirty)
   }, [dirty, onDirtyChange])
-
-  const toggle = (key: string): void => {
-    setSelected((current) => {
-      const next = new Set(current)
-      if (next.has(key)) next.delete(key)
-      else next.add(key)
-      return next
-    })
-  }
-
-  const togglePaid = (key: string): void => {
-    setPaid((current) => {
-      const next = new Set(current)
-      if (next.has(key)) next.delete(key)
-      else next.add(key)
-      return next
-    })
-  }
 
   return {
     name,
     setName,
     brief,
     setBrief,
-    candidates,
-    selected,
-    paid,
-    participants,
+    allTeams,
+    applied,
+    teams,
     dirty,
-    toggle,
-    togglePaid
+    add: (id) => setSelected((current) => (current.includes(id) ? current : [...current, id])),
+    remove: (id) => setSelected((current) => current.filter((item) => item !== id)),
+    clear: () => setSelected([])
   }
 }
 
-/** Edit a project's name, brief, and shared roster. */
+/** Edit a project's name, brief, and attached teams. */
 export function ProjectEditor({
   project,
   onSave,
@@ -159,6 +82,10 @@ export function ProjectEditor({
   onDirtyChange: (dirty: boolean) => void
 }): React.JSX.Element {
   const draft = useProjectDraft(project, onDirtyChange)
+  const teamBrief = draft.applied
+    .map((team) => team.brief)
+    .filter(Boolean)
+    .join('\n\n')
 
   return (
     <form
@@ -166,11 +93,7 @@ export function ProjectEditor({
       onSubmit={(event) => {
         event.preventDefault()
         if (!draft.name.trim()) return
-        onSave({
-          name: draft.name.trim(),
-          brief: draft.brief.trim(),
-          participants: draft.participants
-        })
+        onSave({ name: draft.name.trim(), brief: draft.brief.trim(), teams: draft.teams })
       }}
     >
       <Stack>
@@ -198,13 +121,16 @@ export function ProjectEditor({
         <HintText className="p-0">{label('projects.briefHint')}</HintText>
       </Stack>
 
-      <ProjectRoster
-        candidates={draft.candidates}
-        selected={draft.selected}
-        paid={draft.paid}
-        onToggle={draft.toggle}
-        onTogglePaid={draft.togglePaid}
+      <NewSessionTeam
+        teams={draft.allTeams}
+        applied={draft.applied}
+        brief={teamBrief}
+        missingMembers={0}
+        onAdd={draft.add}
+        onRemove={draft.remove}
+        onClear={draft.clear}
       />
+      <HintText className="p-0">{label('projects.teamsHint')}</HintText>
 
       <div className="flex items-center justify-between gap-2">
         <Button variant="destructive" type="button" size="sm" onClick={onDelete}>

@@ -122,7 +122,9 @@ export function ChatParticipants({
       {chat.projectID ? (
         <MetaText as="div" className="mt-1">
           {project
-            ? label('chat.project', { name: project.name })
+            ? chat.projectTeamName
+              ? label('chat.projectTeam', { project: project.name, team: chat.projectTeamName })
+              : label('chat.project', { name: project.name })
             : label('sessions.project.roster')}
         </MetaText>
       ) : null}

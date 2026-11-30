@@ -4,12 +4,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Project } from '../../shared/project-types'
+import type { Team } from '../../shared/team-types'
 import type { Bot, SessionSummary } from '../../shared/types'
 import type { BotRegistry } from '../bots/registry'
 import type { OpenCodePort } from '../opencode/port'
 import type { ProjectRegistry } from '../projects/registry'
 import type { RoleRegistry } from '../roles/registry'
 import type { SettingsService } from '../settings'
+import type { TeamRegistry } from '../teams/registry'
 import { ChatRegistry, chatHandle } from './registry'
 import { ChatRunner } from './runner'
 import { ChatStore } from './store'
@@ -95,8 +97,20 @@ function fakePort(): OpenCodePort {
 function fakeProjects(project: Project): ProjectRegistry {
   return {
     get: async (id: string) => (id === project.id ? project : undefined),
-    list: async () => [project]
+    list: async () => [project],
+    setRoster: async (id: string, participants: Project['participants']) => ({
+      ...project,
+      id,
+      participants
+    })
   } as unknown as ProjectRegistry
+}
+
+function fakeTeams(teams: Team[]): TeamRegistry {
+  return {
+    list: async () => teams,
+    get: async (id: string) => teams.find((team) => team.id === id)
+  } as unknown as TeamRegistry
 }
 
 function projectAt(folder: string): Project {
@@ -359,6 +373,77 @@ describe('chats', () => {
 
     await chats.remove(created.chat.id)
     expect(existsSync(folder)).toBe(true)
+  })
+
+  it('scopes a project session to one team while sharing the agent pool', async () => {
+    const folder = join(root, 'Pool')
+    await mkdir(folder)
+    const helper: Bot = { ...BOT, id: 'bot-2', name: 'Grace Hopper' }
+    const bots = {
+      list: async () => [BOT, helper],
+      get: async (id: string) => [BOT, helper].find((bot) => bot.id === id)
+    } as unknown as BotRegistry
+    const project: Project = {
+      ...projectAt(folder),
+      teams: [
+        { id: 'team-a', name: 'Launch crew' },
+        { id: 'team-b', name: 'Review crew' }
+      ],
+      participants: []
+    }
+    const teamA: Team = {
+      id: 'team-a',
+      name: 'Launch crew',
+      brief: 'Ship the page.',
+      members: [{ kind: 'agent', id: BOT.id, name: BOT.name }],
+      createdAt: 0,
+      updatedAt: 0
+    }
+    const teamB: Team = {
+      id: 'team-b',
+      name: 'Review crew',
+      brief: 'Check accessibility.',
+      members: [{ kind: 'agent', id: helper.id, name: helper.name }],
+      createdAt: 0,
+      updatedAt: 0
+    }
+    const instructions: string[] = []
+    const port = {
+      ...fakePort(),
+      setInstruction: async (_sessionID: string, key: string, value: string) => {
+        instructions.push(`${key}:${value}`)
+      }
+    } as unknown as OpenCodePort
+    const runner = new ChatRunner(
+      bots,
+      chats,
+      fakeRoles(),
+      fakeSettings(),
+      port,
+      undefined,
+      fakeProjects(project),
+      fakeTeams([teamA, teamB])
+    )
+
+    const created = await runner.create({
+      projectID: project.id,
+      teamID: teamA.id,
+      participants: [{ kind: 'agent', id: BOT.id, name: BOT.name }]
+    })
+
+    expect(created.chat.projectTeamID).toBe(teamA.id)
+    expect(created.chat.projectTeamName).toBe('Launch crew')
+    expect(created.chat.participants.map((member) => member.handle)).toEqual(['ada-lovelace'])
+    expect(instructions).toHaveLength(1)
+    expect(instructions[0]).toContain('Launch crew')
+    expect(instructions[0]).toContain('@ada-lovelace')
+    expect(instructions[0]).not.toContain('@grace-hopper')
+
+    const document = await readFile(join(folder, 'AGENTS.md'), 'utf8')
+    expect(document).toContain('### Launch crew')
+    expect(document).toContain('### Review crew')
+    expect(document).toContain('@grace-hopper')
+    expect(existsSync(join(folder, '.opencode', 'agents', 'grace-hopper.md'))).toBe(true)
   })
 
   it('moves an existing chat to a project and keeps the old workspace', async () => {

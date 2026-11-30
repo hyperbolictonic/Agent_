@@ -34,6 +34,9 @@ export interface Chat {
   teams?: ChatTeamRef[]
   /** Project that owns this chat's workspace and roster. */
   projectID?: string
+  /** The project team this session is scoped to. */
+  projectTeamID?: string
+  projectTeamName?: string
   participants: ChatParticipant[]
   createdAt: number
   updatedAt: number

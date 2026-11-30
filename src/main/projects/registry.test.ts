@@ -17,7 +17,7 @@ afterEach(async () => {
 })
 
 describe('projects', () => {
-  it('stores a folder and gives participants stable handles', async () => {
+  it('stores a folder and attached teams', async () => {
     const root = await tempRoot()
     const folder = join(root, 'Site')
     await mkdir(folder)
@@ -25,25 +25,20 @@ describe('projects', () => {
     const project = await registry.create({
       name: 'Site',
       folder,
-      participants: [
-        { kind: 'agent', id: 'bot-1', name: 'Ada Lovelace' },
-        { kind: 'opencode', id: 'plan', name: 'Plan' }
-      ]
+      teams: [{ id: 'team-1', name: 'Launch crew' }]
     })
 
     expect(project.folder).toBe(folder)
-    expect(project.participants.map((member) => member.handle)).toEqual(['ada-lovelace', 'plan'])
+    expect(project.teams).toEqual([{ id: 'team-1', name: 'Launch crew' }])
+    expect(project.participants).toEqual([])
 
     const updated = await registry.update(project.id, {
-      participants: [
-        { kind: 'agent', id: 'bot-1', name: 'Ada Lovelace' },
-        { kind: 'agent', id: 'bot-2', name: 'Grace Hopper' }
+      teams: [
+        { id: 'team-1', name: 'Launch crew' },
+        { id: 'team-2', name: 'Review crew' }
       ]
     })
-    expect(updated.participants.map((member) => member.handle)).toEqual([
-      'ada-lovelace',
-      'grace-hopper'
-    ])
+    expect(updated.teams?.map((team) => team.name)).toEqual(['Launch crew', 'Review crew'])
   })
 
   it('rejects a relative or missing folder', async () => {
