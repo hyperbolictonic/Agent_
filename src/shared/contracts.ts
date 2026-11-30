@@ -66,11 +66,16 @@ export const botIDSchema = z.object({
   botID: z.string().min(1)
 })
 
-/** Validate a workspace listing request. */
-export const workspaceListSchema = z.object({
-  botID: z.string().min(1),
-  path: z.string().optional()
-})
+/** Validate a workspace listing request for one agent or one chat. */
+export const workspaceListSchema = z
+  .object({
+    botID: z.string().min(1).optional(),
+    chatID: z.string().min(1).optional(),
+    path: z.string().optional()
+  })
+  .refine((value) => Boolean(value.botID) !== Boolean(value.chatID), {
+    message: 'Provide exactly one of botID or chatID'
+  })
 
 /** Validate a prompt before it reaches the agent. */
 export const promptSchema = z.object({

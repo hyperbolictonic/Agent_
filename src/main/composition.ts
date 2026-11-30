@@ -1,5 +1,6 @@
 import { app } from 'electron'
 import { join } from 'node:path'
+import type { Chat } from '../shared/chat-types'
 import type { Bot } from '../shared/types'
 import { BotRegistry } from './bots/registry'
 import { ChatRegistry } from './chats/registry'
@@ -24,6 +25,8 @@ export interface Services {
   supervisor: OpenCodeSupervisor
   settings: SettingsService
   workspaceFor(bot: Bot): WorkspaceProvider
+  /** Chat workspaces expose `.opencode` so generated subagents can be inspected. */
+  workspaceForChat(chat: Chat): WorkspaceProvider
 }
 
 /** Construct the main-process services once at app startup. */
@@ -46,6 +49,8 @@ export function createServices(): Services {
     port,
     supervisor,
     settings,
-    workspaceFor: (bot) => new WorkspaceProvider(bot.workspace)
+    workspaceFor: (bot) => new WorkspaceProvider(bot.workspace),
+    workspaceForChat: (chat) =>
+      new WorkspaceProvider(chat.workspace, { includeHidden: ['.opencode'] })
   }
 }

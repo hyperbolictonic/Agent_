@@ -72,6 +72,9 @@ existing bots, chats, teams and settings survive the rename.
   people. The host stays because it owns the session; every other member can go.
   The header also remembers which teams seeded the chat, and renaming or deleting
   the session keeps the chat record and workspace in step.
+- Explorer follows the active session: a plain session browses its agent
+  workspace, while a chat browses the chat's own workspace, including its
+  `AGENTS.md` and the generated `.opencode/agents/*.md` files.
 - Agent presets: Planner, Code reviewer, and Writer seed a new agent's
   standing instructions in its `AGENTS.md`.
 - One session list across agents, with a compact header: an expanding title

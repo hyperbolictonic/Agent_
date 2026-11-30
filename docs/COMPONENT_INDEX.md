@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 157 files, 310 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 157 files, 311 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -46,7 +46,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/labeled-field.tsx` | `LabeledField` | A form control stacked under its field label. |
 | `renderer/src/components/common/search-field.tsx` | `SearchField` | Single-line search input with a clear action. |
 | `renderer/src/components/common/toggle-switch.tsx` | `ToggleSwitch` | Accessible on/off switch used across settings. |
-| `renderer/src/components/explorer/explorer-view.tsx` | `ExplorerView` | Browse the active agent's workspace one folder at a time.  * @surface view.explorer - Browse the active agent workspace files. |
+| `renderer/src/components/explorer/explorer-view.tsx` | `ExplorerView` | Browse the active agent or chat workspace one folder at a time.  * @surface view.explorer - Browse the active agent or chat workspace files. |
 | `renderer/src/components/settings/agent-settings.tsx` | `AgentSettings` | Roles, avatar styles, and teams for the agent system. |
 | `renderer/src/components/settings/agent-settings.tsx` | `AgentSection` *(type)* | The agent-system settings sections. |
 | `renderer/src/components/settings/avatar-packs-settings.tsx` | `AvatarPacksSettings` | Enable or disable avatar styles, and choose the default style and background. |
@@ -130,7 +130,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/sidebar-width.ts` | `SIDEBAR_WIDTH_MAX` | The widest the sidebar can grow before it crowds the chat panes. |
 | `renderer/src/lib/sidebar-width.ts` | `SIDEBAR_WIDTH_DEFAULT` | Initial sidebar width, and the value a double-click restores. |
 
-## Types (157)
+## Types (159)
 
 | File | Export | When to use |
 |---|---|---|
@@ -146,6 +146,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/computer/provider.ts` | `FileCapability` *(type)* | Read-only file access exposed to the workspace pane. |
 | `main/computer/provider.ts` | `ComputerCapabilities` *(type)* | Describe what a computer backend can currently do. |
 | `main/computer/provider.ts` | `ComputerProvider` *(type)* | The seam for a bot computer; v1 implements the workspace only. |
+| `main/computer/workspace-provider.ts` | `WorkspaceProvider` | Expose one bot or chat workspace directory through the computer port. |
+| `main/computer/workspace-provider.ts` | `WorkspaceOptions` *(type)* | Which dot-prefixed entries a workspace exposes; everything else stays hidden. |
 | `main/opencode/normalize/types.ts` | `RawEvent` *(type)* | The minimal event shape the normalizer reads from OpenCode. |
 | `main/opencode/normalize/types.ts` | `RawSessionInfo` *(type)* | The session fields the sidebar actually uses. |
 | `main/opencode/normalize/types.ts` | `RawToolState` *(type)* | The tool-state fields shared by live events and persisted messages. |
@@ -212,7 +214,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/contracts.ts` | `createSessionSchema` | Validate a session creation request. |
 | `shared/contracts.ts` | `sessionIDSchema` | Validate a session-scoped IPC input. |
 | `shared/contracts.ts` | `botIDSchema` | Validate a bot-scoped IPC input. |
-| `shared/contracts.ts` | `workspaceListSchema` | Validate a workspace listing request. |
+| `shared/contracts.ts` | `workspaceListSchema` | Validate a workspace listing request for one agent or one chat. |
 | `shared/contracts.ts` | `promptSchema` | Validate a prompt before it reaches the agent. |
 | `shared/contracts.ts` | `setModelSchema` | Validate a session model switch. |
 | `shared/contracts.ts` | `setAgentSchema` | Validate a session agent switch. |
@@ -292,7 +294,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/types.ts` | `FileEntry` *(type)* | One entry in the workspace file pane. |
 | `shared/types.ts` | `Bootstrap` *(type)* | The initial payload the renderer needs to start. |
 
-## Modules (49)
+## Modules (48)
 
 | File | Export | When to use |
 |---|---|---|
@@ -301,7 +303,6 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/bots/workspace.ts` | `writeAgentsDocument` | Rewrite AGENTS.md when the agent's role or skills change. |
 | `main/chats/runner.ts` | `ChatRunner` | Open a chat: materialise its participants and start the coordinating session. |
 | `main/chats/store.ts` | `ChatStore` | Persist chats, their participants, and their workspace paths. |
-| `main/computer/workspace-provider.ts` | `WorkspaceProvider` | Expose one bot workspace directory through the computer port. |
 | `main/ipc/handlers/app.ts` | `registerAppHandlers` | Register bootstrap and bot-creation handlers. |
 | `main/ipc/handlers/chats.ts` | `registerChatHandlers` | Register chat handlers. |
 | `main/ipc/handlers/permissions.ts` | `registerPermissionHandlers` | Register permission listing and approval handlers. |

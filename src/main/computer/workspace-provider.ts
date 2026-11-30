@@ -3,14 +3,22 @@ import { relative, resolve, sep } from 'node:path'
 import type { FileEntry } from '../../shared/types'
 import type { ComputerProvider } from './provider'
 
-/** Expose one bot workspace directory through the computer port. */
+/** Which dot-prefixed entries a workspace exposes; everything else stays hidden. */
+export interface WorkspaceOptions {
+  includeHidden?: string[]
+}
+
+/** Expose one bot or chat workspace directory through the computer port. */
 export class WorkspaceProvider implements ComputerProvider {
   readonly id = 'workspace'
   readonly files = {
     list: (path = ''): Promise<FileEntry[]> => this.list(path)
   }
 
-  constructor(private readonly root: string) {}
+  constructor(
+    private readonly root: string,
+    private readonly options: WorkspaceOptions = {}
+  ) {}
 
   capabilities(): { files: boolean; browser: boolean } {
     return { files: true, browser: false }
@@ -30,7 +38,7 @@ export class WorkspaceProvider implements ComputerProvider {
     const entries = await readdir(directory, { withFileTypes: true })
     const result: FileEntry[] = []
     for (const entry of entries) {
-      if (entry.name.startsWith('.')) continue
+      if (this.isHidden(entry.name)) continue
       const absolute = resolve(directory, entry.name)
       const relativePath = relative(resolve(this.root), absolute).split(sep).join('/')
       const info = await stat(absolute)
@@ -45,5 +53,9 @@ export class WorkspaceProvider implements ComputerProvider {
       if (left.type !== right.type) return left.type === 'directory' ? -1 : 1
       return left.name.localeCompare(right.name)
     })
+  }
+
+  private isHidden(name: string): boolean {
+    return name.startsWith('.') && !this.options.includeHidden?.includes(name)
   }
 }

@@ -3,13 +3,17 @@ import { useEffect, useState } from 'react'
 import { HintText, PageColumn } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { label } from '../../../../shared/labels'
 import { useAppStore } from '@/stores/app-store'
+import { useChatStore } from '@/stores/chat-store'
 import type { FileEntry } from '../../../../shared/types'
 
 interface ExplorerResult {
   entries: FileEntry[]
   error: string | null
 }
+
+type WorkspaceTarget = { botID: string } | { chatID: string }
 
 function formatBytes(size?: number): string {
   if (size === undefined) return ''
@@ -18,9 +22,9 @@ function formatBytes(size?: number): string {
   return `${(size / (1024 * 1024)).toFixed(1)} MB`
 }
 
-async function loadFiles(botID: string, path: string): Promise<ExplorerResult> {
+async function loadFiles(target: WorkspaceTarget, path: string): Promise<ExplorerResult> {
   try {
-    return { entries: await window.api.listFiles({ botID, path }), error: null }
+    return { entries: await window.api.listFiles({ ...target, path }), error: null }
   } catch (cause) {
     return { entries: [], error: cause instanceof Error ? cause.message : String(cause) }
   }
@@ -28,9 +32,11 @@ async function loadFiles(botID: string, path: string): Promise<ExplorerResult> {
 
 function ExplorerBreadcrumb({
   path,
+  rootLabel,
   onNavigate
 }: {
   path: string
+  rootLabel: string
   onNavigate: (path: string) => void
 }): React.JSX.Element {
   const segments = path.split('/').filter(Boolean)
@@ -41,7 +47,7 @@ function ExplorerBreadcrumb({
         className="max-w-24 truncate rounded px-1 py-0.5 hover:bg-muted hover:text-foreground"
         onClick={() => onNavigate('')}
       >
-        Workspace
+        {rootLabel}
       </button>
       {segments.map((segment, index) => {
         const next = segments.slice(0, index + 1).join('/')
@@ -86,66 +92,113 @@ function ExplorerRow({
   )
 }
 
-/** Browse the active agent's workspace one folder at a time.  * @surface view.explorer - Browse the active agent workspace files.
- */
-export function ExplorerView(): React.JSX.Element {
-  const botID = useAppStore((state) => state.activeBotID)
-  const [path, setPath] = useState('')
+interface WorkspaceFiles {
+  path: string
+  entries: FileEntry[]
+  loading: boolean
+  error: string | null
+  navigate: (path: string) => void
+  refresh: () => void
+}
+
+/** Load one workspace folder, keyed to the active chat or agent. */
+function useWorkspaceFiles(chatID: string | null, botID: string | null): WorkspaceFiles {
+  const scope = chatID ? `chat:${chatID}` : botID ? `bot:${botID}` : null
+  const [location, setLocation] = useState<{ scope: string | null; path: string }>({
+    scope: null,
+    path: ''
+  })
+  const path = location.scope === scope ? location.path : ''
   const [version, setVersion] = useState(0)
-  const [entries, setEntries] = useState<FileEntry[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const selectFile = useAppStore((state) => state.selectFile)
-  const setToolPanelTab = useAppStore((state) => state.setToolPanelTab)
+  const [result, setResult] = useState<{
+    scope: string | null
+    entries: FileEntry[]
+    error: string | null
+  }>({ scope: null, entries: [], error: null })
+  const [pending, setPending] = useState(false)
 
   useEffect(() => {
-    if (!botID) return
+    if (!chatID && !botID) return
     let active = true
-    void loadFiles(botID, path).then((result) => {
+    const target: WorkspaceTarget = chatID ? { chatID } : { botID: botID as string }
+    void loadFiles(target, path).then((loaded) => {
       if (!active) return
-      setEntries(result.entries)
-      setError(result.error)
-      setLoading(false)
+      setResult({ scope, entries: loaded.entries, error: loaded.error })
+      setPending(false)
     })
     return () => {
       active = false
     }
-  }, [botID, path, version])
+  }, [botID, chatID, path, scope, version])
 
-  const navigate = (next: string): void => {
-    setLoading(true)
-    setPath(next)
-  }
+  const current = result.scope === scope ? result : null
 
-  const refresh = (): void => {
-    setLoading(true)
-    setVersion((value) => value + 1)
+  return {
+    path,
+    entries: current?.entries ?? [],
+    loading: pending || !current,
+    error: current?.error ?? null,
+    navigate: (next) => {
+      setPending(true)
+      setLocation({ scope, path: next })
+    },
+    refresh: () => {
+      setPending(true)
+      setVersion((value) => value + 1)
+    }
   }
+}
+
+/** Browse the active agent or chat workspace one folder at a time.  * @surface view.explorer - Browse the active agent or chat workspace files.
+ */
+export function ExplorerView(): React.JSX.Element {
+  const botID = useAppStore((state) => state.activeBotID)
+  const activeSessionID = useAppStore((state) => state.activeSessionID)
+  const chat = useChatStore((state) =>
+    state.chats.find((item) => item.sessionID === activeSessionID)
+  )
+  const chatID = chat?.id ?? null
+  const files = useWorkspaceFiles(chatID, botID)
+  const selectFile = useAppStore((state) => state.selectFile)
+  const setToolPanelTab = useAppStore((state) => state.setToolPanelTab)
 
   const openEntry = (entry: FileEntry): void => {
     if (entry.type === 'directory') {
-      navigate(entry.path)
+      files.navigate(entry.path)
       return
     }
     selectFile(entry.path)
     setToolPanelTab('preview')
   }
 
+  const hasWorkspace = Boolean(chatID ?? botID)
+
   return (
     <PageColumn>
       <div className="flex items-center gap-1 px-2 py-1">
-        <ExplorerBreadcrumb path={path} onNavigate={navigate} />
-        <Button variant="ghost" size="icon-sm" aria-label="Refresh explorer" onClick={refresh}>
+        <ExplorerBreadcrumb
+          path={files.path}
+          rootLabel={chatID ? label('module.explorer.chatWorkspace') : label('agents.workspace')}
+          onNavigate={files.navigate}
+        />
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Refresh explorer"
+          onClick={files.refresh}
+        >
           <RefreshCwIcon />
         </Button>
       </div>
       <ScrollArea className="pane-fill">
         <div className="flex flex-col gap-0.5 p-2">
-          {!botID ? <HintText>No agent selected.</HintText> : null}
-          {botID && loading ? <HintText>Loading…</HintText> : null}
-          {error ? <HintText tone="danger">{error}</HintText> : null}
-          {!loading && !error && entries.length === 0 ? <HintText>Empty folder.</HintText> : null}
-          {entries.map((entry) => (
+          {!hasWorkspace ? <HintText>No agent selected.</HintText> : null}
+          {hasWorkspace && files.loading ? <HintText>Loading…</HintText> : null}
+          {files.error ? <HintText tone="danger">{files.error}</HintText> : null}
+          {!files.loading && !files.error && files.entries.length === 0 ? (
+            <HintText>Empty folder.</HintText>
+          ) : null}
+          {files.entries.map((entry) => (
             <ExplorerRow key={entry.path} entry={entry} onOpen={openEntry} />
           ))}
         </div>

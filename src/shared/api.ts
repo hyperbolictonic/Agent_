@@ -66,6 +66,8 @@ export interface DesktopApi {
     requestID: string
     decision: 'once' | 'always' | 'reject'
   }): Promise<void>
-  listFiles(input: { botID: string; path?: string }): Promise<FileEntry[]>
+  listFiles(
+    input: { botID: string; path?: string } | { chatID: string; path?: string }
+  ): Promise<FileEntry[]>
   onEvent(listener: (event: AppEvent) => void): () => void
 }

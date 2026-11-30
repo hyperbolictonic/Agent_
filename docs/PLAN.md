@@ -397,7 +397,9 @@ changing files or running commands. Report what you did and where the result is.
   icon that expands the title search, an agent-filter dropdown that shows the
   active agent's avatar when filtering, and a new-session action. **New session**
   asks for the workspace agent and the OpenCode agent together. **Explorer**
-  browses the active agent's workspace and **Activity** is the tool timeline.
+  follows the active session: a plain session browses the agent workspace, and a
+  chat browses its own workspace, including `AGENTS.md` and the generated
+  `.opencode/agents/*.md` files. **Activity** is the tool timeline.
   **Agents** turns the main column into the agent manager: the sidebar lists app
   agents for creation and selection, and the main column edits the selected
   agent's profile and avatar. OpenCode agents appear read-only with an `OC`
@@ -1133,9 +1135,9 @@ reasoning trail; the kit now ships the deterministic registry behind it.
 | 3     | Edit participants in a running chat | **Shipped** | Add/remove agents without losing the thread; workspace roster and subagent files update; document what a live session can pick up |
 | 4     | @-mention autocomplete              | **Shipped** | Typing `@` lists current participants; selecting inserts the handle; keyboard-only usable                                         |
 | 5     | Chat lifecycle + team provenance    | **Shipped** | Rename rewrites the chat and `AGENTS.md`; delete removes chat and workspace; the header names the teams that seeded it            |
+| 6     | Per-chat workspace in Explorer      | **Shipped** | A chat session browses its chat workspace (`AGENTS.md`, generated subagents); a plain session still browses the agent workspace   |
 
 ### Deliberately not built
 
-Teams seed conversations and a chat can become a team. Not yet: per-chat
-workspace browsing in Explorer and team-level coordination (a lead deciding who
-answers).
+Teams seed conversations and a chat can become a team. Not yet: team-level
+coordination (a lead deciding who answers).
