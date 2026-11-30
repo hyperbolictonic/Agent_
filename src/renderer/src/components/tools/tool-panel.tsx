@@ -1,8 +1,27 @@
 import { label } from '../../../../shared/labels'
 import { HintText } from '@/components/common'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { useEnabledToolPanels } from '@/plugins/use-modules'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useEnabledToolPanels, type ResolvedToolPanel } from '@/plugins/use-modules'
 import { useAppStore } from '@/stores/app-store'
+
+function PanelTab({ panel }: { panel: ResolvedToolPanel }): React.JSX.Element {
+  const Icon = panel.module.icon
+  const name = label(panel.module.nameKey)
+
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <TabsTrigger value={panel.id} aria-label={name} className="w-8 flex-none px-0">
+            <Icon className="size-4" />
+          </TabsTrigger>
+        }
+      />
+      <TooltipContent>{name}</TooltipContent>
+    </Tooltip>
+  )
+}
 
 /** Resizable right-hand surface driven by the enabled tool panel modules. */
 export function ToolPanel(): React.JSX.Element {
@@ -23,9 +42,7 @@ export function ToolPanel(): React.JSX.Element {
           <div className="flex h-12 shrink-0 items-center border-b border-border/60 px-3">
             <TabsList>
               {panels.map((panel) => (
-                <TabsTrigger key={panel.id} value={panel.id}>
-                  {label(panel.module.nameKey)}
-                </TabsTrigger>
+                <PanelTab key={panel.id} panel={panel} />
               ))}
             </TabsList>
           </div>
