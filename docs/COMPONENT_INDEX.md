@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 161 files, 319 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 174 files, 344 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -18,7 +18,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/layout.tsx` | `Row` | Inline group whose children sit side by side, vertically centred. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (79)
+## Components (86)
 
 | File | Export | When to use |
 |---|---|---|
@@ -47,15 +47,21 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/search-field.tsx` | `SearchField` | Single-line search input with a clear action. |
 | `renderer/src/components/common/toggle-switch.tsx` | `ToggleSwitch` | Accessible on/off switch used across settings. |
 | `renderer/src/components/explorer/explorer-view.tsx` | `ExplorerView` | Browse the active agent or chat workspace one folder at a time.  * @surface view.explorer - Browse the active agent or chat workspace files. |
-| `renderer/src/components/settings/agent-settings.tsx` | `AgentSettings` | Roles, avatar styles, and teams for the agent system. |
+| `renderer/src/components/settings/agent-settings.tsx` | `AgentSettings` | Roles, avatar styles, teams, and projects for the agent system. |
 | `renderer/src/components/settings/agent-settings.tsx` | `AgentSection` *(type)* | The agent-system settings sections. |
 | `renderer/src/components/settings/avatar-packs-settings.tsx` | `AvatarPacksSettings` | Enable or disable avatar styles, and choose the default style and background. |
 | `renderer/src/components/settings/confirm-dialog.tsx` | `ConfirmDialog` | Confirm a destructive or discard action without leaving the current panel.  * @primitive Shared yes/no confirmation dialog. |
+| `renderer/src/components/settings/detail-section.tsx` | `SettingsDetailSection` | Shared list/detail chrome for settings editors with discard and delete dialogs. |
 | `renderer/src/components/settings/general-settings.tsx` | `GeneralSettings` | Read-only app and connection details. |
 | `renderer/src/components/settings/module-dialog.tsx` | `ModuleDialog` | Explain one module and let the user toggle it.  * @surface module.details - Show one module summary and its toggle. |
 | `renderer/src/components/settings/modules-settings.tsx` | `ModulesSettings` | Settings tab listing every bundled module and its toggle. |
 | `renderer/src/components/settings/panel-flow.tsx` | `PanelFlow` | Show a list until an item is selected, then its detail. |
 | `renderer/src/components/settings/panel-flow.tsx` | `DetailHeader` | Back control at the top of a detail panel; focuses itself on open. |
+| `renderer/src/components/settings/project-browser.tsx` | `ProjectBrowser` | Project cards with a New project card first. |
+| `renderer/src/components/settings/project-create-dialog.tsx` | `ProjectCreateDialog` | Name a new project and choose its root folder. |
+| `renderer/src/components/settings/project-editor.tsx` | `ProjectEditor` | Edit a project's name, brief, and shared roster. |
+| `renderer/src/components/settings/project-editor.tsx` | `ProjectPatch` *(type)* | The editable fields of a project. |
+| `renderer/src/components/settings/projects-settings.tsx` | `ProjectsSettings` | Project folders: browse the cards, then edit one project at a time. |
 | `renderer/src/components/settings/role-browser.tsx` | `RoleBrowser` | Search and filter the role cards, with a New role card first. |
 | `renderer/src/components/settings/role-create-dialog.tsx` | `RoleCreateDialog` | Name a new role, then hand it to the editor.  * @surface role.create - Name a new role before editing it. |
 | `renderer/src/components/settings/role-editor.tsx` | `RoleEditor` | Edit one role and report whether it differs from the saved role. |
@@ -85,9 +91,10 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/new-session-team.tsx` | `NewSessionTeam` | Teams applied to the conversation roster, with a way to add more or clear. |
 | `renderer/src/components/shell/select-field.tsx` | `SelectField` | Render a compact native select used by the session controls. |
 | `renderer/src/components/shell/select-field.tsx` | `SelectOption` *(type)* | One option in a compact select control. |
-| `renderer/src/components/shell/session-actions.tsx` | `SessionActions` | Offer rename and delete actions for a session. |
+| `renderer/src/components/shell/session-actions.tsx` | `SessionActions` | Offer rename, move, and delete actions for a session. |
 | `renderer/src/components/shell/session-delete-dialog.tsx` | `SessionDeleteDialog` | Confirm and delete a session.  * @surface session.delete - Confirm deleting a session. |
 | `renderer/src/components/shell/session-filters.tsx` | `SessionFilters` | Compact search, agent filter, and new-session actions for the session list. |
+| `renderer/src/components/shell/session-move-dialog.tsx` | `SessionMoveDialog` | Move a session to a project, keeping its transcript. |
 | `renderer/src/components/shell/session-rename-dialog.tsx` | `SessionRenameDialog` | Edit a session's title in a dialog.  * @surface session.rename - Rename a session. |
 | `renderer/src/components/shell/session-row.tsx` | `SessionRow` | One session row with its agent icon and hover actions. |
 | `renderer/src/components/shell/sessions-view.tsx` | `SessionsView` | List every agent's sessions with search and an agent filter.  * @surface view.sessions - Session list with search, filters, and new-session action. |
@@ -102,7 +109,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-pane.tsx` | `TerminalPane` | Placeholder until the persistent terminal lands.  * @surface panel.terminal - Terminal tool panel for the active agent. |
 | `renderer/src/components/tools/tool-panel.tsx` | `ToolPanel` | Resizable right-hand surface driven by the enabled tool panel modules. |
 
-## Services (7)
+## Services (8)
 
 | File | Export | When to use |
 |---|---|---|
@@ -111,6 +118,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/adapter/connection.ts` | `Client` *(type)* | The generated OpenCode client type shared by the adapters. |
 | `main/opencode/adapter/events.ts` | `OpenCodeEvents` | Turn the OpenCode SSE stream into normalized app events. |
 | `main/opencode/adapter/index.ts` | `createOpenCodeAdapter` | Compose the OpenCode adapters into the port the supervisor consumes. |
+| `main/opencode/adapter/move.ts` | `moveSession` | Move an existing session to another project directory. |
 | `main/opencode/adapter/permissions.ts` | `OpenCodePermissions` | Answer pending tool-permission requests from the UI. |
 | `main/opencode/adapter/sessions.ts` | `OpenCodeSessions` | Own session lifecycle, prompts, and model/agent switching. |
 
@@ -130,7 +138,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/sidebar-width.ts` | `SIDEBAR_WIDTH_MAX` | The widest the sidebar can grow before it crowds the chat panes. |
 | `renderer/src/lib/sidebar-width.ts` | `SIDEBAR_WIDTH_DEFAULT` | Initial sidebar width, and the value a double-click restores. |
 
-## Types (162)
+## Types (174)
 
 | File | Export | When to use |
 |---|---|---|
@@ -157,6 +165,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/normalize/types.ts` | `RawMessage` *(type)* | Any persisted message the normalizer may encounter. |
 | `main/opencode/port.ts` | `CreateSessionRequest` *(type)* | What the app must provide to start a session. |
 | `main/opencode/port.ts` | `OpenCodePort` *(type)* | The OpenCode surface the rest of main depends on; adapters implement it. |
+| `main/projects/registry.ts` | `requireProjectFolder` | Validate a project folder before it is used as a session workspace. |
+| `main/projects/registry.ts` | `ProjectRegistry` | Store projects: a folder plus the roster and brief that run inside it. |
+| `main/projects/registry.ts` | `ProjectPatch` *(type)* | A partial update to a project. |
 | `main/roles/registry.ts` | `RoleRegistry` | Store the role library, seeding the shipped roles on first read. |
 | `main/roles/registry.ts` | `RolePatch` *(type)* | A partial update to a role. |
 | `main/teams/registry.ts` | `TeamRegistry` | Store reusable teams: a named roster plus the brief it works from. |
@@ -198,6 +209,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/agent-config.ts` | `resolveAgentSummary` | The role ids and skills an agent resolves to, for display. |
 | `shared/agent-config.ts` | `PermissionRule` *(type)* | One ordered OpenCode permission rule. |
 | `shared/api.ts` | `DesktopApi` *(type)* | The narrow IPC surface exposed to the renderer as window.api. |
+| `shared/chat-contracts.ts` | `chatParticipantSchema` | One invited participant, shared by chat and project contracts. |
 | `shared/chat-contracts.ts` | `createChatSchema` | Validate a new chat and its invited participants. |
 | `shared/chat-contracts.ts` | `chatIDSchema` | Validate a chat-scoped request. |
 | `shared/chat-contracts.ts` | `updateChatParticipantsSchema` | Validate a roster edit on an existing chat. |
@@ -232,6 +244,14 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/events.ts` | `AppEvent` *(type)* | The normalized event union the renderer consumes. |
 | `shared/labels.ts` | `label` | Resolve a label, interpolating `{name}` placeholders. |
 | `shared/labels.ts` | `LabelKey` *(type)* | Every user-facing string this build can render. |
+| `shared/project-contracts.ts` | `createProjectSchema` | Validate a new project; the folder must be absolute and exist. |
+| `shared/project-contracts.ts` | `updateProjectSchema` | Validate a project edit; absent fields are unchanged. |
+| `shared/project-contracts.ts` | `moveSessionToProjectSchema` | Validate moving a session into a project. |
+| `shared/project-contracts.ts` | `projectIDSchema` | Validate a project-scoped request. |
+| `shared/project-contracts.ts` | `CreateProjectInput` *(type)* | Inferred input for creating a project. |
+| `shared/project-contracts.ts` | `UpdateProjectInput` *(type)* | Inferred input for editing a project. |
+| `shared/project-contracts.ts` | `MoveSessionToProjectInput` *(type)* | Inferred input for moving a session into a project. |
+| `shared/project-types.ts` | `Project` *(type)* | A user project: a real folder with its own repo, roster, and brief. |
 | `shared/role-contracts.ts` | `toolPermissionSchema` | Validate one role tool permission. |
 | `shared/role-contracts.ts` | `roleToolPolicySchema` | Validate a role's tool policy. |
 | `shared/role-contracts.ts` | `createRoleSchema` | Validate a new role. |
@@ -297,7 +317,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/types.ts` | `Bootstrap` *(type)* | The initial payload the renderer needs to start. |
 | `shared/workspace.ts` | `WorkspaceInfo` *(type)* | Where new workspaces are created, resolved for Settings and New session. |
 
-## Modules (53)
+## Modules (58)
 
 | File | Export | When to use |
 |---|---|---|
@@ -309,6 +329,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/ipc/handlers/app.ts` | `registerAppHandlers` | Register bootstrap and bot-creation handlers. |
 | `main/ipc/handlers/chats.ts` | `registerChatHandlers` | Register chat handlers. |
 | `main/ipc/handlers/permissions.ts` | `registerPermissionHandlers` | Register permission listing and approval handlers. |
+| `main/ipc/handlers/projects.ts` | `registerProjectHandlers` | Register project list, create, update, and remove handlers. |
 | `main/ipc/handlers/roles.ts` | `registerRoleHandlers` | Register role library reads and mutations. |
 | `main/ipc/handlers/sessions.ts` | `registerSessionHandlers` | Register session lifecycle and prompt handlers. |
 | `main/ipc/handlers/settings.ts` | `registerSettingsHandlers` | Register settings reads, module toggles, visibility, avatars, models, and workspace folders. |
@@ -324,6 +345,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/normalize/session.ts` | `toApprovalPart` | Project a pending permission request into the approval card shape. |
 | `main/opencode/normalize/session.ts` | `toChatTurns` | Project persisted OpenCode messages into renderable chat turns. |
 | `main/opencode/supervisor.ts` | `OpenCodeSupervisor` | Own the event loop, reconnect with backoff, and broadcast status. |
+| `main/projects/config.ts` | `removeProjectConfig` | Remove the managed AGENTS.md block and managed agent files from a project. |
+| `main/projects/config.ts` | `applyManagedBlock` | Replace the managed block, preserving anything the project already had. |
+| `main/projects/config.ts` | `writeProjectConfig` | Write the project's AGENTS.md block and managed subagent files in place. |
 | `main/settings.ts` | `SettingsService` | Persist per-user settings (module overrides, visibility, avatar packs, models). |
 | `main/storage/json-store.ts` | `JsonStore` | Small atomic JSON persistence for bots and settings. |
 | `main/workspaces/git.ts` | `initializeWorkspaceRepo` | Make a new workspace a Git worktree so OpenCode can snapshot and undo files. |
@@ -345,6 +369,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/stores/agent-settings-store.ts` | `useAgentSettingsStore` | Role library, avatar packs, and the global model defaults. |
 | `renderer/src/stores/app-store.ts` | `useAppStore` | The renderer app store; select narrow slices from it. |
 | `renderer/src/stores/chat-store.ts` | `useChatStore` | Chats with invited participants, keyed to their OpenCode sessions. |
+| `renderer/src/stores/project-store.ts` | `useProjectStore` | Projects: a folder plus the roster and brief that run inside it. |
 | `renderer/src/stores/settings-actions.ts` | `createSettingsActions` | Settings reads and writes shared by the app store. |
 | `renderer/src/stores/store-utils.ts` | `messageOf` | Turn an unknown thrown value into a display string. |
 | `renderer/src/stores/store-utils.ts` | `localID` | Generate a temporary id for an optimistic local row. |

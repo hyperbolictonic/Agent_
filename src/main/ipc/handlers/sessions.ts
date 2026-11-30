@@ -7,28 +7,39 @@ import {
   setAgentSchema,
   setModelSchema
 } from '../../../shared/contracts'
+import { moveSessionToProjectSchema } from '../../../shared/project-contracts'
 import { resolveModel } from '../../../shared/agent-config'
+import type { SessionSummary } from '../../../shared/types'
 import type { Services } from '../../composition'
 import { requireBot } from '../require-bot'
 
+/** List every workspace, keeping project folders from duplicating sessions. */
+async function listSessions(services: Services): Promise<SessionSummary[]> {
+  const [bots, chats] = await Promise.all([services.registry.list(), services.chats.list()])
+  const directories = [
+    ...bots.map((bot) => ({ directory: bot.workspace, botID: bot.id })),
+    ...chats.map((chat) => ({ directory: chat.workspace, botID: chat.botID }))
+  ]
+  const results = await Promise.allSettled(
+    directories.map((item) => services.port.sessions(item.directory, item.botID))
+  )
+  if (directories.length > 0 && results.every((result) => result.status === 'rejected')) {
+    throw results[0].reason
+  }
+  const seen = new Set<string>()
+  return results
+    .flatMap((result) => (result.status === 'fulfilled' ? result.value : []))
+    .filter((session) => {
+      if (seen.has(session.id)) return false
+      seen.add(session.id)
+      return true
+    })
+    .sort((a, b) => b.updatedAt - a.updatedAt)
+}
+
 /** Register session lifecycle and prompt handlers. */
 export function registerSessionHandlers(services: Services): void {
-  ipcMain.handle('session:list', async () => {
-    const [bots, chats] = await Promise.all([services.registry.list(), services.chats.list()])
-    const directories = [
-      ...bots.map((bot) => ({ directory: bot.workspace, botID: bot.id })),
-      ...chats.map((chat) => ({ directory: chat.workspace, botID: chat.botID }))
-    ]
-    const results = await Promise.allSettled(
-      directories.map((item) => services.port.sessions(item.directory, item.botID))
-    )
-    if (directories.length > 0 && results.every((result) => result.status === 'rejected')) {
-      throw results[0].reason
-    }
-    return results
-      .flatMap((result) => (result.status === 'fulfilled' ? result.value : []))
-      .sort((a, b) => b.updatedAt - a.updatedAt)
-  })
+  ipcMain.handle('session:list', () => listSessions(services))
 
   ipcMain.handle('session:create', async (_event, input: unknown) => {
     const parsed = createSessionSchema.parse(input)
@@ -79,6 +90,10 @@ export function registerSessionHandlers(services: Services): void {
     const parsed = renameSessionSchema.parse(input)
     await services.port.renameSession(parsed.sessionID, parsed.title)
     await services.chats.renameBySession(parsed.sessionID, parsed.title)
+  })
+
+  ipcMain.handle('session:moveToProject', async (_event, input: unknown) => {
+    return services.chatRunner.moveToProject(moveSessionToProjectSchema.parse(input))
   })
 
   ipcMain.handle('session:remove', async (_event, input: unknown) => {

@@ -105,39 +105,42 @@ export class ChatRegistry {
     resolved: ResolvedParticipant[],
     brief?: string,
     teams?: ChatTeamRef[],
-    workspaceParent?: string
+    workspaceParent?: string,
+    project?: { id: string; workspace: string }
   ): Promise<Chat> {
     const id = randomUUID()
-    const parent = workspaceParent?.trim() || join(this.store.root, 'chats')
-    const workspace = join(parent, workspaceFolder(name, id))
-    const agentsDir = join(workspace, '.opencode', 'agents')
-    await mkdir(agentsDir, { recursive: true })
-
     const participants = resolved.map((item) => item.participant)
-    await writeFile(
-      join(workspace, 'AGENTS.md'),
-      buildChatDocument(name, participants, brief),
-      'utf8'
-    )
-    await writeFile(
-      join(workspace, '.opencode', 'opencode.json'),
-      `${JSON.stringify({ $schema: 'https://opencode.ai/config.json' }, null, 2)}\n`,
-      'utf8'
-    )
+    const workspace = project
+      ? project.workspace
+      : join(workspaceParent?.trim() || join(this.store.root, 'chats'), workspaceFolder(name, id))
 
-    for (const item of resolved) {
-      if (item.participant.kind !== 'agent') continue
+    if (!project) {
+      const agentsDir = join(workspace, '.opencode', 'agents')
+      await mkdir(agentsDir, { recursive: true })
       await writeFile(
-        join(agentsDir, `${item.participant.handle}.md`),
-        buildParticipantAgent(item.participant, item.instructions, {
-          model: item.model,
-          permissions: item.permissions,
-          steps: item.steps
-        }),
+        join(workspace, 'AGENTS.md'),
+        buildChatDocument(name, participants, brief),
         'utf8'
       )
+      await writeFile(
+        join(workspace, '.opencode', 'opencode.json'),
+        `${JSON.stringify({ $schema: 'https://opencode.ai/config.json' }, null, 2)}\n`,
+        'utf8'
+      )
+      for (const item of resolved) {
+        if (item.participant.kind !== 'agent') continue
+        await writeFile(
+          join(agentsDir, `${item.participant.handle}.md`),
+          buildParticipantAgent(item.participant, item.instructions, {
+            model: item.model,
+            permissions: item.permissions,
+            steps: item.steps
+          }),
+          'utf8'
+        )
+      }
+      await initializeWorkspaceRepo(workspace)
     }
-    await initializeWorkspaceRepo(workspace)
 
     const chat: Chat = {
       id,
@@ -147,6 +150,7 @@ export class ChatRegistry {
       botID,
       brief: brief?.trim() || undefined,
       teams: teams?.length ? teams : undefined,
+      projectID: project?.id,
       participants,
       createdAt: Date.now(),
       updatedAt: Date.now()
@@ -154,6 +158,61 @@ export class ChatRegistry {
     const chats = await this.store.read()
     await this.store.write([...chats, chat])
     return chat
+  }
+
+  /**
+   * Point a session at a project. Existing chats keep their name and owner;
+   * a plain session gets a chat record so the project roster can drive it.
+   */
+  async linkToProject(input: {
+    sessionID: string
+    name: string
+    botID: string
+    workspace: string
+    projectID: string
+    participants: ChatParticipant[]
+  }): Promise<Chat> {
+    const chats = await this.store.read()
+    const index = chats.findIndex((chat) => chat.sessionID === input.sessionID)
+    const now = Date.now()
+    if (index !== -1) {
+      const chat: Chat = {
+        ...chats[index],
+        workspace: input.workspace,
+        projectID: input.projectID,
+        participants: input.participants,
+        updatedAt: now
+      }
+      const next = [...chats]
+      next[index] = chat
+      await this.store.write(next)
+      return chat
+    }
+
+    const chat: Chat = {
+      id: randomUUID(),
+      name: input.name,
+      workspace: input.workspace,
+      sessionID: input.sessionID,
+      botID: input.botID,
+      projectID: input.projectID,
+      participants: input.participants,
+      createdAt: now,
+      updatedAt: now
+    }
+    await this.store.write([...chats, chat])
+    return chat
+  }
+
+  /** Keep the header roster in step when its project changes. */
+  async updateProjectRoster(projectID: string, participants: ChatParticipant[]): Promise<void> {
+    const chats = await this.store.read()
+    const now = Date.now()
+    await this.store.write(
+      chats.map((chat) =>
+        chat.projectID === projectID ? { ...chat, participants, updatedAt: now } : chat
+      )
+    )
   }
 
   async attachSession(id: string, sessionID: string): Promise<Chat> {
@@ -178,6 +237,9 @@ export class ChatRegistry {
     if (index === -1) throw new Error('Chat not found')
 
     const current = chats[index]
+    if (current.projectID) {
+      throw new Error("This chat uses its project's roster. Edit the project instead.")
+    }
     const participants = resolved.map((item) => item.participant)
     const agentsDir = join(current.workspace, '.opencode', 'agents')
     await mkdir(agentsDir, { recursive: true })
@@ -228,11 +290,13 @@ export class ChatRegistry {
     if (!trimmed || trimmed === current.name) return current
 
     const chat: Chat = { ...current, name: trimmed, updatedAt: Date.now() }
-    await writeFile(
-      join(current.workspace, 'AGENTS.md'),
-      buildChatDocument(trimmed, current.participants, current.brief),
-      'utf8'
-    )
+    if (!current.projectID) {
+      await writeFile(
+        join(current.workspace, 'AGENTS.md'),
+        buildChatDocument(trimmed, current.participants, current.brief),
+        'utf8'
+      )
+    }
     const next = [...chats]
     next[index] = chat
     await this.store.write(next)
@@ -251,7 +315,7 @@ export class ChatRegistry {
     const chat = chats.find((item) => item.id === id)
     const next = chats.filter((item) => item.id !== id)
     await this.store.write(next)
-    if (!chat) return next
+    if (!chat || chat.projectID) return next
     // The record is the source of truth; a locked file must not resurrect it.
     await rm(chat.workspace, { recursive: true, force: true }).catch(() => {})
     return next

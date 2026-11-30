@@ -3,8 +3,8 @@ import { label } from '../../../../shared/labels'
 import type { AgentRole } from '../../../../shared/types'
 import { HintText } from '@/components/common'
 import { useAgentSettingsStore } from '@/stores/agent-settings-store'
-import { ConfirmDialog } from './confirm-dialog'
-import { DetailHeader, PanelFlow } from './panel-flow'
+import { SettingsDetailSection } from './detail-section'
+import { PanelFlow } from './panel-flow'
 import { RoleBrowser } from './role-browser'
 import { RoleCreateDialog } from './role-create-dialog'
 import { RoleEditor, type RolePatch } from './role-editor'
@@ -23,53 +23,33 @@ function RoleDetailSection({
   onDelete: () => Promise<void>
   onBack: () => void
 }): React.JSX.Element {
-  const [dirty, setDirty] = useState(false)
-  const [discardOpen, setDiscardOpen] = useState(false)
-  const [deleting, setDeleting] = useState(false)
-
-  const requestBack = (): void => {
-    if (dirty) setDiscardOpen(true)
-    else onBack()
-  }
-
   return (
-    <>
-      <DetailHeader backLabel={label('roles.back')} onBack={requestBack} />
-      <RoleEditor
-        role={role}
-        defaultPackID={defaultPackID}
-        onDirtyChange={setDirty}
-        onSave={onSave}
-        onDelete={() => setDeleting(true)}
-      />
-
-      <ConfirmDialog
-        open={discardOpen}
-        title={label('roles.discard.title')}
-        description={label('roles.discard.description')}
-        confirmLabel={label('roles.discard')}
-        cancelLabel={label('roles.keepEditing')}
-        onConfirm={() => {
-          setDiscardOpen(false)
-          onBack()
-        }}
-        onOpenChange={setDiscardOpen}
-      />
-
-      <ConfirmDialog
-        open={deleting}
-        title={label('roles.delete')}
-        description={label('roles.deleteConfirm')}
-        confirmLabel={label('roles.delete')}
-        cancelLabel={label('common.cancel')}
-        destructive
-        onConfirm={() => {
-          setDeleting(false)
-          void onDelete()
-        }}
-        onOpenChange={setDeleting}
-      />
-    </>
+    <SettingsDetailSection
+      backLabel={label('roles.back')}
+      discard={{
+        title: label('roles.discard.title'),
+        description: label('roles.discard.description'),
+        label: label('roles.discard'),
+        keepLabel: label('roles.keepEditing')
+      }}
+      remove={{
+        title: label('roles.delete'),
+        description: label('roles.deleteConfirm'),
+        label: label('roles.delete')
+      }}
+      onBack={onBack}
+      onDelete={onDelete}
+    >
+      {({ onDirtyChange, requestDelete }) => (
+        <RoleEditor
+          role={role}
+          defaultPackID={defaultPackID}
+          onDirtyChange={onDirtyChange}
+          onSave={onSave}
+          onDelete={requestDelete}
+        />
+      )}
+    </SettingsDetailSection>
   )
 }
 

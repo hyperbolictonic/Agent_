@@ -1,11 +1,13 @@
 import { existsSync } from 'node:fs'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type { Project } from '../../shared/project-types'
 import type { Bot, SessionSummary } from '../../shared/types'
 import type { BotRegistry } from '../bots/registry'
 import type { OpenCodePort } from '../opencode/port'
+import type { ProjectRegistry } from '../projects/registry'
 import type { RoleRegistry } from '../roles/registry'
 import type { SettingsService } from '../settings'
 import { ChatRegistry, chatHandle } from './registry'
@@ -85,8 +87,37 @@ function fakeSettings(): SettingsService {
 
 function fakePort(): OpenCodePort {
   return {
-    createSession: async (input: { botID: string }) => ({ ...SESSION, botID: input.botID })
+    createSession: async (input: { botID: string }) => ({ ...SESSION, botID: input.botID }),
+    moveSession: async () => undefined
   } as unknown as OpenCodePort
+}
+
+function fakeProjects(project: Project): ProjectRegistry {
+  return {
+    get: async (id: string) => (id === project.id ? project : undefined),
+    list: async () => [project]
+  } as unknown as ProjectRegistry
+}
+
+function projectAt(folder: string): Project {
+  return {
+    id: 'project-1',
+    name: 'Site',
+    folder,
+    brief: 'Ship the launch page.',
+    participants: [
+      {
+        kind: 'agent',
+        id: BOT.id,
+        name: BOT.name,
+        handle: 'ada-lovelace',
+        description: 'Reviews changes before a merge.',
+        spendMode: 'free'
+      }
+    ],
+    createdAt: 0,
+    updatedAt: 0
+  }
 }
 
 describe('chats', () => {
@@ -298,5 +329,72 @@ describe('chats', () => {
     expect(existsSync(first.chat.workspace)).toBe(false)
     expect(existsSync(second.chat.workspace)).toBe(true)
     expect(existsSync(parent)).toBe(true)
+  })
+
+  it('creates a project chat at the project root without initializing or deleting it', async () => {
+    const folder = join(root, 'Site')
+    await mkdir(folder)
+    const project = projectAt(folder)
+    const runner = new ChatRunner(
+      fakeBots(),
+      chats,
+      fakeRoles(),
+      fakeSettings(),
+      fakePort(),
+      undefined,
+      fakeProjects(project)
+    )
+
+    const created = await runner.create({
+      projectID: project.id,
+      participants: [{ kind: 'agent', id: BOT.id, name: BOT.name }]
+    })
+
+    expect(created.chat.workspace).toBe(folder)
+    expect(created.chat.projectID).toBe(project.id)
+    const document = await readFile(join(folder, 'AGENTS.md'), 'utf8')
+    expect(document).toContain('agent-platform:begin')
+    expect(document).toContain('@ada-lovelace')
+    expect(existsSync(join(folder, '.git'))).toBe(false)
+
+    await chats.remove(created.chat.id)
+    expect(existsSync(folder)).toBe(true)
+  })
+
+  it('moves an existing chat to a project and keeps the old workspace', async () => {
+    const folder = join(root, 'Site')
+    await mkdir(folder)
+    const project = projectAt(folder)
+    const moved: string[] = []
+    const port = {
+      ...fakePort(),
+      moveSession: async (sessionID: string, directory: string) => {
+        moved.push(`${sessionID}:${directory}`)
+      }
+    } as unknown as OpenCodePort
+    const runner = new ChatRunner(
+      fakeBots(),
+      chats,
+      fakeRoles(),
+      fakeSettings(),
+      port,
+      undefined,
+      fakeProjects(project)
+    )
+    const created = await runner.create({
+      name: 'Before',
+      participants: [{ kind: 'agent', id: BOT.id, name: BOT.name }]
+    })
+
+    const chat = await runner.moveToProject({
+      sessionID: created.chat.sessionID,
+      projectID: project.id,
+      title: 'Before'
+    })
+
+    expect(chat.workspace).toBe(folder)
+    expect(chat.projectID).toBe(project.id)
+    expect(moved).toEqual([`${created.chat.sessionID}:${folder}`])
+    expect(existsSync(created.chat.workspace)).toBe(true)
   })
 })

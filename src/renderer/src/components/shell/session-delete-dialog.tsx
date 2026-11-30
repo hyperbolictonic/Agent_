@@ -33,7 +33,13 @@ export function SessionDeleteDialog({
           <DialogTitle>Delete session?</DialogTitle>
           <DialogDescription>
             This removes “{session.title}” and its transcript. This cannot be undone.
-            {chat ? <span className="mt-2 block">{label('sessions.deleteChatHint')}</span> : null}
+            {chat ? (
+              <span className="mt-2 block">
+                {chat.projectID
+                  ? label('sessions.deleteProjectHint')
+                  : label('sessions.deleteChatHint')}
+              </span>
+            ) : null}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

@@ -13,8 +13,10 @@ One row per user-facing entry point. A capability owns exactly one surface.
 | `panel.browser` | `BrowserPane` | In-app browser tool panel. |
 | `panel.preview` | `PreviewPane` | Preview the file selected in Explorer. |
 | `panel.terminal` | `TerminalPane` | Terminal tool panel for the active agent. |
+| `project.create` | `ProjectCreateDialog` | Choose a folder and name for a new project. |
 | `role.create` | `RoleCreateDialog` | Name a new role before editing it. |
 | `session.delete` | `SessionDeleteDialog` | Confirm deleting a session. |
+| `session.move` | `SessionMoveDialog` | Move a session into a project. |
 | `session.rename` | `SessionRenameDialog` | Rename a session. |
 | `team.create` | `TeamCreateDialog` | Name a new team before choosing its roster and brief. |
 | `view.agents` | `AgentsView` | Roster of app agents and OpenCode agents. |

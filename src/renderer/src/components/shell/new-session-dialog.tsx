@@ -12,6 +12,7 @@ import {
 import { useAppStore } from '@/stores/app-store'
 import { ChatParticipantPicker } from './chat-participant-picker'
 import { NewSessionTeam } from './new-session-team'
+import { SelectField } from './select-field'
 import { useNewConversation } from './use-new-conversation'
 
 function WorkspaceLocation({
@@ -49,6 +50,77 @@ function WorkspaceLocation({
   )
 }
 
+/** Project selector shown above the roster. */
+function ProjectPicker({
+  projects,
+  projectID,
+  project,
+  onChange
+}: {
+  projects: { id: string; name: string }[]
+  projectID: string | null
+  project: boolean
+  onChange: (id: string | null) => void
+}): React.JSX.Element {
+  return (
+    <>
+      <div className="flex items-center gap-2">
+        <span className="text-sm font-medium">{label('sessions.new.project')}</span>
+        <SelectField
+          label={label('sessions.new.project')}
+          value={projectID ?? 'none'}
+          options={[
+            { value: 'none', label: label('sessions.new.noProject') },
+            ...projects.map((item) => ({ value: item.id, label: item.name }))
+          ]}
+          onChange={(value) => onChange(value === 'none' ? null : value)}
+        />
+      </div>
+      {project ? <HintText className="p-0">{label('sessions.new.projectHint')}</HintText> : null}
+    </>
+  )
+}
+
+function SessionHints({
+  hostKey,
+  project,
+  bots
+}: {
+  hostKey: string | null
+  project: boolean
+  bots: number
+}): React.JSX.Element {
+  if (hostKey) return <HintText className="p-0">{label('sessions.new.hostHint')}</HintText>
+  return (
+    <HintText className="p-0" tone="danger">
+      {project
+        ? label('sessions.new.projectNoHost')
+        : bots === 0
+          ? label('sessions.new.noAgents')
+          : label('sessions.new.pickHost')}
+    </HintText>
+  )
+}
+
+function StartFooter({
+  canStart,
+  onCancel
+}: {
+  canStart: boolean
+  onCancel: () => void
+}): React.JSX.Element {
+  return (
+    <DialogFooter>
+      <Button variant="outline" type="button" onClick={onCancel}>
+        {label('common.cancel')}
+      </Button>
+      <Button type="submit" disabled={!canStart}>
+        {label('sessions.new.start')}
+      </Button>
+    </DialogFooter>
+  )
+}
+
 /**
  * Choose one or many agents for a new conversation.
  * @surface conversation.start - Choose one or many agents; one of yours hosts, extras make it a chat.
@@ -80,27 +152,37 @@ export function NewSessionDialog(): React.JSX.Element {
             <DialogDescription>{label('sessions.new.description')}</DialogDescription>
           </DialogHeader>
 
-          <NewSessionTeam
-            teams={conversation.teams}
-            applied={conversation.applied}
-            brief={conversation.brief}
-            missingMembers={conversation.missingMembers}
-            onAdd={conversation.applyTeam}
-            onRemove={conversation.removeTeam}
-            onClear={conversation.clearTeams}
+          <ProjectPicker
+            projects={conversation.projects}
+            projectID={conversation.projectID}
+            project={Boolean(conversation.project)}
+            onChange={conversation.setProject}
           />
+
+          {conversation.project ? null : (
+            <NewSessionTeam
+              teams={conversation.teams}
+              applied={conversation.applied}
+              brief={conversation.brief}
+              missingMembers={conversation.missingMembers}
+              onAdd={conversation.applyTeam}
+              onRemove={conversation.removeTeam}
+              onClear={conversation.clearTeams}
+            />
+          )}
 
           <ChatParticipantPicker
             candidates={conversation.candidates}
             selected={conversation.selected}
             paid={conversation.paid}
             hostKey={conversation.hostKey}
+            readOnly={Boolean(conversation.project)}
             onToggle={conversation.toggle}
             onTogglePaid={conversation.togglePaid}
             onSetHost={conversation.setHost}
           />
 
-          {conversation.isChat ? (
+          {conversation.isChat && !conversation.project ? (
             <WorkspaceLocation
               parent={conversation.workspaceParent}
               defaultPath={workspaceInfo?.chats}
@@ -109,22 +191,13 @@ export function NewSessionDialog(): React.JSX.Element {
             />
           ) : null}
 
-          {conversation.hostKey ? (
-            <HintText className="p-0">{label('sessions.new.hostHint')}</HintText>
-          ) : (
-            <HintText className="p-0" tone="danger">
-              {bots.length === 0 ? label('sessions.new.noAgents') : label('sessions.new.pickHost')}
-            </HintText>
-          )}
+          <SessionHints
+            hostKey={conversation.hostKey}
+            project={Boolean(conversation.project)}
+            bots={bots.length}
+          />
 
-          <DialogFooter>
-            <Button variant="outline" type="button" onClick={() => close(false)}>
-              {label('common.cancel')}
-            </Button>
-            <Button type="submit" disabled={!conversation.canStart}>
-              {label('sessions.new.start')}
-            </Button>
-          </DialogFooter>
+          <StartFooter canStart={conversation.canStart} onCancel={() => close(false)} />
         </form>
       </DialogContent>
     </Dialog>

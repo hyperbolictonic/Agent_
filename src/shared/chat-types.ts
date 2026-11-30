@@ -32,6 +32,8 @@ export interface Chat {
   brief?: string
   /** Teams applied when the chat started, in the order they were added. */
   teams?: ChatTeamRef[]
+  /** Project that owns this chat's workspace and roster. */
+  projectID?: string
   participants: ChatParticipant[]
   createdAt: number
   updatedAt: number

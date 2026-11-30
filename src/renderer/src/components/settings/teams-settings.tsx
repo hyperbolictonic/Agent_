@@ -3,8 +3,8 @@ import { label } from '../../../../shared/labels'
 import type { Team } from '../../../../shared/team-types'
 import { HintText } from '@/components/common'
 import { useTeamStore } from '@/stores/team-store'
-import { ConfirmDialog } from './confirm-dialog'
-import { DetailHeader, PanelFlow } from './panel-flow'
+import { SettingsDetailSection } from './detail-section'
+import { PanelFlow } from './panel-flow'
 import { TeamBrowser } from './team-browser'
 import { TeamCreateDialog } from '../teams/team-create-dialog'
 import { TeamEditor, type TeamPatch } from './team-editor'
@@ -21,52 +21,32 @@ function TeamDetailSection({
   onDelete: () => Promise<void>
   onBack: () => void
 }): React.JSX.Element {
-  const [dirty, setDirty] = useState(false)
-  const [discardOpen, setDiscardOpen] = useState(false)
-  const [deleting, setDeleting] = useState(false)
-
-  const requestBack = (): void => {
-    if (dirty) setDiscardOpen(true)
-    else onBack()
-  }
-
   return (
-    <>
-      <DetailHeader backLabel={label('teams.back')} onBack={requestBack} />
-      <TeamEditor
-        team={team}
-        onDirtyChange={setDirty}
-        onSave={onSave}
-        onDelete={() => setDeleting(true)}
-      />
-
-      <ConfirmDialog
-        open={discardOpen}
-        title={label('teams.discard.title')}
-        description={label('teams.discard.description')}
-        confirmLabel={label('teams.discard')}
-        cancelLabel={label('teams.keepEditing')}
-        onConfirm={() => {
-          setDiscardOpen(false)
-          onBack()
-        }}
-        onOpenChange={setDiscardOpen}
-      />
-
-      <ConfirmDialog
-        open={deleting}
-        title={label('teams.delete')}
-        description={label('teams.deleteConfirm')}
-        confirmLabel={label('teams.delete')}
-        cancelLabel={label('common.cancel')}
-        destructive
-        onConfirm={() => {
-          setDeleting(false)
-          void onDelete()
-        }}
-        onOpenChange={setDeleting}
-      />
-    </>
+    <SettingsDetailSection
+      backLabel={label('teams.back')}
+      discard={{
+        title: label('teams.discard.title'),
+        description: label('teams.discard.description'),
+        label: label('teams.discard'),
+        keepLabel: label('teams.keepEditing')
+      }}
+      remove={{
+        title: label('teams.delete'),
+        description: label('teams.deleteConfirm'),
+        label: label('teams.delete')
+      }}
+      onBack={onBack}
+      onDelete={onDelete}
+    >
+      {({ onDirtyChange, requestDelete }) => (
+        <TeamEditor
+          team={team}
+          onDirtyChange={onDirtyChange}
+          onSave={onSave}
+          onDelete={requestDelete}
+        />
+      )}
+    </SettingsDetailSection>
   )
 }
 

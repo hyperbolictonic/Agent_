@@ -8,12 +8,13 @@ import type { AgentSection } from './agent-settings'
 /** Every page reachable from the settings rail. */
 export type SettingsTab = 'general' | AgentSection | 'modules'
 
-const AGENT_SECTIONS: AgentSection[] = ['roles', 'avatars', 'teams']
+const AGENT_SECTIONS: AgentSection[] = ['roles', 'avatars', 'teams', 'projects']
 
 const SECTION_LABELS = {
   roles: 'settings.agents.roles',
   avatars: 'settings.agents.avatars',
-  teams: 'settings.agents.teams'
+  teams: 'settings.agents.teams',
+  projects: 'settings.agents.projects'
 } as const
 
 function navClass(active: boolean): string {
@@ -53,7 +54,7 @@ export function SettingsNav({
   onSelect: (tab: SettingsTab) => void
 }): React.JSX.Element {
   const [agentsOpen, setAgentsOpen] = useState(true)
-  const agentsActive = tab === 'roles' || tab === 'avatars'
+  const agentsActive = AGENT_SECTIONS.includes(tab as AgentSection)
 
   const changeAgentsOpen = (open: boolean): void => {
     setAgentsOpen(open)

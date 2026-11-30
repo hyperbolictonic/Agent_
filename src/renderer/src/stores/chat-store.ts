@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { CreateChatInput, UpdateChatParticipantsInput } from '../../../shared/chat-contracts'
 import type { Chat, CreatedChat } from '../../../shared/chat-types'
+import type { MoveSessionToProjectInput } from '../../../shared/project-contracts'
 import { messageOf, settle } from './store-utils'
 
 interface ChatState {
@@ -10,6 +11,7 @@ interface ChatState {
   load(): Promise<void>
   create(input: CreateChatInput): Promise<CreatedChat | undefined>
   updateParticipants(input: UpdateChatParticipantsInput): Promise<Chat | undefined>
+  moveToProject(input: MoveSessionToProjectInput): Promise<Chat | undefined>
   remove(id: string): Promise<void>
   clearError(): void
 }
@@ -52,6 +54,18 @@ export const useChatStore = create<ChatState>()((set) => ({
       () => window.api.updateChatParticipants(input),
       (chat, state) => ({
         chats: state.chats.map((item) => (item.id === chat.id ? chat : item))
+      })
+    )
+  },
+
+  async moveToProject(input) {
+    return settle(
+      set,
+      () => window.api.moveSessionToProject(input),
+      (chat, state) => ({
+        chats: state.chats.some((item) => item.id === chat.id)
+          ? state.chats.map((item) => (item.id === chat.id ? chat : item))
+          : [...state.chats, chat]
       })
     )
   },

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
-const participant = z.object({
+/** One invited participant, shared by chat and project contracts. */
+export const chatParticipantSchema = z.object({
   kind: z.enum(['agent', 'opencode']),
   id: z.string().min(1),
   name: z.string().trim().min(1).max(60),
@@ -22,9 +23,11 @@ export const createChatSchema = z.object({
   teams: z.array(teamRef).max(12).optional(),
   /** Parent folder for this chat's workspace; defaults to the global workspace root. */
   workspaceParent: z.string().trim().min(1).max(1024).optional(),
+  /** Project that owns the workspace and roster, when the chat belongs to one. */
+  projectID: z.string().min(1).optional(),
   /** OpenCode agent that runs the conversation; defaults to OpenCode's own. */
   primaryAgent: z.string().min(1).optional(),
-  participants: z.array(participant).min(1).max(12)
+  participants: z.array(chatParticipantSchema).min(1).max(12)
 })
 
 /** Validate a chat-scoped request. */
@@ -33,11 +36,11 @@ export const chatIDSchema = z.object({ id: z.string().min(1) })
 /** Validate a roster edit on an existing chat. */
 export const updateChatParticipantsSchema = z.object({
   chatID: z.string().min(1),
-  participants: z.array(participant).min(1).max(12)
+  participants: z.array(chatParticipantSchema).min(1).max(12)
 })
 
 /** One invited participant as the renderer sends it. */
-export type CreateChatParticipant = z.infer<typeof participant>
+export type CreateChatParticipant = z.infer<typeof chatParticipantSchema>
 /** Inferred input for opening a chat. */
 export type CreateChatInput = z.infer<typeof createChatSchema>
 /** Inferred input for editing a chat roster. */

@@ -10,6 +10,7 @@ function CandidateRow({
   paid,
   host,
   showPaid,
+  readOnly,
   onToggle,
   onTogglePaid,
   onSetHost
@@ -19,6 +20,7 @@ function CandidateRow({
   paid: boolean
   host: boolean
   showPaid: boolean
+  readOnly: boolean
   onToggle: () => void
   onTogglePaid: () => void
   onSetHost?: () => void
@@ -51,17 +53,25 @@ function CandidateRow({
         </Button>
       ) : null}
       {showPaid && candidate.kind === 'agent' && selected ? (
-        <ToggleSwitch
-          checked={paid}
-          labelText={label('chat.participantPaid', { name: candidate.name })}
-          onChange={onTogglePaid}
-        />
+        readOnly ? (
+          paid ? (
+            <span className="text-[11px] text-muted-foreground">{label('chat.spend.paid')}</span>
+          ) : null
+        ) : (
+          <ToggleSwitch
+            checked={paid}
+            labelText={label('chat.participantPaid', { name: candidate.name })}
+            onChange={onTogglePaid}
+          />
+        )
       ) : null}
-      <ToggleSwitch
-        checked={selected}
-        labelText={label('chat.participantToggle', { name: candidate.name })}
-        onChange={onToggle}
-      />
+      {readOnly ? null : (
+        <ToggleSwitch
+          checked={selected}
+          labelText={label('chat.participantToggle', { name: candidate.name })}
+          onChange={onToggle}
+        />
+      )}
     </div>
   )
 }
@@ -73,6 +83,7 @@ export function ChatParticipantPicker({
   paid,
   hostKey,
   showPaid = true,
+  readOnly = false,
   onToggle,
   onTogglePaid,
   onSetHost
@@ -82,12 +93,16 @@ export function ChatParticipantPicker({
   paid: Set<string>
   hostKey?: string | null
   showPaid?: boolean
+  readOnly?: boolean
   onToggle: (key: string) => void
   onTogglePaid: (key: string) => void
   onSetHost?: (key: string) => void
 }): React.JSX.Element {
-  const appAgents = candidates.filter((candidate) => candidate.kind === 'agent')
-  const openCodeAgents = candidates.filter((candidate) => candidate.kind === 'opencode')
+  const visible = readOnly
+    ? candidates.filter((candidate) => selected.has(candidate.key))
+    : candidates
+  const appAgents = visible.filter((candidate) => candidate.kind === 'agent')
+  const openCodeAgents = visible.filter((candidate) => candidate.kind === 'opencode')
 
   return (
     <div className="flex max-h-72 flex-col gap-1 overflow-y-auto">
@@ -100,6 +115,7 @@ export function ChatParticipantPicker({
           paid={paid.has(candidate.key)}
           host={candidate.key === hostKey}
           showPaid={showPaid}
+          readOnly={readOnly}
           onToggle={() => onToggle(candidate.key)}
           onTogglePaid={() => onTogglePaid(candidate.key)}
           onSetHost={onSetHost ? () => onSetHost(candidate.key) : undefined}
@@ -118,6 +134,7 @@ export function ChatParticipantPicker({
           paid={false}
           host={false}
           showPaid={showPaid}
+          readOnly={readOnly}
           onToggle={() => onToggle(candidate.key)}
           onTogglePaid={() => undefined}
         />

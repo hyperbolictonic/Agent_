@@ -29,9 +29,9 @@ existing bots, chats, teams and settings survive the rename.
   string; **Settings → Modules** turns optional panels on and off and persists
   the choice to `userData/settings.json`.
 - Settings pane in the main column: a rail with General, Agents, and Modules;
-  Agents expands in place to Roles and Avatars. The cog sits at the bottom of
-  the view nav. Opening Settings collapses the view sidebar so the pane gets the
-  full width; closing Settings restores the sidebar.
+  Agents expands in place to Roles, Avatars, Teams, and Projects. The cog sits at
+  the bottom of the view nav. Opening Settings collapses the view sidebar so the
+  pane gets the full width; closing Settings restores the sidebar.
 - Roles are reusable defaults: name, icon role, standing instructions, and
   default tool permissions. Roles are starting points, not caps — agents can
   combine roles and add tools. The Roles page is a card grid with a **New role**
@@ -75,6 +75,12 @@ existing bots, chats, teams and settings survive the rename.
   people. The host stays because it owns the session; every other member can go.
   The header also remembers which teams seeded the chat, and renaming or deleting
   the session keeps the chat record and workspace in step.
+- Projects: **Settings → Agents → Projects** points at a folder with its own repo
+  and files. A project owns one roster and brief; sessions run at the project root
+  and share the managed section of its `AGENTS.md` plus the generated subagents.
+  New session can start in a project, and any session's menu can move it into one
+  without losing the transcript. Deleting a project removes its record and managed
+  files, never the folder.
 - Explorer follows the active session: a plain session browses its agent
   workspace, while a chat browses the chat's own workspace, including its
   `AGENTS.md` and the generated `.opencode/agents/*.md` files.

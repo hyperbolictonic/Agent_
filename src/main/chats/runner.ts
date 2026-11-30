@@ -5,11 +5,15 @@ import type {
   UpdateChatParticipantsInput
 } from '../../shared/chat-contracts'
 import type { Chat, ChatParticipant, CreatedChat } from '../../shared/chat-types'
+import type { MoveSessionToProjectInput } from '../../shared/project-contracts'
+import type { Project } from '../../shared/project-types'
 import type { Settings } from '../../shared/settings'
 import type { SpendMode } from '../../shared/spend'
 import type { Bot } from '../../shared/types'
 import type { BotRegistry } from '../bots/registry'
 import type { OpenCodePort } from '../opencode/port'
+import { writeProjectConfig } from '../projects/config'
+import type { ProjectRegistry } from '../projects/registry'
 import type { RoleRegistry } from '../roles/registry'
 import type { SettingsService } from '../settings'
 import { chatHandle, type ChatRegistry, type ResolvedParticipant } from './registry'
@@ -22,13 +26,19 @@ export class ChatRunner {
     private readonly roles: RoleRegistry,
     private readonly settings: SettingsService,
     private readonly port: OpenCodePort,
-    private readonly chatParent?: (override?: string) => Promise<string>
+    private readonly chatParent?: (override?: string) => Promise<string>,
+    private readonly projects?: ProjectRegistry
   ) {}
 
   async create(input: CreateChatInput): Promise<CreatedChat> {
     const bots = await this.bots.list()
     const settings = await this.settings.read()
-    const resolved = await this.resolveParticipants(input.participants, settings, bots)
+    const project = input.projectID ? await this.requireProject(input.projectID) : undefined
+    if (project && input.teams?.length) {
+      throw new Error('Choose either a project or teams, not both')
+    }
+    const entries = project ? project.participants : input.participants
+    const resolved = await this.resolveParticipants(entries, settings, bots, project?.participants)
     const host = resolved.find((item) => item.participant.kind === 'agent')
     const hostID = host?.participant.id ?? bots[0]?.id
     if (!hostID) throw new Error('Create an agent before starting a chat')
@@ -41,12 +51,24 @@ export class ChatRunner {
       hostMode
     )
     const name =
-      input.name?.trim() || `Chat with ${resolved.map((item) => item.participant.name).join(', ')}`
-    const parent = this.chatParent
-      ? await this.chatParent(input.workspaceParent)
-      : input.workspaceParent
+      input.name?.trim() ||
+      project?.name ||
+      `Chat with ${resolved.map((item) => item.participant.name).join(', ')}`
+    const parent =
+      project || !this.chatParent
+        ? input.workspaceParent
+        : await this.chatParent(input.workspaceParent)
 
-    const chat = await this.chats.create(name, hostID, resolved, input.brief, input.teams, parent)
+    if (project) await writeProjectConfig(project, resolved)
+    const chat = await this.chats.create(
+      name,
+      hostID,
+      resolved,
+      project?.brief ?? input.brief,
+      input.teams,
+      parent,
+      project ? { id: project.id, workspace: project.folder } : undefined
+    )
     try {
       const session = await this.port.createSession({
         botID: hostID,
@@ -63,11 +85,53 @@ export class ChatRunner {
     }
   }
 
+  /** Rewrite a project's managed AGENTS.md block and subagent files. */
+  async syncProject(project: Project): Promise<void> {
+    const bots = await this.bots.list()
+    const settings = await this.settings.read()
+    const resolved = await this.resolveParticipants(
+      project.participants,
+      settings,
+      bots,
+      project.participants
+    )
+    await writeProjectConfig(project, resolved)
+  }
+
+  /** Move an existing session to a project and adopt the project roster. */
+  async moveToProject(input: MoveSessionToProjectInput): Promise<Chat> {
+    const project = await this.requireProject(input.projectID)
+    const bots = await this.bots.list()
+    const settings = await this.settings.read()
+    const resolved = await this.resolveParticipants(
+      project.participants,
+      settings,
+      bots,
+      project.participants
+    )
+    const host = resolved.find((item) => item.participant.kind === 'agent')
+    if (!host) throw new Error('Add one of your agents to the project first')
+
+    await writeProjectConfig(project, resolved)
+    await this.port.moveSession(input.sessionID, project.folder)
+    return this.chats.linkToProject({
+      sessionID: input.sessionID,
+      name: input.title?.trim() || project.name,
+      botID: host.participant.id,
+      workspace: project.folder,
+      projectID: project.id,
+      participants: project.participants
+    })
+  }
+
   /** Edit a running chat's roster and rewrite its workspace to match. */
   async updateParticipants(input: UpdateChatParticipantsInput): Promise<Chat> {
     const chats = await this.chats.list()
     const chat = chats.find((item) => item.id === input.chatID)
     if (!chat) throw new Error('Chat not found')
+    if (chat.projectID) {
+      throw new Error("This chat uses its project's roster. Edit the project instead.")
+    }
 
     const bots = await this.bots.list()
     const settings = await this.settings.read()
@@ -82,6 +146,13 @@ export class ChatRunner {
     )
     if (!host) throw new Error('The host agent has to stay in the chat')
     return this.chats.updateParticipants(chat.id, resolved)
+  }
+
+  private async requireProject(id: string): Promise<Project> {
+    if (!this.projects) throw new Error('Projects are unavailable')
+    const project = await this.projects.get(id)
+    if (!project) throw new Error('Project not found')
+    return project
   }
 
   /**

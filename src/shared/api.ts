@@ -5,6 +5,12 @@ import type { CreateRoleInput, UpdateRoleInput } from './role-contracts'
 import type { Settings, SetAgentDefaultsInput } from './settings'
 import type { CreateTeamInput, UpdateTeamInput } from './team-contracts'
 import type { Team } from './team-types'
+import type {
+  CreateProjectInput,
+  MoveSessionToProjectInput,
+  UpdateProjectInput
+} from './project-contracts'
+import type { Project } from './project-types'
 import type { WorkspaceInfo } from './workspace'
 import type {
   AgentIconRef,
@@ -39,6 +45,10 @@ export interface DesktopApi {
   createTeam(input: CreateTeamInput): Promise<Team>
   updateTeam(input: UpdateTeamInput): Promise<Team>
   removeTeam(id: string): Promise<Team[]>
+  listProjects(): Promise<Project[]>
+  createProject(input: CreateProjectInput): Promise<Project>
+  updateProject(input: UpdateProjectInput): Promise<Project>
+  removeProject(id: string): Promise<Project[]>
   listChats(): Promise<Chat[]>
   createChat(input: CreateChatInput): Promise<CreatedChat>
   updateChatParticipants(input: UpdateChatParticipantsInput): Promise<Chat>
@@ -63,6 +73,7 @@ export interface DesktopApi {
   setModel(input: { sessionID: string; model: ModelRef }): Promise<void>
   setAgent(input: { sessionID: string; agent: string }): Promise<void>
   renameSession(input: { sessionID: string; title: string }): Promise<void>
+  moveSessionToProject(input: MoveSessionToProjectInput): Promise<Chat>
   removeSession(sessionID: string): Promise<void>
   listPermissions(botID: string): Promise<ApprovalPart[]>
   replyPermission(input: {

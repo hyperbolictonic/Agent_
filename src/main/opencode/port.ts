@@ -30,6 +30,7 @@ export interface OpenCodePort {
   interrupt(sessionID: string): Promise<void>
   setModel(sessionID: string, model: ModelRef): Promise<void>
   setAgent(sessionID: string, agent: string): Promise<void>
+  moveSession(sessionID: string, directory: string): Promise<void>
   renameSession(sessionID: string, title: string): Promise<void>
   removeSession(sessionID: string): Promise<void>
   pendingPermissions(directory: string): Promise<ApprovalPart[]>

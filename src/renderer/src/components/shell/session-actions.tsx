@@ -1,4 +1,4 @@
-import { MoreHorizontalIcon, PencilIcon, Trash2Icon } from 'lucide-react'
+import { MoreHorizontalIcon, PencilIcon, Trash2Icon, FolderInputIcon } from 'lucide-react'
 import { useState } from 'react'
 import { label } from '../../../../shared/labels'
 import {
@@ -10,11 +10,13 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { SessionSummary } from '../../../../shared/types'
 import { SessionDeleteDialog } from './session-delete-dialog'
+import { SessionMoveDialog } from './session-move-dialog'
 import { SessionRenameDialog } from './session-rename-dialog'
 
-/** Offer rename and delete actions for a session. */
+/** Offer rename, move, and delete actions for a session. */
 export function SessionActions({ session }: { session: SessionSummary }): React.JSX.Element {
   const [renaming, setRenaming] = useState(false)
+  const [moving, setMoving] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const actionLabel = label('sessions.actionsFor', { title: session.title })
 
@@ -39,6 +41,10 @@ export function SessionActions({ session }: { session: SessionSummary }): React.
             <PencilIcon />
             {label('sessions.rename')}
           </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setMoving(true)}>
+            <FolderInputIcon />
+            {label('sessions.moveToProject')}
+          </DropdownMenuItem>
           <DropdownMenuItem variant="destructive" onClick={() => setDeleting(true)}>
             <Trash2Icon />
             {label('sessions.delete')}
@@ -47,6 +53,7 @@ export function SessionActions({ session }: { session: SessionSummary }): React.
       </DropdownMenu>
 
       <SessionRenameDialog session={session} open={renaming} onOpenChange={setRenaming} />
+      <SessionMoveDialog session={session} open={moving} onOpenChange={setMoving} />
       <SessionDeleteDialog session={session} open={deleting} onOpenChange={setDeleting} />
     </>
   )

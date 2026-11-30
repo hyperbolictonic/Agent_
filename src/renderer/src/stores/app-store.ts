@@ -6,6 +6,7 @@ import { applyEvent } from './event-reducer'
 import { useLayoutStore } from './layout-store'
 import { localID, messageOf } from './store-utils'
 import { useChatStore } from './chat-store'
+import { useProjectStore } from './project-store'
 import { useTeamStore } from './team-store'
 import { createSettingsActions } from './settings-actions'
 
@@ -61,7 +62,8 @@ export const useAppStore = create<AppState>()((set, get) => ({
         get().loadSettings(),
         useAgentSettingsStore.getState().load(),
         useChatStore.getState().load(),
-        useTeamStore.getState().load()
+        useTeamStore.getState().load(),
+        useProjectStore.getState().load()
       ])
       await get().loadApprovals()
     } catch (error) {
@@ -88,6 +90,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
       await useAgentSettingsStore.getState().load()
       await useChatStore.getState().load()
       await useTeamStore.getState().load()
+      await useProjectStore.getState().load()
       await get().loadApprovals()
     } catch (error) {
       set({ error: messageOf(error) })

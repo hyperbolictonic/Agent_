@@ -10,6 +10,7 @@ import { WorkspaceProvider } from './computer/workspace-provider'
 import { createOpenCodeAdapter } from './opencode/adapter'
 import type { OpenCodePort } from './opencode/port'
 import { OpenCodeSupervisor } from './opencode/supervisor'
+import { ProjectRegistry } from './projects/registry'
 import { RoleRegistry } from './roles/registry'
 import { SettingsService } from './settings'
 import { TeamRegistry } from './teams/registry'
@@ -20,6 +21,7 @@ export interface Services {
   registry: BotRegistry
   roles: RoleRegistry
   teams: TeamRegistry
+  projects: ProjectRegistry
   chats: ChatRegistry
   chatRunner: ChatRunner
   port: OpenCodePort
@@ -48,16 +50,24 @@ export function createServices(): Services {
   const registry = new BotRegistry(root, () => locations.agentParent())
   const roles = new RoleRegistry(join(app.getPath('userData'), 'roles.json'))
   const teams = new TeamRegistry(join(app.getPath('userData'), 'teams.json'))
+  const projects = new ProjectRegistry(join(app.getPath('userData'), 'projects.json'))
   const chats = new ChatRegistry(new ChatStore(join(app.getPath('userData'), 'chats')))
   const port: OpenCodePort = createOpenCodeAdapter()
-  const chatRunner = new ChatRunner(registry, chats, roles, settings, port, (parent) =>
-    locations.chatParent(parent)
+  const chatRunner = new ChatRunner(
+    registry,
+    chats,
+    roles,
+    settings,
+    port,
+    (parent) => locations.chatParent(parent),
+    projects
   )
   const supervisor = new OpenCodeSupervisor(port)
   return {
     registry,
     roles,
     teams,
+    projects,
     chats,
     chatRunner,
     port,

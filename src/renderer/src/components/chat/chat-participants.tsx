@@ -12,6 +12,7 @@ import {
 import { chatCandidates } from '@/components/shell/chat-candidates'
 import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
+import { useProjectStore } from '@/stores/project-store'
 
 /** The roster as the update request wants it: identity, no resolved details. */
 function rosterOf(chat: Chat): CreateChatParticipant[] {
@@ -76,6 +77,9 @@ export function ChatParticipants({
   action?: React.ReactNode
 }): React.JSX.Element {
   const update = useChatStore((state) => state.updateParticipants)
+  const project = useProjectStore((state) =>
+    state.projects.find((item) => item.id === chat.projectID)
+  )
   const isHost = (participant: ChatParticipant): boolean =>
     participant.kind === 'agent' && participant.id === chat.botID
 
@@ -100,7 +104,7 @@ export function ChatParticipants({
             @{participant.handle}
             {participant.spendMode === 'paid' ? ` · ${label('chat.spend.paid')}` : ''}
             {isHost(participant) ? ` · ${label('chat.host')}` : ''}
-            {isHost(participant) ? null : (
+            {isHost(participant) || chat.projectID ? null : (
               <button
                 type="button"
                 aria-label={label('chat.removeParticipant', { name: participant.name })}
@@ -112,9 +116,16 @@ export function ChatParticipants({
             )}
           </span>
         ))}
-        <AddParticipant chat={chat} />
+        {chat.projectID ? null : <AddParticipant chat={chat} />}
         {action ? <div className="ms-auto flex items-center">{action}</div> : null}
       </div>
+      {chat.projectID ? (
+        <MetaText as="div" className="mt-1">
+          {project
+            ? label('chat.project', { name: project.name })
+            : label('sessions.project.roster')}
+        </MetaText>
+      ) : null}
       {chat.teams?.length ? (
         <MetaText as="div" className="mt-1">
           {label('chat.fromTeams', { names: chat.teams.map((team) => team.name).join(', ') })}

@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-161 modules, 319 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+174 modules, 344 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -17,6 +17,7 @@
 | `main/ipc/handlers/app.ts` | 1: registerAppHandlers |
 | `main/ipc/handlers/chats.ts` | 1: registerChatHandlers |
 | `main/ipc/handlers/permissions.ts` | 1: registerPermissionHandlers |
+| `main/ipc/handlers/projects.ts` | 1: registerProjectHandlers |
 | `main/ipc/handlers/roles.ts` | 1: registerRoleHandlers |
 | `main/ipc/handlers/sessions.ts` | 1: registerSessionHandlers |
 | `main/ipc/handlers/settings.ts` | 1: registerSettingsHandlers |
@@ -28,6 +29,7 @@
 | `main/opencode/adapter/connection.ts` | 2: OpenCodeConnection, Client |
 | `main/opencode/adapter/events.ts` | 1: OpenCodeEvents |
 | `main/opencode/adapter/index.ts` | 1: createOpenCodeAdapter |
+| `main/opencode/adapter/move.ts` | 1: moveSession |
 | `main/opencode/adapter/permissions.ts` | 1: OpenCodePermissions |
 | `main/opencode/adapter/sessions.ts` | 1: OpenCodeSessions |
 | `main/opencode/normalize/content.ts` | 1: textFromContent |
@@ -36,6 +38,8 @@
 | `main/opencode/normalize/types.ts` | 7: RawEvent, RawSessionInfo, RawToolState, RawAssistantContent, RawUserMessage, RawAssistantMessage, RawMessage |
 | `main/opencode/port.ts` | 2: CreateSessionRequest, OpenCodePort |
 | `main/opencode/supervisor.ts` | 1: OpenCodeSupervisor |
+| `main/projects/config.ts` | 3: removeProjectConfig, applyManagedBlock, writeProjectConfig |
+| `main/projects/registry.ts` | 3: requireProjectFolder, ProjectRegistry, ProjectPatch |
 | `main/roles/registry.ts` | 2: RoleRegistry, RolePatch |
 | `main/settings.ts` | 1: SettingsService |
 | `main/storage/json-store.ts` | 1: JsonStore |
@@ -72,10 +76,15 @@
 | `renderer/src/components/settings/agent-settings.tsx` | 2: AgentSettings, AgentSection |
 | `renderer/src/components/settings/avatar-packs-settings.tsx` | 1: AvatarPacksSettings |
 | `renderer/src/components/settings/confirm-dialog.tsx` | 1: ConfirmDialog |
+| `renderer/src/components/settings/detail-section.tsx` | 1: SettingsDetailSection |
 | `renderer/src/components/settings/general-settings.tsx` | 1: GeneralSettings |
 | `renderer/src/components/settings/module-dialog.tsx` | 1: ModuleDialog |
 | `renderer/src/components/settings/modules-settings.tsx` | 1: ModulesSettings |
 | `renderer/src/components/settings/panel-flow.tsx` | 2: PanelFlow, DetailHeader |
+| `renderer/src/components/settings/project-browser.tsx` | 1: ProjectBrowser |
+| `renderer/src/components/settings/project-create-dialog.tsx` | 1: ProjectCreateDialog |
+| `renderer/src/components/settings/project-editor.tsx` | 2: ProjectEditor, ProjectPatch |
+| `renderer/src/components/settings/projects-settings.tsx` | 1: ProjectsSettings |
 | `renderer/src/components/settings/role-browser.tsx` | 1: RoleBrowser |
 | `renderer/src/components/settings/role-create-dialog.tsx` | 1: RoleCreateDialog |
 | `renderer/src/components/settings/role-editor.tsx` | 2: RoleEditor, RolePatch |
@@ -106,6 +115,7 @@
 | `renderer/src/components/shell/session-delete-dialog.tsx` | 1: SessionDeleteDialog |
 | `renderer/src/components/shell/session-filter.ts` | 3: botFilter, openCodeFilter, filterSessions |
 | `renderer/src/components/shell/session-filters.tsx` | 1: SessionFilters |
+| `renderer/src/components/shell/session-move-dialog.tsx` | 1: SessionMoveDialog |
 | `renderer/src/components/shell/session-rename-dialog.tsx` | 1: SessionRenameDialog |
 | `renderer/src/components/shell/session-row.tsx` | 1: SessionRow |
 | `renderer/src/components/shell/sessions-view.tsx` | 1: SessionsView |
@@ -116,19 +126,9 @@
 | `renderer/src/components/teams/team-create-dialog.tsx` | 2: TeamCreateDialog, TeamSeed |
 | `renderer/src/components/tools/browser-pane.tsx` | 1: BrowserPane |
 | `renderer/src/components/tools/empty-pane.tsx` | 1: EmptyPane |
-| `renderer/src/components/tools/preview-pane.tsx` | 1: PreviewPane |
-| `renderer/src/components/tools/terminal-pane.tsx` | 1: TerminalPane |
-| `renderer/src/components/tools/tool-panel.tsx` | 1: ToolPanel |
-| `renderer/src/hooks/use-active-session.ts` | 2: useActiveSession, useActiveTurns |
-| `renderer/src/lib/agent-icons.ts` | 4: agentIconFor, AGENT_BACKGROUND_COLORS, AGENT_ICON_PACKS, AgentIconPack |
-| `renderer/src/lib/model-options.ts` | 3: modelValue, modelFromValue, modelSelectOptions |
-| `renderer/src/lib/sidebar-width.ts` | 4: clampSidebarWidth, SIDEBAR_WIDTH_MIN, SIDEBAR_WIDTH_MAX, SIDEBAR_WIDTH_DEFAULT |
-| `renderer/src/plugins/builtin.ts` | 1: corePlugin |
-| `renderer/src/plugins/registry.ts` | 3: isModuleEnabled, moduleRegistry, ModuleRegistry |
-| `renderer/src/plugins/types.ts` | 6: PluginDefinition, ModuleDefinition, ModuleContributions, AgentPreset, ViewContribution, ToolPanelContribution |
 
-… and 28 more module(s) — grep the full index.
+… and 41 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 
-> 15 user-facing surface(s) (+5 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).
+> 17 user-facing surface(s) (+5 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).
