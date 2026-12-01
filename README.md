@@ -24,8 +24,9 @@ existing bots, chats, teams and settings survive the rename.
   tool output, or double-click the edge to reset. Scrollbars are slim and themed.
 - Approval prompts for `ask` permissions: Allow, Always, Deny, with recovery
   after a reload and auto-reject on interrupt.
-- VS Code-style view nav, Agents manager, collapsible sidebar, and a resizable
-  tool panel with Explorer, Terminal, Preview, and Browser.
+- VS Code-style view nav (Sessions, Projects, Activity, Agents), Agents manager,
+  collapsible sidebar, and a resizable tool panel with Explorer, Terminal,
+  Preview, and Browser.
 - Labels, modules, and module toggles: `app.config.json` holds every user-facing
   string; **Settings → Modules** turns optional panels on and off and persists
   the choice to `userData/settings.json`.
@@ -76,30 +77,30 @@ existing bots, chats, teams and settings survive the rename.
   people. The host stays because it owns the session; every other member can go.
   The header also remembers which teams seeded the chat, and renaming or deleting
   the session keeps the chat record and workspace in step.
-- Projects: **Settings → Agents → Projects** points at a folder with its own repo
-  and files, and the Sessions header has a **New project** action that creates a
-  Git-ready folder under the workspace or adopts an existing one. A project holds
-  one or more teams. All team agents share the project's agent pool, and each
-  session picks one team: an OpenCode per-session instruction scopes it to that
-  team's handles, so concurrent sessions can use different rosters at the same
-  project root. New session can start in a project, and any session's menu can
-  move it into one without losing the transcript. Deleting a project removes its
-  record and managed files, never the folder.
-- One Sessions navigator: loose sessions first, then expandable project groups
-  with their sessions nested like a file tree. One search filters session titles
-  and project names; one agent filter applies to both. Active and running
-  sessions float to the top, projects that hold them do too, and both show a
-  running dot while several sessions keep working without tabs.
+- Projects view: a dedicated nav entry lists project folders with their sessions
+  nested underneath. **New project** creates a Git-ready folder under the
+  workspace or adopts an existing one, the row menu manages a project in Settings
+  or deletes its record, and empty projects stay visible with a “No sessions
+  yet” state. Clicking a nested session opens it without leaving the project
+  tree. Projects are also editable in **Settings → Agents → Projects**. A project
+  holds one or more teams: all team agents share the project's agent pool, and
+  each session picks one team. An OpenCode per-session instruction scopes it to
+  that team's handles, so concurrent sessions can use different rosters at the
+  same project root. New session can start in a project, and any session's menu
+  can move it into one without losing the transcript. Deleting a project removes
+  its record and managed files, never the folder.
+- Sessions view: one flat list across agents and projects. Sessions that belong
+  to a project show its name in small print under the title. The header has an
+  expanding search, an agent filter, a project filter, a sort menu (recent
+  activity or project), and a new-session action. Active and running sessions
+  float to the top and show a running dot while several sessions keep working
+  without tabs.
 - Explorer lives in the right tool panel and follows the active session, so the
   file tree stays visible beside the chat: a plain session browses its agent
   workspace, while a chat browses the chat's own workspace, including its
   `AGENTS.md` and the generated `.opencode/agents/*.md` files.
 - Agent presets: Planner, Code reviewer, and Writer seed a new agent's
   standing instructions in its `AGENTS.md`.
-- One session list across agents and projects, with a compact header: an
-  expanding title search, an agent-filter dropdown, new-project, and a
-  new-session icon. New session asks for the workspace agent and the OpenCode
-  agent together.
 - OpenCode agents appear in the Agents manager, session filter, and new-session
   picker with an `OC` avatar badge; **Settings → General** toggles their
   visibility. They are read-only identities, not app-managed workspaces.

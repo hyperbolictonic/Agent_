@@ -1,7 +1,8 @@
-import { FolderPlusIcon, FunnelIcon, PlusIcon, SearchIcon, XIcon } from 'lucide-react'
+import { ArrowUpDownIcon, FolderIcon, FunnelIcon, PlusIcon, SearchIcon, XIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
+import type { Project } from '../../../../shared/project-types'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -21,11 +22,13 @@ import {
 import { SidebarGroupLabel } from '@/components/ui/sidebar'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { AgentOption, Bot } from '../../../../shared/types'
+import type { SessionSort } from '@/stores/app-state'
 import { agentIconFor } from '@/lib/agent-icons'
 import { AgentAvatar, OPEN_CODE_COLOR } from './agent-avatar'
-import { botFilter, openCodeFilter } from './session-filter'
+import { botFilter, NO_PROJECT, openCodeFilter } from './session-filter'
 
 const ALL_AGENTS = 'all'
+const ALL_PROJECTS = 'all'
 
 const triggerClass =
   'inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-expanded:bg-muted aria-expanded:text-foreground'
@@ -84,6 +87,104 @@ function SearchBox({
         ) : null}
       </InputGroup>
     </div>
+  )
+}
+
+function SortMenu({
+  sort,
+  onSortChange
+}: {
+  sort: SessionSort
+  onSortChange: (sort: SessionSort) => void
+}): React.JSX.Element {
+  const tooltip = label('sessions.sort')
+
+  return (
+    <DropdownMenu>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <DropdownMenuTrigger
+              aria-label={`${tooltip}: ${label(`sessions.sort.${sort}`)}`}
+              className={cn(triggerClass, sort === 'project' && 'bg-muted/60 text-foreground')}
+            >
+              <ArrowUpDownIcon className="size-4" />
+            </DropdownMenuTrigger>
+          }
+        />
+        <TooltipContent>{tooltip}</TooltipContent>
+      </Tooltip>
+      <DropdownMenuContent align="end" className="w-44">
+        <DropdownMenuRadioGroup
+          value={sort}
+          onValueChange={(value) => onSortChange(value as SessionSort)}
+        >
+          <DropdownMenuRadioItem value="recent">
+            {label('sessions.sort.recent')}
+          </DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="project">
+            {label('sessions.sort.project')}
+          </DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+function ProjectFilterMenu({
+  projects,
+  projectFilter,
+  onProjectChange
+}: {
+  projects: Project[]
+  projectFilter: string | null
+  onProjectChange: (projectID: string | null) => void
+}): React.JSX.Element {
+  const selected = projects.find((project) => project.id === projectFilter)
+  const tooltip = selected
+    ? label('sessions.filter.projectActive', { name: selected.name })
+    : projectFilter === NO_PROJECT
+      ? label('sessions.projectFilter.none')
+      : label('sessions.filter.project')
+
+  return (
+    <DropdownMenu>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <DropdownMenuTrigger
+              aria-label={tooltip}
+              className={cn(
+                triggerClass,
+                projectFilter !== null && 'bg-muted/60 text-foreground ring-1 ring-ring/40'
+              )}
+            >
+              <FolderIcon className="size-4" />
+            </DropdownMenuTrigger>
+          }
+        />
+        <TooltipContent>{tooltip}</TooltipContent>
+      </Tooltip>
+      <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuRadioGroup
+          value={projectFilter ?? ALL_PROJECTS}
+          onValueChange={(value) => onProjectChange(value === ALL_PROJECTS ? null : String(value))}
+        >
+          <DropdownMenuRadioItem value={ALL_PROJECTS}>
+            {label('sessions.projectFilter.all')}
+          </DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value={NO_PROJECT}>
+            {label('sessions.projectFilter.none')}
+          </DropdownMenuRadioItem>
+          {projects.length > 0 ? <DropdownMenuSeparator /> : null}
+          {projects.map((project) => (
+            <DropdownMenuRadioItem key={project.id} value={project.id}>
+              <span className="truncate">{project.name}</span>
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 
@@ -198,48 +299,35 @@ function NewSessionAction({ onNewSession }: { onNewSession: () => void }): React
   )
 }
 
-/** New-project button for the session list header. */
-function NewProjectAction({ onNewProject }: { onNewProject: () => void }): React.JSX.Element {
-  return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={label('projects.new')}
-            onClick={onNewProject}
-          >
-            <FolderPlusIcon />
-          </Button>
-        }
-      />
-      <TooltipContent>{label('projects.new')}</TooltipContent>
-    </Tooltip>
-  )
-}
-
-/** Compact search, agent filter, and new-session actions for the session list. */
+/** Compact search, sort, project/agent filters, and new-session actions. */
 export function SessionFilters({
   bots,
   agents,
+  projects,
   showOpenCodeAgents,
   query,
   agentFilter,
+  projectFilter,
+  sort,
   onQueryChange,
   onAgentChange,
-  onNewSession,
-  onNewProject
+  onProjectChange,
+  onSortChange,
+  onNewSession
 }: {
   bots: Bot[]
   agents: AgentOption[]
+  projects: Project[]
   showOpenCodeAgents: boolean
   query: string
   agentFilter: string | null
+  projectFilter: string | null
+  sort: SessionSort
   onQueryChange: (query: string) => void
   onAgentChange: (filter: string | null) => void
+  onProjectChange: (projectID: string | null) => void
+  onSortChange: (sort: SessionSort) => void
   onNewSession: () => void
-  onNewProject: () => void
 }): React.JSX.Element {
   const [searchOpen, setSearchOpen] = useState(query !== '')
   const expanded = searchOpen || query !== ''
@@ -278,6 +366,12 @@ export function SessionFilters({
             </TooltipContent>
           </Tooltip>
 
+          <SortMenu sort={sort} onSortChange={onSortChange} />
+          <ProjectFilterMenu
+            projects={projects}
+            projectFilter={projectFilter}
+            onProjectChange={onProjectChange}
+          />
           <AgentFilterMenu
             bots={bots}
             agents={agents}
@@ -285,9 +379,6 @@ export function SessionFilters({
             agentFilter={agentFilter}
             onAgentChange={onAgentChange}
           />
-
-          <NewProjectAction onNewProject={onNewProject} />
-
           <NewSessionAction onNewSession={onNewSession} />
         </div>
       </div>

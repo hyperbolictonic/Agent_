@@ -34,6 +34,12 @@ export interface BotUpdate {
   profile?: BotProfilePatch
 }
 
+/** Every page reachable from the settings rail. */
+export type SettingsTab = 'general' | 'roles' | 'avatars' | 'teams' | 'projects' | 'modules'
+
+/** The order sessions can be sorted in the Sessions view. */
+export type SessionSort = 'recent' | 'project'
+
 /** The renderer app state contract. */
 export interface AppState {
   status: ServerStatus
@@ -52,11 +58,14 @@ export interface AppState {
   selectedFile: string | null
   moduleOverrides: Record<string, boolean>
   settingsOpen: boolean
+  settingsSection: SettingsTab
   newSessionOpen: boolean
   showOpenCodeAgents: boolean
   workspaceInfo: WorkspaceInfo | null
   sessionQuery: string
   sessionAgentFilter: string | null
+  sessionProjectFilter: string | null
+  sessionSort: SessionSort
   appVersion: string
   error: string | null
   initialised: boolean
@@ -88,11 +97,14 @@ export interface AppState {
   setToolPanelTab(tab: string): void
   selectFile(path: string | null): void
   setSettingsOpen(open: boolean): void
+  setSettingsSection(section: SettingsTab): void
   setNewSessionOpen(open: boolean): void
   setShowOpenCodeAgents(enabled: boolean): Promise<void>
   setWorkspaceRoot(root: string | null): Promise<void>
   setSessionQuery(query: string): void
   setSessionAgentFilter(agentFilter: string | null): void
+  setSessionProjectFilter(projectID: string | null): void
+  setSessionSort(sort: SessionSort): void
   loadSettings(): Promise<void>
   setModuleEnabled(id: string, enabled: boolean): Promise<void>
   apply(event: AppEvent): void

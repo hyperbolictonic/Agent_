@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-181 modules, 360 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+183 modules, 365 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -76,6 +76,9 @@
 | `renderer/src/components/common/search-field.tsx` | 1: SearchField |
 | `renderer/src/components/common/toggle-switch.tsx` | 1: ToggleSwitch |
 | `renderer/src/components/explorer/explorer-view.tsx` | 1: ExplorerView |
+| `renderer/src/components/projects/project-group.tsx` | 1: ProjectGroup |
+| `renderer/src/components/projects/project-groups.ts` | 3: groupProjectSessions, ProjectGroupItem, ProjectGroupInput |
+| `renderer/src/components/projects/projects-view.tsx` | 1: ProjectsView |
 | `renderer/src/components/settings/agent-settings.tsx` | 2: AgentSettings, AgentSection |
 | `renderer/src/components/settings/avatar-packs-settings.tsx` | 1: AvatarPacksSettings |
 | `renderer/src/components/settings/confirm-dialog.tsx` | 1: ConfirmDialog |
@@ -95,7 +98,7 @@
 | `renderer/src/components/settings/role-icon.ts` | 1: roleIcon |
 | `renderer/src/components/settings/roles-settings.tsx` | 1: RolesSettings |
 | `renderer/src/components/settings/settings-cards.tsx` | 3: CardGrid, SettingsCard, AddCard |
-| `renderer/src/components/settings/settings-nav.tsx` | 2: SettingsNav, SettingsTab |
+| `renderer/src/components/settings/settings-nav.tsx` | 1: SettingsNav |
 | `renderer/src/components/settings/settings-pane.tsx` | 1: SettingsPane |
 | `renderer/src/components/settings/team-browser.tsx` | 1: TeamBrowser |
 | `renderer/src/components/settings/team-editor.tsx` | 2: TeamEditor, TeamPatch |
@@ -113,22 +116,19 @@
 | `renderer/src/components/shell/model-picker.tsx` | 1: ModelPicker |
 | `renderer/src/components/shell/new-session-dialog.tsx` | 1: NewSessionDialog |
 | `renderer/src/components/shell/new-session-team.tsx` | 1: NewSessionTeam |
-| `renderer/src/components/shell/project-group.tsx` | 1: ProjectGroup |
 | `renderer/src/components/shell/select-field.tsx` | 2: SelectField, SelectOption |
 | `renderer/src/components/shell/session-actions.tsx` | 1: SessionActions |
 | `renderer/src/components/shell/session-delete-dialog.tsx` | 1: SessionDeleteDialog |
 | `renderer/src/components/shell/session-empty.tsx` | 1: SessionEmptyState |
-| `renderer/src/components/shell/session-filter.ts` | 4: botFilter, openCodeFilter, filterSessions, sortSessions |
+| `renderer/src/components/shell/session-filter.ts` | 6: botFilter, openCodeFilter, filterSessions, filterByProject, sortSessions, NO_PROJECT |
 | `renderer/src/components/shell/session-filters.tsx` | 1: SessionFilters |
 | `renderer/src/components/shell/session-move-dialog.tsx` | 1: SessionMoveDialog |
+| `renderer/src/components/shell/session-projects.ts` | 2: sessionProjectIndex, SessionProjectIndex |
 | `renderer/src/components/shell/session-rename-dialog.tsx` | 1: SessionRenameDialog |
 | `renderer/src/components/shell/session-row.tsx` | 1: SessionRow |
-| `renderer/src/components/shell/session-tree-list.tsx` | 1: SessionTreeList |
-| `renderer/src/components/shell/session-tree.ts` | 3: buildSessionTree, SessionTreeItem, SessionTreeInput |
-| `renderer/src/components/shell/sessions-view.tsx` | 1: SessionsView |
 
-… and 48 more module(s) — grep the full index.
+… and 49 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 
-> 17 user-facing surface(s) (+5 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).
+> 18 user-facing surface(s) (+5 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).

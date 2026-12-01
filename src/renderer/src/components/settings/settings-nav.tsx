@@ -2,11 +2,11 @@ import { ChevronDownIcon } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
+import type { SettingsTab } from '@/stores/app-state'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import type { AgentSection } from './agent-settings'
 
-/** Every page reachable from the settings rail. */
-export type SettingsTab = 'general' | AgentSection | 'modules'
+export type { SettingsTab } from '@/stores/app-state'
 
 const AGENT_SECTIONS: AgentSection[] = ['roles', 'avatars', 'teams', 'projects']
 

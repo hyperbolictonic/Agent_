@@ -1,42 +1,15 @@
-import { useState } from 'react'
 import type { SessionSummary } from '../../../../shared/types'
-import { SidebarGroup, SidebarGroupContent } from '@/components/ui/sidebar'
-import { ProjectCreateDialog } from '@/components/settings/project-create-dialog'
+import { SidebarGroup, SidebarGroupContent, SidebarMenu } from '@/components/ui/sidebar'
 import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
 import { useProjectStore } from '@/stores/project-store'
+import { filterByProject, filterSessions, sortSessions } from './session-filter'
 import { SessionEmptyState } from './session-empty'
 import { SessionFilters } from './session-filters'
-import { SessionTreeList } from './session-tree-list'
-import { buildSessionTree } from './session-tree'
+import { sessionProjectIndex } from './session-projects'
+import { SessionRow } from './session-row'
 
-/** Remembers which project groups the user collapsed. */
-function useCollapsedProjects(): {
-  collapsed: Set<string>
-  toggle: (id: string) => void
-  expand: (id: string) => void
-} {
-  const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
-
-  return {
-    collapsed,
-    toggle: (id) =>
-      setCollapsed((current) => {
-        const next = new Set(current)
-        if (next.has(id)) next.delete(id)
-        else next.add(id)
-        return next
-      }),
-    expand: (id) =>
-      setCollapsed((current) => {
-        const next = new Set(current)
-        next.delete(id)
-        return next
-      })
-  }
-}
-
-/** Browse loose sessions and project sessions in one navigator.  * @surface view.sessions - Sessions and projects with search, quick creation, and activity markers.
+/** Every session in one list, with its project, sort, and project filter.  * @surface view.sessions - Sessions with project subtitles, sorting, and filters.
  */
 export function SessionsView(): React.JSX.Element {
   const sessions = useAppStore((state) => state.sessions)
@@ -50,61 +23,67 @@ export function SessionsView(): React.JSX.Element {
   const setQuery = useAppStore((state) => state.setSessionQuery)
   const agentFilter = useAppStore((state) => state.sessionAgentFilter)
   const setAgentFilter = useAppStore((state) => state.setSessionAgentFilter)
+  const projectFilter = useAppStore((state) => state.sessionProjectFilter)
+  const setProjectFilter = useAppStore((state) => state.setSessionProjectFilter)
+  const sort = useAppStore((state) => state.sessionSort)
+  const setSort = useAppStore((state) => state.setSessionSort)
   const setNewSessionOpen = useAppStore((state) => state.setNewSessionOpen)
   const chats = useChatStore((state) => state.chats)
   const projects = useProjectStore((state) => state.projects)
-  const { collapsed, toggle, expand } = useCollapsedProjects()
-  const [creating, setCreating] = useState(false)
 
+  const { projectIDOf, projectNameOf } = sessionProjectIndex(projects, chats)
   const isActive = (session: SessionSummary): boolean =>
     run[session.id] === 'running' || session.id === activeSessionID
-  const items = buildSessionTree({ sessions, chats, projects, query, agentFilter, isActive })
-  const filtering = query.trim() !== '' || agentFilter !== null
-
-  const select = (session: SessionSummary): void => {
-    void selectSession(session.id)
-  }
+  const visible = sortSessions(
+    filterByProject(filterSessions(sessions, query, agentFilter), projectFilter, projectIDOf),
+    isActive,
+    sort,
+    projectNameOf
+  )
+  const filtering = query.trim() !== '' || agentFilter !== null || projectFilter !== null
 
   return (
     <SidebarGroup>
       <SessionFilters
         bots={bots}
         agents={agents}
+        projects={projects}
         showOpenCodeAgents={showOpenCodeAgents}
         query={query}
         agentFilter={agentFilter}
+        projectFilter={projectFilter}
+        sort={sort}
         onQueryChange={setQuery}
         onAgentChange={setAgentFilter}
+        onProjectChange={setProjectFilter}
+        onSortChange={setSort}
         onNewSession={() => setNewSessionOpen(true)}
-        onNewProject={() => setCreating(true)}
       />
       <SidebarGroupContent>
-        <SessionTreeList
-          items={items}
-          chats={chats}
-          bots={bots}
-          activeSessionID={activeSessionID}
-          run={run}
-          filtering={filtering}
-          collapsed={collapsed}
-          onToggle={toggle}
-          onSelect={select}
-        />
-        {items.length === 0 ? (
+        <SidebarMenu>
+          {visible.map((session) => (
+            <SessionRow
+              key={session.id}
+              session={session}
+              bots={bots}
+              active={session.id === activeSessionID}
+              running={run[session.id] === 'running'}
+              detail={projectNameOf(session) || undefined}
+              onSelect={() => void selectSession(session.id)}
+            />
+          ))}
+        </SidebarMenu>
+        {visible.length === 0 ? (
           <SessionEmptyState
             filtering={filtering}
             onClear={() => {
               setQuery('')
               setAgentFilter(null)
+              setProjectFilter(null)
             }}
           />
         ) : null}
       </SidebarGroupContent>
-      <ProjectCreateDialog
-        open={creating}
-        onOpenChange={setCreating}
-        onCreated={(project) => expand(project.id)}
-      />
     </SidebarGroup>
   )
 }

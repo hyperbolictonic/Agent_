@@ -423,7 +423,9 @@ record (name, absolute folder, brief, attached teams, union roster) in
   to overwrite an unmanaged agent file with the same handle.
 - New session selects a project and one of its teams; the roster is read-only
   because the team owns it. Settings → Agents → Projects edits the name, brief,
-  folder (fixed after creation), and attached teams.
+  folder (fixed after creation), and attached teams. A project can also be
+  created from the Projects view, which manages or deletes projects from a row
+  menu.
 - Moving a session uses OpenCode's native `session.move`; the transcript and
   session ID stay, the chat record is rebound to the selected team, and the old
   workspace is kept.
@@ -431,8 +433,7 @@ record (name, absolute folder, brief, attached teams, union roster) in
   blocked while chats reference it; after that it removes the managed block and
   managed agents, never the folder.
 
-Not yet: changing a project folder, creating a blank folder in-app (the picker
-starts from an existing directory), refreshing a running session's instruction
+Not yet: changing a project folder, refreshing a running session's instruction
 when its team brief or roster changes, and workspace migration.
 
 ## 9. UI plan
@@ -440,18 +441,20 @@ when its team brief or roster changes, and workspace migration.
 ### Shell
 
 - Far left: an always-visible view nav (VS Code style) switching the panel
-  between **Sessions**, **Activity**, and **Agents**, with a settings cog and
-  the connection dot at the bottom.
+  between **Sessions**, **Projects**, **Activity**, and **Agents**, with a
+  settings cog and the connection dot at the bottom.
 - Left: collapsible `Sidebar` panel — the active agent header, then the selected
-  view. **Sessions** is one navigator for sessions and projects: loose sessions
-  first, then expandable project groups with their sessions nested like a file
-  tree. One search filters session titles and project names, and one agent filter
-  applies to both. The header holds the search, agent filter, new-project, and
-  new-session actions. Active or running sessions float to the top, as do
-  projects that contain them, and both carry a running dot. Selecting a row
-  switches the chat column; multiple sessions keep running without tabs.
-  **New session** asks for the workspace agent and the OpenCode agent together.
-  **Activity** is the tool timeline.
+  view. **Sessions** is one flat list across agents and projects. Sessions that
+  belong to a project show its name in small print under the title. The header
+  has an expanding title search, an agent filter, a project filter, a sort menu
+  (recent activity or project), and a new-session action. Active or running
+  sessions float to the top and carry a running dot; multiple sessions keep
+  running without tabs. **Projects** is the folder tree: each project expands to
+  its sessions, a row menu manages the project in Settings or deletes its record,
+  and the header creates a new project and searches project names or session
+  titles. Selecting a session in either view switches the chat column, and the
+  Projects view keeps its tree open. **New session** asks for the workspace agent
+  and the OpenCode agent together. **Activity** is the tool timeline.
   **Agents** turns the main column into the agent manager: the sidebar lists app
   agents for creation and selection, and the main column edits the selected
   agent's profile and avatar. OpenCode agents appear read-only with an `OC`
@@ -834,9 +837,9 @@ Decisions made before implementation:
 - **Bundled only.** No runtime plugin loading; plugins are trusted code compiled
   into the app. This is a security boundary, not a limitation to work around
   later.
-- **The current app surface is required.** Sessions, Activity, and Agents views,
-  plus the Explorer tool panel, stay on. Optional modules are other tool panels
-  and future integrations (for example yt-dlp).
+- **The current app surface is required.** Sessions, Projects, Activity, and
+  Agents views, plus the Explorer tool panel, stay on. Optional modules are other
+  tool panels and future integrations (for example yt-dlp).
 - **One labels file**, `app.config.json` at the repo root.
 
 Goals:
@@ -930,8 +933,8 @@ not receive host-specific props. New contribution kinds are additive.
 - Order: registry default, then build config, then user settings, then org
   policy (later).
 - `required` modules ignore user settings and policy and show a Core badge. The
-  required set is the current app surface: the Sessions, Activity, and Agents
-  views plus the Explorer tool panel.
+  required set is the current app surface: the Sessions, Projects, Activity, and
+  Agents views plus the Explorer tool panel.
 - If the active view or tool panel is disabled, the app falls back to the first
   enabled contribution by order. No blank panel and no invalid state.
 - Toggles apply immediately; a disable never needs a restart.
@@ -1014,9 +1017,9 @@ app or plugin adds more through `contributes.agentPresets`.
 
 - **Plugin loading:** bundled only. A runtime host is out of scope and would
   require an out-of-process capability model.
-- **Required modules:** the current app surface (Sessions, Activity, Agents, and
-  the Explorer tool panel) is locked. Other tool panels and future integrations
-  toggle.
+- **Required modules:** the current app surface (Sessions, Projects, Activity,
+  Agents, and the Explorer tool panel) is locked. Other tool panels and future
+  integrations toggle.
 - **Labels file:** JSON at the repo root, imported and typed at build time.
 - **Persistence:** `userData/settings.json`, versioned and zod-validated.
 - **Agent presets:** contribute `{ nameKey, summaryKey, instructions }`; the

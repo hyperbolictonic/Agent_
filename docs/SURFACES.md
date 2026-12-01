@@ -21,7 +21,8 @@ One row per user-facing entry point. A capability owns exactly one surface.
 | `session.rename` | `SessionRenameDialog` | Rename a session. |
 | `team.create` | `TeamCreateDialog` | Name a new team before choosing its roster and brief. |
 | `view.agents` | `AgentsView` | Roster of app agents and OpenCode agents. |
-| `view.sessions` | `SessionsView` | Sessions and projects with search, quick creation, and activity markers. |
+| `view.projects` | `ProjectsView` | Project folders, nested sessions, and management actions. |
+| `view.sessions` | `SessionsView` | Sessions with project subtitles, sorting, and filters. |
 | `view.settings` | `SettingsPane` | Settings surface with General, Agents, and Modules. |
 
 Find one before building one: `node scripts/anti-slop/check-surfaces.mjs --find "<job>"`.

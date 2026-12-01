@@ -31,11 +31,14 @@ export const useAppStore = create<AppState>()((set, get) => ({
   selectedFile: null,
   moduleOverrides: {},
   settingsOpen: false,
+  settingsSection: 'general',
   newSessionOpen: false,
   showOpenCodeAgents: true,
   workspaceInfo: null,
   sessionQuery: '',
   sessionAgentFilter: null,
+  sessionProjectFilter: null,
+  sessionSort: 'recent',
   appVersion: '',
   error: null,
   initialised: false,
@@ -189,6 +192,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
       newSessionOpen: false,
       sessionQuery: '',
       sessionAgentFilter: null,
+      sessionProjectFilter: null,
       ...(botChanged ? { approvals: {}, selectedFile: null } : {})
     }))
     await get().reloadTurns(session.id)
@@ -448,6 +452,10 @@ export const useAppStore = create<AppState>()((set, get) => ({
     set({ settingsOpen: open })
   },
 
+  setSettingsSection(section) {
+    set({ settingsSection: section })
+  },
+
   setNewSessionOpen(open) {
     set({ newSessionOpen: open })
   },
@@ -458,6 +466,14 @@ export const useAppStore = create<AppState>()((set, get) => ({
 
   setSessionAgentFilter(agentFilter) {
     set({ sessionAgentFilter: agentFilter })
+  },
+
+  setSessionProjectFilter(projectID) {
+    set({ sessionProjectFilter: projectID })
+  },
+
+  setSessionSort(sort) {
+    set({ sessionSort: sort })
   },
 
   selectFile(path) {

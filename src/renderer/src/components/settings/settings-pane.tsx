@@ -1,5 +1,4 @@
 import { XIcon } from 'lucide-react'
-import { useState } from 'react'
 import { label } from '../../../../shared/labels'
 import { Button } from '@/components/ui/button'
 import { PageColumn, Title } from '@/components/common'
@@ -7,13 +6,14 @@ import { useAppStore } from '@/stores/app-store'
 import { AgentSettings } from './agent-settings'
 import { GeneralSettings } from './general-settings'
 import { ModulesSettings } from './modules-settings'
-import { SettingsNav, type SettingsTab } from './settings-nav'
+import { SettingsNav } from './settings-nav'
 
 /** Full-width settings surface, opened from the far-left cog.  * @surface view.settings - Settings surface with General, Agents, and Modules.
  */
 export function SettingsPane(): React.JSX.Element {
   const setSettingsOpen = useAppStore((state) => state.setSettingsOpen)
-  const [tab, setTab] = useState<SettingsTab>('general')
+  const tab = useAppStore((state) => state.settingsSection)
+  const setTab = useAppStore((state) => state.setSettingsSection)
 
   return (
     <PageColumn>
