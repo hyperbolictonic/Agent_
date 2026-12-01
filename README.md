@@ -95,10 +95,14 @@ existing bots, chats, teams and settings survive the rename.
   of projects, and any number of agents; search stays its own control. The sort
   menu offers **Recent** (finished runs first, with active sessions pinned),
   **Project** (project recency, then session recency), **A–Z**, and **Z–A**.
-  Unread lives in the filter facets rather than in sort, because it overlaps
-  almost entirely with Recent. Rows show one priority mark: approval pending,
-  failed run, running, or unread. Active and running sessions float to the top
-  while several sessions keep working without tabs.
+  Ready work lives in the filter facets rather than in sort, because it overlaps
+  almost entirely with Recent. Rows show one priority mark: a chat-bubble
+  question when an answer is needed, a red X for failure, a spinning loader
+  while working, or a ringed dot when a background run is ready to review.
+  Ready and question rows also show a small Review/Answer action so returning is
+  one click; completed work still stays below the session being viewed. Active
+  and running sessions float to the top while several sessions keep working
+  without tabs.
 - Column 1 is headed by the active view's name (Sessions, Projects, Activity,
   Agents) instead of an agent summary. Column 2 shows **Project / Session** for
   project sessions and the session title alone otherwise. Assistant messages

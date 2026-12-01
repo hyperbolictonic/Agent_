@@ -450,9 +450,12 @@ when its team brief or roster changes, and workspace migration.
   opens a faceted panel for status (running, needs attention, unread), any number
   of projects, and any number of agents; search stays its own control. The sort
   menu offers Recent (finished runs first, active sessions pinned), Project
-  (project recency, then session recency), A–Z, and Z–A. Unread is a facet, not a
-  sort, because it overlaps with Recent. Rows show one priority mark: approval
-  pending, failed run, running, or unread. **Projects** is the folder tree: each
+  (project recency, then session recency), A–Z, and Z–A. Ready work is a facet,
+  not a sort, because it overlaps with Recent. Rows show one priority mark: a
+  chat-bubble question when an answer is needed, a red X for failure, a spinner
+  while working, or a ringed dot when a background run is ready to review. Ready
+  and question rows also show a Review/Answer action, but completed work still
+  sits below the session being viewed. **Projects** is the folder tree: each
   project expands to its sessions, a row menu manages the project in Settings or
   deletes its record, and the header creates a new project and searches project
   names or session titles. Selecting a session in either view switches the chat

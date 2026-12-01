@@ -20,6 +20,7 @@ import {
 import { SidebarMenu } from '@/components/ui/sidebar'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { SessionRow } from '@/components/shell/session-row'
+import { ReviewAction } from '@/components/shell/review-action'
 import { StatusMark, type SessionAttention } from '@/components/shell/status-mark'
 
 function ProjectActions({
@@ -99,6 +100,9 @@ export function ProjectGroup({
     if (next === 'unread' && !current) return 'unread'
     return current
   }, undefined)
+  const reviewTarget =
+    sessions.find((session) => attentionOf(session) === 'approval') ??
+    sessions.find((session) => attentionOf(session) === 'unread')
 
   return (
     <div>
@@ -123,6 +127,13 @@ export function ProjectGroup({
           <StatusMark attention={attention} running={running} />
           <span className="shrink-0 text-[10px] text-muted-foreground">{sessions.length}</span>
         </button>
+        {reviewTarget ? (
+          <ReviewAction
+            title={reviewTarget.title}
+            question={attentionOf(reviewTarget) === 'approval'}
+            onOpen={() => onSelect(reviewTarget)}
+          />
+        ) : null}
         <div className="pointer-events-none opacity-0 transition-opacity group-hover/project:pointer-events-auto group-hover/project:opacity-100 group-focus-within/project:pointer-events-auto group-focus-within/project:opacity-100">
           <ProjectActions project={project} onManage={onManage} onDelete={onDelete} />
         </div>

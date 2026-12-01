@@ -6,6 +6,7 @@ import type { Bot, SessionSummary } from '../../../../shared/types'
 import { SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar'
 import { agentIconFor } from '@/lib/agent-icons'
 import { AgentAvatar } from './agent-avatar'
+import { ReviewAction } from './review-action'
 import { SessionActions } from './session-actions'
 import { StatusMark, type SessionAttention } from './status-mark'
 
@@ -59,6 +60,9 @@ export function SessionRow({
           ) : null}
         </span>
       </SidebarMenuButton>
+      {!active && (attention === 'unread' || attention === 'approval') ? (
+        <ReviewAction title={session.title} question={attention === 'approval'} onOpen={onSelect} />
+      ) : null}
       <div className="pointer-events-none opacity-0 transition-opacity group-hover/session:pointer-events-auto group-hover/session:opacity-100 group-focus-within/session:pointer-events-auto group-focus-within/session:opacity-100">
         <SessionActions session={session} />
       </div>

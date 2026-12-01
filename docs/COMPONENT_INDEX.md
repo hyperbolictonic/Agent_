@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 189 files, 384 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 190 files, 385 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -18,7 +18,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/layout.tsx` | `Row` | Inline group whose children sit side by side, vertically centred. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (91)
+## Components (92)
 
 | File | Export | When to use |
 |---|---|---|
@@ -90,6 +90,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/model-picker.tsx` | `ModelPicker` | Change the active session's model. |
 | `renderer/src/components/shell/new-session-dialog.tsx` | `NewSessionDialog` | Choose one or many agents for a new conversation. |
 | `renderer/src/components/shell/new-session-team.tsx` | `NewSessionTeam` | Teams applied to the conversation roster, with a way to add more or clear. |
+| `renderer/src/components/shell/review-action.tsx` | `ReviewAction` | Hover action that opens a session waiting for a review or an answer. |
 | `renderer/src/components/shell/select-field.tsx` | `SelectField` | Render a compact native select used by the session controls. |
 | `renderer/src/components/shell/select-field.tsx` | `SelectOption` *(type)* | One option in a compact select control. |
 | `renderer/src/components/shell/session-actions.tsx` | `SessionActions` | Offer rename, move, and delete actions for a session. |
@@ -103,7 +104,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/sessions-view.tsx` | `SessionsView` | Every session in one list, with its project, sort, and faceted filters.  * @surface view.sessions - Sessions with project subtitles, sorting, and filters. |
 | `renderer/src/components/shell/sidebar-nav.tsx` | `SidebarNav` | Far-left view nav for the sessions panel, VS Code style. |
 | `renderer/src/components/shell/sidebar-resize-handle.tsx` | `SidebarResizeHandle` | Drag the sidebar's right edge to resize it. Double-click restores the default. |
-| `renderer/src/components/shell/status-mark.tsx` | `StatusMark` | Priority-ordered attention or running indicator; renders at most one mark. |
+| `renderer/src/components/shell/status-mark.tsx` | `StatusMark` | Priority-ordered attention or working indicator; renders at most one mark. |
 | `renderer/src/components/shell/status-mark.tsx` | `SessionAttention` *(type)* | The one state worth surfacing on a session or project row, in priority order. |
 | `renderer/src/components/shell/top-bar.tsx` | `TopBar` | Show the active project and session with the run controls. |
 | `renderer/src/components/teams/team-create-dialog.tsx` | `TeamCreateDialog` | Name a new team, then hand it to the editor. A seed turns it into "save this |
