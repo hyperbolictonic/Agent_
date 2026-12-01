@@ -102,6 +102,8 @@ export interface AppState {
   ): Promise<void>
   removeSession(sessionID: string): Promise<void>
   send(text: string): Promise<void>
+  /** Send a message to another session, keeping that session's context. */
+  sendToSession(sessionID: string, text: string): Promise<void>
   interrupt(): Promise<void>
   setModel(model: ModelOption): Promise<void>
   setAgent(agent: string): Promise<void>

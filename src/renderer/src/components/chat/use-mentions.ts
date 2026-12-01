@@ -1,32 +1,58 @@
 import { useState, type KeyboardEvent } from 'react'
 import type { ChatParticipant } from '../../../../shared/chat-types'
-import { applyMention, matchMentions, mentionToken } from './mention'
+import { applyToken, inlineToken, matchMentions, matchSessions, type InlineToken } from './mention'
+import type { SessionCandidate } from './session-candidates'
 
-/** Text, caret, and the mention list the composer shows above it. */
+/** One row in the composer's completion list. */
+export type Completion =
+  { kind: 'agent'; participant: ChatParticipant } | { kind: 'session'; session: SessionCandidate }
+
+/** Text, caret, and the completion list the composer shows above it. */
 export interface Mentions {
   text: string
   caret: number
-  items: ChatParticipant[]
+  items: Completion[]
   open: boolean
   active: number
   change: (value: string, caret: number) => void
   select: (caret: number) => void
-  pick: (participant: ChatParticipant) => void
+  pick: (item: Completion) => void
   keyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => boolean
   dismiss: () => void
   reset: () => void
 }
 
-/** Track the composer text and complete `@handle` mentions in it. */
-export function useMentions(participants: ChatParticipant[]): Mentions {
+function completionsFor(
+  token: InlineToken | null,
+  participants: ChatParticipant[],
+  sessions: SessionCandidate[]
+): Completion[] {
+  if (!token) return []
+  if (token.sigil === '@') {
+    return matchMentions(participants, token.query).map((participant) => ({
+      kind: 'agent' as const,
+      participant
+    }))
+  }
+  return matchSessions(sessions, token.query).map((session) => ({
+    kind: 'session' as const,
+    session
+  }))
+}
+
+/** Track the composer text and complete `@handle` and `#session` in it. */
+export function useMentions(
+  participants: ChatParticipant[],
+  sessions: SessionCandidate[] = []
+): Mentions {
   const [text, setText] = useState('')
   const [caret, setCaret] = useState(0)
   const [active, setActive] = useState(0)
   const [dismissed, setDismissed] = useState<string | null>(null)
 
-  const token = mentionToken(text, caret)
-  const key = token ? `${token.start}:${token.query}` : ''
-  const items = token ? matchMentions(participants, token.query) : []
+  const token = inlineToken(text, caret)
+  const key = token ? `${token.sigil}${token.start}:${token.query}` : ''
+  const items = completionsFor(token, participants, sessions)
   const open = Boolean(token) && items.length > 0 && dismissed !== key
 
   const change = (value: string, next: number): void => {
@@ -38,16 +64,17 @@ export function useMentions(participants: ChatParticipant[]): Mentions {
 
   const select = (next: number): void => setCaret(next)
 
-  const pick = (participant: ChatParticipant): void => {
+  const pick = (item: Completion): void => {
     if (!token) return
-    const result = applyMention(text, token, participant.handle)
-    const next = mentionToken(result.text, result.caret)
+    const handle = item.kind === 'agent' ? item.participant.handle : item.session.handle
+    const result = applyToken(text, token, handle)
+    const next = inlineToken(result.text, result.caret)
     setText(result.text)
     setCaret(result.caret)
     setActive(0)
-    // Keep the list closed for the mention just inserted, even if the caret
+    // Keep the list closed for the token just inserted, even if the caret
     // repaints a character earlier and lands back inside it.
-    setDismissed(next ? `${next.start}:${next.query}` : null)
+    setDismissed(next ? `${next.sigil}${next.start}:${next.query}` : null)
   }
 
   const keyDown = (event: KeyboardEvent<HTMLTextAreaElement>): boolean => {

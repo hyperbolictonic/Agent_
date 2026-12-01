@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 193 files, 391 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 195 files, 401 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -34,8 +34,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/chat-pane.tsx` | `ChatPane` | Render the active session's turns and the composer.  * @primitive Chat transcript, approvals, and composer, hosted by the session view. |
 | `renderer/src/components/chat/chat-participants.tsx` | `ChatParticipants` | Participants, spend mode, roster edits, and actions for the active chat. |
 | `renderer/src/components/chat/composer-error.tsx` | `ComposerError` | Show the last prompt error above the composer. |
-| `renderer/src/components/chat/composer.tsx` | `Composer` | Capture a prompt and submit it to the active session. |
-| `renderer/src/components/chat/mention-menu.tsx` | `MentionMenu` | The @-mention listbox above the composer. Keyboard is handled by the textarea. |
+| `renderer/src/components/chat/composer.tsx` | `Composer` | Capture a prompt and submit it to the active session, or to a `#session`. |
+| `renderer/src/components/chat/mention-menu.tsx` | `MentionMenu` | The `@`/`#` completion listbox above the composer. Keyboard is the textarea's. |
 | `renderer/src/components/chat/turn-view.tsx` | `TurnView` | Render one chat turn with the speaking agent's identity and its parts.  * @primitive Renders one chat turn. |
 | `renderer/src/components/common/background-swatches.tsx` | `BackgroundSwatches` | Swatches for transparent, preset, and custom avatar backgrounds. |
 | `renderer/src/components/common/create-dialog.tsx` | `CreateDialog` | Dialog chrome for "name it, then create it" flows. |
@@ -151,7 +151,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_MAX` | The widest the tools column can grow before it crowds the chat. |
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_DEFAULT` | Initial tools width, and the value a double-click restores. |
 
-## Types (204)
+## Types (213)
 
 | File | Export | When to use |
 |---|---|---|
@@ -185,15 +185,24 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/roles/registry.ts` | `RolePatch` *(type)* | A partial update to a role. |
 | `main/teams/registry.ts` | `TeamRegistry` | Store reusable teams: a named roster plus the brief it works from. |
 | `main/teams/registry.ts` | `TeamPatch` *(type)* | A partial update to a team. |
-| `renderer/src/components/chat/mention.ts` | `mentionToken` | Find the mention token around the caret. |
-| `renderer/src/components/chat/mention.ts` | `applyMention` | Replace the token with `@handle`, keeping a single trailing space. |
+| `renderer/src/components/chat/mention.ts` | `inlineToken` | Find the inline token around the caret for one of `sigils`. |
+| `renderer/src/components/chat/mention.ts` | `mentionToken` | The `@` token around the caret. |
+| `renderer/src/components/chat/mention.ts` | `applyToken` | Replace a token with `@handle` or `#handle`, keeping a single trailing space. |
+| `renderer/src/components/chat/mention.ts` | `applyMention` | Replace an `@` token, kept for callers that only complete agents. |
 | `renderer/src/components/chat/mention.ts` | `matchMentions` | Participants whose handle or name matches, handle prefixes first. |
-| `renderer/src/components/chat/mention.ts` | `MentionToken` *(type)* | The `@query` the caret sits in, if any. |
+| `renderer/src/components/chat/mention.ts` | `matchSessions` | Sessions whose handle or title matches. A `#` with an empty query matches |
+| `renderer/src/components/chat/mention.ts` | `InlineToken` *(type)* | The `@query` or `#query` the caret sits in, if any. |
+| `renderer/src/components/chat/mention.ts` | `MentionToken` *(type)* | The `@query` token, kept for callers that only complete agents. |
+| `renderer/src/components/chat/session-candidates.ts` | `sessionHandle` | Lowercase words joined by single hyphens, the same shape as chat handles. |
+| `renderer/src/components/chat/session-candidates.ts` | `addressedMessage` | Split a leading `#handle` into its session and the message body. |
+| `renderer/src/components/chat/session-candidates.ts` | `sessionCandidates` | Sessions a composer can address, current project first and then by recency. |
+| `renderer/src/components/chat/session-candidates.ts` | `SessionCandidate` *(type)* | One session a message can be addressed to with `#handle`. |
 | `renderer/src/components/chat/turn-speaker.ts` | `turnSpeaker` | Resolve who is speaking, preferring an explicit participant over the host. |
 | `renderer/src/components/chat/turn-speaker.ts` | `TurnSpeaker` *(type)* | The identity shown above one assistant turn group. |
 | `renderer/src/components/chat/turn-speaker.ts` | `TurnSpeakerContext` *(type)* | The chat, bots, and session fallback used to identify a speaker. |
-| `renderer/src/components/chat/use-mentions.ts` | `useMentions` | Track the composer text and complete `@handle` mentions in it. |
-| `renderer/src/components/chat/use-mentions.ts` | `Mentions` *(type)* | Text, caret, and the mention list the composer shows above it. |
+| `renderer/src/components/chat/use-mentions.ts` | `useMentions` | Track the composer text and complete `@handle` and `#session` in it. |
+| `renderer/src/components/chat/use-mentions.ts` | `Completion` *(type)* | One row in the composer's completion list. |
+| `renderer/src/components/chat/use-mentions.ts` | `Mentions` *(type)* | Text, caret, and the completion list the composer shows above it. |
 | `renderer/src/components/projects/project-groups.ts` | `groupProjectSessions` | Group sessions under their project, filtered by project name or session title. |
 | `renderer/src/components/projects/project-groups.ts` | `ProjectGroupItem` *(type)* | One project folder and the sessions that run inside it. |
 | `renderer/src/components/projects/project-groups.ts` | `ProjectGroupInput` *(type)* | The projects, sessions, and lookup data needed to build the folder tree. |
@@ -360,7 +369,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/types.ts` | `Bootstrap` *(type)* | The initial payload the renderer needs to start. |
 | `shared/workspace.ts` | `WorkspaceInfo` *(type)* | Where new workspaces are created, resolved for Settings and New session. |
 
-## Modules (62)
+## Modules (63)
 
 | File | Export | When to use |
 |---|---|---|
@@ -417,6 +426,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/stores/chat-store.ts` | `useChatStore` | Chats with invited participants, keyed to their OpenCode sessions. |
 | `renderer/src/stores/project-store.ts` | `useProjectStore` | Projects: a folder plus the roster and brief that run inside it. |
 | `renderer/src/stores/read-store.ts` | `useReadStore` | When each session was last opened and when its last run finished. |
+| `renderer/src/stores/session-relay.ts` | `relayToSession` | Send a prompt to another session and track its run state here. |
 | `renderer/src/stores/settings-actions.ts` | `createSettingsActions` | Settings reads and writes shared by the app store. |
 | `renderer/src/stores/store-utils.ts` | `messageOf` | Turn an unknown thrown value into a display string. |
 | `renderer/src/stores/store-utils.ts` | `localID` | Generate a temporary id for an optimistic local row. |

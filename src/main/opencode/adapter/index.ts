@@ -22,7 +22,7 @@ export function createOpenCodeAdapter(): OpenCodePort {
     sessions: (directory, botID) => sessions.list(directory, botID),
     createSession: (input) => sessions.create(input),
     messages: (sessionID) => sessions.messages(sessionID),
-    prompt: (sessionID, text) => sessions.prompt(sessionID, text),
+    prompt: (sessionID, text, delivery) => sessions.prompt(sessionID, text, delivery),
     interrupt: (sessionID) => sessions.interrupt(sessionID),
     setModel: (sessionID, model) => sessions.setModel(sessionID, model),
     setAgent: (sessionID, agent) => sessions.setAgent(sessionID, agent),

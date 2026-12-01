@@ -30,9 +30,9 @@ export class OpenCodeSessions {
     return toChatTurns(result.data as unknown as RawMessage[])
   }
 
-  async prompt(sessionID: string, text: string): Promise<void> {
+  async prompt(sessionID: string, text: string, delivery?: 'queue' | 'steer'): Promise<void> {
     const client = await this.connection.connect()
-    await client.session.prompt({ sessionID, text })
+    await client.session.prompt({ sessionID, text, delivery })
   }
 
   async interrupt(sessionID: string): Promise<void> {

@@ -68,7 +68,7 @@ export function registerSessionHandlers(services: Services): void {
 
   ipcMain.handle('session:prompt', async (_event, input: unknown) => {
     const parsed = promptSchema.parse(input)
-    await services.port.prompt(parsed.sessionID, parsed.text)
+    await services.port.prompt(parsed.sessionID, parsed.text, parsed.delivery)
   })
 
   ipcMain.handle('session:interrupt', async (_event, input: unknown) => {

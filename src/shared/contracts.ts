@@ -80,7 +80,9 @@ export const workspaceListSchema = z
 /** Validate a prompt before it reaches the agent. */
 export const promptSchema = z.object({
   sessionID: z.string().min(1),
-  text: z.string().trim().min(1)
+  text: z.string().trim().min(1),
+  /** `queue` waits for a working session; `steer` redirects it. */
+  delivery: z.enum(['queue', 'steer']).optional()
 })
 
 /** Validate a session model switch. */

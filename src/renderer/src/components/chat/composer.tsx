@@ -5,8 +5,10 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
+import { useProjectStore } from '@/stores/project-store'
 import { ComposerError } from './composer-error'
 import { MentionMenu } from './mention-menu'
+import { sessionCandidates, addressedMessage, type SessionCandidate } from './session-candidates'
 import { useMentions } from './use-mentions'
 
 function ComposerInput({
@@ -14,19 +16,23 @@ function ComposerInput({
   running,
   placeholder,
   participants,
+  sessions,
   onSend,
+  onSendTo,
   onStop
 }: {
   disabled: boolean
   running: boolean
   placeholder: string
   participants: ChatParticipant[]
+  sessions: SessionCandidate[]
   onSend: (value: string) => void
+  onSendTo: (sessionID: string, value: string) => void
   onStop: () => void
 }): React.JSX.Element {
   const textarea = useRef<HTMLTextAreaElement>(null)
   const { text, caret, items, open, active, change, select, pick, keyDown, dismiss, reset } =
-    useMentions(participants)
+    useMentions(participants, sessions)
   const listID = 'mention-list'
 
   useEffect(() => {
@@ -37,8 +43,10 @@ function ComposerInput({
   const submit = (): void => {
     const value = text.trim()
     if (!value || disabled || running) return
+    const addressed = addressedMessage(value, sessions)
     reset()
-    onSend(value)
+    if (addressed) onSendTo(addressed.session.id, addressed.text)
+    else onSend(value)
     textarea.current?.focus()
   }
 
@@ -49,8 +57,8 @@ function ComposerInput({
           id={listID}
           items={items}
           active={active}
-          onPick={(participant) => {
-            pick(participant)
+          onPick={(item) => {
+            pick(item)
             textarea.current?.focus()
           }}
         />
@@ -102,19 +110,31 @@ function ComposerInput({
   )
 }
 
-/** Capture a prompt and submit it to the active session. */
+/** Capture a prompt and submit it to the active session, or to a `#session`. */
 export function Composer(): React.JSX.Element {
   const activeSessionID = useAppStore((state) => state.activeSessionID)
+  const sessions = useAppStore((state) => state.sessions)
   const running = useAppStore((state) =>
     state.activeSessionID ? state.run[state.activeSessionID] === 'running' : false
   )
   const error = useAppStore((state) => state.error)
   const send = useAppStore((state) => state.send)
+  const sendToSession = useAppStore((state) => state.sendToSession)
   const interrupt = useAppStore((state) => state.interrupt)
   const clearError = useAppStore((state) => state.clearError)
   const chat = useChatStore((state) =>
     state.chats.find((item) => item.sessionID === activeSessionID)
   )
+  const chats = useChatStore((state) => state.chats)
+  const projects = useProjectStore((state) => state.projects)
+
+  const targets = sessionCandidates({
+    sessions,
+    projects,
+    chats,
+    excludeID: activeSessionID ?? undefined,
+    currentProjectID: chat?.projectID
+  })
 
   return (
     <div className="shrink-0 border-t border-border/60 bg-background px-4 py-3">
@@ -126,12 +146,14 @@ export function Composer(): React.JSX.Element {
           running={running}
           placeholder={activeSessionID ? 'Ask anything' : 'Create a session to start'}
           participants={chat?.participants ?? []}
+          sessions={targets}
           onSend={(value) => void send(value)}
+          onSendTo={(sessionID, value) => void sendToSession(sessionID, value)}
           onStop={() => void interrupt()}
         />
 
         <p className="px-1 text-[11px] text-muted-foreground">
-          Enter to send · Shift+Enter for a new line · @ to mention
+          Enter to send · Shift+Enter for a new line · @ to mention · # to address a session
         </p>
       </div>
     </div>

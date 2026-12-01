@@ -5,6 +5,7 @@ import { EMPTY_SESSION_FACETS } from './app-state'
 import { useAgentSettingsStore } from './agent-settings-store'
 import { applyEvent } from './event-reducer'
 import { localID, messageOf } from './store-utils'
+import { relayToSession } from './session-relay'
 import { useChatStore } from './chat-store'
 import { useProjectStore } from './project-store'
 import { useReadStore } from './read-store'
@@ -271,6 +272,10 @@ export const useAppStore = create<AppState>()((set, get) => ({
         run: { ...state.run, [sessionID]: 'failed' }
       }))
     }
+  },
+
+  async sendToSession(sessionID, text) {
+    await relayToSession(set, sessionID, text)
   },
 
   async interrupt() {

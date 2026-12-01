@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-193 modules, 391 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+195 modules, 401 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -63,10 +63,11 @@
 | `renderer/src/components/chat/composer-error.tsx` | 1: ComposerError |
 | `renderer/src/components/chat/composer.tsx` | 1: Composer |
 | `renderer/src/components/chat/mention-menu.tsx` | 1: MentionMenu |
-| `renderer/src/components/chat/mention.ts` | 4: mentionToken, applyMention, matchMentions, MentionToken |
+| `renderer/src/components/chat/mention.ts` | 8: inlineToken, mentionToken, applyToken, applyMention, matchMentions, matchSessions, InlineToken, MentionToken |
+| `renderer/src/components/chat/session-candidates.ts` | 4: sessionHandle, addressedMessage, sessionCandidates, SessionCandidate |
 | `renderer/src/components/chat/turn-speaker.ts` | 3: turnSpeaker, TurnSpeaker, TurnSpeakerContext |
 | `renderer/src/components/chat/turn-view.tsx` | 1: TurnView |
-| `renderer/src/components/chat/use-mentions.ts` | 2: useMentions, Mentions |
+| `renderer/src/components/chat/use-mentions.ts` | 3: useMentions, Completion, Mentions |
 | `renderer/src/components/common/background-swatches.tsx` | 1: BackgroundSwatches |
 | `renderer/src/components/common/create-dialog.tsx` | 1: CreateDialog |
 | `renderer/src/components/common/enum-select.tsx` | 2: EnumSelect, EnumOption |
@@ -125,9 +126,8 @@
 | `renderer/src/components/shell/session-attention.ts` | 3: sessionAttention, SessionAttentionState, SessionAttentionApi |
 | `renderer/src/components/shell/session-delete-dialog.tsx` | 1: SessionDeleteDialog |
 | `renderer/src/components/shell/session-empty.tsx` | 1: SessionEmptyState |
-| `renderer/src/components/shell/session-filter-panel.tsx` | 1: SessionFilterPanel |
 
-… and 59 more module(s) — grep the full index.
+… and 61 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

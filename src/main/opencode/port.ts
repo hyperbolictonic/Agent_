@@ -26,7 +26,7 @@ export interface OpenCodePort {
   sessions(directory: string, botID: string): Promise<SessionSummary[]>
   createSession(input: CreateSessionRequest): Promise<SessionSummary>
   messages(sessionID: string): Promise<ChatTurn[]>
-  prompt(sessionID: string, text: string): Promise<void>
+  prompt(sessionID: string, text: string, delivery?: 'queue' | 'steer'): Promise<void>
   interrupt(sessionID: string): Promise<void>
   setModel(sessionID: string, model: ModelRef): Promise<void>
   setAgent(sessionID: string, agent: string): Promise<void>

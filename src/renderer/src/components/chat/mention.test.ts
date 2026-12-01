@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { ChatParticipant } from '../../../../shared/chat-types'
-import { applyMention, matchMentions, mentionToken } from './mention'
+import {
+  applyMention,
+  applyToken,
+  inlineToken,
+  matchMentions,
+  matchSessions,
+  mentionToken
+} from './mention'
+import type { SessionCandidate } from './session-candidates'
 
 const ADA: ChatParticipant = {
   kind: 'agent',
@@ -20,20 +28,30 @@ const PLAN: ChatParticipant = {
 
 describe('mention completion', () => {
   it('finds a token only when @ opens the word', () => {
-    expect(mentionToken('hello @as', 9)).toEqual({ start: 6, end: 9, query: 'as' })
-    expect(mentionToken('hello @', 7)).toEqual({ start: 6, end: 7, query: '' })
-    expect(mentionToken('@ada', 4)).toEqual({ start: 0, end: 4, query: 'ada' })
+    expect(mentionToken('hello @as', 9)).toEqual({
+      sigil: '@',
+      start: 6,
+      end: 9,
+      query: 'as'
+    })
+    expect(mentionToken('hello @', 7)).toEqual({ sigil: '@', start: 6, end: 7, query: '' })
+    expect(mentionToken('@ada', 4)).toEqual({ sigil: '@', start: 0, end: 4, query: 'ada' })
     expect(mentionToken('mail me@example', 15)).toBeNull()
     expect(mentionToken('hello @ada,', 11)).toBeNull()
     expect(mentionToken('hello @ada', 0)).toBeNull()
   })
 
   it('ends the token at the next whitespace so a pick replaces the whole word', () => {
-    expect(mentionToken('hi @ada there', 6)).toEqual({ start: 3, end: 7, query: 'ad' })
+    expect(mentionToken('hi @ada there', 6)).toEqual({
+      sigil: '@',
+      start: 3,
+      end: 7,
+      query: 'ad'
+    })
   })
 
   it('replaces the token and leaves one trailing space', () => {
-    const token = { start: 3, end: 6, query: 'ad' }
+    const token = { sigil: '@' as const, start: 3, end: 6, query: 'ad' }
     expect(applyMention('hi @ad there', token, 'ada')).toEqual({
       text: 'hi @ada there',
       caret: 8
@@ -46,5 +64,52 @@ describe('mention completion', () => {
     expect(matchMentions(all, 'ada').map((item) => item.handle)).toEqual(['ada-lovelace'])
     expect(matchMentions(all, 'love').map((item) => item.handle)).toEqual(['ada-lovelace'])
     expect(matchMentions(all, '').map((item) => item.handle)).toEqual(['ada-lovelace', 'plan'])
+  })
+})
+
+const SESSIONS: SessionCandidate[] = [
+  {
+    key: 'session:1',
+    id: 'ses_1',
+    title: 'Anti-slop maintainer',
+    handle: 'anti-slop-maintainer',
+    project: 'kit'
+  },
+  { key: 'session:2', id: 'ses_2', title: 'Agent_', handle: 'agent', project: 'app' }
+]
+
+describe('session completion', () => {
+  it('finds a # token only when the sigil opens the word', () => {
+    expect(inlineToken('hi #ant', 7)).toEqual({ sigil: '#', start: 3, end: 7, query: 'ant' })
+    expect(inlineToken('hi #', 4)).toEqual({ sigil: '#', start: 3, end: 4, query: '' })
+    expect(inlineToken('issue #41', 9)).toEqual({ sigil: '#', start: 6, end: 9, query: '41' })
+    expect(inlineToken('foo#bar', 7)).toBeNull()
+  })
+
+  it('only completes the sigils it is asked for', () => {
+    expect(inlineToken('hi #ant', 7, ['@'])).toBeNull()
+    expect(inlineToken('hi @ada', 7, ['#'])).toBeNull()
+  })
+
+  it('inserts the matching sigil', () => {
+    const token = { sigil: '#' as const, start: 3, end: 7, query: 'ant' }
+    expect(applyToken('hi #ant there', token, 'anti-slop')).toEqual({
+      text: 'hi #anti-slop there',
+      caret: 14
+    })
+    expect(applyToken('hi #ant', token, 'anti-slop')).toEqual({
+      text: 'hi #anti-slop ',
+      caret: 14
+    })
+  })
+
+  it('matches session handles, but never on an empty query', () => {
+    expect(matchSessions(SESSIONS, 'anti').map((item) => item.handle)).toEqual([
+      'anti-slop-maintainer'
+    ])
+    expect(matchSessions(SESSIONS, 'maintainer').map((item) => item.handle)).toEqual([
+      'anti-slop-maintainer'
+    ])
+    expect(matchSessions(SESSIONS, '')).toEqual([])
   })
 })
