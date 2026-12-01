@@ -59,7 +59,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
         selectedAgentID: data.bots[0]?.id ?? null,
         initialised: true
       })
-      useLayoutStore.getState().loadSidebarWidth()
+      useLayoutStore.getState().loadLayout()
       useReadStore.getState().load()
       window.api.onEvent((event) => get().apply(event))
       await Promise.allSettled([

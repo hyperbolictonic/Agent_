@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-190 modules, 385 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+193 modules, 391 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -112,6 +112,8 @@
 | `renderer/src/components/shell/app-sidebar.tsx` | 1: AppSidebar |
 | `renderer/src/components/shell/chat-candidates.ts` | 2: chatCandidates, ChatCandidate |
 | `renderer/src/components/shell/chat-participant-picker.tsx` | 1: ChatParticipantPicker |
+| `renderer/src/components/shell/chat-workspace.tsx` | 1: ChatWorkspace |
+| `renderer/src/components/shell/column-handle.tsx` | 1: ColumnHandle |
 | `renderer/src/components/shell/connection-badge.tsx` | 1: ConnectionBadge |
 | `renderer/src/components/shell/create-agent-dialog.tsx` | 1: CreateAgentDialog |
 | `renderer/src/components/shell/model-picker.tsx` | 1: ModelPicker |
@@ -124,10 +126,8 @@
 | `renderer/src/components/shell/session-delete-dialog.tsx` | 1: SessionDeleteDialog |
 | `renderer/src/components/shell/session-empty.tsx` | 1: SessionEmptyState |
 | `renderer/src/components/shell/session-filter-panel.tsx` | 1: SessionFilterPanel |
-| `renderer/src/components/shell/session-filter.ts` | 8: botFilter, openCodeFilter, filterByTitle, filterSessions, sortSessions, NO_PROJECT, SessionFilterContext, SessionSortInput |
-| `renderer/src/components/shell/session-filters.tsx` | 1: SessionFilters |
 
-… and 56 more module(s) — grep the full index.
+… and 59 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

@@ -179,19 +179,19 @@ body {
 }
 
 /*
- * Resize handles use explicit hover rules: the split and the sidebar edge share
+ * Resize handles use explicit hover rules: the split and the column edges share
  * one look, and the selector does not depend on a generated variant layer.
  */
 [data-slot='resizable-handle']:hover,
 [data-slot='resizable-handle']:focus-visible,
-[aria-label='Resize sidebar']:hover [data-slot='resize-line'],
-[aria-label='Resize sidebar']:focus-visible [data-slot='resize-line'] {
+[data-slot='column-handle']:hover [data-slot='resize-line'],
+[data-slot='column-handle']:focus-within [data-slot='resize-line'] {
   background-color: color-mix(in oklab, var(--primary) 70%, transparent);
 }
 
 [data-slot='resizable-handle']:hover [data-slot='resize-grip'],
 [data-slot='resizable-handle']:focus-visible [data-slot='resize-grip'],
-[aria-label='Resize sidebar']:hover [data-slot='resize-grip'],
-[aria-label='Resize sidebar']:focus-visible [data-slot='resize-grip'] {
+[data-slot='column-handle']:hover [data-slot='resize-grip'],
+[data-slot='column-handle']:focus-within [data-slot='resize-grip'] {
   opacity: 1;
 }

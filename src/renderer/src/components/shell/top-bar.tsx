@@ -1,8 +1,6 @@
 import { CircleStopIcon, FolderIcon } from 'lucide-react'
 import { label } from '../../../../shared/labels'
 import { Button } from '@/components/ui/button'
-import { Separator } from '@/components/ui/separator'
-import { SidebarTrigger } from '@/components/ui/sidebar'
 import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
 import { useProjectStore } from '@/stores/project-store'
@@ -29,8 +27,6 @@ export function TopBar(): React.JSX.Element {
 
   return (
     <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border/60 px-3">
-      <SidebarTrigger />
-      <Separator orientation="vertical" className="h-5" />
       <div className="flex min-w-0 items-center gap-2 text-sm">
         {project ? (
           <>

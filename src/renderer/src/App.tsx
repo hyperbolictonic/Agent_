@@ -1,13 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
-import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
+import { useEffect, useRef } from 'react'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { AgentManager } from '@/components/agents'
-import { ChatPane } from '@/components/chat'
 import { SettingsPane } from '@/components/settings'
-import { AppSidebar, SidebarNav, TopBar } from '@/components/shell'
+import { AppSidebar, ChatWorkspace, SidebarColumnHandle, SidebarNav } from '@/components/shell'
 import { NewSessionDialog } from '@/components/shell/new-session-dialog'
-import { ToolPanel } from '@/components/tools'
 import { useAppStore } from '@/stores/app-store'
 import { useLayoutStore } from '@/stores/layout-store'
 
@@ -17,8 +14,9 @@ export default function App(): React.JSX.Element {
   const settingsOpen = useAppStore((state) => state.settingsOpen)
   const sidebarView = useAppStore((state) => state.sidebarView)
   const sidebarWidth = useLayoutStore((state) => state.sidebarWidth)
+  const sidebarOpen = useLayoutStore((state) => state.sidebarOpen)
+  const setSidebarOpen = useLayoutStore((state) => state.setSidebarOpen)
   const sidebarResizing = useLayoutStore((state) => state.sidebarResizing)
-  const [sidebarOpen, setSidebarOpen] = useState(true)
   const sidebarBeforeSettings = useRef(true)
   const wasSettingsOpen = useRef(settingsOpen)
 
@@ -36,13 +34,18 @@ export default function App(): React.JSX.Element {
       setSidebarOpen(sidebarBeforeSettings.current)
     }
     wasSettingsOpen.current = settingsOpen
-  }, [settingsOpen, sidebarOpen])
+  }, [settingsOpen, sidebarOpen, setSidebarOpen])
 
   return (
     <TooltipProvider>
       <div
         className={`flex h-svh w-full overflow-hidden${sidebarResizing ? ' sidebar-resizing' : ''}`}
-        style={{ '--nav-width': '56px' } as React.CSSProperties}
+        style={
+          {
+            '--nav-width': '56px',
+            '--top-bar-height': '48px'
+          } as React.CSSProperties
+        }
       >
         <SidebarNav />
         <SidebarProvider
@@ -58,21 +61,11 @@ export default function App(): React.JSX.Element {
             ) : sidebarView === 'agents' ? (
               <AgentManager />
             ) : (
-              <>
-                <TopBar />
-                <ResizablePanelGroup orientation="horizontal" className="pane-fill">
-                  <ResizablePanel defaultSize={72} minSize={45} className="min-h-0">
-                    <ChatPane />
-                  </ResizablePanel>
-                  <ResizableHandle withHandle />
-                  <ResizablePanel defaultSize={28} minSize={18} className="min-h-0">
-                    <ToolPanel />
-                  </ResizablePanel>
-                </ResizablePanelGroup>
-              </>
+              <ChatWorkspace />
             )}
           </SidebarInset>
         </SidebarProvider>
+        {settingsOpen ? null : <SidebarColumnHandle />}
       </div>
       <NewSessionDialog />
     </TooltipProvider>

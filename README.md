@@ -109,6 +109,13 @@ existing bots, chats, teams and settings survive the rename.
   carry the speaking agent's avatar and name once per consecutive group, with a
   group-level timestamp; user messages keep their bubble. A polite live region
   announces pending approvals.
+- Column edges: each side column ends in one shared edge primitive — a drag
+  line with a coral grip, plus a small filing tab with a shadow. Column 1's tab
+  hides/restores the navigation column; column 3's tab does the same for the
+  tools column. Both remain available when their column is collapsed. Drag,
+  double-click reset, arrow/Home/End resize, and keyboard focus work on both;
+  tool width and open state persist. The tab sits below each column's header so
+  it does not read as a tool tab or a top-bar button.
 - Explorer lives in the right tool panel and follows the active session, so the
   file tree stays visible beside the chat: a plain session browses its agent
   workspace, while a chat browses the chat's own workspace, including its

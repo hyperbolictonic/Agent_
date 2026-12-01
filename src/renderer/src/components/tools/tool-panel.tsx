@@ -32,7 +32,7 @@ export function ToolPanel(): React.JSX.Element {
   const Active = active?.component
 
   return (
-    <aside className="flex h-full min-h-0 w-full flex-col border-l border-border/60">
+    <aside className="flex h-full min-h-0 w-full flex-col">
       {active && Active ? (
         <Tabs
           value={active.id}

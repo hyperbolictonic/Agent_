@@ -498,6 +498,12 @@ when its team brief or roster changes, and workspace migration.
   `AGENTS.md` and the generated `.opencode/agents/*.md` files) and stays visible
   beside the chat; selecting a file switches the panel to Preview. Terminal and
   browser are placeholders until their providers land.
+- Column edges: both side columns use one shared `ColumnHandle` primitive — the
+  resize line and coral grip plus a filing tab with a small shadow. The tab hides
+  or restores its column and stays available while collapsed; the tool tab sits
+  below the tool header so it does not read as a tool tab. Drag, double-click
+  reset, arrow/Home/End resize, and keyboard focus work on both. Tool width and
+  open state persist; the navigation column's open state is session-local.
 - Top bar: Project / Session (or session alone), model and agent selectors,
   connection, interrupt.
 

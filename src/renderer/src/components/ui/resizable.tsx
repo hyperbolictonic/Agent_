@@ -31,7 +31,7 @@ function ResizeGrip(): React.JSX.Element {
     <div
       data-slot="resize-grip"
       aria-hidden
-      className="pointer-events-none z-10 h-8 w-1 shrink-0 rounded-full bg-primary/60 opacity-0 transition-opacity group-hover/resize:opacity-100 group-focus-visible/resize:opacity-100"
+      className="pointer-events-none z-10 h-8 w-1 shrink-0 rounded-full bg-primary/60 opacity-70 transition-opacity group-hover/resize:opacity-100 group-focus-within/resize:opacity-100"
     />
   )
 }

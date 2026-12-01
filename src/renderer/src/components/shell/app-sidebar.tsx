@@ -1,15 +1,8 @@
 import { label } from '../../../../shared/labels'
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarHeader,
-  SidebarRail,
-  useSidebar
-} from '@/components/ui/sidebar'
+import { Sidebar, SidebarContent, SidebarHeader, useSidebar } from '@/components/ui/sidebar'
 import { Grow, Title } from '@/components/common'
 import { useEnabledViews } from '@/plugins/use-modules'
 import { useAppStore } from '@/stores/app-store'
-import { SidebarResizeHandle } from './sidebar-resize-handle'
 
 /** Host the active view heading and its panel. */
 export function AppSidebar(): React.JSX.Element {
@@ -27,12 +20,7 @@ export function AppSidebar(): React.JSX.Element {
   const left = state === 'collapsed' ? 'calc(var(--sidebar-width) * -1)' : 'var(--nav-width)'
 
   return (
-    <Sidebar
-      id="app-sidebar"
-      collapsible="offcanvas"
-      className="border-r border-border/60"
-      style={{ left }}
-    >
+    <Sidebar id="app-sidebar" collapsible="offcanvas" style={{ left }}>
       <SidebarHeader>
         <div className="flex min-w-0 items-center gap-2 px-2 py-1">
           {Icon ? <Icon className="size-4 shrink-0 text-muted-foreground" /> : null}
@@ -54,8 +42,6 @@ export function AppSidebar(): React.JSX.Element {
           </div>
         ) : null}
       </SidebarContent>
-      {state === 'collapsed' ? <SidebarRail /> : null}
-      {state === 'expanded' ? <SidebarResizeHandle /> : null}
     </Sidebar>
   )
 }

@@ -1,3 +1,6 @@
 export { AppSidebar } from './app-sidebar'
+export { ChatWorkspace } from './chat-workspace'
+export { ColumnHandle } from './column-handle'
+export { SidebarColumnHandle } from './sidebar-column-handle'
 export { SidebarNav } from './sidebar-nav'
 export { TopBar } from './top-bar'
