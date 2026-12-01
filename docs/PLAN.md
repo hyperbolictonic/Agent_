@@ -1168,8 +1168,9 @@ missions, boards, or dispatches: the conversation is the product.
   `#`, current project first and then by recency, and the row shows the project.
   A message that starts with `#handle` is sent to that session with `queue`
   delivery, so a working session accepts it and runs it after the current turn.
-  A `#` that filters to nothing (an issue number, a markdown heading) closes the
-  list and stays literal text.
+  Typing `/` lists commands in the same menu, and `/tell <session> <message>` is
+  the command form of the same routing. A `#` that filters to nothing (an issue
+  number, a markdown heading) closes the list and stays literal text.
 
 ### What an agent is
 

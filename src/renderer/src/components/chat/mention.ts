@@ -1,10 +1,10 @@
 import type { ChatParticipant } from '../../../../shared/chat-types'
 import type { SessionCandidate } from './session-candidates'
 
-/** The `@query` or `#query` the caret sits in, if any. */
+/** The `@query`, `#query` or `/query` the caret sits in, if any. */
 export interface InlineToken {
   /** The sigil that opened the token. */
-  sigil: '@' | '#'
+  sigil: '@' | '#' | '/'
   /** Index of the sigil. */
   start: number
   /** Index just past the token, so a pick replaces the whole word. */
@@ -30,14 +30,14 @@ const QUERY = /^[A-Za-z0-9_-]*$/
 export function inlineToken(
   text: string,
   caret: number,
-  sigils: readonly InlineToken['sigil'][] = ['@', '#']
+  sigils: readonly InlineToken['sigil'][] = ['@', '#', '/']
 ): InlineToken | null {
   if (caret < 0 || caret > text.length) return null
   const before = text.slice(0, caret)
   const start = before.search(/\S*$/)
   if (start < 0) return null
   const sigil = text[start]
-  if (sigil !== '@' && sigil !== '#') return null
+  if (sigil !== '@' && sigil !== '#' && sigil !== '/') return null
   if (!sigils.includes(sigil)) return null
   const query = text.slice(start + 1, caret)
   if (!QUERY.test(query)) return null

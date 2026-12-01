@@ -63,7 +63,8 @@ existing bots, chats, teams and settings survive the rename.
   typing `@` lists the chat's participants and completes the handle with the
   arrow keys, Enter or Tab. Typing `#` lists every session (current project first)
   and filters as you type; a message that starts with `#session` is sent to that
-  session instead, queued behind its current turn. A `#` that matches nothing
+  session instead, queued behind its current turn. Typing `/` lists commands, and
+  `/tell <session> <message>` does the same as `#`. A `#` that matches nothing
   stays literal text.
 - The first of your agents in the roster hosts the conversation (marked **Host**),
   owning the workspace and starting the session. At least one of your agents is

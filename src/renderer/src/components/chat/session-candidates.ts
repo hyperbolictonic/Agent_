@@ -1,6 +1,7 @@
 import type { Chat } from '../../../../shared/chat-types'
 import type { Project } from '../../../../shared/project-types'
 import type { SessionSummary } from '../../../../shared/types'
+import { parseCommand } from './commands'
 
 /** One session a message can be addressed to with `#handle`. */
 export interface SessionCandidate {
@@ -37,6 +38,30 @@ export function addressedMessage(
   if (!match) return null
   const session = sessions.find((item) => item.handle === match[1])
   return session ? { session, text: match[2] } : null
+}
+
+/** Where a composer submission goes: another session, or this one. */
+export type Submission =
+  { kind: 'session'; sessionID: string; text: string } | { kind: 'message'; text: string }
+
+/**
+ * Resolve one composer submission. `#handle message` and
+ * `/tell handle message` address another session; everything else, including
+ * an address that does not resolve, is an ordinary message.
+ */
+export function resolveSubmission(value: string, sessions: SessionCandidate[]): Submission {
+  const command = parseCommand(value)
+  if (command?.name === 'tell') {
+    const addressed = addressedMessage(`#${command.args.replace(/^#/, '')}`, sessions)
+    if (addressed) {
+      return { kind: 'session', sessionID: addressed.session.id, text: addressed.text }
+    }
+  }
+  const addressed = addressedMessage(value, sessions)
+  if (addressed) {
+    return { kind: 'session', sessionID: addressed.session.id, text: addressed.text }
+  }
+  return { kind: 'message', text: value }
 }
 
 /**

@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest'
 import type { Chat } from '../../../../shared/chat-types'
 import type { Project } from '../../../../shared/project-types'
 import type { SessionSummary } from '../../../../shared/types'
-import { addressedMessage, sessionCandidates, sessionHandle } from './session-candidates'
+import {
+  addressedMessage,
+  resolveSubmission,
+  sessionCandidates,
+  sessionHandle
+} from './session-candidates'
 
 const session = (id: string, title: string, updatedAt = 0): SessionSummary => ({
   id,
@@ -83,5 +88,36 @@ describe('session candidates', () => {
     })
     expect(addressedMessage('#missing do it', candidates)).toBeNull()
     expect(addressedMessage('do it', candidates)).toBeNull()
+  })
+
+  it('resolves # and /tell to a session, and leaves the rest as a message', () => {
+    const candidates = sessionCandidates({
+      sessions: [session('ses_a', 'Anti-slop')],
+      projects: [],
+      chats: []
+    })
+    expect(resolveSubmission('#anti-slop verify', candidates)).toEqual({
+      kind: 'session',
+      sessionID: 'ses_a',
+      text: 'verify'
+    })
+    expect(resolveSubmission('/tell #anti-slop verify', candidates)).toEqual({
+      kind: 'session',
+      sessionID: 'ses_a',
+      text: 'verify'
+    })
+    expect(resolveSubmission('/tell anti-slop verify', candidates)).toEqual({
+      kind: 'session',
+      sessionID: 'ses_a',
+      text: 'verify'
+    })
+    expect(resolveSubmission('#missing verify', candidates)).toEqual({
+      kind: 'message',
+      text: '#missing verify'
+    })
+    expect(resolveSubmission('/tell missing verify', candidates)).toEqual({
+      kind: 'message',
+      text: '/tell missing verify'
+    })
   })
 })

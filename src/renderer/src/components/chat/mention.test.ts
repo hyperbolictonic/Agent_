@@ -91,6 +91,14 @@ describe('session completion', () => {
     expect(inlineToken('hi @ada', 7, ['#'])).toBeNull()
   })
 
+  it('finds a / token for a command', () => {
+    expect(inlineToken('/te', 3)).toEqual({ sigil: '/', start: 0, end: 3, query: 'te' })
+    expect(applyToken('/te', { sigil: '/', start: 0, end: 3, query: 'te' }, 'tell')).toEqual({
+      text: '/tell ',
+      caret: 6
+    })
+  })
+
   it('inserts the matching sigil', () => {
     const token = { sigil: '#' as const, start: 3, end: 7, query: 'ant' }
     expect(applyToken('hi #ant there', token, 'anti-slop')).toEqual({

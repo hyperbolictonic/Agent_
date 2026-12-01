@@ -1,11 +1,14 @@
 import { useState, type KeyboardEvent } from 'react'
 import type { ChatParticipant } from '../../../../shared/chat-types'
+import { matchCommands, SLASH_COMMANDS, type SlashCommand } from './commands'
 import { applyToken, inlineToken, matchMentions, matchSessions, type InlineToken } from './mention'
 import type { SessionCandidate } from './session-candidates'
 
 /** One row in the composer's completion list. */
 export type Completion =
-  { kind: 'agent'; participant: ChatParticipant } | { kind: 'session'; session: SessionCandidate }
+  | { kind: 'agent'; participant: ChatParticipant }
+  | { kind: 'session'; session: SessionCandidate }
+  | { kind: 'command'; command: SlashCommand }
 
 /** Text, caret, and the completion list the composer shows above it. */
 export interface Mentions {
@@ -25,7 +28,8 @@ export interface Mentions {
 function completionsFor(
   token: InlineToken | null,
   participants: ChatParticipant[],
-  sessions: SessionCandidate[]
+  sessions: SessionCandidate[],
+  commands: SlashCommand[]
 ): Completion[] {
   if (!token) return []
   if (token.sigil === '@') {
@@ -34,16 +38,23 @@ function completionsFor(
       participant
     }))
   }
+  if (token.sigil === '/') {
+    return matchCommands(token.query, commands).map((command) => ({
+      kind: 'command' as const,
+      command
+    }))
+  }
   return matchSessions(sessions, token.query).map((session) => ({
     kind: 'session' as const,
     session
   }))
 }
 
-/** Track the composer text and complete `@handle` and `#session` in it. */
+/** Track the composer text and complete `@handle`, `#session` and `/command`. */
 export function useMentions(
   participants: ChatParticipant[],
-  sessions: SessionCandidate[] = []
+  sessions: SessionCandidate[] = [],
+  commands: SlashCommand[] = SLASH_COMMANDS
 ): Mentions {
   const [text, setText] = useState('')
   const [caret, setCaret] = useState(0)
@@ -52,7 +63,7 @@ export function useMentions(
 
   const token = inlineToken(text, caret)
   const key = token ? `${token.sigil}${token.start}:${token.query}` : ''
-  const items = completionsFor(token, participants, sessions)
+  const items = completionsFor(token, participants, sessions, commands)
   const open = Boolean(token) && items.length > 0 && dismissed !== key
 
   const change = (value: string, next: number): void => {
@@ -66,7 +77,12 @@ export function useMentions(
 
   const pick = (item: Completion): void => {
     if (!token) return
-    const handle = item.kind === 'agent' ? item.participant.handle : item.session.handle
+    const handle =
+      item.kind === 'agent'
+        ? item.participant.handle
+        : item.kind === 'session'
+          ? item.session.handle
+          : item.command.name
     const result = applyToken(text, token, handle)
     const next = inlineToken(result.text, result.caret)
     setText(result.text)

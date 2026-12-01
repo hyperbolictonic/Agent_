@@ -22,10 +22,25 @@ export function MentionMenu({
       className="absolute bottom-full left-2 z-20 mb-2 max-h-52 w-72 overflow-y-auto rounded-lg border border-border bg-popover p-1 shadow-md"
     >
       {items.map((item, index) => {
-        const key = item.kind === 'agent' ? item.participant.handle : item.session.key
-        const handle = item.kind === 'agent' ? item.participant.handle : item.session.handle
+        const key =
+          item.kind === 'agent'
+            ? item.participant.handle
+            : item.kind === 'session'
+              ? item.session.key
+              : `command:${item.command.name}`
+        const sigil = item.kind === 'agent' ? '@' : item.kind === 'session' ? '#' : '/'
+        const handle =
+          item.kind === 'agent'
+            ? item.participant.handle
+            : item.kind === 'session'
+              ? item.session.handle
+              : item.command.name
         const detail =
-          item.kind === 'agent' ? item.participant.name : (item.session.project ?? 'Session')
+          item.kind === 'agent'
+            ? item.participant.name
+            : item.kind === 'session'
+              ? (item.session.project ?? 'Session')
+              : item.command.summary
         return (
           <button
             key={key}
@@ -42,8 +57,8 @@ export function MentionMenu({
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => onPick(item)}
           >
-            <span className="truncate">
-              {item.kind === 'agent' ? '@' : '#'}
+            <span className="shrink-0 truncate">
+              {sigil}
               {handle}
             </span>
             <span className="ms-auto truncate text-xs text-muted-foreground">{detail}</span>

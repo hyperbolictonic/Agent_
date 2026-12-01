@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 195 files, 401 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 196 files, 407 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -151,7 +151,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_MAX` | The widest the tools column can grow before it crowds the chat. |
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_DEFAULT` | Initial tools width, and the value a double-click restores. |
 
-## Types (213)
+## Types (219)
 
 | File | Export | When to use |
 |---|---|---|
@@ -185,22 +185,28 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/roles/registry.ts` | `RolePatch` *(type)* | A partial update to a role. |
 | `main/teams/registry.ts` | `TeamRegistry` | Store reusable teams: a named roster plus the brief it works from. |
 | `main/teams/registry.ts` | `TeamPatch` *(type)* | A partial update to a team. |
+| `renderer/src/components/chat/commands.ts` | `matchCommands` | Commands whose name starts with the query, in list order. |
+| `renderer/src/components/chat/commands.ts` | `parseCommand` | Split a leading `/name args` into its parts, or null for ordinary text. |
+| `renderer/src/components/chat/commands.ts` | `SLASH_COMMANDS` | Commands the composer knows. Add one here; the menu and parser follow. |
+| `renderer/src/components/chat/commands.ts` | `SlashCommand` *(type)* | One slash command the composer offers. |
 | `renderer/src/components/chat/mention.ts` | `inlineToken` | Find the inline token around the caret for one of `sigils`. |
 | `renderer/src/components/chat/mention.ts` | `mentionToken` | The `@` token around the caret. |
 | `renderer/src/components/chat/mention.ts` | `applyToken` | Replace a token with `@handle` or `#handle`, keeping a single trailing space. |
 | `renderer/src/components/chat/mention.ts` | `applyMention` | Replace an `@` token, kept for callers that only complete agents. |
 | `renderer/src/components/chat/mention.ts` | `matchMentions` | Participants whose handle or name matches, handle prefixes first. |
-| `renderer/src/components/chat/mention.ts` | `matchSessions` | Sessions whose handle or title matches. A `#` with an empty query matches |
-| `renderer/src/components/chat/mention.ts` | `InlineToken` *(type)* | The `@query` or `#query` the caret sits in, if any. |
+| `renderer/src/components/chat/mention.ts` | `matchSessions` | Sessions whose handle or title matches. An empty query lists every session, |
+| `renderer/src/components/chat/mention.ts` | `InlineToken` *(type)* | The `@query`, `#query` or `/query` the caret sits in, if any. |
 | `renderer/src/components/chat/mention.ts` | `MentionToken` *(type)* | The `@query` token, kept for callers that only complete agents. |
 | `renderer/src/components/chat/session-candidates.ts` | `sessionHandle` | Lowercase words joined by single hyphens, the same shape as chat handles. |
 | `renderer/src/components/chat/session-candidates.ts` | `addressedMessage` | Split a leading `#handle` into its session and the message body. |
+| `renderer/src/components/chat/session-candidates.ts` | `resolveSubmission` | Resolve one composer submission. `#handle message` and |
 | `renderer/src/components/chat/session-candidates.ts` | `sessionCandidates` | Sessions a composer can address, current project first and then by recency. |
 | `renderer/src/components/chat/session-candidates.ts` | `SessionCandidate` *(type)* | One session a message can be addressed to with `#handle`. |
+| `renderer/src/components/chat/session-candidates.ts` | `Submission` *(type)* | Where a composer submission goes: another session, or this one. |
 | `renderer/src/components/chat/turn-speaker.ts` | `turnSpeaker` | Resolve who is speaking, preferring an explicit participant over the host. |
 | `renderer/src/components/chat/turn-speaker.ts` | `TurnSpeaker` *(type)* | The identity shown above one assistant turn group. |
 | `renderer/src/components/chat/turn-speaker.ts` | `TurnSpeakerContext` *(type)* | The chat, bots, and session fallback used to identify a speaker. |
-| `renderer/src/components/chat/use-mentions.ts` | `useMentions` | Track the composer text and complete `@handle` and `#session` in it. |
+| `renderer/src/components/chat/use-mentions.ts` | `useMentions` | Track the composer text and complete `@handle`, `#session` and `/command`. |
 | `renderer/src/components/chat/use-mentions.ts` | `Completion` *(type)* | One row in the composer's completion list. |
 | `renderer/src/components/chat/use-mentions.ts` | `Mentions` *(type)* | Text, caret, and the completion list the composer shows above it. |
 | `renderer/src/components/projects/project-groups.ts` | `groupProjectSessions` | Group sessions under their project, filtered by project name or session title. |

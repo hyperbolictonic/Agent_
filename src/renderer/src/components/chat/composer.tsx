@@ -8,7 +8,7 @@ import { useChatStore } from '@/stores/chat-store'
 import { useProjectStore } from '@/stores/project-store'
 import { ComposerError } from './composer-error'
 import { MentionMenu } from './mention-menu'
-import { sessionCandidates, addressedMessage, type SessionCandidate } from './session-candidates'
+import { sessionCandidates, resolveSubmission, type SessionCandidate } from './session-candidates'
 import { useMentions } from './use-mentions'
 
 function ComposerInput({
@@ -43,10 +43,10 @@ function ComposerInput({
   const submit = (): void => {
     const value = text.trim()
     if (!value || disabled || running) return
-    const addressed = addressedMessage(value, sessions)
+    const submission = resolveSubmission(value, sessions)
     reset()
-    if (addressed) onSendTo(addressed.session.id, addressed.text)
-    else onSend(value)
+    if (submission.kind === 'session') onSendTo(submission.sessionID, submission.text)
+    else onSend(submission.text)
     textarea.current?.focus()
   }
 
@@ -153,7 +153,13 @@ export function Composer(): React.JSX.Element {
         />
 
         <p className="px-1 text-[11px] text-muted-foreground">
-          Enter to send · Shift+Enter for a new line · @ to mention · # to address a session
+          {[
+            'Enter to send',
+            'Shift+Enter for a new line',
+            ...(chat?.participants.length ? ['@ to mention'] : []),
+            ...(targets.length ? ['# to address a session'] : []),
+            '/ for commands'
+          ].join(' · ')}
         </p>
       </div>
     </div>
