@@ -88,8 +88,9 @@ export function matchMentions(
 }
 
 /**
- * Sessions whose handle or title matches. A `#` with an empty query matches
- * nothing, so a bare `#` stays literal instead of opening the list.
+ * Sessions whose handle or title matches. An empty query lists every session,
+ * so `#` opens the list immediately; a `#` that filters to nothing closes it
+ * and the text stays literal.
  */
 export function matchSessions(
   candidates: SessionCandidate[],
@@ -97,8 +98,7 @@ export function matchSessions(
   limit = 6
 ): SessionCandidate[] {
   const needle = query.toLowerCase()
-  if (!needle) return []
-  const handle = candidates.filter((item) => item.handle.startsWith(needle))
+  const handle = needle ? candidates.filter((item) => item.handle.startsWith(needle)) : candidates
   const title = candidates.filter(
     (item) => !handle.includes(item) && item.title.toLowerCase().includes(needle)
   )

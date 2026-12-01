@@ -103,13 +103,17 @@ describe('session completion', () => {
     })
   })
 
-  it('matches session handles, but never on an empty query', () => {
+  it('lists every session on an empty query, and nothing when the query misses', () => {
     expect(matchSessions(SESSIONS, 'anti').map((item) => item.handle)).toEqual([
       'anti-slop-maintainer'
     ])
     expect(matchSessions(SESSIONS, 'maintainer').map((item) => item.handle)).toEqual([
       'anti-slop-maintainer'
     ])
-    expect(matchSessions(SESSIONS, '')).toEqual([])
+    expect(matchSessions(SESSIONS, '').map((item) => item.handle)).toEqual([
+      'anti-slop-maintainer',
+      'agent'
+    ])
+    expect(matchSessions(SESSIONS, 'zzz')).toEqual([])
   })
 })

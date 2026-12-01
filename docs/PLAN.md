@@ -1164,12 +1164,12 @@ missions, boards, or dispatches: the conversation is the product.
   filters by handle or name; arrows move, Enter or Tab insert `@handle `, and
   Escape dismisses. The menu only opens when `@` starts a word, so an email
   address in a prompt does not trigger it.
-- The same composer completes sessions with `#`: the list is every session,
-  current project first and then by recency, and the row shows the project.
+- The same composer completes sessions with `#`: the list opens immediately on
+  `#`, current project first and then by recency, and the row shows the project.
   A message that starts with `#handle` is sent to that session with `queue`
   delivery, so a working session accepts it and runs it after the current turn.
-  `#` only opens the list once a character follows it, and a `#` that matches
-  nothing (an issue number, a markdown heading) stays literal text.
+  A `#` that filters to nothing (an issue number, a markdown heading) closes the
+  list and stays literal text.
 
 ### What an agent is
 

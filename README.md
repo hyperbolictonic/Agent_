@@ -61,9 +61,10 @@ existing bots, chats, teams and settings survive the rename.
   brief and a `mode: subagent` file per app agent, so mentioning a participant
   hands them the work and their result comes back in the thread. In the composer,
   typing `@` lists the chat's participants and completes the handle with the
-  arrow keys, Enter or Tab. Typing `#` completes a session name across projects;
-  a message that starts with `#session` is sent to that session instead, queued
-  behind its current turn. A `#` that matches nothing stays literal text.
+  arrow keys, Enter or Tab. Typing `#` lists every session (current project first)
+  and filters as you type; a message that starts with `#session` is sent to that
+  session instead, queued behind its current turn. A `#` that matches nothing
+  stays literal text.
 - The first of your agents in the roster hosts the conversation (marked **Host**),
   owning the workspace and starting the session. At least one of your agents is
   required; OpenCode-only rosters need a host from your side.
