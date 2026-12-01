@@ -16,7 +16,7 @@ export default function App(): React.JSX.Element {
   const sidebarWidth = useLayoutStore((state) => state.sidebarWidth)
   const sidebarOpen = useLayoutStore((state) => state.sidebarOpen)
   const setSidebarOpen = useLayoutStore((state) => state.setSidebarOpen)
-  const sidebarResizing = useLayoutStore((state) => state.sidebarResizing)
+  const columnResizing = useLayoutStore((state) => state.columnResizing)
   const sidebarBeforeSettings = useRef(true)
   const wasSettingsOpen = useRef(settingsOpen)
 
@@ -39,7 +39,7 @@ export default function App(): React.JSX.Element {
   return (
     <TooltipProvider>
       <div
-        className={`flex h-svh w-full overflow-hidden${sidebarResizing ? ' sidebar-resizing' : ''}`}
+        className={`flex h-svh w-full overflow-hidden${columnResizing ? ' column-resizing' : ''}`}
         style={
           {
             '--nav-width': '56px',

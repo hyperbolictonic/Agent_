@@ -14,7 +14,7 @@ export function SidebarColumnHandle(): React.JSX.Element {
   const open = useLayoutStore((state) => state.sidebarOpen)
   const setWidth = useLayoutStore((state) => state.setSidebarWidth)
   const setOpen = useLayoutStore((state) => state.setSidebarOpen)
-  const setResizing = useLayoutStore((state) => state.setSidebarResizing)
+  const setResizing = useLayoutStore((state) => state.setColumnResizing)
 
   return (
     <ColumnHandle

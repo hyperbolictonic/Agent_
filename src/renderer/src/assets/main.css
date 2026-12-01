@@ -173,8 +173,10 @@ body {
 }
 
 /* The width transition is for collapsing; it would lag behind the drag cursor. */
-.sidebar-resizing [data-slot='sidebar-gap'],
-.sidebar-resizing [data-slot='sidebar-container'] {
+.column-resizing [data-slot='sidebar-gap'],
+.column-resizing [data-slot='sidebar-container'],
+.column-resizing [data-slot='column-handle'],
+.column-resizing [data-slot='tool-panel'] {
   transition: none;
 }
 

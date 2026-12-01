@@ -207,7 +207,7 @@ export function ColumnHandle({
       data-slot="column-handle"
       data-side={side}
       className={cn(
-        'group/resize pointer-events-none fixed z-30 w-2.5 touch-none select-none',
+        'group/resize pointer-events-none fixed z-30 w-2.5 touch-none select-none transition-[left,right] duration-200 ease-linear',
         className
       )}
       style={{ top: 0, bottom: 0, ...style }}

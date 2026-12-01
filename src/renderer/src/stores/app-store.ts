@@ -4,7 +4,6 @@ import type { AppState } from './app-state'
 import { EMPTY_SESSION_FACETS } from './app-state'
 import { useAgentSettingsStore } from './agent-settings-store'
 import { applyEvent } from './event-reducer'
-import { useLayoutStore } from './layout-store'
 import { localID, messageOf } from './store-utils'
 import { useChatStore } from './chat-store'
 import { useProjectStore } from './project-store'
@@ -59,7 +58,6 @@ export const useAppStore = create<AppState>()((set, get) => ({
         selectedAgentID: data.bots[0]?.id ?? null,
         initialised: true
       })
-      useLayoutStore.getState().loadLayout()
       useReadStore.getState().load()
       window.api.onEvent((event) => get().apply(event))
       await Promise.allSettled([

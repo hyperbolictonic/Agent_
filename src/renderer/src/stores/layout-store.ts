@@ -10,32 +10,66 @@ const TOOL_OPEN_KEY = 'agent.tool-open'
 interface LayoutState {
   sidebarWidth: number
   sidebarOpen: boolean
-  sidebarResizing: boolean
   toolWidth: number
   toolOpen: boolean
+  /** True while either column edge is being dragged, which suppresses easing. */
+  columnResizing: boolean
 
-  loadLayout(): void
   setSidebarWidth(width: number): void
   setSidebarOpen(open: boolean): void
-  setSidebarResizing(resizing: boolean): void
   setToolWidth(width: number): void
   setToolOpen(open: boolean): void
+  setColumnResizing(resizing: boolean): void
+}
+
+function storage(): Storage | null {
+  try {
+    return typeof window === 'undefined' ? null : window.localStorage
+  } catch {
+    return null
+  }
 }
 
 function readNumber(key: string): number | null {
   try {
-    const stored = Number(window.localStorage.getItem(key))
+    const stored = Number(storage()?.getItem(key))
     return Number.isFinite(stored) && stored > 0 ? stored : null
   } catch {
     return null
   }
 }
 
+function readFlag(key: string): boolean {
+  try {
+    return storage()?.getItem(key) !== 'false'
+  } catch {
+    return true
+  }
+}
+
 function write(key: string, value: string): void {
   try {
-    window.localStorage.setItem(key, value)
+    storage()?.setItem(key, value)
   } catch {
     // The value still applies for this run.
+  }
+}
+
+/**
+ * Read the persisted layout once, before the first render. Reading later would
+ * animate the columns from their defaults into place on every launch.
+ */
+function readInitial(): Pick<
+  LayoutState,
+  'sidebarWidth' | 'sidebarOpen' | 'toolWidth' | 'toolOpen'
+> {
+  const sidebar = readNumber(SIDEBAR_WIDTH_KEY)
+  const tool = readNumber(TOOL_WIDTH_KEY)
+  return {
+    sidebarWidth: sidebar ? clampSidebarWidth(sidebar) : SIDEBAR_WIDTH_DEFAULT,
+    sidebarOpen: readFlag(SIDEBAR_OPEN_KEY),
+    toolWidth: tool ? clampToolWidth(tool) : TOOL_WIDTH_DEFAULT,
+    toolOpen: readFlag(TOOL_OPEN_KEY)
   }
 }
 
@@ -56,30 +90,8 @@ function scheduleWrite(key: string, value: string): void {
 
 /** Layout preferences that outlive a session but are not app data. */
 export const useLayoutStore = create<LayoutState>()((set, get) => ({
-  sidebarWidth: SIDEBAR_WIDTH_DEFAULT,
-  sidebarOpen: true,
-  sidebarResizing: false,
-  toolWidth: TOOL_WIDTH_DEFAULT,
-  toolOpen: true,
-
-  loadLayout() {
-    const sidebar = readNumber(SIDEBAR_WIDTH_KEY)
-    const tool = readNumber(TOOL_WIDTH_KEY)
-    let sidebarOpen = true
-    let toolOpen = true
-    try {
-      sidebarOpen = window.localStorage.getItem(SIDEBAR_OPEN_KEY) !== 'false'
-      toolOpen = window.localStorage.getItem(TOOL_OPEN_KEY) !== 'false'
-    } catch {
-      // Default to both columns open.
-    }
-    set({
-      sidebarWidth: sidebar ? clampSidebarWidth(sidebar) : SIDEBAR_WIDTH_DEFAULT,
-      sidebarOpen,
-      toolWidth: tool ? clampToolWidth(tool) : TOOL_WIDTH_DEFAULT,
-      toolOpen
-    })
-  },
+  ...readInitial(),
+  columnResizing: false,
 
   setSidebarWidth(width) {
     const next = clampSidebarWidth(width)
@@ -89,12 +101,9 @@ export const useLayoutStore = create<LayoutState>()((set, get) => ({
   },
 
   setSidebarOpen(open) {
+    if (get().sidebarOpen === open) return
     set({ sidebarOpen: open })
     write(SIDEBAR_OPEN_KEY, String(open))
-  },
-
-  setSidebarResizing(resizing) {
-    set({ sidebarResizing: resizing })
   },
 
   setToolWidth(width) {
@@ -105,7 +114,12 @@ export const useLayoutStore = create<LayoutState>()((set, get) => ({
   },
 
   setToolOpen(open) {
+    if (get().toolOpen === open) return
     set({ toolOpen: open })
     write(TOOL_OPEN_KEY, String(open))
+  },
+
+  setColumnResizing(resizing) {
+    set({ columnResizing: resizing })
   }
 }))

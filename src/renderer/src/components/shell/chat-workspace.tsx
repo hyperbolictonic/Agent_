@@ -12,6 +12,7 @@ export function ChatWorkspace(): React.JSX.Element {
   const toolOpen = useLayoutStore((state) => state.toolOpen)
   const setToolWidth = useLayoutStore((state) => state.setToolWidth)
   const setToolOpen = useLayoutStore((state) => state.setToolOpen)
+  const setColumnResizing = useLayoutStore((state) => state.setColumnResizing)
 
   return (
     <>
@@ -20,12 +21,20 @@ export function ChatWorkspace(): React.JSX.Element {
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <ChatPane />
         </div>
+        {/* Kept mounted so its content slides out with the column, like the
+            navigation column, instead of vanishing before the edge arrives.
+            The inner box holds the panel's real width so it is clipped rather
+            than squashed while the column eases shut. */}
         <div
           id="tool-panel"
-          className="min-h-0 shrink-0 overflow-hidden"
+          data-slot="tool-panel"
+          inert={!toolOpen}
+          className="flex min-h-0 shrink-0 justify-end overflow-hidden transition-[width] duration-200 ease-linear"
           style={{ width: toolOpen ? toolWidth : 0 }}
         >
-          {toolOpen ? <ToolPanel /> : null}
+          <div className="h-full shrink-0" style={{ width: toolWidth }}>
+            <ToolPanel />
+          </div>
         </div>
       </div>
       <ColumnHandle
@@ -42,6 +51,7 @@ export function ChatWorkspace(): React.JSX.Element {
         onResize={setToolWidth}
         onReset={() => setToolWidth(TOOL_WIDTH_DEFAULT)}
         onToggle={() => setToolOpen(!toolOpen)}
+        onResizingChange={setColumnResizing}
       />
     </>
   )
