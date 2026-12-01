@@ -21,19 +21,29 @@ import {
 import { TeamCreateDialog } from '@/components/teams/team-create-dialog'
 import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
-import { useActiveTurns } from '@/hooks/use-active-session'
+import { useActiveSession, useActiveTurns } from '@/hooks/use-active-session'
+import type { AgentOption, Bot } from '../../../../shared/types'
 import { ApprovalCard } from './approval-card'
 import { ChatParticipants } from './chat-participants'
 import { Composer } from './composer'
+import { turnSpeaker } from './turn-speaker'
 import { TurnView } from './turn-view'
 
 function ChatBody({
   activeSessionID,
   turns,
+  chat,
+  bots,
+  agents,
+  sessionBotID,
   onNewSession
 }: {
   activeSessionID: string | null
   turns: ChatTurn[]
+  chat?: Chat
+  bots: Bot[]
+  agents: AgentOption[]
+  sessionBotID?: string
   onNewSession: () => void
 }): React.JSX.Element {
   if (!activeSessionID) {
@@ -73,16 +83,26 @@ function ChatBody({
       <MessageScrollerProvider autoScroll defaultScrollPosition="end">
         <MessageScroller>
           <MessageScrollerViewport>
-            <MessageScrollerContent className="mx-auto w-full max-w-3xl px-4 py-6">
-              {turns.map((turn, index) => (
-                <MessageScrollerItem
-                  key={turn.id}
-                  messageId={turn.id}
-                  scrollAnchor={index === turns.length - 1}
-                >
-                  <TurnView turn={turn} />
-                </MessageScrollerItem>
-              ))}
+            <MessageScrollerContent role="list" className="mx-auto w-full max-w-3xl px-4 py-6">
+              {turns.map((turn, index) => {
+                const speaker = turnSpeaker(turn, { chat, bots, agents, sessionBotID })
+                const previous = index > 0 ? turns[index - 1] : undefined
+                const previousSpeaker =
+                  previous && previous.role === 'assistant'
+                    ? turnSpeaker(previous, { chat, bots, agents, sessionBotID })
+                    : undefined
+                const showHeader = !previousSpeaker || previousSpeaker.key !== speaker?.key
+                return (
+                  <MessageScrollerItem
+                    key={turn.id}
+                    messageId={turn.id}
+                    role="listitem"
+                    scrollAnchor={index === turns.length - 1}
+                  >
+                    <TurnView turn={turn} speaker={speaker} showHeader={showHeader} />
+                  </MessageScrollerItem>
+                )
+              })}
             </MessageScrollerContent>
           </MessageScrollerViewport>
         </MessageScroller>
@@ -123,6 +143,9 @@ function SaveTeamDialog({
  */
 export function ChatPane(): React.JSX.Element {
   const activeSessionID = useAppStore((state) => state.activeSessionID)
+  const bots = useAppStore((state) => state.bots)
+  const agents = useAppStore((state) => state.agents)
+  const session = useActiveSession()
   const visibleTurns = useActiveTurns()
   const approvals = useAppStore((state) => state.approvals)
   const setNewSessionOpen = useAppStore((state) => state.setNewSessionOpen)
@@ -151,8 +174,16 @@ export function ChatPane(): React.JSX.Element {
       <ChatBody
         activeSessionID={activeSessionID}
         turns={visibleTurns}
+        chat={chat}
+        bots={bots}
+        agents={agents}
+        sessionBotID={session?.botID}
         onNewSession={() => setNewSessionOpen(true)}
       />
+
+      <p role="status" aria-live="polite" className="sr-only">
+        {pending.length > 0 ? label('chat.approvalPending', { count: pending.length }) : ''}
+      </p>
 
       {pending.length > 0 ? (
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 px-4 pb-2">

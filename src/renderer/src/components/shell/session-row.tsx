@@ -7,6 +7,7 @@ import { SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar'
 import { agentIconFor } from '@/lib/agent-icons'
 import { AgentAvatar } from './agent-avatar'
 import { SessionActions } from './session-actions'
+import { StatusMark, type SessionAttention } from './status-mark'
 
 /** One session row with its agent icon and hover actions. */
 export function SessionRow({
@@ -14,6 +15,7 @@ export function SessionRow({
   bots,
   active,
   running,
+  attention,
   detail,
   onSelect
 }: {
@@ -21,6 +23,7 @@ export function SessionRow({
   bots: Bot[]
   active: boolean
   running: boolean
+  attention?: SessionAttention
   detail?: string
   onSelect: () => void
 }): React.JSX.Element {
@@ -48,13 +51,7 @@ export function SessionRow({
             </AvatarFallback>
           </Avatar>
         )}
-        {running ? (
-          <span
-            aria-label={label('sessions.running')}
-            title={label('sessions.running')}
-            className="size-1.5 shrink-0 animate-pulse rounded-full bg-primary"
-          />
-        ) : null}
+        <StatusMark attention={attention} running={running} />
         <span className="min-w-0 flex-1">
           <span className="block truncate">{session.title}</span>
           {detail ? (

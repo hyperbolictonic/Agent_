@@ -6,10 +6,12 @@ import { HintText, SearchField } from '@/components/common'
 import { ConfirmDialog } from '@/components/settings/confirm-dialog'
 import { ProjectCreateDialog } from '@/components/settings/project-create-dialog'
 import { Button } from '@/components/ui/button'
-import { SidebarGroup, SidebarGroupContent, SidebarGroupLabel } from '@/components/ui/sidebar'
+import { SidebarGroup, SidebarGroupContent } from '@/components/ui/sidebar'
 import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
 import { useProjectStore } from '@/stores/project-store'
+import { useReadStore } from '@/stores/read-store'
+import { sessionAttention } from '@/components/shell/session-attention'
 import { ProjectGroup } from './project-group'
 import { groupProjectSessions } from './project-groups'
 
@@ -23,20 +25,17 @@ function ProjectsHeader({
   onNew: () => void
 }): React.JSX.Element {
   return (
-    <div className="flex flex-col gap-1 pb-1">
-      <div className="flex items-center gap-1">
-        <SidebarGroupLabel className="flex-1">{label('module.projects.name')}</SidebarGroupLabel>
-        <Button variant="ghost" size="icon-sm" aria-label={label('projects.new')} onClick={onNew}>
-          <FolderPlusIcon />
-        </Button>
-      </div>
+    <div className="flex items-center gap-1 px-2 pb-1">
       <SearchField
-        className="px-2"
+        className="flex-1"
         value={query}
         onChange={onQueryChange}
         labelText={label('projects.search')}
         clearLabel={label('sessions.search.clear')}
       />
+      <Button variant="ghost" size="icon-sm" aria-label={label('projects.new')} onClick={onNew}>
+        <FolderPlusIcon />
+      </Button>
     </div>
   )
 }
@@ -135,6 +134,43 @@ function useProjectsViewState(): {
   }
 }
 
+function ProjectDialogs({
+  creating,
+  setCreating,
+  deleting,
+  setDeleting,
+  expand,
+  remove
+}: {
+  creating: boolean
+  setCreating: (open: boolean) => void
+  deleting: Project | null
+  setDeleting: (project: Project | null) => void
+  expand: (id: string) => void
+  remove: (id: string) => Promise<void>
+}): React.JSX.Element {
+  return (
+    <>
+      <ProjectCreateDialog
+        open={creating}
+        onOpenChange={setCreating}
+        onCreated={(project) => expand(project.id)}
+      />
+      <DeleteProjectDialog
+        project={deleting}
+        onOpenChange={(open) => {
+          if (!open) setDeleting(null)
+        }}
+        onConfirm={() => {
+          const target = deleting
+          setDeleting(null)
+          if (target) void remove(target.id)
+        }}
+      />
+    </>
+  )
+}
+
 /** Project folders with their sessions nested, plus project management.  * @surface view.projects - Project folders, nested sessions, and management actions.
  */
 export function ProjectsView(): React.JSX.Element {
@@ -145,20 +181,23 @@ export function ProjectsView(): React.JSX.Element {
   const bots = useAppStore((state) => state.bots)
   const activeSessionID = useAppStore((state) => state.activeSessionID)
   const run = useAppStore((state) => state.run)
+  const approvals = useAppStore((state) => state.approvals)
   const selectSession = useAppStore((state) => state.selectSession)
   const setSettingsSection = useAppStore((state) => state.setSettingsSection)
   const setSettingsOpen = useAppStore((state) => state.setSettingsOpen)
   const chats = useChatStore((state) => state.chats)
+  const lastReadAt = useReadStore((state) => state.lastReadAt)
+  const finishedAt = useReadStore((state) => state.finishedAt)
   const view = useProjectsViewState()
 
-  const isActive = (session: (typeof sessions)[number]): boolean =>
-    run[session.id] === 'running' || session.id === activeSessionID
+  const attention = sessionAttention({ activeSessionID, run, approvals, lastReadAt, finishedAt })
   const groups = groupProjectSessions({
     projects,
     sessions,
     chats,
     query: view.query,
-    isActive
+    isActive: attention.isActive,
+    recentAt: attention.recentAt
   })
 
   const manage = (): void => {
@@ -188,6 +227,7 @@ export function ProjectsView(): React.JSX.Element {
                 bots={bots}
                 activeSessionID={activeSessionID}
                 run={run}
+                attentionOf={attention.attentionOf}
                 open={view.query.trim() !== '' || !view.collapsed.has(group.project.id)}
                 onToggle={() => view.toggle(group.project.id)}
                 onSelect={(session) => void selectSession(session.id)}
@@ -198,21 +238,13 @@ export function ProjectsView(): React.JSX.Element {
           </div>
         )}
       </SidebarGroupContent>
-      <ProjectCreateDialog
-        open={view.creating}
-        onOpenChange={view.setCreating}
-        onCreated={(project) => view.expand(project.id)}
-      />
-      <DeleteProjectDialog
-        project={view.deleting}
-        onOpenChange={(open) => {
-          if (!open) view.setDeleting(null)
-        }}
-        onConfirm={() => {
-          const target = view.deleting
-          view.setDeleting(null)
-          if (target) void removeProject(target.id)
-        }}
+      <ProjectDialogs
+        creating={view.creating}
+        setCreating={view.setCreating}
+        deleting={view.deleting}
+        setDeleting={view.setDeleting}
+        expand={view.expand}
+        remove={removeProject}
       />
     </SidebarGroup>
   )

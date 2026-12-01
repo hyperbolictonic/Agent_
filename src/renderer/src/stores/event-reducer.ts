@@ -11,11 +11,17 @@ export interface ReducerState {
   approvals: Record<string, ApprovalPart>
 }
 
+/** The active agent for the session that produced the event. */
+export interface ReducerContext {
+  agent?: string
+}
+
 function appendDelta(
   turns: ChatTurn[],
   messageID: string,
   delta: string,
-  kind: 'text' | 'reasoning'
+  kind: 'text' | 'reasoning',
+  agent?: string
 ): ChatTurn[] {
   const partID = `${messageID}:${kind}:0`
   const index = turns.findIndex((turn) => turn.id === messageID)
@@ -26,6 +32,7 @@ function appendDelta(
         id: messageID,
         role: 'assistant',
         createdAt: Date.now(),
+        ...(agent ? { agent } : {}),
         parts: [{ type: kind, id: partID, text: delta, streaming: true }]
       }
     ]
@@ -61,7 +68,12 @@ function endPart(turns: ChatTurn[], messageID: string, kind: 'text' | 'reasoning
   })
 }
 
-function applyTool(turns: ChatTurn[], messageID: string, update: ToolUpdate): ChatTurn[] {
+function applyTool(
+  turns: ChatTurn[],
+  messageID: string,
+  update: ToolUpdate,
+  agent?: string
+): ChatTurn[] {
   const index = turns.findIndex((turn) => turn.id === messageID)
   const base: ToolPart = {
     type: 'tool',
@@ -73,7 +85,16 @@ function applyTool(turns: ChatTurn[], messageID: string, update: ToolUpdate): Ch
     error: update.error
   }
   if (index === -1) {
-    return [...turns, { id: messageID, role: 'assistant', createdAt: Date.now(), parts: [base] }]
+    return [
+      ...turns,
+      {
+        id: messageID,
+        role: 'assistant',
+        createdAt: Date.now(),
+        ...(agent ? { agent } : {}),
+        parts: [base]
+      }
+    ]
   }
   const turn = turns[index]
   const partIndex = turn.parts.findIndex((part) => part.type === 'tool' && part.id === update.id)
@@ -99,19 +120,35 @@ function withTurns(state: ReducerState, sessionID: string, turns: ChatTurn[]): R
 }
 
 /** Pure reducer that applies one app event to chat state. */
-export function applyEvent(state: ReducerState, event: AppEvent): ReducerState | null {
+export function applyEvent(
+  state: ReducerState,
+  event: AppEvent,
+  context: ReducerContext = {}
+): ReducerState | null {
   switch (event.type) {
     case 'text.delta':
       return withTurns(
         state,
         event.sessionID,
-        appendDelta(state.turns[event.sessionID] ?? [], event.messageID, event.delta, 'text')
+        appendDelta(
+          state.turns[event.sessionID] ?? [],
+          event.messageID,
+          event.delta,
+          'text',
+          context.agent
+        )
       )
     case 'reasoning.delta':
       return withTurns(
         state,
         event.sessionID,
-        appendDelta(state.turns[event.sessionID] ?? [], event.messageID, event.delta, 'reasoning')
+        appendDelta(
+          state.turns[event.sessionID] ?? [],
+          event.messageID,
+          event.delta,
+          'reasoning',
+          context.agent
+        )
       )
     case 'text.ended':
       return withTurns(
@@ -129,7 +166,7 @@ export function applyEvent(state: ReducerState, event: AppEvent): ReducerState |
       return withTurns(
         state,
         event.sessionID,
-        applyTool(state.turns[event.sessionID] ?? [], event.messageID, event.part)
+        applyTool(state.turns[event.sessionID] ?? [], event.messageID, event.part, context.agent)
       )
     case 'run.status':
       return { ...state, run: { ...state.run, [event.sessionID]: event.status } }

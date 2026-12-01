@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-183 modules, 365 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+189 modules, 384 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -64,6 +64,7 @@
 | `renderer/src/components/chat/composer.tsx` | 1: Composer |
 | `renderer/src/components/chat/mention-menu.tsx` | 1: MentionMenu |
 | `renderer/src/components/chat/mention.ts` | 4: mentionToken, applyMention, matchMentions, MentionToken |
+| `renderer/src/components/chat/turn-speaker.ts` | 3: turnSpeaker, TurnSpeaker, TurnSpeakerContext |
 | `renderer/src/components/chat/turn-view.tsx` | 1: TurnView |
 | `renderer/src/components/chat/use-mentions.ts` | 2: useMentions, Mentions |
 | `renderer/src/components/common/background-swatches.tsx` | 1: BackgroundSwatches |
@@ -118,16 +119,15 @@
 | `renderer/src/components/shell/new-session-team.tsx` | 1: NewSessionTeam |
 | `renderer/src/components/shell/select-field.tsx` | 2: SelectField, SelectOption |
 | `renderer/src/components/shell/session-actions.tsx` | 1: SessionActions |
+| `renderer/src/components/shell/session-attention.ts` | 3: sessionAttention, SessionAttentionState, SessionAttentionApi |
 | `renderer/src/components/shell/session-delete-dialog.tsx` | 1: SessionDeleteDialog |
 | `renderer/src/components/shell/session-empty.tsx` | 1: SessionEmptyState |
-| `renderer/src/components/shell/session-filter.ts` | 6: botFilter, openCodeFilter, filterSessions, filterByProject, sortSessions, NO_PROJECT |
+| `renderer/src/components/shell/session-filter-panel.tsx` | 1: SessionFilterPanel |
+| `renderer/src/components/shell/session-filter.ts` | 8: botFilter, openCodeFilter, filterByTitle, filterSessions, sortSessions, NO_PROJECT, SessionFilterContext, SessionSortInput |
 | `renderer/src/components/shell/session-filters.tsx` | 1: SessionFilters |
-| `renderer/src/components/shell/session-move-dialog.tsx` | 1: SessionMoveDialog |
-| `renderer/src/components/shell/session-projects.ts` | 2: sessionProjectIndex, SessionProjectIndex |
-| `renderer/src/components/shell/session-rename-dialog.tsx` | 1: SessionRenameDialog |
-| `renderer/src/components/shell/session-row.tsx` | 1: SessionRow |
+| `renderer/src/components/shell/session-list.ts` | 3: buildSessionList, SessionListInput, SessionListResult |
 
-… and 49 more module(s) — grep the full index.
+… and 55 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

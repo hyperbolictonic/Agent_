@@ -1,16 +1,17 @@
-import { ArrowUpDownIcon, FolderIcon, FunnelIcon, PlusIcon, SearchIcon, XIcon } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { ArrowUpDownIcon, FunnelIcon, PlusIcon, SearchIcon, XIcon } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
 import type { Project } from '../../../../shared/project-types'
+import type { AgentOption, Bot } from '../../../../shared/types'
+import type { SessionFacets, SessionSort } from '@/stores/app-state'
+import { EMPTY_SESSION_FACETS } from '@/stores/app-state'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import {
@@ -19,16 +20,8 @@ import {
   InputGroupButton,
   InputGroupInput
 } from '@/components/ui/input-group'
-import { SidebarGroupLabel } from '@/components/ui/sidebar'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import type { AgentOption, Bot } from '../../../../shared/types'
-import type { SessionSort } from '@/stores/app-state'
-import { agentIconFor } from '@/lib/agent-icons'
-import { AgentAvatar, OPEN_CODE_COLOR } from './agent-avatar'
-import { botFilter, NO_PROJECT, openCodeFilter } from './session-filter'
-
-const ALL_AGENTS = 'all'
-const ALL_PROJECTS = 'all'
+import { SessionFilterPanel } from './session-filter-panel'
 
 const triggerClass =
   'inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-expanded:bg-muted aria-expanded:text-foreground'
@@ -106,7 +99,7 @@ function SortMenu({
           render={
             <DropdownMenuTrigger
               aria-label={`${tooltip}: ${label(`sessions.sort.${sort}`)}`}
-              className={cn(triggerClass, sort === 'project' && 'bg-muted/60 text-foreground')}
+              className={cn(triggerClass, sort !== 'recent' && 'bg-muted/60 text-foreground')}
             >
               <ArrowUpDownIcon className="size-4" />
             </DropdownMenuTrigger>
@@ -125,193 +118,113 @@ function SortMenu({
           <DropdownMenuRadioItem value="project">
             {label('sessions.sort.project')}
           </DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="alphabetical">
+            {label('sessions.sort.alphabetical')}
+          </DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="reverse">
+            {label('sessions.sort.reverse')}
+          </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   )
 }
 
-function ProjectFilterMenu({
-  projects,
-  projectFilter,
-  onProjectChange
+function SessionActions({
+  panel,
+  setPanel,
+  filterButton,
+  filterLabel,
+  activeCount,
+  sort,
+  onSortChange,
+  onNewSession
 }: {
-  projects: Project[]
-  projectFilter: string | null
-  onProjectChange: (projectID: string | null) => void
+  panel: 'search' | 'filter' | null
+  setPanel: (panel: 'search' | 'filter' | null) => void
+  filterButton: React.Ref<HTMLButtonElement>
+  filterLabel: string
+  activeCount: number
+  sort: SessionSort
+  onSortChange: (sort: SessionSort) => void
+  onNewSession: () => void
 }): React.JSX.Element {
-  const selected = projects.find((project) => project.id === projectFilter)
-  const tooltip = selected
-    ? label('sessions.filter.projectActive', { name: selected.name })
-    : projectFilter === NO_PROJECT
-      ? label('sessions.projectFilter.none')
-      : label('sessions.filter.project')
-
   return (
-    <DropdownMenu>
+    <div className="flex items-center justify-end gap-0.5 px-2">
       <Tooltip>
         <TooltipTrigger
           render={
-            <DropdownMenuTrigger
-              aria-label={tooltip}
-              className={cn(
-                triggerClass,
-                projectFilter !== null && 'bg-muted/60 text-foreground ring-1 ring-ring/40'
-              )}
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={
+                panel === 'search' ? label('sessions.search.close') : label('sessions.search')
+              }
+              aria-expanded={panel === 'search'}
+              aria-controls={panel === 'search' ? 'session-search' : undefined}
+              onClick={() => setPanel(panel === 'search' ? null : 'search')}
             >
-              <FolderIcon className="size-4" />
-            </DropdownMenuTrigger>
+              <SearchIcon />
+            </Button>
           }
         />
-        <TooltipContent>{tooltip}</TooltipContent>
+        <TooltipContent>
+          {panel === 'search' ? label('sessions.search.close') : label('sessions.search')}
+        </TooltipContent>
       </Tooltip>
-      <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuRadioGroup
-          value={projectFilter ?? ALL_PROJECTS}
-          onValueChange={(value) => onProjectChange(value === ALL_PROJECTS ? null : String(value))}
-        >
-          <DropdownMenuRadioItem value={ALL_PROJECTS}>
-            {label('sessions.projectFilter.all')}
-          </DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value={NO_PROJECT}>
-            {label('sessions.projectFilter.none')}
-          </DropdownMenuRadioItem>
-          {projects.length > 0 ? <DropdownMenuSeparator /> : null}
-          {projects.map((project) => (
-            <DropdownMenuRadioItem key={project.id} value={project.id}>
-              <span className="truncate">{project.name}</span>
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
 
-function AgentFilterMenu({
-  bots,
-  agents,
-  showOpenCodeAgents,
-  agentFilter,
-  onAgentChange
-}: {
-  bots: Bot[]
-  agents: AgentOption[]
-  showOpenCodeAgents: boolean
-  agentFilter: string | null
-  onAgentChange: (filter: string | null) => void
-}): React.JSX.Element {
-  const selectedBot = agentFilter
-    ? bots.find((bot) => botFilter(bot.id) === agentFilter)
-    : undefined
-  const selectedAgent = agentFilter
-    ? agents.find((agent) => openCodeFilter(agent.id) === agentFilter)
-    : undefined
-  const activeName = selectedBot?.name ?? selectedAgent?.name ?? null
-  const tooltip = activeName
-    ? label('sessions.filter.active', { name: activeName })
-    : label('sessions.filter.agent')
-
-  return (
-    <DropdownMenu>
       <Tooltip>
         <TooltipTrigger
           render={
-            <DropdownMenuTrigger
-              aria-label={tooltip}
-              className={cn(
-                triggerClass,
-                activeName && 'bg-muted/60 text-foreground ring-1 ring-ring/40'
-              )}
+            <Button
+              ref={filterButton}
+              variant="ghost"
+              size="icon-sm"
+              aria-label={filterLabel}
+              aria-expanded={panel === 'filter'}
+              aria-controls={panel === 'filter' ? 'session-filter-panel' : undefined}
+              className="relative"
+              onClick={() => setPanel(panel === 'filter' ? null : 'filter')}
             >
-              {selectedBot ? (
-                <AgentAvatar
-                  name={selectedBot.name}
-                  color={selectedBot.color}
-                  src={agentIconFor(selectedBot.avatar)}
-                  background={selectedBot.avatarBackground}
-                />
-              ) : selectedAgent ? (
-                <AgentAvatar name={selectedAgent.name} color={OPEN_CODE_COLOR} badge="OC" />
-              ) : (
-                <FunnelIcon className="size-4" />
-              )}
-            </DropdownMenuTrigger>
+              <FunnelIcon />
+              {activeCount > 0 ? (
+                <span
+                  aria-hidden
+                  className="absolute -top-0.5 -right-0.5 inline-flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-primary px-1 text-[9px] leading-none font-semibold text-primary-foreground"
+                >
+                  {activeCount}
+                </span>
+              ) : null}
+            </Button>
           }
         />
-        <TooltipContent>{tooltip}</TooltipContent>
+        <TooltipContent>{filterLabel}</TooltipContent>
       </Tooltip>
-      <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuRadioGroup
-          value={agentFilter ?? ALL_AGENTS}
-          onValueChange={(value) => onAgentChange(value === ALL_AGENTS ? null : String(value))}
-        >
-          <DropdownMenuRadioItem value={ALL_AGENTS}>
-            {label('sessions.filter.all')}
-          </DropdownMenuRadioItem>
-          {bots.map((bot) => (
-            <DropdownMenuRadioItem key={bot.id} value={botFilter(bot.id)}>
-              <AgentAvatar
-                name={bot.name}
-                color={bot.color}
-                src={agentIconFor(bot.avatar)}
-                background={bot.avatarBackground}
-              />
-              <span className="truncate">{bot.name}</span>
-            </DropdownMenuRadioItem>
-          ))}
-          {showOpenCodeAgents && agents.length > 0 ? (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuLabel>{label('agents.openCode')}</DropdownMenuLabel>
-              {agents.map((agent) => (
-                <DropdownMenuRadioItem key={agent.id} value={openCodeFilter(agent.id)}>
-                  <AgentAvatar name={agent.name} color={OPEN_CODE_COLOR} badge="OC" />
-                  <span className="truncate">{agent.name}</span>
-                </DropdownMenuRadioItem>
-              ))}
-            </>
-          ) : null}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+
+      <SortMenu sort={sort} onSortChange={onSortChange} />
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={label('sessions.new')}
+        onClick={onNewSession}
+      >
+        <PlusIcon />
+      </Button>
+    </div>
   )
 }
 
-/** New-session button for the session list header. */
-function NewSessionAction({ onNewSession }: { onNewSession: () => void }): React.JSX.Element {
-  return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={label('sessions.new')}
-            onClick={onNewSession}
-          >
-            <PlusIcon />
-          </Button>
-        }
-      />
-      <TooltipContent>{label('sessions.new')}</TooltipContent>
-    </Tooltip>
-  )
-}
-
-/** Compact search, sort, project/agent filters, and new-session actions. */
+/** Search, faceted filters, sort, and new-session actions for the session list. */
 export function SessionFilters({
   bots,
   agents,
   projects,
   showOpenCodeAgents,
   query,
-  agentFilter,
-  projectFilter,
+  facets,
   sort,
   onQueryChange,
-  onAgentChange,
-  onProjectChange,
+  onFacetsChange,
   onSortChange,
   onNewSession
 }: {
@@ -320,74 +233,65 @@ export function SessionFilters({
   projects: Project[]
   showOpenCodeAgents: boolean
   query: string
-  agentFilter: string | null
-  projectFilter: string | null
+  facets: SessionFacets
   sort: SessionSort
   onQueryChange: (query: string) => void
-  onAgentChange: (filter: string | null) => void
-  onProjectChange: (projectID: string | null) => void
+  onFacetsChange: (facets: SessionFacets) => void
   onSortChange: (sort: SessionSort) => void
   onNewSession: () => void
 }): React.JSX.Element {
-  const [searchOpen, setSearchOpen] = useState(query !== '')
-  const expanded = searchOpen || query !== ''
+  const [panel, setPanel] = useState<'search' | 'filter' | null>(null)
+  const filterButton = useRef<HTMLButtonElement>(null)
+  const filterPanel = useRef<HTMLDivElement>(null)
+  const activeCount =
+    facets.agents.length + facets.projects.length + (facets.status === 'all' ? 0 : 1)
+  const filterLabel =
+    activeCount > 0
+      ? label('sessions.filters.active', { count: activeCount })
+      : label('sessions.filters')
 
-  const toggleSearch = (): void => {
-    if (expanded) {
-      onQueryChange('')
-      setSearchOpen(false)
-      return
-    }
-    setSearchOpen(true)
+  useEffect(() => {
+    if (panel === 'filter') filterPanel.current?.focus()
+  }, [panel])
+
+  const closeFilters = (): void => {
+    setPanel(null)
+    filterButton.current?.focus()
   }
 
   return (
     <div className="flex flex-col gap-1 pb-1">
-      <div className="flex items-center gap-1">
-        <SidebarGroupLabel className="flex-1">{label('module.sessions.name')}</SidebarGroupLabel>
-        <div className="flex shrink-0 items-center gap-0.5">
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={expanded ? label('sessions.search.close') : label('sessions.search')}
-                  aria-expanded={expanded}
-                  aria-controls={expanded ? 'session-search' : undefined}
-                  onClick={toggleSearch}
-                >
-                  <SearchIcon />
-                </Button>
-              }
-            />
-            <TooltipContent>
-              {expanded ? label('sessions.search.close') : label('sessions.search')}
-            </TooltipContent>
-          </Tooltip>
+      <SessionActions
+        panel={panel}
+        setPanel={setPanel}
+        filterButton={filterButton}
+        filterLabel={filterLabel}
+        activeCount={activeCount}
+        sort={sort}
+        onSortChange={onSortChange}
+        onNewSession={onNewSession}
+      />
 
-          <SortMenu sort={sort} onSortChange={onSortChange} />
-          <ProjectFilterMenu
-            projects={projects}
-            projectFilter={projectFilter}
-            onProjectChange={onProjectChange}
-          />
-          <AgentFilterMenu
-            bots={bots}
-            agents={agents}
-            showOpenCodeAgents={showOpenCodeAgents}
-            agentFilter={agentFilter}
-            onAgentChange={onAgentChange}
-          />
-          <NewSessionAction onNewSession={onNewSession} />
-        </div>
-      </div>
+      {panel === 'search' ? (
+        <SearchBox query={query} onQueryChange={onQueryChange} onCollapse={() => setPanel(null)} />
+      ) : null}
 
-      {expanded ? (
-        <SearchBox
-          query={query}
-          onQueryChange={onQueryChange}
-          onCollapse={() => setSearchOpen(false)}
+      {panel === 'filter' ? (
+        <SessionFilterPanel
+          facets={facets}
+          projects={projects}
+          bots={bots}
+          agents={agents}
+          showOpenCodeAgents={showOpenCodeAgents}
+          onChange={onFacetsChange}
+          onClear={() => onFacetsChange(EMPTY_SESSION_FACETS)}
+          panelRef={filterPanel}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              event.preventDefault()
+              closeFilters()
+            }
+          }}
         />
       ) : null}
     </div>

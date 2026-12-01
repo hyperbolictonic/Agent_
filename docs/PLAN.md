@@ -443,25 +443,33 @@ when its team brief or roster changes, and workspace migration.
 - Far left: an always-visible view nav (VS Code style) switching the panel
   between **Sessions**, **Projects**, **Activity**, and **Agents**, with a
   settings cog and the connection dot at the bottom.
-- Left: collapsible `Sidebar` panel — the active agent header, then the selected
-  view. **Sessions** is one flat list across agents and projects. Sessions that
-  belong to a project show its name in small print under the title. The header
-  has an expanding title search, an agent filter, a project filter, a sort menu
-  (recent activity or project), and a new-session action. Active or running
-  sessions float to the top and carry a running dot; multiple sessions keep
-  running without tabs. **Projects** is the folder tree: each project expands to
-  its sessions, a row menu manages the project in Settings or deletes its record,
-  and the header creates a new project and searches project names or session
-  titles. Selecting a session in either view switches the chat column, and the
-  Projects view keeps its tree open. **New session** asks for the workspace agent
-  and the OpenCode agent together. **Activity** is the tool timeline.
-  **Agents** turns the main column into the agent manager: the sidebar lists app
-  agents for creation and selection, and the main column edits the selected
-  agent's profile and avatar. OpenCode agents appear read-only with an `OC`
-  badge. Chat-level agent switching and multi-agent group chat stay in Sessions.
-  Closing the panel slides it away; the nav stays.
-- Center: chat thread in a `MessageScroller`, composer pinned at the bottom.
-  When **Agents** is selected, the agent manager replaces the chat and tool panel.
+- Left: collapsible `Sidebar` panel headed by the active view's icon and name
+  (**Sessions**, **Projects**, **Activity**, **Agents**), not an agent summary.
+  **Sessions** is one flat list across agents and projects. Sessions that belong
+  to a project show its name in small print under the title. The filter icon
+  opens a faceted panel for status (running, needs attention, unread), any number
+  of projects, and any number of agents; search stays its own control. The sort
+  menu offers Recent (finished runs first, active sessions pinned), Project
+  (project recency, then session recency), A–Z, and Z–A. Unread is a facet, not a
+  sort, because it overlaps with Recent. Rows show one priority mark: approval
+  pending, failed run, running, or unread. **Projects** is the folder tree: each
+  project expands to its sessions, a row menu manages the project in Settings or
+  deletes its record, and the header creates a new project and searches project
+  names or session titles. Selecting a session in either view switches the chat
+  column, and the Projects view keeps its tree open. **New session** asks for the
+  workspace agent and the OpenCode agent together. **Activity** is the tool
+  timeline. **Agents** turns the main column into the agent manager: the sidebar
+  lists app agents for creation and selection, and the main column edits the
+  selected agent's profile and avatar. OpenCode agents appear read-only with an
+  `OC` badge. Chat-level agent switching and multi-agent group chat stay in
+  Sessions. Closing the panel slides it away; the nav stays.
+- Center: chat thread in a `MessageScroller`, composer pinned at the bottom. The
+  header shows **Project / Session** for project sessions and the session title
+  alone otherwise. Assistant messages carry the speaking agent's avatar and name
+  once per consecutive group, with a group-level timestamp and no bubble around
+  long-form output; user messages keep their bubble. A polite live region
+  announces pending approvals. When **Agents** is selected, the agent manager
+  replaces the chat and tool panel.
 - Settings: the cog replaces the main column (chat and tool panel) with a
   full-width Settings pane and collapses the view sidebar, restoring it when
   Settings closes. The rail lists **General**, **Agents**, and **Modules**;
@@ -487,7 +495,8 @@ when its team brief or roster changes, and workspace migration.
   `AGENTS.md` and the generated `.opencode/agents/*.md` files) and stays visible
   beside the chat; selecting a file switches the panel to Preview. Terminal and
   browser are placeholders until their providers land.
-- Top bar: session title, model and agent selectors, connection, interrupt.
+- Top bar: Project / Session (or session alone), model and agent selectors,
+  connection, interrupt.
 
 ### Component inventory
 

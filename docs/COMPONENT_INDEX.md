@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 183 files, 365 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 189 files, 384 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -18,7 +18,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/layout.tsx` | `Row` | Inline group whose children sit side by side, vertically centred. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (88)
+## Components (91)
 
 | File | Export | When to use |
 |---|---|---|
@@ -36,7 +36,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/composer-error.tsx` | `ComposerError` | Show the last prompt error above the composer. |
 | `renderer/src/components/chat/composer.tsx` | `Composer` | Capture a prompt and submit it to the active session. |
 | `renderer/src/components/chat/mention-menu.tsx` | `MentionMenu` | The @-mention listbox above the composer. Keyboard is handled by the textarea. |
-| `renderer/src/components/chat/turn-view.tsx` | `TurnView` | Render one chat turn, including text, reasoning, and tools.  * @primitive Renders one chat turn. |
+| `renderer/src/components/chat/turn-view.tsx` | `TurnView` | Render one chat turn with the speaking agent's identity and its parts.  * @primitive Renders one chat turn. |
 | `renderer/src/components/common/background-swatches.tsx` | `BackgroundSwatches` | Swatches for transparent, preset, and custom avatar backgrounds. |
 | `renderer/src/components/common/create-dialog.tsx` | `CreateDialog` | Dialog chrome for "name it, then create it" flows. |
 | `renderer/src/components/common/enum-select.tsx` | `EnumSelect` | A compact select over a fixed set of string values. |
@@ -83,7 +83,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/agent-picker.tsx` | `AgentPicker` | Change the active session's agent. |
 | `renderer/src/components/shell/agent-preset-picker.tsx` | `AgentPresetPicker` | Preset chooser for the create-agent dialog. |
 | `renderer/src/components/shell/agents-view.tsx` | `AgentsView` | List the app agents for management and show OpenCode agents read-only.  * @surface view.agents - Roster of app agents and OpenCode agents. |
-| `renderer/src/components/shell/app-sidebar.tsx` | `AppSidebar` | Host the agent header and the active panel view. |
+| `renderer/src/components/shell/app-sidebar.tsx` | `AppSidebar` | Host the active view heading and its panel. |
 | `renderer/src/components/shell/chat-participant-picker.tsx` | `ChatParticipantPicker` | Conversation roster: app agents and OpenCode agents, one paid slot per agent. |
 | `renderer/src/components/shell/connection-badge.tsx` | `ConnectionBadge` | Show whether the OpenCode service is connected. |
 | `renderer/src/components/shell/create-agent-dialog.tsx` | `CreateAgentDialog` | Create a new agent with its own workspace.  * @surface agent.create - Create a new agent with its own workspace. |
@@ -95,14 +95,17 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/session-actions.tsx` | `SessionActions` | Offer rename, move, and delete actions for a session. |
 | `renderer/src/components/shell/session-delete-dialog.tsx` | `SessionDeleteDialog` | Confirm and delete a session.  * @surface session.delete - Confirm deleting a session. |
 | `renderer/src/components/shell/session-empty.tsx` | `SessionEmptyState` | Empty state for the sessions navigator, with a way out of active filters. |
-| `renderer/src/components/shell/session-filters.tsx` | `SessionFilters` | Compact search, sort, project/agent filters, and new-session actions. |
+| `renderer/src/components/shell/session-filter-panel.tsx` | `SessionFilterPanel` | Faceted filters for projects, agents, and session status. |
+| `renderer/src/components/shell/session-filters.tsx` | `SessionFilters` | Search, faceted filters, sort, and new-session actions for the session list. |
 | `renderer/src/components/shell/session-move-dialog.tsx` | `SessionMoveDialog` | Move a session to a project, keeping its transcript. |
 | `renderer/src/components/shell/session-rename-dialog.tsx` | `SessionRenameDialog` | Edit a session's title in a dialog.  * @surface session.rename - Rename a session. |
 | `renderer/src/components/shell/session-row.tsx` | `SessionRow` | One session row with its agent icon and hover actions. |
-| `renderer/src/components/shell/sessions-view.tsx` | `SessionsView` | Every session in one list, with its project, sort, and project filter.  * @surface view.sessions - Sessions with project subtitles, sorting, and filters. |
+| `renderer/src/components/shell/sessions-view.tsx` | `SessionsView` | Every session in one list, with its project, sort, and faceted filters.  * @surface view.sessions - Sessions with project subtitles, sorting, and filters. |
 | `renderer/src/components/shell/sidebar-nav.tsx` | `SidebarNav` | Far-left view nav for the sessions panel, VS Code style. |
 | `renderer/src/components/shell/sidebar-resize-handle.tsx` | `SidebarResizeHandle` | Drag the sidebar's right edge to resize it. Double-click restores the default. |
-| `renderer/src/components/shell/top-bar.tsx` | `TopBar` | Show the active bot and session with the run controls. |
+| `renderer/src/components/shell/status-mark.tsx` | `StatusMark` | Priority-ordered attention or running indicator; renders at most one mark. |
+| `renderer/src/components/shell/status-mark.tsx` | `SessionAttention` *(type)* | The one state worth surfacing on a session or project row, in priority order. |
+| `renderer/src/components/shell/top-bar.tsx` | `TopBar` | Show the active project and session with the run controls. |
 | `renderer/src/components/teams/team-create-dialog.tsx` | `TeamCreateDialog` | Name a new team, then hand it to the editor. A seed turns it into "save this |
 | `renderer/src/components/teams/team-create-dialog.tsx` | `TeamSeed` *(type)* | Values a caller can prefill when saving an existing roster as a team. |
 | `renderer/src/components/tools/browser-pane.tsx` | `BrowserPane` | Placeholder until the browser provider is connected.  * @surface panel.browser - In-app browser tool panel. |
@@ -141,7 +144,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/sidebar-width.ts` | `SIDEBAR_WIDTH_MAX` | The widest the sidebar can grow before it crowds the chat panes. |
 | `renderer/src/lib/sidebar-width.ts` | `SIDEBAR_WIDTH_DEFAULT` | Initial sidebar width, and the value a double-click restores. |
 
-## Types (183)
+## Types (204)
 
 | File | Export | When to use |
 |---|---|---|
@@ -179,6 +182,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/mention.ts` | `applyMention` | Replace the token with `@handle`, keeping a single trailing space. |
 | `renderer/src/components/chat/mention.ts` | `matchMentions` | Participants whose handle or name matches, handle prefixes first. |
 | `renderer/src/components/chat/mention.ts` | `MentionToken` *(type)* | The `@query` the caret sits in, if any. |
+| `renderer/src/components/chat/turn-speaker.ts` | `turnSpeaker` | Resolve who is speaking, preferring an explicit participant over the host. |
+| `renderer/src/components/chat/turn-speaker.ts` | `TurnSpeaker` *(type)* | The identity shown above one assistant turn group. |
+| `renderer/src/components/chat/turn-speaker.ts` | `TurnSpeakerContext` *(type)* | The chat, bots, and session fallback used to identify a speaker. |
 | `renderer/src/components/chat/use-mentions.ts` | `useMentions` | Track the composer text and complete `@handle` mentions in it. |
 | `renderer/src/components/chat/use-mentions.ts` | `Mentions` *(type)* | Text, caret, and the mention list the composer shows above it. |
 | `renderer/src/components/projects/project-groups.ts` | `groupProjectSessions` | Group sessions under their project, filtered by project name or session title. |
@@ -188,6 +194,20 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/settings/role-filter.ts` | `RoleKind` *(type)* | Which role origins a filter keeps. |
 | `renderer/src/components/shell/chat-candidates.ts` | `chatCandidates` | Build picker candidates from app agents and OpenCode agents. |
 | `renderer/src/components/shell/chat-candidates.ts` | `ChatCandidate` *(type)* | One conversation candidate: an app agent or an OpenCode agent. |
+| `renderer/src/components/shell/session-attention.ts` | `sessionAttention` | Derive running, unread, failed, and recency from the stores' event state. |
+| `renderer/src/components/shell/session-attention.ts` | `SessionAttentionState` *(type)* | The store slices needed to derive a session's attention state. |
+| `renderer/src/components/shell/session-attention.ts` | `SessionAttentionApi` *(type)* | The derived predicates and timestamps shared by the two session views. |
+| `renderer/src/components/shell/session-filter.ts` | `botFilter` | Encode an app agent as a session filter value. |
+| `renderer/src/components/shell/session-filter.ts` | `openCodeFilter` | Encode an OpenCode agent as a session filter value. |
+| `renderer/src/components/shell/session-filter.ts` | `filterByTitle` | Filter by a case-insensitive title query. |
+| `renderer/src/components/shell/session-filter.ts` | `filterSessions` | Apply search, agent, project, and status facets to the session list. |
+| `renderer/src/components/shell/session-filter.ts` | `sortSessions` | Order by recent activity, project recency, or a literal title sort. |
+| `renderer/src/components/shell/session-filter.ts` | `NO_PROJECT` | Value of the project filter that keeps sessions without a project. |
+| `renderer/src/components/shell/session-filter.ts` | `SessionFilterContext` *(type)* | Lookups the session list needs, supplied by the view that owns the stores. |
+| `renderer/src/components/shell/session-filter.ts` | `SessionSortInput` *(type)* | Everything the sort needs to order sessions and compare their projects. |
+| `renderer/src/components/shell/session-list.ts` | `buildSessionList` | Filter and order the flat session list, including project-level recency. |
+| `renderer/src/components/shell/session-list.ts` | `SessionListInput` *(type)* | Everything needed to filter and order the flat session list. |
+| `renderer/src/components/shell/session-list.ts` | `SessionListResult` *(type)* | The ordered rows and whether any facet is narrowing the list. |
 | `renderer/src/components/shell/session-projects.ts` | `sessionProjectIndex` | Map sessions to their project through the chat record that owns them. |
 | `renderer/src/components/shell/session-projects.ts` | `SessionProjectIndex` *(type)* | Resolve a session's project ID and name without repeating chat lookups. |
 | `renderer/src/plugins/types.ts` | `PluginDefinition` *(type)* | A bundled code unit that registers modules. |
@@ -204,14 +224,18 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/plugins/use-modules.ts` | `ResolvedView` *(type)* | A view contribution with the module that owns it. |
 | `renderer/src/plugins/use-modules.ts` | `ResolvedToolPanel` *(type)* | A tool panel contribution with the module that owns it. |
 | `renderer/src/plugins/use-modules.ts` | `ResolvedAgentPreset` *(type)* | An agent preset with the module that owns it. |
+| `renderer/src/stores/app-state.ts` | `EMPTY_SESSION_FACETS` | An empty facet set: every session is shown. |
 | `renderer/src/stores/app-state.ts` | `BotProfilePatch` *(type)* | A partial update to an agent profile. |
 | `renderer/src/stores/app-state.ts` | `BotUpdate` *(type)* | A partial update to an agent. |
 | `renderer/src/stores/app-state.ts` | `SettingsTab` *(type)* | Every page reachable from the settings rail. |
 | `renderer/src/stores/app-state.ts` | `SessionSort` *(type)* | The order sessions can be sorted in the Sessions view. |
+| `renderer/src/stores/app-state.ts` | `SessionStatusFilter` *(type)* | The status facet applied on top of search, projects, and agents. |
+| `renderer/src/stores/app-state.ts` | `SessionFacets` *(type)* | The active facets for the Sessions list. |
 | `renderer/src/stores/app-state.ts` | `AppState` *(type)* | The renderer app state contract. |
 | `renderer/src/stores/event-reducer.ts` | `applyEvent` | Pure reducer that applies one app event to chat state. |
 | `renderer/src/stores/event-reducer.ts` | `RunState` *(type)* | The run lifecycle shown for a session. |
 | `renderer/src/stores/event-reducer.ts` | `ReducerState` *(type)* | The slice of state the event reducer owns. |
+| `renderer/src/stores/event-reducer.ts` | `ReducerContext` *(type)* | The active agent for the session that produced the event. |
 | `shared/agent-config.ts` | `resolveInstructions` | A role's instructions, the agent's own sections, and each extra skill. |
 | `shared/agent-config.ts` | `resolveTools` | The role's tool defaults with skill grants layered on top. |
 | `shared/agent-config.ts` | `resolvePermissions` | The resolved tool policy as ordered OpenCode permission rules. |
@@ -329,7 +353,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/types.ts` | `Bootstrap` *(type)* | The initial payload the renderer needs to start. |
 | `shared/workspace.ts` | `WorkspaceInfo` *(type)* | Where new workspaces are created, resolved for Settings and New session. |
 
-## Modules (67)
+## Modules (62)
 
 | File | Export | When to use |
 |---|---|---|
@@ -374,12 +398,6 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/workspaces/locations.ts` | `WorkspaceLocations` | Resolve the configured or default workspace root and its subfolders. |
 | `renderer/src/components/settings/role-icon.ts` | `roleIcon` | Resolve a role's icon role to the default pack asset and colour. |
 | `renderer/src/components/settings/use-panel-flow.ts` | `usePanelFlow` | Track which item in a collection is open in a detail panel, and hand focus |
-| `renderer/src/components/shell/session-filter.ts` | `botFilter` | Encode an app agent as a session filter value. |
-| `renderer/src/components/shell/session-filter.ts` | `openCodeFilter` | Encode an OpenCode agent as a session filter value. |
-| `renderer/src/components/shell/session-filter.ts` | `filterSessions` | Filter sessions by a case-insensitive title query and an encoded agent filter. |
-| `renderer/src/components/shell/session-filter.ts` | `filterByProject` | Keep sessions in one project, or only sessions without one. |
-| `renderer/src/components/shell/session-filter.ts` | `sortSessions` | Put sessions with active work or the current selection first, then newest. |
-| `renderer/src/components/shell/session-filter.ts` | `NO_PROJECT` | Value of the project filter that keeps sessions without a project. |
 | `renderer/src/components/shell/use-new-conversation.ts` | `useNewConversation` | The conversation roster: pick one or many, and one of your agents hosts it. |
 | `renderer/src/hooks/use-active-session.ts` | `useActiveSession` | The session the app is currently showing, if any. |
 | `renderer/src/hooks/use-active-session.ts` | `useActiveTurns` | The active session's chat turns, empty when nothing is open. |
@@ -391,6 +409,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/stores/app-store.ts` | `useAppStore` | The renderer app store; select narrow slices from it. |
 | `renderer/src/stores/chat-store.ts` | `useChatStore` | Chats with invited participants, keyed to their OpenCode sessions. |
 | `renderer/src/stores/project-store.ts` | `useProjectStore` | Projects: a folder plus the roster and brief that run inside it. |
+| `renderer/src/stores/read-store.ts` | `useReadStore` | When each session was last opened and when its last run finished. |
 | `renderer/src/stores/settings-actions.ts` | `createSettingsActions` | Settings reads and writes shared by the app store. |
 | `renderer/src/stores/store-utils.ts` | `messageOf` | Turn an unknown thrown value into a display string. |
 | `renderer/src/stores/store-utils.ts` | `localID` | Generate a temporary id for an optimistic local row. |

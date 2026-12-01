@@ -90,11 +90,21 @@ existing bots, chats, teams and settings survive the rename.
   can move it into one without losing the transcript. Deleting a project removes
   its record and managed files, never the folder.
 - Sessions view: one flat list across agents and projects. Sessions that belong
-  to a project show its name in small print under the title. The header has an
-  expanding search, an agent filter, a project filter, a sort menu (recent
-  activity or project), and a new-session action. Active and running sessions
-  float to the top and show a running dot while several sessions keep working
-  without tabs.
+  to a project show its name in small print under the title. The filter icon
+  opens a faceted panel for status (running, needs attention, unread), any number
+  of projects, and any number of agents; search stays its own control. The sort
+  menu offers **Recent** (finished runs first, with active sessions pinned),
+  **Project** (project recency, then session recency), **A–Z**, and **Z–A**.
+  Unread lives in the filter facets rather than in sort, because it overlaps
+  almost entirely with Recent. Rows show one priority mark: approval pending,
+  failed run, running, or unread. Active and running sessions float to the top
+  while several sessions keep working without tabs.
+- Column 1 is headed by the active view's name (Sessions, Projects, Activity,
+  Agents) instead of an agent summary. Column 2 shows **Project / Session** for
+  project sessions and the session title alone otherwise. Assistant messages
+  carry the speaking agent's avatar and name once per consecutive group, with a
+  group-level timestamp; user messages keep their bubble. A polite live region
+  announces pending approvals.
 - Explorer lives in the right tool panel and follows the active session, so the
   file tree stays visible beside the chat: a plain session browses its agent
   workspace, while a chat browses the chat's own workspace, including its

@@ -38,7 +38,24 @@ export interface BotUpdate {
 export type SettingsTab = 'general' | 'roles' | 'avatars' | 'teams' | 'projects' | 'modules'
 
 /** The order sessions can be sorted in the Sessions view. */
-export type SessionSort = 'recent' | 'project'
+export type SessionSort = 'recent' | 'project' | 'alphabetical' | 'reverse'
+
+/** The status facet applied on top of search, projects, and agents. */
+export type SessionStatusFilter = 'all' | 'running' | 'attention' | 'unread'
+
+/** The active facets for the Sessions list. */
+export interface SessionFacets {
+  agents: string[]
+  projects: string[]
+  status: SessionStatusFilter
+}
+
+/** An empty facet set: every session is shown. */
+export const EMPTY_SESSION_FACETS: SessionFacets = {
+  agents: [],
+  projects: [],
+  status: 'all'
+}
 
 /** The renderer app state contract. */
 export interface AppState {
@@ -63,8 +80,7 @@ export interface AppState {
   showOpenCodeAgents: boolean
   workspaceInfo: WorkspaceInfo | null
   sessionQuery: string
-  sessionAgentFilter: string | null
-  sessionProjectFilter: string | null
+  sessionFacets: SessionFacets
   sessionSort: SessionSort
   appVersion: string
   error: string | null
@@ -102,8 +118,7 @@ export interface AppState {
   setShowOpenCodeAgents(enabled: boolean): Promise<void>
   setWorkspaceRoot(root: string | null): Promise<void>
   setSessionQuery(query: string): void
-  setSessionAgentFilter(agentFilter: string | null): void
-  setSessionProjectFilter(projectID: string | null): void
+  setSessionFacets(facets: SessionFacets): void
   setSessionSort(sort: SessionSort): void
   loadSettings(): Promise<void>
   setModuleEnabled(id: string, enabled: boolean): Promise<void>

@@ -20,6 +20,7 @@ import {
 import { SidebarMenu } from '@/components/ui/sidebar'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { SessionRow } from '@/components/shell/session-row'
+import { StatusMark, type SessionAttention } from '@/components/shell/status-mark'
 
 function ProjectActions({
   project,
@@ -69,6 +70,7 @@ export function ProjectGroup({
   bots,
   activeSessionID,
   run,
+  attentionOf,
   open,
   onToggle,
   onSelect,
@@ -81,6 +83,7 @@ export function ProjectGroup({
   bots: Bot[]
   activeSessionID: string | null
   run: Record<string, string>
+  attentionOf: (session: SessionSummary) => SessionAttention | undefined
   open: boolean
   onToggle: () => void
   onSelect: (session: SessionSummary) => void
@@ -89,6 +92,13 @@ export function ProjectGroup({
 }): React.JSX.Element {
   const running = sessions.some((session) => run[session.id] === 'running')
   const selected = sessions.some((session) => session.id === activeSessionID)
+  const attention = sessions.reduce<SessionAttention | undefined>((current, session) => {
+    const next = attentionOf(session)
+    if (next === 'approval') return 'approval'
+    if (next === 'failed' && current !== 'approval') return 'failed'
+    if (next === 'unread' && !current) return 'unread'
+    return current
+  }, undefined)
 
   return (
     <div>
@@ -110,13 +120,7 @@ export function ProjectGroup({
           />
           <FolderIcon className="size-3.5 shrink-0 text-muted-foreground" />
           <span className="min-w-0 flex-1 truncate">{project.name}</span>
-          {running ? (
-            <span
-              aria-label={label('sessions.running')}
-              title={label('sessions.running')}
-              className="size-1.5 shrink-0 animate-pulse rounded-full bg-primary"
-            />
-          ) : null}
+          <StatusMark attention={attention} running={running} />
           <span className="shrink-0 text-[10px] text-muted-foreground">{sessions.length}</span>
         </button>
         <div className="pointer-events-none opacity-0 transition-opacity group-hover/project:pointer-events-auto group-hover/project:opacity-100 group-focus-within/project:pointer-events-auto group-focus-within/project:opacity-100">
@@ -134,6 +138,7 @@ export function ProjectGroup({
                   bots={bots}
                   active={session.id === activeSessionID}
                   running={run[session.id] === 'running'}
+                  attention={attentionOf(session)}
                   detail={chats.find((chat) => chat.sessionID === session.id)?.projectTeamName}
                   onSelect={() => onSelect(session)}
                 />

@@ -26,6 +26,21 @@ describe('applyEvent', () => {
     })
   })
 
+  it('carries the active agent onto a live assistant turn', () => {
+    const next = applyEvent(
+      empty,
+      {
+        type: 'text.delta',
+        sessionID: 's',
+        messageID: 'm',
+        ordinal: 0,
+        delta: 'hi'
+      },
+      { agent: 'build' }
+    )
+    expect(next?.turns.s[0].agent).toBe('build')
+  })
+
   it('appends deltas to the same text part', () => {
     const first = apply(empty, {
       type: 'text.delta',

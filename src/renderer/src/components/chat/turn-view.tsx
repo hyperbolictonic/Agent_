@@ -10,7 +10,8 @@ import {
 import { Streamdown } from 'streamdown'
 import { Bubble, BubbleContent } from '@/components/ui/bubble'
 import { CodeBlock, CodeBlockContent } from '@/components/ui/code-block'
-import { Message, MessageContent } from '@/components/ui/message'
+import { Message, MessageAvatar, MessageContent, MessageHeader } from '@/components/ui/message'
+import { AgentAvatar } from '@/components/shell/agent-avatar'
 import {
   Trace,
   TraceCollapsible,
@@ -21,6 +22,7 @@ import {
   TraceTitle
 } from '@/components/ui/trace'
 import type { ChatTurn, Part, ToolPart } from '../../../../shared/types'
+import type { TurnSpeaker } from './turn-speaker'
 
 function toolInputLabel(part: ToolPart): string {
   const input = part.input as Record<string, unknown> | undefined
@@ -138,9 +140,17 @@ function PartView({ part }: { part: Part }): React.JSX.Element | null {
   return null
 }
 
-/** Render one chat turn, including text, reasoning, and tools.  * @primitive Renders one chat turn.
+/** Render one chat turn with the speaking agent's identity and its parts.  * @primitive Renders one chat turn.
  */
-export function TurnView({ turn }: { turn: ChatTurn }): React.JSX.Element {
+export function TurnView({
+  turn,
+  speaker,
+  showHeader = true
+}: {
+  turn: ChatTurn
+  speaker?: TurnSpeaker
+  showHeader?: boolean
+}): React.JSX.Element {
   if (turn.role === 'user') {
     const text = turn.parts
       .filter((part) => part.type === 'text')
@@ -159,7 +169,34 @@ export function TurnView({ turn }: { turn: ChatTurn }): React.JSX.Element {
 
   return (
     <Message>
+      {speaker && showHeader ? (
+        <MessageAvatar className="self-start" aria-hidden>
+          <AgentAvatar
+            name={speaker.name}
+            color={speaker.color}
+            src={speaker.src}
+            background={speaker.background}
+            badge={speaker.badge}
+          />
+        </MessageAvatar>
+      ) : null}
+      {speaker && !showHeader ? <div className="w-8 shrink-0" aria-hidden /> : null}
       <MessageContent className="gap-3">
+        {speaker && showHeader ? (
+          <MessageHeader className="gap-1.5 px-0">
+            <span className="font-medium text-foreground">{speaker.name}</span>
+            {speaker.detail ? <span className="truncate">{speaker.detail}</span> : null}
+            <time
+              className="ms-auto shrink-0 text-[10px] font-normal"
+              dateTime={new Date(turn.createdAt).toISOString()}
+            >
+              {new Date(turn.createdAt).toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit'
+              })}
+            </time>
+          </MessageHeader>
+        ) : null}
         {turn.parts.map((part) => (
           <PartView key={part.id} part={part} />
         ))}

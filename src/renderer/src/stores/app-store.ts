@@ -1,12 +1,14 @@
 import { create } from 'zustand'
 import type { ChatTurn } from '../../../shared/types'
 import type { AppState } from './app-state'
+import { EMPTY_SESSION_FACETS } from './app-state'
 import { useAgentSettingsStore } from './agent-settings-store'
 import { applyEvent } from './event-reducer'
 import { useLayoutStore } from './layout-store'
 import { localID, messageOf } from './store-utils'
 import { useChatStore } from './chat-store'
 import { useProjectStore } from './project-store'
+import { useReadStore } from './read-store'
 import { useTeamStore } from './team-store'
 import { createSettingsActions } from './settings-actions'
 
@@ -36,8 +38,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
   showOpenCodeAgents: true,
   workspaceInfo: null,
   sessionQuery: '',
-  sessionAgentFilter: null,
-  sessionProjectFilter: null,
+  sessionFacets: EMPTY_SESSION_FACETS,
   sessionSort: 'recent',
   appVersion: '',
   error: null,
@@ -59,6 +60,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
         initialised: true
       })
       useLayoutStore.getState().loadSidebarWidth()
+      useReadStore.getState().load()
       window.api.onEvent((event) => get().apply(event))
       await Promise.allSettled([
         data.bots[0] ? get().refreshSessions() : Promise.resolve(),
@@ -123,7 +125,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
       sidebarView: 'sessions',
       settingsOpen: false,
       sessionQuery: '',
-      sessionAgentFilter: null
+      sessionFacets: EMPTY_SESSION_FACETS
     })
     await get().loadApprovals()
   },
@@ -145,7 +147,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
         approvals: {},
         selectedFile: null,
         sessionQuery: '',
-        sessionAgentFilter: null,
+        sessionFacets: EMPTY_SESSION_FACETS,
         error: null
       }))
       await get().loadApprovals()
@@ -166,6 +168,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
   },
 
   async selectSession(sessionID) {
+    useReadStore.getState().markRead(sessionID)
     const session = get().sessions.find((item) => item.id === sessionID)
     const botID = session?.botID ?? get().activeBotID
     const botChanged = botID !== get().activeBotID
@@ -180,6 +183,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
   },
 
   async openSession(session) {
+    useReadStore.getState().markRead(session.id)
     const botChanged = session.botID !== get().activeBotID
     set((state) => ({
       sessions: state.sessions.some((item) => item.id === session.id)
@@ -191,8 +195,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
       settingsOpen: false,
       newSessionOpen: false,
       sessionQuery: '',
-      sessionAgentFilter: null,
-      sessionProjectFilter: null,
+      sessionFacets: EMPTY_SESSION_FACETS,
       ...(botChanged ? { approvals: {}, selectedFile: null } : {})
     }))
     await get().reloadTurns(session.id)
@@ -218,7 +221,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
         settingsOpen: false,
         newSessionOpen: false,
         sessionQuery: '',
-        sessionAgentFilter: null
+        sessionFacets: EMPTY_SESSION_FACETS
       }))
       void get().loadApprovals()
     } catch (error) {
@@ -240,6 +243,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
         }
       })
       await useChatStore.getState().load()
+      useReadStore.getState().forget(sessionID)
     } catch (error) {
       set({ error: messageOf(error) })
     }
@@ -413,14 +417,19 @@ export const useAppStore = create<AppState>()((set, get) => ({
       set({ error: event.message })
       return
     }
+    const session =
+      'sessionID' in event ? get().sessions.find((item) => item.id === event.sessionID) : undefined
     const next = applyEvent(
       { turns: get().turns, run: get().run, approvals: get().approvals },
-      event
+      event,
+      { agent: session?.agent }
     )
     if (!next) return
     set({ turns: next.turns, run: next.run, approvals: next.approvals })
     if (event.type === 'run.status' && event.status !== 'running') {
       const sessionID = event.sessionID
+      useReadStore.getState().finish(sessionID)
+      if (get().activeSessionID === sessionID) useReadStore.getState().markRead(sessionID)
       set((state) => {
         const approvals = { ...state.approvals }
         for (const [id, approval] of Object.entries(approvals)) {
@@ -464,12 +473,8 @@ export const useAppStore = create<AppState>()((set, get) => ({
     set({ sessionQuery: query })
   },
 
-  setSessionAgentFilter(agentFilter) {
-    set({ sessionAgentFilter: agentFilter })
-  },
-
-  setSessionProjectFilter(projectID) {
-    set({ sessionProjectFilter: projectID })
+  setSessionFacets(facets) {
+    set({ sessionFacets: facets })
   },
 
   setSessionSort(sort) {
