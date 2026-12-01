@@ -60,6 +60,12 @@ ${roster}
 - Bring their result back into the thread, in your own words, including any
   files or paths they produced.
 - If nobody is named, answer yourself or ask who should take it.
+
+## Other sessions
+
+Work that belongs to another repo or session is not yours to start. When you
+notice it, say so in one line: what belongs where, and which session should take
+it. Then wait for the user to hand it over.
 `
 }
 

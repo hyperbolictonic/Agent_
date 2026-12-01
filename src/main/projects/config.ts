@@ -75,7 +75,9 @@ function teamSection(team: Team, project: Project): string {
 
 /** The project's managed block, including every team and its brief. */
 function projectDocument(project: Project, teams: Team[]): string {
-  const base = buildChatDocument(project.name, project.participants, project.brief)
+  const base = `${buildChatDocument(project.name, project.participants, project.brief)}
+This project owns \`${project.folder}\`. Work in another repo belongs to that repo's session.
+`
   if (teams.length === 0) return base
   const sections = teams.map((team) => teamSection(team, project)).join('\n\n')
   return `${base}\n## Teams\n\n${sections}\n\nEach session names the team it belongs to. Delegate only to that team's handles.`

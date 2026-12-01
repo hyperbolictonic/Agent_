@@ -75,6 +75,7 @@ describe('project config', () => {
     expect(document).toContain('agent-platform:begin')
     expect(document).toContain('@ada-lovelace')
     expect(document).toContain('Ship the launch page.')
+    expect(document).toContain(`This project owns \`${folder}\``)
 
     const agent = await readFile(join(folder, '.opencode', 'agents', 'ada-lovelace.md'), 'utf8')
     expect(agent).toContain('mode: subagent')

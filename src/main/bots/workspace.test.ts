@@ -19,6 +19,12 @@ describe('buildAgentsDocument', () => {
     expect(document).not.toContain('## Standing instructions')
   })
 
+  it("says work in another repo or session is not this agent's to start", () => {
+    const document = buildAgentsDocument(bot)
+    expect(document).toContain('another repo or session is not yours to start')
+    expect(document).toContain('which session should take it')
+  })
+
   it('inserts standing instructions before the working rules', () => {
     const document = buildAgentsDocument(bot, '  Review code for regressions.  ')
     expect(document).toContain('## Standing instructions\n\nReview code for regressions.\n')

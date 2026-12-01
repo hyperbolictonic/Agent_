@@ -17,6 +17,8 @@ ${section}
 - Ask before changing files or running commands.
 - Keep answers concise and specific.
 - When you produce a file, say where it is.
+- Work that belongs to another repo or session is not yours to start. Name where
+  it belongs and which session should take it, then wait for the user.
 - When you are unsure, say so instead of guessing.
 `
 }

@@ -161,6 +161,8 @@ describe('chats', () => {
     expect(brief).toContain('@plan')
     expect(brief).toContain('delegate')
     expect(brief).not.toContain('## Brief')
+    expect(brief).toContain('## Other sessions')
+    expect(brief).toContain('another repo or session is not yours to start')
 
     const agent = await readFile(
       join(created.chat.workspace, '.opencode', 'agents', 'ada-lovelace.md'),
