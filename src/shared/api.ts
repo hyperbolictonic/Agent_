@@ -69,6 +69,7 @@ export interface DesktopApi {
   }): Promise<SessionSummary>
   messages(sessionID: string): Promise<ChatTurn[]>
   prompt(input: { sessionID: string; text: string; delivery?: 'queue' | 'steer' }): Promise<void>
+  inbox(sessionID: string): Promise<number>
   interrupt(sessionID: string): Promise<void>
   setModel(input: { sessionID: string; model: ModelRef }): Promise<void>
   setAgent(input: { sessionID: string; agent: string }): Promise<void>

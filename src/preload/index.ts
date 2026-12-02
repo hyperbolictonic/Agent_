@@ -37,6 +37,7 @@ const api: DesktopApi = {
   createSession: (input) => ipcRenderer.invoke('session:create', input),
   messages: (sessionID) => ipcRenderer.invoke('session:messages', { sessionID }),
   prompt: (input) => ipcRenderer.invoke('session:prompt', input),
+  inbox: (sessionID) => ipcRenderer.invoke('session:inbox', { sessionID }),
   interrupt: (sessionID) => ipcRenderer.invoke('session:interrupt', { sessionID }),
   setModel: (input) => ipcRenderer.invoke('session:setModel', input),
   setAgent: (input) => ipcRenderer.invoke('session:setAgent', input),

@@ -27,6 +27,8 @@ export interface OpenCodePort {
   createSession(input: CreateSessionRequest): Promise<SessionSummary>
   messages(sessionID: string): Promise<ChatTurn[]>
   prompt(sessionID: string, text: string, delivery?: 'queue' | 'steer'): Promise<void>
+  /** Pending messages a session has not delivered yet. */
+  inbox(sessionID: string): Promise<number>
   interrupt(sessionID: string): Promise<void>
   setModel(sessionID: string, model: ModelRef): Promise<void>
   setAgent(sessionID: string, agent: string): Promise<void>

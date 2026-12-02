@@ -1,4 +1,5 @@
 import { cn } from 'cn'
+import { useInbox } from '@/hooks/use-inbox'
 import type { LinkDelivery, SessionLink } from '@/stores/link-store'
 
 /** The linked-session bar above the composer. */
@@ -13,9 +14,11 @@ export function LinkedSession({
   onDelivery: (delivery: LinkDelivery) => void
   onUnlink: () => void
 }): React.JSX.Element {
+  const queued = useInbox(link.sessionID)
   return (
     <div className="flex items-center gap-2 rounded-md border border-border/60 bg-muted/40 px-2 py-1 text-xs text-muted-foreground">
       <span className="min-w-0 truncate">Linked to {link.title}</span>
+      {queued > 0 ? <span className="shrink-0">{queued} queued</span> : null}
       <div className="ms-auto flex shrink-0 items-center gap-1">
         {(['queue', 'steer'] as const).map((delivery) => (
           <button
