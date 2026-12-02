@@ -1169,10 +1169,13 @@ missions, boards, or dispatches: the conversation is the product.
   A message that starts with `#handle` is sent to that session with `queue`
   delivery, so a working session accepts it and runs it after the current turn.
   Typing `/` lists commands in the same menu: `/tell <session> <message>` is the
-  command form of the same routing, and `/stop`, `/new`, `/rename <title>` and
-  `/review` act on the active session without a model turn. A `#` that filters
-  to nothing (an issue number, a markdown heading) closes the list and stays
-  literal text.
+  command form of the same routing, `/link <session>` links a session to the
+  chat and shows a bar with Open, Unlink and a queue/steer delivery toggle, and
+  `/stop`, `/new`, `/rename <title>` and `/review` act on the active session
+  without a model turn. Relayed messages carry a `from` header with the origin
+  session id, so the other agent can reply with `tell_session` or `/tell <id>`.
+  A `#` that filters to nothing (an issue number, a markdown heading) closes the
+  list and stays literal text.
 
 ### What an agent is
 

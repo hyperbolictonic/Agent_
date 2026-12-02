@@ -2,6 +2,9 @@ import { create } from 'zustand'
 
 const KEY = 'agent.session-links'
 
+/** How a relayed message reaches a working session. */
+export type LinkDelivery = 'queue' | 'steer'
+
 /** One session linked to the chat you are working in. */
 export interface SessionLink {
   /** The session you are chatting in. */
@@ -9,12 +12,14 @@ export interface SessionLink {
   /** The session it is linked to. */
   sessionID: string
   title: string
+  delivery: LinkDelivery
 }
 
 interface LinkState {
   links: Record<string, SessionLink>
 
-  link(ownerID: string, sessionID: string, title: string): void
+  link(ownerID: string, sessionID: string, title: string, delivery?: LinkDelivery): void
+  setDelivery(ownerID: string, delivery: LinkDelivery): void
   unlink(ownerID: string): void
 }
 
@@ -22,7 +27,11 @@ function read(): Record<string, SessionLink> {
   try {
     const raw = typeof window === 'undefined' ? null : window.localStorage.getItem(KEY)
     const parsed = raw ? JSON.parse(raw) : {}
-    return parsed && typeof parsed === 'object' ? parsed : {}
+    if (!parsed || typeof parsed !== 'object') return {}
+    for (const link of Object.values(parsed) as SessionLink[]) {
+      if (link.delivery !== 'steer') link.delivery = 'queue'
+    }
+    return parsed
   } catch {
     return {}
   }
@@ -40,9 +49,21 @@ function write(links: Record<string, SessionLink>): void {
 export const useLinkStore = create<LinkState>()((set, get) => ({
   links: read(),
 
-  link(ownerID, sessionID, title) {
+  link(ownerID, sessionID, title, delivery = 'queue') {
     if (!ownerID || !sessionID || ownerID === sessionID) return
-    const next = { ...get().links, [ownerID]: { ownerID, sessionID, title } }
+    const previous = get().links[ownerID]
+    const next = {
+      ...get().links,
+      [ownerID]: { ownerID, sessionID, title, delivery: delivery ?? previous?.delivery ?? 'queue' }
+    }
+    set({ links: next })
+    write(next)
+  },
+
+  setDelivery(ownerID, delivery) {
+    const current = get().links[ownerID]
+    if (!current || current.delivery === delivery) return
+    const next = { ...get().links, [ownerID]: { ...current, delivery } }
     set({ links: next })
     write(next)
   },

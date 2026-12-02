@@ -1,4 +1,5 @@
 import type { AppState } from './app-state'
+import type { LinkDelivery } from './link-store'
 import { messageOf } from './store-utils'
 
 /** The session a relayed message came from. */
@@ -35,7 +36,8 @@ export async function relayToSession(
   set: Setter,
   sessionID: string,
   text: string,
-  origin?: RelayOrigin
+  origin?: RelayOrigin,
+  delivery: LinkDelivery = 'queue'
 ): Promise<void> {
   const trimmed = text.trim()
   if (!sessionID || !trimmed) return
@@ -44,7 +46,7 @@ export async function relayToSession(
     await window.api.prompt({
       sessionID,
       text: withOrigin(trimmed, origin),
-      delivery: 'queue'
+      delivery
     })
   } catch (error) {
     set((state) => ({

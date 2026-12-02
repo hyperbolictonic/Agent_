@@ -133,6 +133,7 @@ export function Composer(): React.JSX.Element {
   const clearError = useAppStore((state) => state.clearError)
   const link = useLinkStore((state) => (activeSessionID ? state.links[activeSessionID] : undefined))
   const setLink = useLinkStore((state) => state.link)
+  const setDelivery = useLinkStore((state) => state.setDelivery)
   const unlink = useLinkStore((state) => state.unlink)
   const chat = useChatStore((state) =>
     state.chats.find((item) => item.sessionID === activeSessionID)
@@ -160,8 +161,10 @@ export function Composer(): React.JSX.Element {
     })
 
   const submit = (submission: Submission): void => {
-    if (submission.kind === 'session') void sendToSession(submission.sessionID, submission.text)
-    else if (submission.kind === 'command') runCommand(submission.name, submission.args)
+    if (submission.kind === 'session') {
+      const delivery = link?.sessionID === submission.sessionID ? link.delivery : 'queue'
+      void sendToSession(submission.sessionID, submission.text, delivery)
+    } else if (submission.kind === 'command') runCommand(submission.name, submission.args)
     else void send(submission.text)
   }
 
@@ -174,10 +177,10 @@ export function Composer(): React.JSX.Element {
           <LinkedSession
             link={link}
             onOpen={() => void selectSession(link.sessionID)}
+            onDelivery={(delivery) => setDelivery(link.ownerID, delivery)}
             onUnlink={() => unlink(link.ownerID)}
           />
         ) : null}
-
         <ComposerInput
           key={activeSessionID ?? 'none'}
           disabled={!activeSessionID}

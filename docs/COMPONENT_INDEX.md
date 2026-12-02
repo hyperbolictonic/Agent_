@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 200 files, 417 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 200 files, 418 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -153,7 +153,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_MAX` | The widest the tools column can grow before it crowds the chat. |
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_DEFAULT` | Initial tools width, and the value a double-click restores. |
 
-## Types (228)
+## Types (229)
 
 | File | Export | When to use |
 |---|---|---|
@@ -265,6 +265,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/stores/event-reducer.ts` | `ReducerState` *(type)* | The slice of state the event reducer owns. |
 | `renderer/src/stores/event-reducer.ts` | `ReducerContext` *(type)* | The active agent for the session that produced the event. |
 | `renderer/src/stores/link-store.ts` | `useLinkStore` | Session links, keyed by the session you are chatting in. |
+| `renderer/src/stores/link-store.ts` | `LinkDelivery` *(type)* | How a relayed message reaches a working session. |
 | `renderer/src/stores/link-store.ts` | `SessionLink` *(type)* | One session linked to the chat you are working in. |
 | `renderer/src/stores/session-relay.ts` | `withOrigin` | Prefix a relayed message so the target can answer the session that sent it. |
 | `renderer/src/stores/session-relay.ts` | `relayToSession` | Send a prompt to another session and track its run state here. |
