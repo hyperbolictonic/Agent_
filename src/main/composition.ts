@@ -76,7 +76,6 @@ export function createServices(): Services {
     settings,
     locations,
     workspaceFor: (bot) => new WorkspaceProvider(bot.workspace),
-    workspaceForChat: (chat) =>
-      new WorkspaceProvider(chat.workspace, { includeHidden: ['.opencode'] })
+    workspaceForChat: (chat) => new WorkspaceProvider(chat.workspace)
   }
 }

@@ -22,17 +22,14 @@ afterEach(async () => {
 })
 
 describe('WorkspaceProvider', () => {
-  it('hides dot entries by default', async () => {
+  it('shows dot entries but keeps the repository out of the tree', async () => {
     const provider = new WorkspaceProvider(await workspace())
     const names = (await provider.files.list()).map((entry) => entry.name)
-    expect(names).toEqual(['AGENTS.md'])
+    expect(names).toEqual(['.opencode', 'AGENTS.md'])
   })
 
-  it('exposes only the requested dot directories, including their files', async () => {
-    const provider = new WorkspaceProvider(await workspace(), { includeHidden: ['.opencode'] })
-    const names = (await provider.files.list()).map((entry) => entry.name)
-    expect(names).toEqual(['.opencode', 'AGENTS.md'])
-
+  it('lists the files inside a dot directory', async () => {
+    const provider = new WorkspaceProvider(await workspace())
     const nested = await provider.files.list('.opencode/agents')
     expect(nested.map((entry) => entry.name)).toEqual(['ada.md'])
     expect(nested[0].path).toBe('.opencode/agents/ada.md')

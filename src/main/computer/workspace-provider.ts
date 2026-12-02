@@ -9,10 +9,8 @@ const MAX_READ_BYTES = 512 * 1024
 /** How much of a file to sniff before deciding it is binary. */
 const SNIFF_BYTES = 8192
 
-/** Which dot-prefixed entries a workspace exposes; everything else stays hidden. */
-export interface WorkspaceOptions {
-  includeHidden?: string[]
-}
+/** The one internal entry the explorer never shows; its objects are not files to browse. */
+const HIDDEN = new Set(['.git'])
 
 /** Expose one bot or chat workspace directory through the computer port. */
 export class WorkspaceProvider implements ComputerProvider {
@@ -22,10 +20,7 @@ export class WorkspaceProvider implements ComputerProvider {
     read: (path: string): Promise<FileReadResult> => this.read(path)
   }
 
-  constructor(
-    private readonly root: string,
-    private readonly options: WorkspaceOptions = {}
-  ) {}
+  constructor(private readonly root: string) {}
 
   capabilities(): { files: boolean; browser: boolean } {
     return { files: true, browser: false }
@@ -63,7 +58,7 @@ export class WorkspaceProvider implements ComputerProvider {
   }
 
   private isHidden(name: string): boolean {
-    return name.startsWith('.') && !this.options.includeHidden?.includes(name)
+    return HIDDEN.has(name.toLowerCase())
   }
 
   /**
