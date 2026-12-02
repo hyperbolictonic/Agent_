@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-196 modules, 409 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+200 modules, 417 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -61,8 +61,11 @@
 | `renderer/src/components/chat/chat-pane.tsx` | 1: ChatPane |
 | `renderer/src/components/chat/chat-participants.tsx` | 1: ChatParticipants |
 | `renderer/src/components/chat/commands.ts` | 6: isComposerCommand, matchCommands, parseCommand, SLASH_COMMANDS, ComposerCommand, SlashCommand |
+| `renderer/src/components/chat/composer-commands.ts` | 2: runComposerCommand, CommandContext |
 | `renderer/src/components/chat/composer-error.tsx` | 1: ComposerError |
+| `renderer/src/components/chat/composer-hint.tsx` | 1: ComposerHint |
 | `renderer/src/components/chat/composer.tsx` | 1: Composer |
+| `renderer/src/components/chat/linked-session.tsx` | 1: LinkedSession |
 | `renderer/src/components/chat/mention-menu.tsx` | 1: MentionMenu |
 | `renderer/src/components/chat/mention.ts` | 8: inlineToken, mentionToken, applyToken, applyMention, matchMentions, matchSessions, InlineToken, MentionToken |
 | `renderer/src/components/chat/session-candidates.ts` | 6: sessionHandle, addressedMessage, resolveSubmission, sessionCandidates, SessionCandidate, Submission |
@@ -123,11 +126,8 @@
 | `renderer/src/components/shell/new-session-team.tsx` | 1: NewSessionTeam |
 | `renderer/src/components/shell/review-action.tsx` | 1: ReviewAction |
 | `renderer/src/components/shell/select-field.tsx` | 2: SelectField, SelectOption |
-| `renderer/src/components/shell/session-actions.tsx` | 1: SessionActions |
-| `renderer/src/components/shell/session-attention.ts` | 3: sessionAttention, SessionAttentionState, SessionAttentionApi |
-| `renderer/src/components/shell/session-delete-dialog.tsx` | 1: SessionDeleteDialog |
 
-… and 62 more module(s) — grep the full index.
+… and 66 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

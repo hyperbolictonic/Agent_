@@ -5,9 +5,13 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
+import { useLinkStore } from '@/stores/link-store'
 import { useProjectStore } from '@/stores/project-store'
 import { ComposerError } from './composer-error'
+import { runComposerCommand } from './composer-commands'
+import { ComposerHint } from './composer-hint'
 import type { ComposerCommand } from './commands'
+import { LinkedSession } from './linked-session'
 import { MentionMenu } from './mention-menu'
 import {
   sessionCandidates,
@@ -125,7 +129,11 @@ export function Composer(): React.JSX.Element {
   const interrupt = useAppStore((state) => state.interrupt)
   const renameSession = useAppStore((state) => state.renameSession)
   const setNewSessionOpen = useAppStore((state) => state.setNewSessionOpen)
+  const selectSession = useAppStore((state) => state.selectSession)
   const clearError = useAppStore((state) => state.clearError)
+  const link = useLinkStore((state) => (activeSessionID ? state.links[activeSessionID] : undefined))
+  const setLink = useLinkStore((state) => state.link)
+  const unlink = useLinkStore((state) => state.unlink)
   const chat = useChatStore((state) =>
     state.chats.find((item) => item.sessionID === activeSessionID)
   )
@@ -140,14 +148,16 @@ export function Composer(): React.JSX.Element {
     currentProjectID: chat?.projectID
   })
 
-  const runCommand = (name: ComposerCommand, args: string): void => {
-    if (name === 'stop') void interrupt()
-    else if (name === 'new') setNewSessionOpen(true)
-    else if (name === 'rename' && activeSessionID) void renameSession(activeSessionID, args)
-    else if (name === 'review') {
-      void send('Review the current changes and report correctness issues with file and line.')
-    }
-  }
+  const runCommand = (name: ComposerCommand, args: string): void =>
+    runComposerCommand(name, args, {
+      activeSessionID,
+      targets,
+      interrupt: () => void interrupt(),
+      openNewSession: () => setNewSessionOpen(true),
+      rename: (sessionID, title) => void renameSession(sessionID, title),
+      send: (text) => void send(text),
+      link: setLink
+    })
 
   const submit = (submission: Submission): void => {
     if (submission.kind === 'session') void sendToSession(submission.sessionID, submission.text)
@@ -160,6 +170,14 @@ export function Composer(): React.JSX.Element {
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-2">
         {error ? <ComposerError message={error} onDismiss={clearError} /> : null}
 
+        {link ? (
+          <LinkedSession
+            link={link}
+            onOpen={() => void selectSession(link.sessionID)}
+            onUnlink={() => unlink(link.ownerID)}
+          />
+        ) : null}
+
         <ComposerInput
           key={activeSessionID ?? 'none'}
           disabled={!activeSessionID}
@@ -171,15 +189,7 @@ export function Composer(): React.JSX.Element {
           onStop={() => void interrupt()}
         />
 
-        <p className="px-1 text-[11px] text-muted-foreground">
-          {[
-            'Enter to send',
-            'Shift+Enter for a new line',
-            ...(chat?.participants.length ? ['@ to mention'] : []),
-            ...(targets.length ? ['# to address a session'] : []),
-            '/ for commands'
-          ].join(' · ')}
-        </p>
+        <ComposerHint mention={(chat?.participants.length ?? 0) > 0} session={targets.length > 0} />
       </div>
     </div>
   )

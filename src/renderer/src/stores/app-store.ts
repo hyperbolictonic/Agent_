@@ -275,7 +275,13 @@ export const useAppStore = create<AppState>()((set, get) => ({
   },
 
   async sendToSession(sessionID, text) {
-    await relayToSession(set, sessionID, text)
+    const origin = get().sessions.find((session) => session.id === get().activeSessionID)
+    await relayToSession(
+      set,
+      sessionID,
+      text,
+      origin ? { id: origin.id, title: origin.title } : undefined
+    )
   },
 
   async interrupt() {

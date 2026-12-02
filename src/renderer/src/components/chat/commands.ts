@@ -1,5 +1,5 @@
 /** Commands the composer runs itself. */
-export type ComposerCommand = 'stop' | 'new' | 'rename' | 'review'
+export type ComposerCommand = 'stop' | 'new' | 'rename' | 'review' | 'link'
 
 /** One slash command the composer offers. */
 export interface SlashCommand {
@@ -18,7 +18,8 @@ export const SLASH_COMMANDS: SlashCommand[] = [
   { name: 'stop', summary: 'Stop the active run' },
   { name: 'new', summary: 'Start a new session' },
   { name: 'rename', summary: 'Rename the active session', usage: '/rename <title>' },
-  { name: 'review', summary: 'Ask the active session to review the current changes' }
+  { name: 'review', summary: 'Ask the active session to review the current changes' },
+  { name: 'link', summary: 'Link this chat to another session', usage: '/link <session>' }
 ]
 
 /** True when the composer, not the model, executes the command. */
