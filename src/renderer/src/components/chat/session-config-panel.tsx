@@ -199,7 +199,8 @@ function SessionConfigContent(): React.JSX.Element {
 }
 
 /**
- * Session settings that grow out of the top bar and push the chat down.
+ * When to use: change the active session's agents or models after it has
+ * started, in a panel that grows out of the top bar and pushes the chat down.
  * @surface session.configure - Configure the active session's participants and models.
  */
 export function SessionConfigPanel({ open }: { open: boolean }): React.JSX.Element {

@@ -119,7 +119,10 @@ function withTurns(state: ReducerState, sessionID: string, turns: ChatTurn[]): R
   return { ...state, turns: { ...state.turns, [sessionID]: turns } }
 }
 
-/** Pure reducer that applies one app event to chat state. */
+/**
+ * When to use: apply one streamed OpenCode event (a turn, tool call or run
+ * state) to the chat state so the transcript stays in sync while an agent works.
+ */
 export function applyEvent(
   state: ReducerState,
   event: AppEvent,

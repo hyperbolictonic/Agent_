@@ -54,8 +54,8 @@ const BY_NAME: Record<string, string> = {
 }
 
 /**
- * The Shiki language for a file path, or null when the viewer should render it
- * as plain text.
+ * When to use: choose the Shiki language id for syntax highlighting; Markdown
+ * returns null because the viewer renders it instead.
  */
 export function languageForPath(path: string): string | null {
   const name = path.split('/').pop() ?? path

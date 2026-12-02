@@ -154,7 +154,10 @@ function MediaBody({
   return <AudioView src={src} name={path} />
 }
 
-/** The selected workspace file, through the wrapper its kind asks for. */
+/**
+ * When to use: show the selected workspace file as Markdown with Rendered or
+ * Source, a table with Table or Text, a media preview, or its working-tree diff.
+ */
 export function FileViewer({
   target,
   path,

@@ -12,7 +12,10 @@ const SNIFF_BYTES = 8192
 /** The one internal entry the explorer never shows; its objects are not files to browse. */
 const HIDDEN = new Set(['.git'])
 
-/** Expose one bot or chat workspace directory through the computer port. */
+/**
+ * When to use: expose a bot or chat workspace to the explorer and viewer,
+ * showing dotfiles and hiding only .git.
+ */
 export class WorkspaceProvider implements ComputerProvider {
   readonly id = 'workspace'
   readonly files = {

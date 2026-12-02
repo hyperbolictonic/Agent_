@@ -67,7 +67,10 @@ export function resolvePermissions(
   ]
 }
 
-/** The model for a spend mode: the agent's slot, then the global default. */
+/**
+ * When to use: pick the model for free or paid work - the agent's slot first,
+ * then the global default.
+ */
 export function resolveModel(
   profile: AgentProfile | undefined,
   defaults: { freeModel?: ModelRef; paidModel?: ModelRef },

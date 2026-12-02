@@ -40,7 +40,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/linked-session.tsx` | `LinkedSession` | The linked-session bar above the composer. |
 | `renderer/src/components/chat/mention-menu.tsx` | `MentionMenu` | The `@`/`#` completion listbox above the composer. Keyboard is the textarea's. |
 | `renderer/src/components/chat/quote-button.tsx` | `QuoteButton` | Quote this reply into the composer. The header uses the quiet icon; the row |
-| `renderer/src/components/chat/session-config-panel.tsx` | `SessionConfigPanel` | Session settings that grow out of the top bar and push the chat down. |
+| `renderer/src/components/chat/session-config-panel.tsx` | `SessionConfigPanel` | When to use: change the active session's agents or models after it has |
 | `renderer/src/components/chat/turn-diff.tsx` | `TurnDiff` | A reply's changes, expanded in the transcript: the file list and each patch |
 | `renderer/src/components/chat/turn-view.tsx` | `TurnView` | Render one chat turn with the speaking agent's identity and its parts.  * @primitive Renders one chat turn. |
 | `renderer/src/components/common/background-swatches.tsx` | `BackgroundSwatches` | Swatches for transparent, preset, and custom avatar backgrounds. |
@@ -59,7 +59,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/explorer/file-actions.tsx` | `FileActions` | One-click work on the file in front of you: review it, explain it, or add |
 | `renderer/src/components/explorer/file-tree.tsx` | `FileTree` | Lazy workspace tree with a git view beside it: a folder asks for its children |
 | `renderer/src/components/explorer/file-tree.tsx` | `ExplorerMode` *(type)* | The two things the explorer pane can show: the tree, or git's change list. |
-| `renderer/src/components/explorer/file-viewer.tsx` | `FileViewer` | The selected workspace file, through the wrapper its kind asks for. |
+| `renderer/src/components/explorer/file-viewer.tsx` | `FileViewer` | When to use: show the selected workspace file as Markdown with Rendered or |
 | `renderer/src/components/explorer/tree-rows.tsx` | `TreeRows` | Render the loaded part of the tree: rows, inline loading and inline errors. |
 | `renderer/src/components/explorer/tree-rows.tsx` | `TreeDirs` *(type)* | The children loaded for one workspace folder. |
 | `renderer/src/components/projects/project-group.tsx` | `ProjectGroup` | A project folder with its sessions nested underneath and management actions. |
@@ -180,7 +180,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/file-kind.ts` | `isMediaKind` | True for kinds the browser renders from a URL instead of decoded text. |
 | `renderer/src/lib/file-kind.ts` | `tableDelimiter` | The delimiter a table file uses. |
 | `renderer/src/lib/file-kind.ts` | `FileKind` *(type)* | The kind of preview a path asks for, chosen from its extension. |
-| `renderer/src/lib/file-language.ts` | `languageForPath` | The Shiki language for a file path, or null when the viewer should render it |
+| `renderer/src/lib/file-language.ts` | `languageForPath` | When to use: choose the Shiki language id for syntax highlighting; Markdown |
 | `renderer/src/lib/file-url.ts` | `fileUrl` | The `agent-file://` URL for a workspace file, served as a stream by main. |
 | `renderer/src/lib/file-url.ts` | `FileTarget` *(type)* | A workspace the file protocol can serve: exactly one of an agent or a chat. |
 | `renderer/src/lib/model-options.ts` | `modelValue` | Stable value for one model in a select control. |
@@ -325,7 +325,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/stores/app-state.ts` | `SessionStatusFilter` *(type)* | The status facet applied on top of search, projects, and agents. |
 | `renderer/src/stores/app-state.ts` | `SessionFacets` *(type)* | The active facets for the Sessions list. |
 | `renderer/src/stores/app-state.ts` | `AppState` *(type)* | The renderer app state contract. |
-| `renderer/src/stores/event-reducer.ts` | `applyEvent` | Pure reducer that applies one app event to chat state. |
+| `renderer/src/stores/event-reducer.ts` | `applyEvent` | When to use: apply one streamed OpenCode event (a turn, tool call or run |
 | `renderer/src/stores/event-reducer.ts` | `RunState` *(type)* | The run lifecycle shown for a session. |
 | `renderer/src/stores/event-reducer.ts` | `ReducerState` *(type)* | The slice of state the event reducer owns. |
 | `renderer/src/stores/event-reducer.ts` | `ReducerContext` *(type)* | The active agent for the session that produced the event. |
@@ -338,7 +338,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/agent-config.ts` | `resolveInstructions` | A role's instructions, the agent's own sections, and each extra skill. |
 | `shared/agent-config.ts` | `resolveTools` | The role's tool defaults with skill grants layered on top. |
 | `shared/agent-config.ts` | `resolvePermissions` | The resolved tool policy as ordered OpenCode permission rules. |
-| `shared/agent-config.ts` | `resolveModel` | The model for a spend mode: the agent's slot, then the global default. |
+| `shared/agent-config.ts` | `resolveModel` | When to use: pick the model for free or paid work - the agent's slot first, |
 | `shared/agent-config.ts` | `resolveAgentSummary` | The role ids and skills an agent resolves to, for display. |
 | `shared/agent-config.ts` | `PermissionRule` *(type)* | One ordered OpenCode permission rule. |
 | `shared/api.ts` | `DesktopApi` *(type)* | The narrow IPC surface exposed to the renderer as window.api. |
@@ -477,7 +477,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/chats/project-session.ts` | `requireTeam` | Pick the requested team, or fail when none was chosen. |
 | `main/chats/runner.ts` | `ChatRunner` | Open a chat: materialise its participants and start the coordinating session. |
 | `main/chats/store.ts` | `ChatStore` | Persist chats, their participants, and their workspace paths. |
-| `main/computer/workspace-provider.ts` | `WorkspaceProvider` | Expose one bot or chat workspace directory through the computer port. |
+| `main/computer/workspace-provider.ts` | `WorkspaceProvider` | When to use: expose a bot or chat workspace to the explorer and viewer, |
 | `main/context-menu.ts` | `installContextMenu` | The native right-click menu for text: copy a selection, and the usual edit |
 | `main/git/status.ts` | `parseChanges` | Turn `git status --porcelain=v1` output into the change list the tree shows. |
 | `main/ipc/handlers/app.ts` | `registerAppHandlers` | Register bootstrap and bot-creation handlers. |
