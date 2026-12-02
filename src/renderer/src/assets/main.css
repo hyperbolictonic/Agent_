@@ -11,6 +11,34 @@
   min-height: 0;
 }
 
+/**
+ * A folder tab on the tools column's top edge: slanted shoulders, the bar's
+ * grey when closed, and the column's own surface when open, so the open tab
+ * interrupts the divider beneath it and reads as one thing with the panel.
+ */
+@utility folder-tab {
+  /* The shared tab primitive paints its focus ring from --ring, which is the
+     accent; inside the strip it must stay neutral. */
+  --ring: var(--foreground);
+
+  @apply relative z-10 h-8 w-11 flex-none skew-x-[-11deg] rounded-t-md! rounded-b-none! border border-b-0 px-0;
+  @apply border-border/60 bg-muted text-muted-foreground;
+  @apply hover:bg-muted/70 hover:text-foreground;
+  @apply data-active:border-border/70! data-active:bg-background! data-active:text-foreground!;
+  @apply dark:data-active:border-border/70! dark:data-active:bg-background! dark:data-active:text-foreground!;
+  @apply transition-colors duration-200 ease-out motion-reduce:transition-none;
+  @apply [&_svg]:skew-x-[11deg];
+
+  /* A hairline halo; the shared primitive would paint the accent ring here. */
+  &:focus-visible {
+    outline-width: 2px !important;
+    outline-style: solid !important;
+    outline-color: color-mix(in oklab, var(--foreground) 45%, transparent) !important;
+    outline-offset: 1px !important;
+    box-shadow: none !important;
+  }
+}
+
 :root {
   --radius: 0.625rem;
   --scrollbar-thumb: oklch(0.3156 0.0341 230.99 / 28%);
