@@ -1,4 +1,5 @@
 import type { AppEvent } from './events'
+import type { GitChange, GitDiff } from './git'
 import type { McpServerInfo } from './mcp'
 import type {
   ConvertSessionInput,
@@ -97,5 +98,9 @@ export interface DesktopApi {
     input: { botID: string; path: string } | { chatID: string; path: string }
   ): Promise<FileReadResult>
   listMcpServers(input: { botID: string } | { chatID: string }): Promise<McpServerInfo[]>
+  listGitChanges(input: { botID: string } | { chatID: string }): Promise<GitChange[]>
+  gitDiff(
+    input: { botID: string; path: string } | { chatID: string; path: string }
+  ): Promise<GitDiff>
   onEvent(listener: (event: AppEvent) => void): () => void
 }

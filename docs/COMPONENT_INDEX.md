@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 220 files, 471 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 228 files, 482 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -18,7 +18,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/layout.tsx` | `Row` | Inline group whose children sit side by side, vertically centred. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (111)
+## Components (115)
 
 | File | Export | When to use |
 |---|---|---|
@@ -30,6 +30,10 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/agents/agent-setup.tsx` | `AgentSetup` | Role, model slots, definition, and extra skills for one agent. |
 | `renderer/src/components/agents/agent-skills.tsx` | `AgentSkills` | The additive skill packs an agent can turn on. |
 | `renderer/src/components/agents/model-slot.tsx` | `ModelSlot` | One free/paid model slot: a model select plus a reset to the inherited default. |
+| `renderer/src/components/changes/change-diff.tsx` | `ChangeDiff` | One file's patch, loaded when it is selected. |
+| `renderer/src/components/changes/changes-list.tsx` | `ChangeList` | The changed-file list: status letter, path, and a refresh control. |
+| `renderer/src/components/changes/changes-pane.tsx` | `ChangesPane` | The workspace's uncommitted changes: a list of files git reports, and the |
+| `renderer/src/components/changes/diff-view.tsx` | `DiffView` | A unified diff, read-only.  * @primitive Unified patch text with add/remove tinting, used by the Changes panel. |
 | `renderer/src/components/chat/approval-card.tsx` | `ApprovalCard` | Ask the user to allow or deny a tool before it runs. |
 | `renderer/src/components/chat/chat-pane.tsx` | `ChatPane` | Render the active session's turns and the composer. The transcript dims while |
 | `renderer/src/components/chat/chat-participants.tsx` | `AddParticipantMenu` | The dashed row that opens a menu of candidates to add. |
@@ -150,7 +154,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/adapter/permissions.ts` | `OpenCodePermissions` | Answer pending tool-permission requests from the UI. |
 | `main/opencode/adapter/sessions.ts` | `OpenCodeSessions` | Own session lifecycle, prompts, and model/agent switching. |
 
-## Utils (21)
+## Utils (23)
 
 | File | Export | When to use |
 |---|---|---|
@@ -158,6 +162,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/agent-icons.ts` | `AGENT_BACKGROUND_COLORS` | Background swatches offered by the avatar picker. |
 | `renderer/src/lib/agent-icons.ts` | `AGENT_ICON_PACKS` | Every bundled style with its role-to-URL map, in menu order. |
 | `renderer/src/lib/agent-icons.ts` | `AgentIconPack` *(type)* | One bundled icon style and the role assets it contains. |
+| `renderer/src/lib/file-action.ts` | `canAutoComment` | Whether a language is code or a script whose files take comments. Markdown, |
+| `renderer/src/lib/file-action.ts` | `actionsFor` | The actions that suit one file: review and explain always, auto-comment only |
 | `renderer/src/lib/file-action.ts` | `FILE_ACTIONS` | The actions, in the order the viewer shows them. |
 | `renderer/src/lib/file-action.ts` | `FileAction` *(type)* | What the file viewer can ask the open session to do with the file in front. |
 | `renderer/src/lib/file-action.ts` | `FileActionSpec` *(type)* | One thing the viewer can ask the open session to do with the file in front. |
@@ -176,7 +182,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/tool-width.ts` | `TOOL_NAV_COLLAPSE_AT` | Past this width the navigation column steps aside to give the tools room. |
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_DEFAULT` | Initial tools width, and the value a double-click restores. |
 
-## Types (247)
+## Types (251)
 
 | File | Export | When to use |
 |---|---|---|
@@ -212,6 +218,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/roles/registry.ts` | `RolePatch` *(type)* | A partial update to a role. |
 | `main/teams/registry.ts` | `TeamRegistry` | Store reusable teams: a named roster plus the brief it works from. |
 | `main/teams/registry.ts` | `TeamPatch` *(type)* | A partial update to a team. |
+| `renderer/src/components/changes/use-changes.ts` | `useChanges` | Load the workspace's uncommitted changes, and reload on refresh. |
+| `renderer/src/components/changes/use-changes.ts` | `DiffTarget` *(type)* | The workspace a change list belongs to: exactly one of an agent or a chat. |
 | `renderer/src/components/chat/commands.ts` | `isComposerCommand` | True when the composer, not the model, executes the command. |
 | `renderer/src/components/chat/commands.ts` | `matchCommands` | Commands whose name starts with the query, in list order. |
 | `renderer/src/components/chat/commands.ts` | `parseCommand` | Split a leading `/name args` into its parts, or null for ordinary text. |
@@ -347,6 +355,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/contracts.ts` | `PermissionReplyInput` *(type)* | Inferred input for replying to a permission request. |
 | `shared/events.ts` | `ToolUpdate` *(type)* | A partial tool update merged into an existing tool part. |
 | `shared/events.ts` | `AppEvent` *(type)* | The normalized event union the renderer consumes. |
+| `shared/git.ts` | `GitChange` *(type)* | One uncommitted change in a workspace, as the Changes panel lists it. |
+| `shared/git.ts` | `GitDiff` *(type)* | One file's diff: unified patch text, or a note when git has none to show. |
 | `shared/handoff-contracts.ts` | `handoffBriefSchema` | Validate a handoff brief before it is written into a project. |
 | `shared/handoff-contracts.ts` | `HandoffBriefInput` *(type)* | Inferred input for writing a handoff brief. |
 | `shared/labels.ts` | `label` | Resolve a label, interpolating `{name}` placeholders. |
@@ -428,7 +438,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `WorkspaceInfo` *(type)* | Where new workspaces are created, resolved for Settings and New session. |
 | `shared/workspace.ts` | `FileReadResult` *(type)* | One workspace file's contents as the viewer receives them. |
 
-## Modules (74)
+## Modules (75)
 
 | File | Export | When to use |
 |---|---|---|
@@ -444,6 +454,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/chats/store.ts` | `ChatStore` | Persist chats, their participants, and their workspace paths. |
 | `main/ipc/handlers/app.ts` | `registerAppHandlers` | Register bootstrap and bot-creation handlers. |
 | `main/ipc/handlers/chats.ts` | `registerChatHandlers` | Register chat handlers. |
+| `main/ipc/handlers/git.ts` | `registerGitHandlers` | Register the read-only git surface behind the Changes panel. |
 | `main/ipc/handlers/mcp.ts` | `registerMcpHandlers` | Register the read-only MCP server listing behind the MCP tool panel. |
 | `main/ipc/handlers/permissions.ts` | `registerPermissionHandlers` | Register permission listing and approval handlers. |
 | `main/ipc/handlers/projects.ts` | `registerProjectHandlers` | Register project list, create, update, and remove handlers. |

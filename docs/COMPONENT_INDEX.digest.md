@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-220 modules, 471 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+228 modules, 482 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -19,6 +19,7 @@
 | `main/computer/workspace-provider.ts` | 2: WorkspaceProvider, WorkspaceOptions |
 | `main/ipc/handlers/app.ts` | 1: registerAppHandlers |
 | `main/ipc/handlers/chats.ts` | 1: registerChatHandlers |
+| `main/ipc/handlers/git.ts` | 1: registerGitHandlers |
 | `main/ipc/handlers/mcp.ts` | 1: registerMcpHandlers |
 | `main/ipc/handlers/permissions.ts` | 1: registerPermissionHandlers |
 | `main/ipc/handlers/projects.ts` | 1: registerProjectHandlers |
@@ -62,6 +63,11 @@
 | `renderer/src/components/agents/agent-setup.tsx` | 1: AgentSetup |
 | `renderer/src/components/agents/agent-skills.tsx` | 1: AgentSkills |
 | `renderer/src/components/agents/model-slot.tsx` | 1: ModelSlot |
+| `renderer/src/components/changes/change-diff.tsx` | 1: ChangeDiff |
+| `renderer/src/components/changes/changes-list.tsx` | 1: ChangeList |
+| `renderer/src/components/changes/changes-pane.tsx` | 1: ChangesPane |
+| `renderer/src/components/changes/diff-view.tsx` | 1: DiffView |
+| `renderer/src/components/changes/use-changes.ts` | 2: useChanges, DiffTarget |
 | `renderer/src/components/chat/approval-card.tsx` | 1: ApprovalCard |
 | `renderer/src/components/chat/chat-pane.tsx` | 1: ChatPane |
 | `renderer/src/components/chat/chat-participants.tsx` | 2: AddParticipantMenu, ChatParticipants |
@@ -120,15 +126,9 @@
 | `renderer/src/components/settings/settings-nav.tsx` | 1: SettingsNav |
 | `renderer/src/components/settings/settings-pane.tsx` | 1: SettingsPane |
 | `renderer/src/components/settings/team-browser.tsx` | 1: TeamBrowser |
-| `renderer/src/components/settings/team-editor.tsx` | 2: TeamEditor, TeamPatch |
-| `renderer/src/components/settings/teams-settings.tsx` | 1: TeamsSettings |
-| `renderer/src/components/settings/use-panel-flow.ts` | 1: usePanelFlow |
-| `renderer/src/components/shell/agent-avatar.tsx` | 2: AgentAvatar, OPEN_CODE_COLOR |
-| `renderer/src/components/shell/agent-picker.tsx` | 1: AgentPicker |
-| `renderer/src/components/shell/agent-preset-picker.tsx` | 1: AgentPresetPicker |
 
-… and 86 more module(s) — grep the full index.
+… and 93 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 
-> 19 user-facing surface(s) (+5 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).
+> 20 user-facing surface(s) (+6 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).

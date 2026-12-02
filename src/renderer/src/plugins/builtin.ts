@@ -1,5 +1,6 @@
 import {
   ActivityIcon,
+  FileDiffIcon,
   FolderIcon,
   FolderTreeIcon,
   GlobeIcon,
@@ -9,6 +10,7 @@ import {
   UsersIcon
 } from 'lucide-react'
 import { ActivityList } from '@/components/activity'
+import { ChangesPane } from '@/components/changes'
 import { ExplorerView } from '@/components/explorer'
 import { ProjectsView } from '@/components/projects'
 import { AgentsView } from '@/components/shell/agents-view'
@@ -110,6 +112,16 @@ export const corePlugin: PluginDefinition = {
       detailKey: 'module.terminal.detail',
       defaultEnabled: true,
       contributes: { toolPanels: [{ id: 'terminal', order: 10, component: TerminalPane }] }
+    },
+    {
+      id: 'changes',
+      version: '0.1.0',
+      icon: FileDiffIcon,
+      nameKey: 'module.changes.name',
+      summaryKey: 'module.changes.summary',
+      detailKey: 'module.changes.detail',
+      defaultEnabled: true,
+      contributes: { toolPanels: [{ id: 'changes', order: 12, component: ChangesPane }] }
     },
     {
       id: 'mcp',
