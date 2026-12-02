@@ -1,6 +1,7 @@
 import { PanelLeftOpenIcon } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
 import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
 import { useLayoutStore } from '@/stores/layout-store'
@@ -94,31 +95,56 @@ function StackedExplorer({
   onSelectFile,
   onSelectChanged
 }: ExplorerProps): React.JSX.Element {
-  return (
-    <div className="panel-column">
-      <div className="flex min-h-0 flex-1 flex-col">
-        <FileTree
-          target={target}
-          selectedPath={selectedFile}
-          statuses={statuses}
-          changes={changes}
-          mode={mode}
-          onMode={onMode}
-          onSelectFile={onSelectFile}
-          onSelectChanged={onSelectChanged}
-        />
+  const split = useLayoutStore((state) => state.explorerSplit)
+  const setSplit = useLayoutStore((state) => state.setExplorerSplit)
+
+  const tree = (
+    <FileTree
+      target={target}
+      selectedPath={selectedFile}
+      statuses={statuses}
+      changes={changes}
+      mode={mode}
+      onMode={onMode}
+      onSelectFile={onSelectFile}
+      onSelectChanged={onSelectChanged}
+    />
+  )
+  const viewer = selectedFile ? (
+    <FileViewer
+      target={target}
+      path={selectedFile}
+      status={selectedStatus}
+      diffRequest={diffRequest}
+    />
+  ) : null
+
+  // No file means the tree owns the whole column; a file brings the split.
+  if (!viewer) {
+    return (
+      <div className="panel-column">
+        <div className="flex min-h-0 flex-1 flex-col">{tree}</div>
       </div>
-      {selectedFile ? (
-        <div className="h-2/5 min-h-0 shrink-0 border-t border-border/60">
-          <FileViewer
-            target={target}
-            path={selectedFile}
-            status={selectedStatus}
-            diffRequest={diffRequest}
-          />
-        </div>
-      ) : null}
-    </div>
+    )
+  }
+
+  return (
+    <ResizablePanelGroup
+      orientation="vertical"
+      className="min-h-0"
+      defaultLayout={{ tree: split, viewer: 100 - split }}
+      onLayoutChanged={(layout) => {
+        if (typeof layout.tree === 'number') setSplit(layout.tree)
+      }}
+    >
+      <ResizablePanel id="tree" minSize={120} className="min-h-0">
+        {tree}
+      </ResizablePanel>
+      <ResizableHandle withHandle />
+      <ResizablePanel id="viewer" minSize={120} className="min-h-0">
+        {viewer}
+      </ResizablePanel>
+    </ResizablePanelGroup>
   )
 }
 

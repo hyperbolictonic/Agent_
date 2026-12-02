@@ -11,6 +11,14 @@ const SIDEBAR_WIDTH_KEY = 'agent.sidebar-width'
 const SIDEBAR_OPEN_KEY = 'agent.sidebar-open'
 const TOOL_WIDTH_KEY = 'agent.tool-width'
 const TOOL_OPEN_KEY = 'agent.tool-open'
+const EXPLORER_SPLIT_KEY = 'agent.explorer-split'
+/** The share of the stacked explorer given to the tree, in percent. */
+const EXPLORER_SPLIT_DEFAULT = 60
+
+/** Keep both halves of the stacked explorer usable. */
+function clampExplorerSplit(percent: number): number {
+  return Math.min(80, Math.max(25, percent))
+}
 
 interface LayoutState {
   sidebarWidth: number
@@ -19,12 +27,15 @@ interface LayoutState {
   toolOpen: boolean
   /** True while either column edge is being dragged, which suppresses easing. */
   columnResizing: boolean
+  /** The tree's share of the stacked explorer height, in percent. */
+  explorerSplit: number
 
   setSidebarWidth(width: number): void
   setSidebarOpen(open: boolean): void
   setToolWidth(width: number): void
   setToolOpen(open: boolean): void
   setColumnResizing(resizing: boolean): void
+  setExplorerSplit(percent: number): void
 }
 
 function storage(): Storage | null {
@@ -66,18 +77,20 @@ function write(key: string, value: string): void {
  */
 function readInitial(): Pick<
   LayoutState,
-  'sidebarWidth' | 'sidebarOpen' | 'toolWidth' | 'toolOpen'
+  'sidebarWidth' | 'sidebarOpen' | 'toolWidth' | 'toolOpen' | 'explorerSplit'
 > {
   const sidebar = readNumber(SIDEBAR_WIDTH_KEY)
   const tool = readNumber(TOOL_WIDTH_KEY)
   const sidebarOpen = readFlag(SIDEBAR_OPEN_KEY)
   const toolWidth = tool ? clampToolWidth(tool) : TOOL_WIDTH_DEFAULT
+  const split = readNumber(EXPLORER_SPLIT_KEY)
   return {
     sidebarWidth: sidebar ? clampSidebarWidth(sidebar) : SIDEBAR_WIDTH_DEFAULT,
     sidebarOpen,
     // A wide tools column and an open navigation column cannot both stand.
     toolWidth: sidebarOpen ? toolWidthWithNav(toolWidth) : toolWidth,
-    toolOpen: readFlag(TOOL_OPEN_KEY)
+    toolOpen: readFlag(TOOL_OPEN_KEY),
+    explorerSplit: split ? clampExplorerSplit(split) : EXPLORER_SPLIT_DEFAULT
   }
 }
 
@@ -140,5 +153,12 @@ export const useLayoutStore = create<LayoutState>()((set, get) => ({
 
   setColumnResizing(resizing) {
     set({ columnResizing: resizing })
+  },
+
+  setExplorerSplit(percent) {
+    const next = clampExplorerSplit(percent)
+    if (get().explorerSplit === next) return
+    set({ explorerSplit: next })
+    scheduleWrite(EXPLORER_SPLIT_KEY, String(next))
   }
 }))

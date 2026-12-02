@@ -147,7 +147,9 @@ existing bots, chats, teams and settings survive the rename.
   workspace, while a chat browses the chat's own workspace, including its
   `AGENTS.md` and the generated `.opencode/agents/*.md` files. Its **Changed**
   view lists git's uncommitted files with status marks, and the viewer switches
-  between **Code** and the file's working-tree **Diff**.
+  between **Code** and the file's working-tree **Diff**. When the column is too
+  narrow for both, the tree and viewer stack and their divider drags (double-click
+  resets it) like the column edges.
 - Agent presets: Planner, Code reviewer, and Writer seed a new agent's
   standing instructions in its `AGENTS.md`.
 - OpenCode agents appear in the Agents manager, session filter, and new-session
