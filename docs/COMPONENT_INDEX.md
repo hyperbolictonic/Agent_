@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 217 files, 466 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 218 files, 467 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -149,7 +149,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/adapter/permissions.ts` | `OpenCodePermissions` | Answer pending tool-permission requests from the UI. |
 | `main/opencode/adapter/sessions.ts` | `OpenCodeSessions` | Own session lifecycle, prompts, and model/agent switching. |
 
-## Utils (17)
+## Utils (18)
 
 | File | Export | When to use |
 |---|---|---|
@@ -157,6 +157,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/agent-icons.ts` | `AGENT_BACKGROUND_COLORS` | Background swatches offered by the avatar picker. |
 | `renderer/src/lib/agent-icons.ts` | `AGENT_ICON_PACKS` | Every bundled style with its role-to-URL map, in menu order. |
 | `renderer/src/lib/agent-icons.ts` | `AgentIconPack` *(type)* | One bundled icon style and the role assets it contains. |
+| `renderer/src/lib/file-language.ts` | `languageForPath` | The Shiki language for a file path, or null when the viewer should render it |
 | `renderer/src/lib/model-options.ts` | `modelValue` | Stable value for one model in a select control. |
 | `renderer/src/lib/model-options.ts` | `modelFromValue` | Parse a select value back into a model reference. |
 | `renderer/src/lib/model-options.ts` | `modelSelectOptions` | Options for a grouped model select. |

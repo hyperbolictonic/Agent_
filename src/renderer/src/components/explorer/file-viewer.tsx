@@ -1,6 +1,8 @@
 import { FileIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { HintText } from '@/components/common'
+import { useHighlightedCode } from '@/hooks/use-highlighted-code'
+import { languageForPath } from '@/lib/file-language'
 import type { FileReadResult } from '../../../../shared/workspace'
 import type { TreeTarget } from './file-tree'
 
@@ -89,15 +91,27 @@ export function FileViewer({
           </div>
         ) : null}
         {state?.kind === 'ready' && state.file.text !== null ? (
-          <FileText text={state.file.text} truncated={state.file.truncated} />
+          <FileText text={state.file.text} path={path} truncated={state.file.truncated} />
         ) : null}
       </div>
     </div>
   )
 }
 
-function FileText({ text, truncated }: { text: string; truncated: boolean }): React.JSX.Element {
-  const lines = text.split('\n')
+/** Above this, tokenising costs more than it helps; plain text is shown. */
+const MAX_HIGHLIGHT_CHARS = 200_000
+
+function FileText({
+  text,
+  path,
+  truncated
+}: {
+  text: string
+  path: string
+  truncated: boolean
+}): React.JSX.Element {
+  const language = text.length <= MAX_HIGHLIGHT_CHARS ? (languageForPath(path) ?? 'text') : 'text'
+  const lines = useHighlightedCode(text, language)
   const shown = lines.slice(0, MAX_LINES)
   const clipped = truncated || lines.length > MAX_LINES
 
