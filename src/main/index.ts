@@ -4,6 +4,7 @@ import { electronApp, is, optimizer } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import type { AppEvent } from '../shared/events'
 import { createServices, type Services } from './composition'
+import { installContextMenu } from './context-menu'
 import { registerIpc } from './ipc/router'
 import { backfillWorkspaceRepos } from './workspaces/repos'
 import { registerWorkspaceProtocol, registerWorkspaceScheme } from './workspace-protocol'
@@ -52,6 +53,8 @@ function createWindow(): void {
   mainWindow.on('ready-to-show', () => {
     mainWindow?.show()
   })
+
+  installContextMenu(mainWindow)
 
   mainWindow.on('closed', () => {
     mainWindow = null

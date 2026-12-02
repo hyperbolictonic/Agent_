@@ -1,4 +1,4 @@
-import { CircleStopIcon, SendIcon } from 'lucide-react'
+import { CircleStopIcon, SendIcon, XIcon } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import type { ChatParticipant } from '../../../../shared/chat-types'
 import { Button } from '@/components/ui/button'
@@ -7,6 +7,7 @@ import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
 import { useLinkStore } from '@/stores/link-store'
 import { useProjectStore } from '@/stores/project-store'
+import type { QuotedReply } from '@/stores/app-state'
 import { ComposerError } from './composer-error'
 import { ComposerHint } from './composer-hint'
 import { LinkedSession } from './linked-session'
@@ -26,6 +27,7 @@ function ComposerInput({
   placeholder,
   participants,
   sessions,
+  quote,
   onSubmit,
   onStop
 }: {
@@ -34,6 +36,7 @@ function ComposerInput({
   placeholder: string
   participants: ChatParticipant[]
   sessions: SessionCandidate[]
+  quote: QuotedReply | null
   onSubmit: (submission: Submission) => void
   onStop: () => void
 }): React.JSX.Element {
@@ -50,8 +53,9 @@ function ComposerInput({
   const submit = (): void => {
     const value = text.trim()
     if (!value || disabled || running) return
+    const quoted = quote ? `> ${quote.text.replace(/\n/g, '\n> ')}\n\n` : ''
     reset()
-    onSubmit(resolveSubmission(value, sessions))
+    onSubmit(resolveSubmission(`${quoted}${value}`, sessions))
     textarea.current?.focus()
   }
 
@@ -72,6 +76,7 @@ function ComposerInput({
       <div className="flex items-end gap-2 rounded-xl border border-border/70 bg-card/40 p-2 focus-within:border-ring">
         <Textarea
           ref={textarea}
+          data-slot="composer-input"
           value={text}
           disabled={disabled}
           placeholder={placeholder}
@@ -115,6 +120,33 @@ function ComposerInput({
   )
 }
 
+/** The quoted reply above the input, with the way to drop it. */
+function QuoteStrip({
+  quote,
+  onClear
+}: {
+  quote: QuotedReply
+  onClear: () => void
+}): React.JSX.Element {
+  return (
+    <div className="flex items-start gap-2 rounded-md border-s-2 border-border bg-muted/40 px-2 py-1.5 text-xs">
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-medium text-foreground">Replying to {quote.name}</p>
+        <p className="line-clamp-2 text-muted-foreground">{quote.text}</p>
+      </div>
+      <button
+        type="button"
+        aria-label="Cancel quote"
+        title="Cancel quote"
+        onClick={onClear}
+        className="rounded p-0.5 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+      >
+        <XIcon className="size-3.5" />
+      </button>
+    </div>
+  )
+}
+
 /** Capture a prompt and submit it to the active session, or to a `#session`. */
 export function Composer(): React.JSX.Element {
   const activeSessionID = useAppStore((state) => state.activeSessionID)
@@ -128,6 +160,8 @@ export function Composer(): React.JSX.Element {
   const interrupt = useAppStore((state) => state.interrupt)
   const selectSession = useAppStore((state) => state.selectSession)
   const clearError = useAppStore((state) => state.clearError)
+  const quote = useAppStore((state) => state.quote)
+  const clearQuote = useAppStore((state) => state.clearQuote)
   const link = useLinkStore((state) => (activeSessionID ? state.links[activeSessionID] : undefined))
   const setDelivery = useLinkStore((state) => state.setDelivery)
   const unlink = useLinkStore((state) => state.unlink)
@@ -154,7 +188,10 @@ export function Composer(): React.JSX.Element {
       void sendToSession(submission.sessionID, submission.text, delivery)
     } else if (submission.kind === 'command') runCommand(submission.name, submission.args)
     else void send(submission.text)
+    clearQuote()
   }
+
+  const activeQuote = quote && quote.sessionID === activeSessionID ? quote : null
 
   return (
     <div className="shrink-0 border-t border-border/60 bg-background px-4 py-3">
@@ -169,6 +206,7 @@ export function Composer(): React.JSX.Element {
             onUnlink={() => unlink(link.ownerID)}
           />
         ) : null}
+        {activeQuote ? <QuoteStrip quote={activeQuote} onClear={clearQuote} /> : null}
         <ComposerInput
           key={activeSessionID ?? 'none'}
           disabled={!activeSessionID}
@@ -176,6 +214,7 @@ export function Composer(): React.JSX.Element {
           placeholder={activeSessionID ? 'Ask anything' : 'Create a session to start'}
           participants={chat?.participants ?? []}
           sessions={targets}
+          quote={activeQuote}
           onSubmit={submit}
           onStop={() => void interrupt()}
         />

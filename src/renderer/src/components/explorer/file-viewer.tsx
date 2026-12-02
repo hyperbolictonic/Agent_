@@ -2,6 +2,7 @@ import { FileIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Streamdown } from 'streamdown'
 import { DiffView, HintText } from '@/components/common'
+import { CodeBlockCopyButton } from '@/components/ui/code-block'
 import { AudioView, ImageView, TableView, VideoView } from '@/components/viewer'
 import { useHighlightedCode } from '@/hooks/use-highlighted-code'
 import { parseDelimited } from '@/lib/delimited'
@@ -78,6 +79,7 @@ function ViewerHeader({
         {path}
       </span>
       <div className="ms-auto flex shrink-0 items-center gap-1">
+        <CodeBlockCopyButton value={path} label="Copy path" title="Copy path" />
         {canAct ? <FileActions path={path} /> : null}
         {options.length > 1 ? (
           <div

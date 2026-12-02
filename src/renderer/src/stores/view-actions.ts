@@ -16,6 +16,8 @@ export function createViewActions(
   | 'setSessionFacets'
   | 'setSessionSort'
   | 'selectFile'
+  | 'quoteReply'
+  | 'clearQuote'
 > {
   return {
     setSidebarView(view) {
@@ -52,6 +54,14 @@ export function createViewActions(
 
     selectFile(path) {
       set({ selectedFile: path })
+    },
+
+    quoteReply(quote) {
+      set({ quote })
+    },
+
+    clearQuote() {
+      set({ quote: null })
     }
   }
 }

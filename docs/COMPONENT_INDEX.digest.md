@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-244 modules, 514 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+246 modules, 517 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -17,6 +17,7 @@
 | `main/composition.ts` | 2: createServices, Services |
 | `main/computer/provider.ts` | 3: FileCapability, ComputerCapabilities, ComputerProvider |
 | `main/computer/workspace-provider.ts` | 1: WorkspaceProvider |
+| `main/context-menu.ts` | 1: installContextMenu |
 | `main/git/status.ts` | 1: parseChanges |
 | `main/ipc/handlers/app.ts` | 1: registerAppHandlers |
 | `main/ipc/handlers/chats.ts` | 1: registerChatHandlers |
@@ -78,6 +79,7 @@
 | `renderer/src/components/chat/linked-session.tsx` | 1: LinkedSession |
 | `renderer/src/components/chat/mention-menu.tsx` | 1: MentionMenu |
 | `renderer/src/components/chat/mention.ts` | 8: inlineToken, mentionToken, applyToken, applyMention, matchMentions, matchSessions, InlineToken, MentionToken |
+| `renderer/src/components/chat/quote-button.tsx` | 1: QuoteButton |
 | `renderer/src/components/chat/roster-edits.ts` | 4: rosterOf, withSpendMode, withModel, withoutParticipant |
 | `renderer/src/components/chat/session-candidates.ts` | 6: sessionHandle, addressedMessage, resolveSubmission, sessionCandidates, SessionCandidate, Submission |
 | `renderer/src/components/chat/session-config-panel.tsx` | 1: SessionConfigPanel |
@@ -124,10 +126,8 @@
 | `renderer/src/components/settings/project-browser.tsx` | 1: ProjectBrowser |
 | `renderer/src/components/settings/project-create-dialog.tsx` | 1: ProjectCreateDialog |
 | `renderer/src/components/settings/project-editor.tsx` | 2: ProjectEditor, ProjectPatch |
-| `renderer/src/components/settings/projects-settings.tsx` | 1: ProjectsSettings |
-| `renderer/src/components/settings/role-browser.tsx` | 1: RoleBrowser |
 
-… and 109 more module(s) — grep the full index.
+… and 111 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

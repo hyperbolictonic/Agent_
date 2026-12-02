@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 244 files, 514 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 246 files, 517 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -18,7 +18,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/layout.tsx` | `Row` | Inline group whose children sit side by side, vertically centred. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (118)
+## Components (119)
 
 | File | Export | When to use |
 |---|---|---|
@@ -39,6 +39,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/composer.tsx` | `Composer` | Capture a prompt and submit it to the active session, or to a `#session`. |
 | `renderer/src/components/chat/linked-session.tsx` | `LinkedSession` | The linked-session bar above the composer. |
 | `renderer/src/components/chat/mention-menu.tsx` | `MentionMenu` | The `@`/`#` completion listbox above the composer. Keyboard is the textarea's. |
+| `renderer/src/components/chat/quote-button.tsx` | `QuoteButton` | Add this reply to the composer's quote strip; the text is copied, not linked. |
 | `renderer/src/components/chat/session-config-panel.tsx` | `SessionConfigPanel` | Session settings that grow out of the top bar and push the chat down. |
 | `renderer/src/components/chat/turn-diff.tsx` | `TurnDiff` | A reply's changes, expanded in the transcript: the file list and each patch |
 | `renderer/src/components/chat/turn-view.tsx` | `TurnView` | Render one chat turn with the speaking agent's identity and its parts.  * @primitive Renders one chat turn. |
@@ -195,7 +196,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/tool-width.ts` | `TOOL_NAV_COLLAPSE_AT` | Past this width the navigation column steps aside to give the tools room. |
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_DEFAULT` | Initial tools width, and the value a double-click restores. |
 
-## Types (260)
+## Types (261)
 
 | File | Export | When to use |
 |---|---|---|
@@ -315,6 +316,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/plugins/use-modules.ts` | `ResolvedToolPanel` *(type)* | A tool panel contribution with the module that owns it. |
 | `renderer/src/plugins/use-modules.ts` | `ResolvedAgentPreset` *(type)* | An agent preset with the module that owns it. |
 | `renderer/src/stores/app-state.ts` | `EMPTY_SESSION_FACETS` | An empty facet set: every session is shown. |
+| `renderer/src/stores/app-state.ts` | `QuotedReply` *(type)* | The reply the composer is quoting: which session, who said it, and the text. |
 | `renderer/src/stores/app-state.ts` | `BotProfilePatch` *(type)* | A partial update to an agent profile. |
 | `renderer/src/stores/app-state.ts` | `BotUpdate` *(type)* | A partial update to an agent. |
 | `renderer/src/stores/app-state.ts` | `SettingsTab` *(type)* | Every page reachable from the settings rail. |
@@ -460,7 +462,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `WorkspaceInfo` *(type)* | Where new workspaces are created, resolved for Settings and New session. |
 | `shared/workspace.ts` | `FileReadResult` *(type)* | One workspace file's contents as the viewer receives them. |
 
-## Modules (85)
+## Modules (86)
 
 | File | Export | When to use |
 |---|---|---|
@@ -475,6 +477,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/chats/runner.ts` | `ChatRunner` | Open a chat: materialise its participants and start the coordinating session. |
 | `main/chats/store.ts` | `ChatStore` | Persist chats, their participants, and their workspace paths. |
 | `main/computer/workspace-provider.ts` | `WorkspaceProvider` | Expose one bot or chat workspace directory through the computer port. |
+| `main/context-menu.ts` | `installContextMenu` | The native right-click menu for text: copy a selection, and the usual edit |
 | `main/git/status.ts` | `parseChanges` | Turn `git status --porcelain=v1` output into the change list the tree shows. |
 | `main/ipc/handlers/app.ts` | `registerAppHandlers` | Register bootstrap and bot-creation handlers. |
 | `main/ipc/handlers/chats.ts` | `registerChatHandlers` | Register chat handlers. |

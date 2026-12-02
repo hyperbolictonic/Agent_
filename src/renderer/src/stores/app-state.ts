@@ -13,6 +13,14 @@ import type {
 import type { WorkspaceInfo } from '../../../shared/workspace'
 import type { RunState } from './event-reducer'
 
+/** The reply the composer is quoting: which session, who said it, and the text. */
+export interface QuotedReply {
+  sessionID: string
+  turnID: string
+  name: string
+  text: string
+}
+
 /** A partial update to an agent profile. */
 export interface BotProfilePatch {
   roleID?: string
@@ -73,6 +81,8 @@ export interface AppState {
   sidebarView: string
   toolPanelTab: string
   selectedFile: string | null
+  /** The message the composer is quoting, if any. */
+  quote: QuotedReply | null
   moduleOverrides: Record<string, boolean>
   settingsOpen: boolean
   settingsSection: SettingsTab
@@ -114,6 +124,8 @@ export interface AppState {
   setSidebarView(view: string): void
   setToolPanelTab(tab: string): void
   selectFile(path: string | null): void
+  quoteReply(quote: QuotedReply): void
+  clearQuote(): void
   setSettingsOpen(open: boolean): void
   setSettingsSection(section: SettingsTab): void
   setNewSessionOpen(open: boolean): void

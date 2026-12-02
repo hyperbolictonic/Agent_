@@ -182,6 +182,23 @@ function DiffFiles({
   )
 }
 
+/** The file names under the summary, so a reply's changes read without expanding. */
+function CompactFileList({ paths }: { paths: string[] }): React.JSX.Element {
+  const shown = paths.slice(0, 4)
+  return (
+    <div className="ml-[calc(--spacing(2)-1px)] flex min-w-0 flex-col gap-0.5 border-l border-border/60 pr-1 pl-4">
+      {shown.map((path) => (
+        <span key={path} className="truncate text-xs text-muted-foreground" title={path}>
+          {path}
+        </span>
+      ))}
+      {paths.length > shown.length ? (
+        <span className="text-xs text-muted-foreground">+{paths.length - shown.length} more</span>
+      ) : null}
+    </div>
+  )
+}
+
 /**
  * A reply's changes, expanded in the transcript: the file list and each patch
  * inline, with media changed by the reply shown in its wrapper instead.
@@ -216,6 +233,7 @@ export function TurnDiff({
         deletions={deletions}
         showTotals={loaded && !error && files.length > 0}
       />
+      {!open ? <CompactFileList paths={paths} /> : null}
       <CollapsibleContent className="min-w-0">
         <DiffFiles
           files={files}

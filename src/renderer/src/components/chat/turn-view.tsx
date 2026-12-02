@@ -22,6 +22,7 @@ import {
   TraceTitle
 } from '@/components/ui/trace'
 import type { ChatTurn, Part, ToolPart } from '../../../../shared/types'
+import { QuoteButton } from './quote-button'
 import { TurnDiff } from './turn-diff'
 import type { TurnSpeaker } from './turn-speaker'
 
@@ -198,6 +199,7 @@ export function TurnView({
                 minute: '2-digit'
               })}
             </time>
+            <QuoteButton turn={turn} name={speaker.name} />
           </MessageHeader>
         ) : null}
         {turn.parts.map((part) => (

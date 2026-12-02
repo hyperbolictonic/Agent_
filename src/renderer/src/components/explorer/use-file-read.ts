@@ -26,11 +26,12 @@ export function useFileRead(
       })
       .catch((cause: unknown) => {
         if (!active) return
+        const raw = cause instanceof Error ? cause.message : String(cause)
         setResult({
           key,
           state: {
             kind: 'error',
-            message: cause instanceof Error ? cause.message : String(cause)
+            message: /ENOENT/.test(raw) ? 'This file no longer exists.' : raw
           }
         })
       })
