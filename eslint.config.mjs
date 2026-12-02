@@ -41,7 +41,7 @@ export default defineConfig(
     }
   },
   {
-    files: ['scripts/checks/**/*.mjs'],
+    files: ['scripts/checks/**/*.mjs', 'scripts/codex-usage.mjs'],
     rules: {
       // Plain node CLI scripts: JSDoc on the exported helpers is enough.
       '@typescript-eslint/explicit-function-return-type': 'off'

@@ -9,6 +9,7 @@
   "packageManager": "pnpm@11.1.2",
   "scripts": {
     "format": "prettier --write .",
+    "codex:usage": "node scripts/codex-usage.mjs",
     "lint": "eslint --cache .",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json --composite false",
