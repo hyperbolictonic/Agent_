@@ -1,6 +1,7 @@
 import { label } from '../../../../shared/labels'
 import { MetaText, ToggleSwitch } from '@/components/common'
 import { Button } from '@/components/ui/button'
+import { Item, ItemActions, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { AgentAvatar } from '@/components/shell/agent-avatar'
 import type { ChatCandidate } from './chat-candidates'
 
@@ -19,24 +20,26 @@ export function ParticipantRow({
   children?: React.ReactNode
 }): React.JSX.Element {
   return (
-    <div className="flex items-center gap-3 rounded-md border border-border px-3 py-2">
-      <AgentAvatar
-        name={candidate.name}
-        color={candidate.color}
-        src={candidate.src}
-        background={candidate.background}
-        badge={candidate.badge}
-        size={size}
-      />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+    <Item variant="muted" size="sm" className="flex-nowrap items-center gap-3">
+      <ItemMedia>
+        <AgentAvatar
+          name={candidate.name}
+          color={candidate.color}
+          src={candidate.src}
+          background={candidate.background}
+          badge={candidate.badge}
+          size={size}
+        />
+      </ItemMedia>
+      <ItemContent className="min-w-0 gap-1.5">
         <span className="flex min-w-0 items-baseline gap-2">
-          <span className="truncate text-sm">{candidate.name}</span>
+          <ItemTitle className="truncate">{candidate.name}</ItemTitle>
           {detail ? <MetaText className="truncate">{detail}</MetaText> : null}
         </span>
         {controls}
-      </div>
-      {children}
-    </div>
+      </ItemContent>
+      {children ? <ItemActions>{children}</ItemActions> : null}
+    </Item>
   )
 }
 

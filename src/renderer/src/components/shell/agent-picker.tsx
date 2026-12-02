@@ -1,9 +1,16 @@
 import { label } from '../../../../shared/labels'
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select'
 import { useActiveSession, useActiveTurns } from '@/hooks/use-active-session'
 import { useAppStore } from '@/stores/app-store'
-import { SelectField } from './select-field'
 
-/** Change the active session's agent. */
+/** Change the active session's OpenCode agent. */
 export function AgentPicker(): React.JSX.Element {
   const agents = useAppStore((state) => state.agents)
   const session = useActiveSession()
@@ -15,14 +22,29 @@ export function AgentPicker(): React.JSX.Element {
   const current = session?.agent ?? lastAgent ?? agents[0]?.id ?? ''
 
   return (
-    <SelectField
-      label={label('chat.agent')}
-      placeholder={label('chat.default')}
-      value={current}
-      maxWidth="max-w-36"
+    <Select
+      value={current || null}
       disabled={!session || agents.length === 0}
-      options={agents.map((agent) => ({ value: agent.id, label: agent.name }))}
-      onChange={(value) => void setAgent(value)}
-    />
+      onValueChange={(next) => {
+        if (next) void setAgent(next)
+      }}
+    >
+      <SelectTrigger size="sm" aria-label={label('chat.agent')} className="w-36 text-xs">
+        <SelectValue placeholder={label('chat.default')}>
+          {(key: string | null) =>
+            agents.find((agent) => agent.id === key)?.name ?? label('chat.default')
+          }
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent align="end" alignItemWithTrigger={false}>
+        <SelectGroup>
+          {agents.map((agent) => (
+            <SelectItem key={agent.id} value={agent.id}>
+              {agent.name}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
   )
 }

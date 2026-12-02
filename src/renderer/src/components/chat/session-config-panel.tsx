@@ -8,6 +8,7 @@ import { chatCandidates } from '@/components/shell/chat-candidates'
 import { ParticipantRow } from '@/components/shell/chat-participant-picker'
 import { ModelControl } from '@/components/shell/model-control'
 import { TeamCreateDialog } from '@/components/teams/team-create-dialog'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useActiveSession } from '@/hooks/use-active-session'
 import { useMountedAfter } from '@/hooks/use-mounted-after'
@@ -17,7 +18,7 @@ import { AddParticipantMenu, ChatParticipants } from './chat-participants'
 
 /** How long the panel takes to reach full height, in ms. */
 const DURATION = 200
-const MIN_HEIGHT = 180
+const MIN_HEIGHT = 210
 const MAX_HEIGHT = 360
 const ROW_HEIGHT = 72
 
@@ -71,9 +72,7 @@ function SessionHostCard(): React.JSX.Element | null {
         <ModelControl value={session?.model} onChange={(model: ModelRef) => void setModel(model)} />
       }
     >
-      <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[11px] font-medium text-foreground">
-        {label('chat.host')}
-      </span>
+      <Badge variant="secondary">{label('chat.host')}</Badge>
     </ParticipantRow>
   )
 }
@@ -129,9 +128,7 @@ function PanelHeader({
   return (
     <div className="flex shrink-0 items-center gap-2">
       <MetaText>{label('chat.participants')}</MetaText>
-      <span className="rounded-full bg-muted px-1.5 text-[11px] text-muted-foreground">
-        {count}
-      </span>
+      <Badge variant="secondary">{count}</Badge>
       <div className="ms-auto flex items-center gap-2">
         <MetaText>{label('chat.agent')}</MetaText>
         <AgentPicker />

@@ -1,12 +1,33 @@
 import { label } from '../../../../shared/labels'
 import type { ModelRef } from '../../../../shared/types'
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select'
 import { useAppStore } from '@/stores/app-store'
 
+/** The stable key for one model. */
 function keyOf(model: { providerID: string; id: string }): string {
   return `${model.providerID}/${model.id}`
 }
 
-/** A compact model picker with the model's reasoning variants beside it. */
+/** Models grouped by provider, in catalog order. */
+function groupedModels<T extends { providerID: string }>(models: T[]): Array<[string, T[]]> {
+  const groups = new Map<string, T[]>()
+  for (const model of models) {
+    const list = groups.get(model.providerID) ?? []
+    list.push(model)
+    groups.set(model.providerID, list)
+  }
+  return [...groups]
+}
+
+/** A themed model picker with the model's reasoning variants beside it. */
 export function ModelControl({
   value,
   disabled,
@@ -23,49 +44,65 @@ export function ModelControl({
   const variants = withReasoning ? (current?.variants ?? []) : []
 
   return (
-    <span className="flex min-w-0 items-center gap-1">
-      <select
-        aria-label={label('chat.model')}
-        value={value ? keyOf(value) : ''}
+    <span className="flex min-w-0 items-center gap-1.5">
+      <Select
+        value={value ? keyOf(value) : null}
         disabled={disabled || models.length === 0}
-        className="h-7 w-40 truncate rounded-md border border-input bg-transparent px-2 text-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
-        onChange={(event) => {
-          const model = models.find((item) => keyOf(item) === event.target.value)
+        onValueChange={(next) => {
+          const model = models.find((item) => keyOf(item) === next)
           if (model) onChange({ providerID: model.providerID, id: model.id })
         }}
       >
-        {value ? null : (
-          <option value="" disabled>
-            {label('chat.default')}
-          </option>
-        )}
-        {models.map((model) => (
-          <option key={keyOf(model)} value={keyOf(model)}>
-            {model.name}
-          </option>
-        ))}
-      </select>
+        <SelectTrigger size="sm" aria-label={label('chat.model')} className="w-48 text-xs">
+          <SelectValue placeholder={label('chat.default')}>
+            {(key: string | null) =>
+              models.find((model) => keyOf(model) === key)?.name ?? label('chat.default')
+            }
+          </SelectValue>
+        </SelectTrigger>
+        <SelectContent align="start" alignItemWithTrigger={false}>
+          {groupedModels(models).map(([provider, items]) => (
+            <SelectGroup key={provider}>
+              <SelectLabel>{provider}</SelectLabel>
+              {items.map((model) => (
+                <SelectItem key={keyOf(model)} value={keyOf(model)}>
+                  {model.name}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          ))}
+        </SelectContent>
+      </Select>
       {variants.length > 0 && value ? (
-        <select
-          aria-label={label('chat.reasoning')}
-          value={value.variant ?? ''}
+        <Select
+          value={value.variant ?? 'default'}
           disabled={disabled}
-          className="h-7 w-24 truncate rounded-md border border-input bg-transparent px-2 text-xs capitalize outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
-          onChange={(event) =>
+          onValueChange={(next) =>
             onChange({
               providerID: value.providerID,
               id: value.id,
-              variant: event.target.value || undefined
+              variant: next && next !== 'default' ? next : undefined
             })
           }
         >
-          <option value="">{label('chat.default')}</option>
-          {variants.map((variant) => (
-            <option key={variant} value={variant}>
-              {variant}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger
+            size="sm"
+            aria-label={label('chat.reasoning')}
+            className="w-24 text-xs capitalize"
+          >
+            <SelectValue>
+              {(key: string | null) => (key && key !== 'default' ? key : label('chat.default'))}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent align="start" alignItemWithTrigger={false}>
+            <SelectItem value="default">{label('chat.default')}</SelectItem>
+            {variants.map((variant) => (
+              <SelectItem key={variant} value={variant}>
+                {variant}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       ) : null}
     </span>
   )

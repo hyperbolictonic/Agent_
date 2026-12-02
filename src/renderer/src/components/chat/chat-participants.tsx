@@ -10,6 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { chatCandidates, type ChatCandidate } from '@/components/shell/chat-candidates'
 import { ParticipantRow } from '@/components/shell/chat-participant-picker'
@@ -122,28 +123,32 @@ function ParticipantCard({
       controls={
         participant.kind === 'agent' ? (
           <ModelControl value={model} onChange={onModelChange} />
-        ) : null
+        ) : (
+          <MetaText>{label('chat.opencodeAgent')}</MetaText>
+        )
       }
     >
-      {host ? (
-        <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[11px] font-medium text-foreground">
-          {label('chat.host')}
-        </span>
-      ) : null}
+      {host ? <Badge variant="secondary">{label('chat.host')}</Badge> : null}
       {participant.kind === 'agent' ? (
-        <Button
-          type="button"
-          variant="ghost"
-          size="xs"
-          aria-pressed={paid}
-          aria-label={label('chat.participantPaid', { name: participant.name })}
-          className="rounded-full border border-border px-2 text-[11px] text-muted-foreground aria-pressed:border-primary/40 aria-pressed:bg-primary/10 aria-pressed:text-foreground"
-          onClick={() =>
-            void update({ chatID: chat.id, participants: withSpendMode(chat, participant, !paid) })
+        <Badge
+          variant={paid ? 'secondary' : 'outline'}
+          className="cursor-pointer"
+          render={
+            <button
+              type="button"
+              aria-pressed={paid}
+              aria-label={label('chat.participantPaid', { name: participant.name })}
+              onClick={() =>
+                void update({
+                  chatID: chat.id,
+                  participants: withSpendMode(chat, participant, !paid)
+                })
+              }
+            />
           }
         >
           {paid ? label('chat.spend.paid') : label('chat.spend.free')}
-        </Button>
+        </Badge>
       ) : null}
       {host ? null : (
         <Button
