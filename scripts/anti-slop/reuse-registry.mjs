@@ -12,7 +12,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { walk, extractExports } from './lib.mjs';
-import { collectSurfaces, rankSurfaces } from './check-surfaces.mjs';
+import { collectSurfaces } from './surface-extract.mjs';
+import { rankSurfaces } from './surface-rank.mjs';
+import { loadAliases } from './check-imports.mjs';
 import { buildUsage, usageFor } from './reuse-usage.mjs';
 
 const EXTENSIONS = ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.mts'];
@@ -83,7 +85,9 @@ export function buildRegistry(root, cfg = {}) {
 
   // Usage tier: an export imported by two or more modules is shared; one is
   // local; none is unused. Same pass for a surface's component.
-  const usage = existsSync(srcDir) ? buildUsage(srcDir) : new Map();
+  const usage = existsSync(srcDir)
+    ? buildUsage(srcDir, { aliases: loadAliases(root) })
+    : new Map();
   for (const entry of entries) {
     if ((entry.kind === 'export' || entry.kind === 'surface') && entry.file && entry.name) {
       Object.assign(entry, usageFor(usage, entry.file, entry.name));

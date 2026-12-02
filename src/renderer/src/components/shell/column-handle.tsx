@@ -168,7 +168,10 @@ function ColumnSeparator({
   )
 }
 
-/** One shared edge for a column: drag to resize, tab to show or hide it. */
+/**
+ * One shared edge for a column: drag to resize, tab to show or hide it.
+ * @affordance column.edge - Resize a column and show or hide it.
+ */
 export function ColumnHandle({
   side,
   width,

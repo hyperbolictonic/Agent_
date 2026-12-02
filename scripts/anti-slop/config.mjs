@@ -29,7 +29,7 @@ export function scanExtensions(config) {
   return null;
 }
 
-const KNOWN_SECTIONS = new Set(['duplicates', 'modularity', 'docs', 'imports', 'classLiterals', 'encoding', 'review', 'scan', 'surfaces', 'reuse', '$schema', '_comment']);
+const KNOWN_SECTIONS = new Set(['duplicates', 'modularity', 'docs', 'imports', 'classLiterals', 'encoding', 'review', 'scan', 'surfaces', 'affordances', 'uiGuidelines', 'reuse', '$schema', '_comment']);
 
 /** Keys each section accepts. Anything else is a typo or an attempt to tune
  * the gate away; either way it must not be ignored silently. */
@@ -37,12 +37,14 @@ const KNOWN_SECTION_KEYS = {
   duplicates: new Set(['src', 'minTokens', 'threshold', 'maxDuplicatedLines', 'ignore', 'includeTests']),
   modularity: new Set(['src', 'maxFileLines', 'maxFunctionLines', 'maxClassMethods', 'maxExportsPerFile', 'softFactor', 'maxExceptions', 'ignorePaths']),
   docs: new Set(['src', 'ignorePaths', 'ignoreExports']),
-  imports: new Set(['src', 'deny']),
+  imports: new Set(['src', 'deny', 'aliases']),
   classLiterals: new Set(['src', 'minOccurrences', 'allow']),
   review: new Set(['enabled', 'maxFiles', 'maxLines', 'riskPaths', 'autonomy']),
   encoding: new Set(['ignorePaths']),
   scan: new Set(['extensions']),
   surfaces: new Set(['src', 'reportPath']),
+  affordances: new Set(['src', 'reportPath', 'allow']),
+  uiGuidelines: new Set(['src', 'rules']),
   reuse: new Set(['src', 'candidates', 'decisionModels', 'guruModels', 'endpoint', 'apiKeyEnv', 'apiKey', 'enabled', 'autonomy']),
 };
 
@@ -156,9 +158,13 @@ function validateConfig(parsed) {
 export function loadConfig() {
   const file = path.join(process.cwd(), 'anti-slop.config.json');
   if (!existsSync(file)) return {};
+  // A BOM is invisible but makes JSON.parse reject the whole file, which would
+  // silently fall back to defaults - so every `"error"` rule stops enforcing.
+  // PowerShell 5.1 `Set-Content -Encoding utf8` and several editors write one.
+  const raw = readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
   let parsed;
   try {
-    parsed = JSON.parse(readFileSync(file, 'utf8'));
+    parsed = JSON.parse(raw);
   } catch (err) {
     console.error(`[warn] Could not parse anti-slop.config.json (${err.message}); using defaults.`);
     return {};
