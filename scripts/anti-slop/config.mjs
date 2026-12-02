@@ -29,7 +29,7 @@ export function scanExtensions(config) {
   return null;
 }
 
-const KNOWN_SECTIONS = new Set(['duplicates', 'modularity', 'docs', 'imports', 'classLiterals', 'encoding', 'review', 'scan', 'surfaces', 'affordances', 'uiGuidelines', 'reuse', '$schema', '_comment']);
+const KNOWN_SECTIONS = new Set(['duplicates', 'modularity', 'docs', 'imports', 'classLiterals', 'encoding', 'review', 'scan', 'surfaces', 'affordances', 'uiGuidelines', 'reuse', 'output', '$schema', '_comment']);
 
 /** Keys each section accepts. Anything else is a typo or an attempt to tune
  * the gate away; either way it must not be ignored silently. */
@@ -44,7 +44,7 @@ const KNOWN_SECTION_KEYS = {
   scan: new Set(['extensions']),
   surfaces: new Set(['src', 'reportPath']),
   affordances: new Set(['src', 'reportPath', 'allow']),
-  uiGuidelines: new Set(['src', 'rules']),
+  uiGuidelines: new Set(['src', 'rules', 'ignorePaths', 'bulkClassTokens']),
   reuse: new Set(['src', 'candidates', 'decisionModels', 'guruModels', 'endpoint', 'apiKeyEnv', 'apiKey', 'enabled', 'autonomy']),
 };
 
@@ -52,6 +52,70 @@ const KNOWN_SECTION_KEYS = {
  * decomposition, not an exemption. Named explicitly because a generic
  * "unknown key" warning still reads as though the override were supported. */
 const REJECTED_KEYS = new Set(['fileLineOverrides', 'perFileOverrides', 'overrides']);
+
+/** Type and enum checks per key: a wrong type warns instead of silently
+ * falling back - the section-level counterpart to the unknown-key pass. */
+function validateKeyTypes(parsed, warns) {
+  const num = (section, key) => {
+    const v = parsed[section]?.[key];
+    if (v !== undefined && (typeof v !== 'number' || Number.isNaN(v))) warns.push(`${section}.${key} must be a number`);
+  };
+  const arr = (section, key) => {
+    const v = parsed[section]?.[key];
+    if (v !== undefined && !Array.isArray(v)) warns.push(`${section}.${key} must be an array of globs/names`);
+  };
+  const bool = (section, key) => {
+    const v = parsed[section]?.[key];
+    if (v !== undefined && typeof v !== 'boolean') warns.push(`${section}.${key} must be a boolean`);
+  };
+  const output = parsed.output;
+  if (output !== undefined && output !== 'full' && output !== 'summary') {
+    warns.push('output must be "full" or "summary"');
+  }
+  num('duplicates', 'minTokens');
+  num('duplicates', 'threshold');
+  num('duplicates', 'maxDuplicatedLines');
+  arr('duplicates', 'ignore');
+  bool('duplicates', 'includeTests');
+  num('modularity', 'maxFileLines');
+  num('modularity', 'maxFunctionLines');
+  num('modularity', 'maxClassMethods');
+  num('modularity', 'maxExportsPerFile');
+  num('modularity', 'maxExceptions');
+  num('modularity', 'softFactor');
+  const soft = parsed.modularity?.softFactor;
+  if (typeof soft === 'number' && (soft <= 0 || soft > 1)) {
+    warns.push('modularity.softFactor must be > 0 and <= 1 (a fraction of the hard cap)');
+  }
+  arr('modularity', 'ignorePaths');
+  arr('docs', 'ignorePaths');
+  arr('uiGuidelines', 'ignorePaths');
+  num('uiGuidelines', 'bulkClassTokens');
+  arr('docs', 'ignoreExports');
+  arr('encoding', 'ignorePaths');
+  num('classLiterals', 'minOccurrences');
+  arr('classLiterals', 'allow');
+  bool('review', 'enabled');
+  num('review', 'maxFiles');
+  num('review', 'maxLines');
+  arr('review', 'riskPaths');
+  num('reuse', 'candidates');
+  arr('reuse', 'decisionModels');
+  arr('reuse', 'guruModels');
+  bool('reuse', 'enabled');
+  const reuseAutonomy = parsed.reuse?.autonomy;
+  if (reuseAutonomy !== undefined && !['ask', 'auto'].includes(reuseAutonomy)) {
+    warns.push('reuse.autonomy must be "ask" or "auto"');
+  }
+  const autonomy = parsed.review?.autonomy;
+  if (autonomy !== undefined && !['ask', 'auto'].includes(autonomy)) {
+    warns.push('review.autonomy must be "ask" or "auto"');
+  }
+  arr('scan', 'extensions');
+  if (parsed.imports?.deny !== undefined && !Array.isArray(parsed.imports.deny)) {
+    warns.push('imports.deny must be an array of { from, forbid } rules');
+  }
+}
 
 /** Light validation: unknown keys and wrong types warn instead of silently
  * disabling the tuning (a typo like "duplicate" would otherwise run the gates
@@ -77,59 +141,7 @@ function validateConfig(parsed) {
       }
     }
   }
-  const num = (section, key) => {
-    const v = parsed[section]?.[key];
-    if (v !== undefined && (typeof v !== 'number' || Number.isNaN(v))) warns.push(`${section}.${key} must be a number`);
-  };
-  const arr = (section, key) => {
-    const v = parsed[section]?.[key];
-    if (v !== undefined && !Array.isArray(v)) warns.push(`${section}.${key} must be an array of globs/names`);
-  };
-  const bool = (section, key) => {
-    const v = parsed[section]?.[key];
-    if (v !== undefined && typeof v !== 'boolean') warns.push(`${section}.${key} must be a boolean`);
-  };
-  num('duplicates', 'minTokens');
-  num('duplicates', 'threshold');
-  num('duplicates', 'maxDuplicatedLines');
-  arr('duplicates', 'ignore');
-  bool('duplicates', 'includeTests');
-  num('modularity', 'maxFileLines');
-  num('modularity', 'maxFunctionLines');
-  num('modularity', 'maxClassMethods');
-  num('modularity', 'maxExportsPerFile');
-  num('modularity', 'maxExceptions');
-  num('modularity', 'softFactor');
-  const soft = parsed.modularity?.softFactor;
-  if (typeof soft === 'number' && (soft <= 0 || soft > 1)) {
-    warns.push('modularity.softFactor must be > 0 and <= 1 (a fraction of the hard cap)');
-  }
-  arr('modularity', 'ignorePaths');
-  arr('docs', 'ignorePaths');
-  arr('docs', 'ignoreExports');
-  arr('encoding', 'ignorePaths');
-  num('classLiterals', 'minOccurrences');
-  arr('classLiterals', 'allow');
-  bool('review', 'enabled');
-  num('review', 'maxFiles');
-  num('review', 'maxLines');
-  arr('review', 'riskPaths');
-  num('reuse', 'candidates');
-  arr('reuse', 'decisionModels');
-  arr('reuse', 'guruModels');
-  bool('reuse', 'enabled');
-  const reuseAutonomy = parsed.reuse?.autonomy;
-  if (reuseAutonomy !== undefined && !['ask', 'auto'].includes(reuseAutonomy)) {
-    warns.push('reuse.autonomy must be "ask" or "auto"');
-  }
-  const autonomy = parsed.review?.autonomy;
-  if (autonomy !== undefined && !['ask', 'auto'].includes(autonomy)) {
-    warns.push('review.autonomy must be "ask" or "auto"');
-  }
-  arr('scan', 'extensions');
-  if (parsed.imports?.deny !== undefined && !Array.isArray(parsed.imports.deny)) {
-    warns.push('imports.deny must be an array of { from, forbid } rules');
-  }
+  validateKeyTypes(parsed, warns);
   if (warns.length > 0) {
     console.error(`[warn] anti-slop.config.json: ${warns.join('; ')}.`);
   }

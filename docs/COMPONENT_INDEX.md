@@ -417,9 +417,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/types.ts` | `Part` *(type)* | Any renderable piece of an assistant turn. |
 | `shared/types.ts` | `ChatTurn` *(type)* | One user or assistant turn in a session. |
 | `shared/types.ts` | `FileEntry` *(type)* | One entry in the workspace file pane. |
-| `shared/types.ts` | `FileReadResult` *(type)* | One file's contents as the viewer receives them. |
 | `shared/types.ts` | `Bootstrap` *(type)* | The initial payload the renderer needs to start. |
 | `shared/workspace.ts` | `WorkspaceInfo` *(type)* | Where new workspaces are created, resolved for Settings and New session. |
+| `shared/workspace.ts` | `FileReadResult` *(type)* | One workspace file's contents as the viewer receives them. |
 
 ## Modules (73)
 
