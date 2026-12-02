@@ -45,9 +45,9 @@ function TreeHeader({
             type="button"
             aria-pressed={mode === option.id}
             onClick={() => onMode(option.id)}
-            className={`rounded px-1.5 py-0.5 text-[11px] ${
+            className={`rounded px-1.5 py-0.5 text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${
               mode === option.id
-                ? 'bg-background text-foreground shadow-sm'
+                ? 'bg-background text-foreground shadow-sm ring-1 ring-border/60'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >

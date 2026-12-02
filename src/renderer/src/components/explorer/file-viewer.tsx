@@ -59,8 +59,8 @@ function ViewerHeader({
   const title = size === undefined ? path : `${path} · ${formatBytes(size)}`
 
   return (
-    <div className="flex h-9 shrink-0 items-center gap-2 border-b border-border/60 px-3">
-      <span className="min-w-0 truncate text-xs text-muted-foreground" title={title}>
+    <div className="flex min-h-9 shrink-0 flex-wrap items-center gap-2 border-b border-border/60 px-3 py-1">
+      <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground" title={title}>
         {path}
       </span>
       <div className="ms-auto flex shrink-0 items-center gap-1">
@@ -77,9 +77,9 @@ function ViewerHeader({
                 type="button"
                 aria-pressed={active === option.id}
                 onClick={() => onMode(option.id)}
-                className={`rounded px-1.5 py-0.5 text-[11px] ${
+                className={`rounded px-1.5 py-0.5 text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${
                   active === option.id
-                    ? 'bg-background text-foreground shadow-sm'
+                    ? 'bg-background text-foreground shadow-sm ring-1 ring-border/60'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >

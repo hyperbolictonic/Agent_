@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 234 files, 495 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 235 files, 498 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -447,7 +447,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `WorkspaceInfo` *(type)* | Where new workspaces are created, resolved for Settings and New session. |
 | `shared/workspace.ts` | `FileReadResult` *(type)* | One workspace file's contents as the viewer receives them. |
 
-## Modules (79)
+## Modules (82)
 
 | File | Export | When to use |
 |---|---|---|
@@ -503,6 +503,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/roster-edits.ts` | `withModel` | The same roster with one participant's model chosen for this session. |
 | `renderer/src/components/chat/roster-edits.ts` | `withoutParticipant` | The same roster without one participant. |
 | `renderer/src/components/chat/use-composer-commands.ts` | `useComposerCommands` | Wire the composer's slash commands to the app stores. |
+| `renderer/src/components/explorer/status-mark.ts` | `statusMark` | The short mark a changed file shows, shared by the tree and the Changed list. |
+| `renderer/src/components/explorer/status-mark.ts` | `statusLabel` | The words that mark stands for, read out after the path. |
+| `renderer/src/components/explorer/status-mark.ts` | `statusTone` | The mark's colour: additions green, deletions red, the rest neutral. |
 | `renderer/src/components/explorer/use-file-diff.ts` | `useFileDiff` | The working-tree diff for one file, loaded only while the Diff view asks. |
 | `renderer/src/components/settings/role-icon.ts` | `roleIcon` | Resolve a role's icon role to the default pack asset and colour. |
 | `renderer/src/components/settings/use-panel-flow.ts` | `usePanelFlow` | Track which item in a collection is open in a detail panel, and hand focus |
