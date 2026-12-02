@@ -1,8 +1,8 @@
-import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { initializeWorkspaceRepo } from './git'
+import { ensureWorkspaceRepo, initializeWorkspaceRepo } from './git'
 
 const roots: string[] = []
 
@@ -43,5 +43,31 @@ describe('workspace git', () => {
     const own = await readFile(join(workspace, '.gitignore'), 'utf8')
     expect(own.trim()).toBe('.opencode/')
     await expect(readFile(join(root, '.gitignore'), 'utf8')).rejects.toThrow()
+  })
+
+  it('gives a workspace created before the git requirement its own repo', async () => {
+    const root = await tempRoot()
+    const workspace = join(root, 'Legacy agent')
+    await mkdir(workspace)
+    await expect(stat(join(workspace, '.git'))).rejects.toThrow()
+
+    await ensureWorkspaceRepo(workspace)
+
+    await expect(stat(join(workspace, '.git'))).resolves.toBeDefined()
+    const own = await readFile(join(workspace, '.gitignore'), 'utf8')
+    expect(own.trim()).toBe('.opencode/')
+  })
+
+  it('keeps an existing repo and only restores the app ignore entry', async () => {
+    const root = await tempRoot()
+    const workspace = join(root, 'Existing repo')
+    await mkdir(join(workspace, '.git'), { recursive: true })
+
+    await ensureWorkspaceRepo(workspace)
+
+    const own = await readFile(join(workspace, '.gitignore'), 'utf8')
+    expect(own.trim()).toBe('.opencode/')
+    await ensureWorkspaceRepo(workspace)
+    expect((await readFile(join(workspace, '.gitignore'), 'utf8')).trim()).toBe('.opencode/')
   })
 })

@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-234 modules, 490 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+235 modules, 494 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -54,8 +54,9 @@
 | `main/settings.ts` | 1: SettingsService |
 | `main/storage/json-store.ts` | 1: JsonStore |
 | `main/teams/registry.ts` | 2: TeamRegistry, TeamPatch |
-| `main/workspaces/git.ts` | 1: initializeWorkspaceRepo |
+| `main/workspaces/git.ts` | 2: initializeWorkspaceRepo, ensureWorkspaceRepo |
 | `main/workspaces/locations.ts` | 3: folderName, workspaceFolder, WorkspaceLocations |
+| `main/workspaces/repos.ts` | 2: backfillWorkspaceRepos, WorkspaceRoots |
 | `renderer/src/App.tsx` | 1: App |
 | `renderer/src/components/activity/activity-list.tsx` | 1: ActivityList |
 | `renderer/src/components/agents/agent-avatar-dialog.tsx` | 1: AgentAvatarDialog |
@@ -125,9 +126,8 @@
 | `renderer/src/components/settings/role-browser.tsx` | 1: RoleBrowser |
 | `renderer/src/components/settings/role-create-dialog.tsx` | 1: RoleCreateDialog |
 | `renderer/src/components/settings/role-editor.tsx` | 2: RoleEditor, RolePatch |
-| `renderer/src/components/settings/role-filter.ts` | 2: filterRoles, RoleKind |
 
-… and 99 more module(s) — grep the full index.
+… and 100 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

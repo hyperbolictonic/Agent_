@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 234 files, 490 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 235 files, 494 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -187,7 +187,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/tool-width.ts` | `TOOL_NAV_COLLAPSE_AT` | Past this width the navigation column steps aside to give the tools room. |
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_DEFAULT` | Initial tools width, and the value a double-click restores. |
 
-## Types (254)
+## Types (257)
 
 | File | Export | When to use |
 |---|---|---|
@@ -223,6 +223,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/roles/registry.ts` | `RolePatch` *(type)* | A partial update to a role. |
 | `main/teams/registry.ts` | `TeamRegistry` | Store reusable teams: a named roster plus the brief it works from. |
 | `main/teams/registry.ts` | `TeamPatch` *(type)* | A partial update to a team. |
+| `main/workspaces/repos.ts` | `backfillWorkspaceRepos` | Give workspaces created before git became mandatory their own repo, so |
+| `main/workspaces/repos.ts` | `WorkspaceRoots` *(type)* | The workspaces the app owns, grouped by the store that holds them. |
 | `renderer/src/components/changes/use-changes.ts` | `useChanges` | Load the workspace's uncommitted changes, and reload on refresh. |
 | `renderer/src/components/changes/use-changes.ts` | `DiffTarget` *(type)* | The workspace a change list belongs to: exactly one of an agent or a chat. |
 | `renderer/src/components/changes/use-reply-diff.ts` | `useReplyDiff` | The files one reply changed, read from its snapshot pair. |
@@ -363,6 +365,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/events.ts` | `ToolUpdate` *(type)* | A partial tool update merged into an existing tool part. |
 | `shared/events.ts` | `AppEvent` *(type)* | The normalized event union the renderer consumes. |
 | `shared/git.ts` | `GitChange` *(type)* | One uncommitted change in a workspace, as the Changes panel lists it. |
+| `shared/git.ts` | `GitChangesResult` *(type)* | The change list plus whether the workspace is a git repository at all. |
 | `shared/git.ts` | `GitDiff` *(type)* | One file's diff: unified patch text, or a note when git has none to show. |
 | `shared/git.ts` | `TurnFileDiff` *(type)* | One file's change between two OpenCode snapshots, as a reply made it. |
 | `shared/handoff-contracts.ts` | `handoffBriefSchema` | Validate a handoff brief before it is written into a project. |
@@ -446,7 +449,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `WorkspaceInfo` *(type)* | Where new workspaces are created, resolved for Settings and New session. |
 | `shared/workspace.ts` | `FileReadResult` *(type)* | One workspace file's contents as the viewer receives them. |
 
-## Modules (75)
+## Modules (76)
 
 | File | Export | When to use |
 |---|---|---|
@@ -491,6 +494,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/settings.ts` | `SettingsService` | Persist per-user settings (module overrides, visibility, avatar packs, models). |
 | `main/storage/json-store.ts` | `JsonStore` | Small atomic JSON persistence for bots and settings. |
 | `main/workspaces/git.ts` | `initializeWorkspaceRepo` | Make a new workspace a Git worktree so OpenCode can snapshot and undo files. |
+| `main/workspaces/git.ts` | `ensureWorkspaceRepo` | Bring a workspace created before the git requirement up to date. Existing |
 | `main/workspaces/locations.ts` | `folderName` | Turn a display name into a safe single-folder name. |
 | `main/workspaces/locations.ts` | `workspaceFolder` | A stable, readable folder for one workspace, suffixed to avoid collisions. |
 | `main/workspaces/locations.ts` | `WorkspaceLocations` | Resolve the configured or default workspace root and its subfolders. |

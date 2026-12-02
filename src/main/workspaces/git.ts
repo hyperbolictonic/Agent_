@@ -56,3 +56,15 @@ export async function initializeWorkspaceRepo(workspace: string): Promise<void> 
     // Without Git, OpenCode still runs; only file rollback is unavailable.
   }
 }
+
+/**
+ * Bring a workspace created before the git requirement up to date. Existing
+ * repos keep their history; they only regain the app's ignore entry.
+ */
+export async function ensureWorkspaceRepo(workspace: string): Promise<void> {
+  if (!existsSync(join(workspace, '.git'))) {
+    await initializeWorkspaceRepo(workspace)
+    return
+  }
+  await ensureLine(join(workspace, '.gitignore'), '.opencode/')
+}

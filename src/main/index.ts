@@ -3,8 +3,9 @@ import { join } from 'node:path'
 import { electronApp, is, optimizer } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import type { AppEvent } from '../shared/events'
-import { createServices } from './composition'
+import { createServices, type Services } from './composition'
 import { registerIpc } from './ipc/router'
+import { backfillWorkspaceRepos } from './workspaces/repos'
 
 // The product is Agent_ now, but the data folder keeps its old name so bots,
 // chats, teams, settings and sessions saved before the rename still load.
@@ -66,6 +67,16 @@ function createWindow(): void {
   }
 }
 
+/** Legacy workspaces predate the git requirement; give them a repo at startup. */
+async function backfillWorkspaces(services: Services): Promise<void> {
+  const [bots, chats, projects] = await Promise.all([
+    services.registry.list(),
+    services.chats.list(),
+    services.projects.list()
+  ])
+  await backfillWorkspaceRepos({ bots, chats, projects })
+}
+
 app.whenReady().then(() => {
   electronApp.setAppUserModelId('com.agentunderscore.app')
 
@@ -81,6 +92,7 @@ app.whenReady().then(() => {
 
   void services.registry
     .ensureDefault()
+    .then(() => backfillWorkspaces(services))
     .then(() => services.supervisor.start())
     .catch((error: unknown) => {
       broadcast({ type: 'error', message: error instanceof Error ? error.message : String(error) })
