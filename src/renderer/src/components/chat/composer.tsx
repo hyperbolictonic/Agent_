@@ -1,6 +1,7 @@
 import { CircleStopIcon, SendIcon, XIcon } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import type { ChatParticipant } from '../../../../shared/chat-types'
+import { Grow } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { useAppStore } from '@/stores/app-store'
@@ -130,12 +131,12 @@ function QuoteStrip({
 }): React.JSX.Element {
   return (
     <div className="flex items-start gap-2 rounded-md border-s-2 border-border bg-muted/40 px-2 py-1.5 text-xs">
-      <div className="min-w-0 flex-1">
+      <Grow as="div">
         <p className="truncate font-medium text-foreground">
           {quote.source === 'selection' ? 'Quoting' : 'Replying to'} {quote.name}
         </p>
         <p className="line-clamp-2 text-muted-foreground">{quote.text}</p>
-      </div>
+      </Grow>
       <button
         type="button"
         aria-label="Cancel quote"

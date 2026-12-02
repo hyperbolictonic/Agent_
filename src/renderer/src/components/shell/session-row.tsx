@@ -1,6 +1,7 @@
 import { BotIcon } from 'lucide-react'
 import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
+import { Grow } from '@/components/common'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import type { Bot, SessionSummary } from '../../../../shared/types'
 import { SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar'
@@ -53,12 +54,12 @@ export function SessionRow({
           </Avatar>
         )}
         <StatusMark attention={attention} running={running} />
-        <span className="min-w-0 flex-1">
+        <Grow>
           <span className="block truncate">{session.title}</span>
           {detail ? (
             <span className="block truncate text-[10px] text-muted-foreground">{detail}</span>
           ) : null}
-        </span>
+        </Grow>
       </SidebarMenuButton>
       {!active && (attention === 'unread' || attention === 'approval') ? (
         <ReviewAction title={session.title} question={attention === 'approval'} onOpen={onSelect} />

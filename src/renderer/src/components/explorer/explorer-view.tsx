@@ -1,5 +1,6 @@
 import { PanelLeftOpenIcon } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
+import { Grow } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
 import { useAppStore } from '@/stores/app-store'
@@ -70,14 +71,14 @@ function WideExplorer({
           </Button>
         </div>
       )}
-      <div className="min-w-0 flex-1">
+      <Grow as="div">
         <FileViewer
           target={target}
           path={selectedFile}
           status={selectedStatus}
           diffRequest={diffRequest}
         />
-      </div>
+      </Grow>
     </div>
   )
 }
