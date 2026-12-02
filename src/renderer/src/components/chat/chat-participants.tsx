@@ -121,7 +121,7 @@ function ParticipantCard({
       size="default"
       controls={
         participant.kind === 'agent' ? (
-          <ModelControl value={model} withReasoning={host} onChange={onModelChange} />
+          <ModelControl value={model} onChange={onModelChange} />
         ) : null
       }
     >

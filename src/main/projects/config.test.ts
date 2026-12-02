@@ -45,7 +45,7 @@ function resolved(): ResolvedParticipant[] {
     {
       participant: project('/tmp').participants[0],
       instructions: 'Write clearly.',
-      model: 'open/small',
+      model: { providerID: 'open', id: 'small' },
       permissions: [{ action: 'read', resource: '*', effect: 'allow' }],
       steps: 4
     }

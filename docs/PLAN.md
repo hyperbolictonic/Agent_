@@ -1159,7 +1159,9 @@ missions, boards, or dispatches: the conversation is the product.
   per participant with its model and reasoning controls, handle, model slot and
   remove button, plus Add participant and Save as team. The card for the host
   edits the session's model and its reasoning variant; every other app agent's
-  card stores a model override for this session. Add any candidate, remove anyone
+  card stores a model override for this session, and its reasoning variant is
+  written into the participant's subagent file as the
+  `providerID`/`model`/`variant` object. Add any candidate, remove anyone
   except the host, who owns the session. An edit rewrites `AGENTS.md`, writes or
   deletes the affected `.opencode/agents/*.md` file, and keeps every unchanged
   participant's handle, so mentions already in the thread still resolve. The

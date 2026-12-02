@@ -54,7 +54,7 @@ export async function resolveParticipants(
           model: entry.model
         },
         instructions: resolveInstructions(role, skillIDs, bot.profile),
-        model: model ? `${model.providerID}/${model.id}` : undefined,
+        model,
         permissions: resolvePermissions(role, skillIDs),
         steps: bot.profile.steps
       })

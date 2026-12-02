@@ -250,6 +250,33 @@ describe('chats', () => {
     expect(agent).toContain('## Persona\n\nDirect and skeptical.')
   })
 
+  it('writes a reasoning variant into the participant agent', async () => {
+    const runner = new ChatRunner(fakeBots(), chats, fakeRoles(), fakeSettings(), fakePort())
+    const created = await runner.create({
+      participants: [
+        {
+          kind: 'agent',
+          id: BOT.id,
+          name: BOT.name,
+          model: { providerID: 'opencode-go', id: 'hy4-flash', variant: 'high' }
+        }
+      ]
+    })
+
+    const agent = await readFile(
+      join(created.chat.workspace, '.opencode', 'agents', 'ada-lovelace.md'),
+      'utf8'
+    )
+    expect(agent).toContain(
+      'model:\n  providerID: opencode-go\n  model: hy4-flash\n  variant: high'
+    )
+    expect(created.chat.participants[0].model).toEqual({
+      providerID: 'opencode-go',
+      id: 'hy4-flash',
+      variant: 'high'
+    })
+  })
+
   it('writes a team brief above the roster', async () => {
     const runner = new ChatRunner(fakeBots(), chats, fakeRoles(), fakeSettings(), fakePort())
     const created = await runner.create({
