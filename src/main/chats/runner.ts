@@ -8,7 +8,12 @@ import type { Team } from '../../shared/team-types'
 import type { Bot } from '../../shared/types'
 import type { BotRegistry } from '../bots/registry'
 import type { OpenCodePort } from '../opencode/port'
-import { teamInstruction, writeProjectConfig } from '../projects/config'
+import {
+  rosterInstruction,
+  teamInstruction,
+  writeManagedAgents,
+  writeProjectConfig
+} from '../projects/config'
 import type { ProjectRegistry } from '../projects/registry'
 import type { RoleRegistry } from '../roles/registry'
 import type { SettingsService } from '../settings'
@@ -234,9 +239,6 @@ export class ChatRunner {
     const chats = await this.chats.list()
     const chat = chats.find((item) => item.id === input.chatID)
     if (!chat) throw new Error('Chat not found')
-    if (chat.projectID) {
-      throw new Error("This chat uses its project's roster. Edit the project instead.")
-    }
 
     const bots = await this.bots.list()
     const settings = await this.settings.read()
@@ -251,7 +253,20 @@ export class ChatRunner {
       (item) => item.participant.kind === 'agent' && item.participant.id === chat.botID
     )
     if (!host) throw new Error('The host agent has to stay in the chat')
-    return this.chats.updateParticipants(chat.id, resolved)
+
+    const project = chat.projectID ? await this.requireProject(chat.projectID) : undefined
+    if (project) await writeManagedAgents(project.folder, resolved)
+    const updated = await this.chats.updateParticipants(chat.id, resolved)
+    if (project && chat.sessionID) {
+      const team =
+        chat.projectTeamID && this.teams ? await this.teams.get(chat.projectTeamID) : undefined
+      await this.port.setInstruction(
+        chat.sessionID,
+        'team',
+        team ? teamInstruction(team, updated.participants) : rosterInstruction(updated.participants)
+      )
+    }
+    return updated
   }
 
   private async requireProject(id: string): Promise<Project> {

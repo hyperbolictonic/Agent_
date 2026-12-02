@@ -37,6 +37,8 @@ export interface Chat {
   /** The project team this session is scoped to. */
   projectTeamID?: string
   projectTeamName?: string
+  /** True once the session's roster was edited; it stops following the project pool. */
+  customRoster?: boolean
   participants: ChatParticipant[]
   createdAt: number
   updatedAt: number

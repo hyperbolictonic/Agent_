@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-208 modules, 435 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+211 modules, 443 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -43,7 +43,7 @@
 | `main/opencode/normalize/types.ts` | 7: RawEvent, RawSessionInfo, RawToolState, RawAssistantContent, RawUserMessage, RawAssistantMessage, RawMessage |
 | `main/opencode/port.ts` | 2: CreateSessionRequest, OpenCodePort |
 | `main/opencode/supervisor.ts` | 1: OpenCodeSupervisor |
-| `main/projects/config.ts` | 4: teamInstruction, removeProjectConfig, applyManagedBlock, writeProjectConfig |
+| `main/projects/config.ts` | 6: teamInstruction, rosterInstruction, removeProjectConfig, applyManagedBlock, writeProjectConfig, writeManagedAgents |
 | `main/projects/handoff.ts` | 1: writeHandoffBrief |
 | `main/projects/registry.ts` | 3: requireProjectFolder, ProjectRegistry, ProjectPatch |
 | `main/roles/registry.ts` | 2: RoleRegistry, RolePatch |
@@ -71,7 +71,9 @@
 | `renderer/src/components/chat/linked-session.tsx` | 1: LinkedSession |
 | `renderer/src/components/chat/mention-menu.tsx` | 1: MentionMenu |
 | `renderer/src/components/chat/mention.ts` | 8: inlineToken, mentionToken, applyToken, applyMention, matchMentions, matchSessions, InlineToken, MentionToken |
+| `renderer/src/components/chat/roster-edits.ts` | 3: rosterOf, withSpendMode, withoutParticipant |
 | `renderer/src/components/chat/session-candidates.ts` | 6: sessionHandle, addressedMessage, resolveSubmission, sessionCandidates, SessionCandidate, Submission |
+| `renderer/src/components/chat/session-config-panel.tsx` | 1: SessionConfigPanel |
 | `renderer/src/components/chat/session-handoff.ts` | 9: matchHandoff, handoffBrief, planHandoff, startHandoff, handoffFromComposer, HandoffRequest, HandoffResult, HandoffPlan, … (9) |
 | `renderer/src/components/chat/turn-speaker.ts` | 3: turnSpeaker, TurnSpeaker, TurnSpeakerContext |
 | `renderer/src/components/chat/turn-view.tsx` | 1: TurnView |
@@ -121,14 +123,12 @@
 | `renderer/src/components/shell/agents-view.tsx` | 1: AgentsView |
 | `renderer/src/components/shell/app-sidebar.tsx` | 1: AppSidebar |
 | `renderer/src/components/shell/chat-candidates.ts` | 2: chatCandidates, ChatCandidate |
-| `renderer/src/components/shell/chat-participant-picker.tsx` | 1: ChatParticipantPicker |
+| `renderer/src/components/shell/chat-participant-picker.tsx` | 2: ParticipantRow, ChatParticipantPicker |
 | `renderer/src/components/shell/chat-workspace.tsx` | 1: ChatWorkspace |
 | `renderer/src/components/shell/column-handle.tsx` | 1: ColumnHandle |
-| `renderer/src/components/shell/connection-badge.tsx` | 1: ConnectionBadge |
-| `renderer/src/components/shell/create-agent-dialog.tsx` | 1: CreateAgentDialog |
 
-… and 74 more module(s) — grep the full index.
+… and 77 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 
-> 18 user-facing surface(s) (+5 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).
+> 19 user-facing surface(s) (+5 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).

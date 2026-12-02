@@ -1,15 +1,19 @@
-import { CircleStopIcon, FolderIcon } from 'lucide-react'
+import { CircleStopIcon, FolderIcon, Settings2Icon } from 'lucide-react'
 import { label } from '../../../../shared/labels'
 import { Button } from '@/components/ui/button'
 import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
 import { useProjectStore } from '@/stores/project-store'
-import { AgentPicker } from './agent-picker'
 import { ConnectionBadge } from './connection-badge'
-import { ModelPicker } from './model-picker'
 
-/** Show the active project and session with the run controls. */
-export function TopBar(): React.JSX.Element {
+/** The session name, run controls, and the settings toggle for this column. */
+export function TopBar({
+  configOpen,
+  onToggleConfig
+}: {
+  configOpen: boolean
+  onToggleConfig: () => void
+}): React.JSX.Element {
   const sessions = useAppStore((state) => state.sessions)
   const activeSessionID = useAppStore((state) => state.activeSessionID)
   const interrupt = useAppStore((state) => state.interrupt)
@@ -40,14 +44,22 @@ export function TopBar(): React.JSX.Element {
 
       <div className="ms-auto flex items-center gap-2">
         <ConnectionBadge />
-        <AgentPicker />
-        <ModelPicker />
         {running ? (
           <Button variant="outline" size="sm" onClick={() => void interrupt()}>
             <CircleStopIcon />
             Stop
           </Button>
         ) : null}
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={label('chat.settings')}
+          aria-expanded={configOpen}
+          aria-controls="session-config"
+          onClick={onToggleConfig}
+        >
+          <Settings2Icon />
+        </Button>
       </div>
     </header>
   )

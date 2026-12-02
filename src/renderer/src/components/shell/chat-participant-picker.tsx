@@ -4,6 +4,39 @@ import { Button } from '@/components/ui/button'
 import { AgentAvatar } from '@/components/shell/agent-avatar'
 import type { ChatCandidate } from './chat-candidates'
 
+/** One roster line: identity, an optional detail line, and trailing controls. */
+export function ParticipantRow({
+  candidate,
+  detail,
+  size = 'sm',
+  children
+}: {
+  candidate: ChatCandidate
+  detail?: React.ReactNode
+  size?: 'sm' | 'default'
+  children?: React.ReactNode
+}): React.JSX.Element {
+  return (
+    <div className="flex items-center gap-3 rounded-md border border-border px-3 py-2 transition-colors hover:bg-muted/40">
+      <AgentAvatar
+        name={candidate.name}
+        color={candidate.color}
+        src={candidate.src}
+        background={candidate.background}
+        badge={candidate.badge}
+        size={size}
+      />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm">{candidate.name}</span>
+        {detail ? (
+          <span className="block truncate text-[11px] text-muted-foreground">{detail}</span>
+        ) : null}
+      </span>
+      {children}
+    </div>
+  )
+}
+
 function CandidateRow({
   candidate,
   selected,
@@ -28,15 +61,7 @@ function CandidateRow({
   const canHost = candidate.kind === 'agent' && selected
 
   return (
-    <div className="flex items-center gap-3 rounded-md border border-border px-3 py-2">
-      <AgentAvatar
-        name={candidate.name}
-        color={candidate.color}
-        src={candidate.src}
-        background={candidate.background}
-        badge={candidate.badge}
-      />
-      <span className="min-w-0 flex-1 truncate text-sm">{candidate.name}</span>
+    <ParticipantRow candidate={candidate}>
       {host ? (
         <span className="rounded-full border border-border px-1.5 py-0.5 text-[11px] text-muted-foreground">
           {label('chat.host')}
@@ -72,7 +97,7 @@ function CandidateRow({
           onChange={onToggle}
         />
       )}
-    </div>
+    </ParticipantRow>
   )
 }
 

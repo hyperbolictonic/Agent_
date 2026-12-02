@@ -1,7 +1,8 @@
 import { PlusIcon, XIcon } from 'lucide-react'
 import { label } from '../../../../shared/labels'
+import { resolveModel } from '../../../../shared/agent-config'
 import type { Chat, ChatParticipant } from '../../../../shared/chat-types'
-import type { CreateChatParticipant } from '../../../../shared/chat-contracts'
+import type { ModelOption } from '../../../../shared/types'
 import { MetaText } from '@/components/common'
 import {
   DropdownMenu,
@@ -9,22 +10,33 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { chatCandidates } from '@/components/shell/chat-candidates'
+import { Button } from '@/components/ui/button'
+import { chatCandidates, type ChatCandidate } from '@/components/shell/chat-candidates'
+import { ParticipantRow } from '@/components/shell/chat-participant-picker'
 import { useAppStore } from '@/stores/app-store'
+import { useAgentSettingsStore } from '@/stores/agent-settings-store'
 import { useChatStore } from '@/stores/chat-store'
 import { useProjectStore } from '@/stores/project-store'
+import { rosterOf, withSpendMode, withoutParticipant } from './roster-edits'
 
-/** The roster as the update request wants it: identity, no resolved details. */
-function rosterOf(chat: Chat): CreateChatParticipant[] {
-  return chat.participants.map(({ kind, id, name, spendMode }) => ({
-    kind,
-    id,
-    name,
-    spendMode
-  }))
+/** The picker shape for one participant, even when its agent is gone. */
+function candidateOf(
+  participant: ChatParticipant,
+  byKey: Map<string, ChatCandidate>
+): ChatCandidate {
+  return (
+    byKey.get(`${participant.kind}:${participant.id}`) ?? {
+      key: `${participant.kind}:${participant.id}`,
+      kind: participant.kind,
+      id: participant.id,
+      name: participant.name,
+      color: participant.kind === 'agent' ? '#64748b' : '#6366f1',
+      badge: participant.kind === 'opencode' ? 'OC' : undefined
+    }
+  )
 }
 
-/** Add one candidate the chat does not already have. */
+/** Add one candidate the chat does not already have, as a dashed row. */
 function AddParticipant({ chat }: { chat: Chat }): React.JSX.Element {
   const bots = useAppStore((state) => state.bots)
   const agents = useAppStore((state) => state.agents)
@@ -38,37 +50,95 @@ function AddParticipant({ chat }: { chat: Chat }): React.JSX.Element {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={label('chat.addParticipant')}
-        className="inline-flex size-5 items-center justify-center rounded-full border border-border text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+        disabled={available.length === 0}
+        className="flex w-full items-center justify-center gap-1.5 rounded-md border border-dashed border-border px-3 py-1.5 text-xs text-muted-foreground outline-none hover:border-foreground/30 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
       >
-        <PlusIcon className="size-3" />
+        <PlusIcon className="size-3.5" />
+        {label('chat.addParticipant')}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
-        {available.length === 0 ? (
-          <DropdownMenuItem disabled>{label('chat.everyone')}</DropdownMenuItem>
-        ) : (
-          available.map((candidate) => (
-            <DropdownMenuItem
-              key={candidate.key}
-              onClick={() =>
-                void update({
-                  chatID: chat.id,
-                  participants: [
-                    ...rosterOf(chat),
-                    { kind: candidate.kind, id: candidate.id, name: candidate.name }
-                  ]
-                })
-              }
-            >
-              {candidate.name}
-            </DropdownMenuItem>
-          ))
-        )}
+        {available.map((candidate) => (
+          <DropdownMenuItem
+            key={candidate.key}
+            onClick={() =>
+              void update({
+                chatID: chat.id,
+                participants: [
+                  ...rosterOf(chat),
+                  { kind: candidate.kind, id: candidate.id, name: candidate.name }
+                ]
+              })
+            }
+          >
+            {candidate.name}
+          </DropdownMenuItem>
+        ))}
       </DropdownMenuContent>
     </DropdownMenu>
   )
 }
 
-/** Participants, spend mode, roster edits, and actions for the active chat. */
+/** One participant: identity, host badge, model slot, and remove. */
+function ParticipantCard({
+  chat,
+  participant,
+  candidate,
+  host,
+  model
+}: {
+  chat: Chat
+  participant: ChatParticipant
+  candidate: ChatCandidate
+  host: boolean
+  model?: string
+}): React.JSX.Element {
+  const update = useChatStore((state) => state.updateParticipants)
+  const paid = participant.spendMode === 'paid'
+
+  return (
+    <ParticipantRow
+      candidate={candidate}
+      detail={`@${participant.handle}${model ? ` · ${model}` : ''}`}
+      size="default"
+    >
+      {host ? (
+        <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[11px] font-medium text-foreground">
+          {label('chat.host')}
+        </span>
+      ) : null}
+      {participant.kind === 'agent' ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="xs"
+          aria-pressed={paid}
+          aria-label={label('chat.participantPaid', { name: participant.name })}
+          className="rounded-full border border-border px-2 text-[11px] text-muted-foreground aria-pressed:border-primary/40 aria-pressed:bg-primary/10 aria-pressed:text-foreground"
+          onClick={() =>
+            void update({ chatID: chat.id, participants: withSpendMode(chat, participant, !paid) })
+          }
+        >
+          {paid ? label('chat.spend.paid') : label('chat.spend.free')}
+        </Button>
+      ) : null}
+      {host ? null : (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          aria-label={label('chat.removeParticipant', { name: participant.name })}
+          onClick={() =>
+            void update({ chatID: chat.id, participants: withoutParticipant(chat, participant) })
+          }
+        >
+          <XIcon />
+        </Button>
+      )}
+    </ParticipantRow>
+  )
+}
+
+/** One row per participant, with the host and model slot in view. */
 export function ChatParticipants({
   chat,
   action
@@ -76,61 +146,63 @@ export function ChatParticipants({
   chat: Chat
   action?: React.ReactNode
 }): React.JSX.Element {
-  const update = useChatStore((state) => state.updateParticipants)
+  const bots = useAppStore((state) => state.bots)
+  const models = useAppStore((state) => state.models)
+  const agents = useAppStore((state) => state.agents)
+  const defaultFreeModel = useAgentSettingsStore((state) => state.defaultFreeModel)
+  const defaultPaidModel = useAgentSettingsStore((state) => state.defaultPaidModel)
   const project = useProjectStore((state) =>
     state.projects.find((item) => item.id === chat.projectID)
   )
-  const isHost = (participant: ChatParticipant): boolean =>
-    participant.kind === 'agent' && participant.id === chat.botID
-
-  const remove = (target: ChatParticipant): void => {
-    void update({
-      chatID: chat.id,
-      participants: rosterOf(chat).filter(
-        (item) => !(item.kind === target.kind && item.id === target.id)
-      )
-    })
+  const byKey = new Map(chatCandidates(bots, agents, true).map((item) => [item.key, item]))
+  const modelName = (participant: ChatParticipant): string | undefined => {
+    if (participant.kind !== 'agent') return undefined
+    const bot = bots.find((item) => item.id === participant.id)
+    const ref = resolveModel(
+      bot?.profile,
+      { freeModel: defaultFreeModel, paidModel: defaultPaidModel },
+      participant.spendMode ?? 'free'
+    )
+    if (!ref) return undefined
+    const match: ModelOption | undefined = models.find(
+      (model) => model.providerID === ref.providerID && model.id === ref.id
+    )
+    return match?.name ?? ref.id
   }
 
   return (
-    <div className="border-b border-border/60 px-4 py-2">
-      <div className="flex flex-wrap items-center gap-1.5">
-        <MetaText className="me-1">{label('chat.participants')}</MetaText>
-        {chat.participants.map((participant) => (
-          <span
-            key={participant.handle}
-            className="flex items-center gap-0.5 rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground"
-          >
-            @{participant.handle}
-            {participant.spendMode === 'paid' ? ` · ${label('chat.spend.paid')}` : ''}
-            {isHost(participant) ? ` · ${label('chat.host')}` : ''}
-            {isHost(participant) || chat.projectID ? null : (
-              <button
-                type="button"
-                aria-label={label('chat.removeParticipant', { name: participant.name })}
-                className="rounded-full p-0.5 leading-none text-muted-foreground hover:text-foreground"
-                onClick={() => remove(participant)}
-              >
-                <XIcon className="size-3" />
-              </button>
-            )}
-          </span>
-        ))}
-        {chat.projectID ? null : <AddParticipant chat={chat} />}
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <div className="flex shrink-0 items-center gap-2">
+        <MetaText>{label('chat.participants')}</MetaText>
+        <span className="rounded-full bg-muted px-1.5 text-[11px] text-muted-foreground">
+          {chat.participants.length}
+        </span>
         {action ? <div className="ms-auto flex items-center">{action}</div> : null}
       </div>
-      {chat.projectID ? (
-        <MetaText as="div" className="mt-1">
-          {project
-            ? chat.projectTeamName
-              ? label('chat.projectTeam', { project: project.name, team: chat.projectTeamName })
-              : label('chat.project', { name: project.name })
-            : label('sessions.project.roster')}
-        </MetaText>
-      ) : null}
-      {chat.teams?.length ? (
-        <MetaText as="div" className="mt-1">
-          {label('chat.fromTeams', { names: chat.teams.map((team) => team.name).join(', ') })}
+      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pe-1">
+        {chat.participants.map((participant) => (
+          <ParticipantCard
+            key={participant.handle}
+            chat={chat}
+            participant={participant}
+            candidate={candidateOf(participant, byKey)}
+            host={participant.kind === 'agent' && participant.id === chat.botID}
+            model={modelName(participant)}
+          />
+        ))}
+        <AddParticipant chat={chat} />
+      </div>
+      {chat.projectID || chat.teams?.length ? (
+        <MetaText as="div" className="shrink-0 truncate">
+          {chat.projectID
+            ? project
+              ? chat.projectTeamName
+                ? label('chat.projectTeam', { project: project.name, team: chat.projectTeamName })
+                : label('chat.project', { name: project.name })
+              : label('sessions.project.roster')
+            : label('chat.fromTeams', {
+                names: (chat.teams ?? []).map((team) => team.name).join(', ')
+              })}
         </MetaText>
       ) : null}
     </div>

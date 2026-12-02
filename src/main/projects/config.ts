@@ -14,16 +14,25 @@ const BEGIN = '<!-- agent-platform:begin -->'
 const END = '<!-- agent-platform:end -->'
 const MANAGED = '<!-- agent-platform:managed -->'
 
-/** The per-session instruction that scopes a project session to one team. */
-export function teamInstruction(team: Team, participants: ChatParticipant[]): string {
-  const roster = participants
+/** One roster line: the handle, the name, and how to reach them. */
+function rosterLines(participants: ChatParticipant[]): string {
+  return participants
     .map(
       (member) =>
         `- \`@${member.handle}\` - ${member.name} (${member.kind === 'agent' ? 'app agent' : 'OpenCode agent'}): ${member.description}`
     )
     .join('\n')
+}
+
+/** The per-session instruction that scopes a project session to one team. */
+export function teamInstruction(team: Team, participants: ChatParticipant[]): string {
   const brief = team.brief.trim() ? `\n\n${team.brief.trim()}` : ''
-  return `# Active team: ${team.name}${brief}\n\nDelegate only to these participants:\n\n${roster}\n\nOther teams in this project belong to other sessions. Do not delegate to their handles.`
+  return `# Active team: ${team.name}${brief}\n\nDelegate only to these participants:\n\n${rosterLines(participants)}\n\nOther teams in this project belong to other sessions. Do not delegate to their handles.`
+}
+
+/** The per-session instruction for a project session with an edited roster. */
+export function rosterInstruction(participants: ChatParticipant[]): string {
+  return `# Active participants\n\nDelegate only to these participants:\n\n${rosterLines(participants)}\n\nOther agents in this project belong to other sessions. Do not delegate to them.`
 }
 
 /** Remove the managed AGENTS.md block and managed agent files from a project. */
@@ -122,6 +131,19 @@ export async function writeProjectConfig(
     if ((await readFile(file, 'utf8')).includes(MANAGED)) await rm(file, { force: true })
   }
 
+  await writeManagedAgents(project.folder, resolved)
+}
+
+/**
+ * Write the subagent files for a roster without deleting anything: a project
+ * session can add participants, but the pool's files are shared by its peers.
+ */
+export async function writeManagedAgents(
+  folder: string,
+  resolved: ResolvedParticipant[]
+): Promise<void> {
+  const agentsDir = join(folder, '.opencode', 'agents')
+  await mkdir(agentsDir, { recursive: true })
   for (const item of resolved) {
     if (item.participant.kind !== 'agent') continue
     const file = join(agentsDir, `${item.participant.handle}.md`)

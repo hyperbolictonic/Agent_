@@ -16,6 +16,7 @@ One row per user-facing entry point. A capability owns exactly one surface.
 | `panel.terminal` | `TerminalPane` | Terminal tool panel for the active agent. |
 | `project.create` | `ProjectCreateDialog` | Choose a folder and name for a new project. |
 | `role.create` | `RoleCreateDialog` | Name a new role before editing it. |
+| `session.configure` | `SessionConfigPanel` | Configure the active session's agent, model and participants. |
 | `session.delete` | `SessionDeleteDialog` | Confirm deleting a session. |
 | `session.move` | `SessionMoveDialog` | Move a session into a project. |
 | `session.rename` | `SessionRenameDialog` | Rename a session. |

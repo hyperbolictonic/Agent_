@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { label } from '../../../../shared/labels'
 import type { Chat } from '../../../../shared/chat-types'
 import type { ChatTurn } from '../../../../shared/types'
@@ -18,13 +17,11 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport
 } from '@/components/ui/message-scroller'
-import { TeamCreateDialog } from '@/components/teams/team-create-dialog'
 import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
 import { useActiveSession, useActiveTurns } from '@/hooks/use-active-session'
 import type { AgentOption, Bot } from '../../../../shared/types'
 import { ApprovalCard } from './approval-card'
-import { ChatParticipants } from './chat-participants'
 import { Composer } from './composer'
 import { turnSpeaker } from './turn-speaker'
 import { TurnView } from './turn-view'
@@ -111,34 +108,6 @@ function ChatBody({
   )
 }
 
-function SaveTeamDialog({
-  chat,
-  open,
-  onOpenChange
-}: {
-  chat: Chat
-  open: boolean
-  onOpenChange: (open: boolean) => void
-}): React.JSX.Element {
-  return (
-    <TeamCreateDialog
-      key={chat.id}
-      open={open}
-      onOpenChange={onOpenChange}
-      seed={{
-        name: chat.name.startsWith('Chat with ') ? chat.name.slice('Chat with '.length) : chat.name,
-        brief: chat.brief,
-        members: chat.participants.map((participant) => ({
-          kind: participant.kind,
-          id: participant.id,
-          name: participant.name
-        }))
-      }}
-      onCreated={() => onOpenChange(false)}
-    />
-  )
-}
-
 /** Render the active session's turns and the composer.  * @primitive Chat transcript, approvals, and composer, hosted by the session view.
  */
 export function ChatPane(): React.JSX.Element {
@@ -156,21 +125,9 @@ export function ChatPane(): React.JSX.Element {
   const chat = useChatStore((state) =>
     state.chats.find((item) => item.sessionID === activeSessionID)
   )
-  const [savingTeam, setSavingTeam] = useState(false)
 
   return (
-    <section className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
-      {chat ? (
-        <ChatParticipants
-          chat={chat}
-          action={
-            <Button variant="outline" size="xs" onClick={() => setSavingTeam(true)}>
-              {label('chat.saveAsTeam')}
-            </Button>
-          }
-        />
-      ) : null}
-
+    <section className="flex min-h-0 min-w-0 flex-1 flex-col">
       <ChatBody
         activeSessionID={activeSessionID}
         turns={visibleTurns}
@@ -196,8 +153,6 @@ export function ChatPane(): React.JSX.Element {
           ))}
         </div>
       ) : null}
-
-      {chat ? <SaveTeamDialog chat={chat} open={savingTeam} onOpenChange={setSavingTeam} /> : null}
 
       <Composer />
     </section>

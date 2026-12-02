@@ -75,17 +75,24 @@ existing bots, chats, teams and settings survive the rename.
   owning the workspace and starting the session. At least one of your agents is
   required; OpenCode-only rosters need a host from your side.
 - Spend is per participant: each app agent in the roster carries its own free/paid
-  toggle, and the chat header shows `@name · Paid` for the ones using the paid
-  slot.
+  toggle in session settings, and each row shows the model that slot resolves to.
 - Teams: Settings → Agents → Teams defines a named roster plus a brief, mixing
   your agents and OpenCode agents. In New session, choosing one or more teams
   merges their rosters and writes each brief into the chat's `AGENTS.md` under
   its own heading; a team always opens a chat, so even a one-person team keeps
   its brief. Any chat can be saved back as a team from its header, prefilled with
-  that roster and brief, and a running chat's participant strip can add or remove
-  people. The host stays because it owns the session; every other member can go.
+  that roster and brief, and a running chat's roster can add or remove people.
+  The host stays because it owns the session; every other member can go.
   The header also remembers which teams seeded the chat, and renaming or deleting
   the session keeps the chat record and workspace in step.
+- The top bar belongs to the chat column and stops at the tool panel. Its cog
+  opens session settings: agent, model, and one row per participant with its
+  avatar, handle, model slot and remove control, plus **Add participant** and
+  **Save as team**. The panel eases open and pushes the chat down; its contents
+  mount once it is fully open and unmount as it closes. Escape closes it.
+  Project sessions edit their roster the same way — new participants get a
+  managed agent file, removals leave the project's pool alone, and a later
+  project change no longer overwrites that session's roster.
 - Projects view: a dedicated nav entry lists project folders with their sessions
   nested underneath. **New project** creates a Git-ready folder under the
   workspace or adopts an existing one, the row menu manages a project in Settings

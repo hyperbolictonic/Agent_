@@ -1,3 +1,4 @@
+import { label } from '../../../../shared/labels'
 import { useActiveSession, useActiveTurns } from '@/hooks/use-active-session'
 import { useAppStore } from '@/stores/app-store'
 import { SelectField } from './select-field'
@@ -15,7 +16,8 @@ export function AgentPicker(): React.JSX.Element {
 
   return (
     <SelectField
-      label="Agent"
+      label={label('chat.agent')}
+      placeholder={label('chat.default')}
       value={current}
       maxWidth="max-w-36"
       disabled={!session || agents.length === 0}

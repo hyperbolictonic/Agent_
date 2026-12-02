@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react'
 import { label } from '../../../../shared/labels'
-import { ChatPane } from '@/components/chat'
+import { ChatPane, SessionConfigPanel } from '@/components/chat'
 import { ToolPanel } from '@/components/tools'
 import { TOOL_WIDTH_DEFAULT, TOOL_WIDTH_MAX, TOOL_WIDTH_MIN } from '@/lib/tool-width'
 import { useLayoutStore } from '@/stores/layout-store'
@@ -13,12 +14,23 @@ export function ChatWorkspace(): React.JSX.Element {
   const setToolWidth = useLayoutStore((state) => state.setToolWidth)
   const setToolOpen = useLayoutStore((state) => state.setToolOpen)
   const setColumnResizing = useLayoutStore((state) => state.setColumnResizing)
+  const [configOpen, setConfigOpen] = useState(false)
+
+  useEffect(() => {
+    if (!configOpen) return
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') setConfigOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [configOpen])
 
   return (
     <>
-      <TopBar />
       <div className="flex min-h-0 flex-1">
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <TopBar configOpen={configOpen} onToggleConfig={() => setConfigOpen(!configOpen)} />
+          <SessionConfigPanel open={configOpen} />
           <ChatPane />
         </div>
         {/* Kept mounted so its content slides out with the column, like the
@@ -47,7 +59,7 @@ export function ChatWorkspace(): React.JSX.Element {
         resizeLabel={label('tools.resize')}
         tabLabel={toolOpen ? label('tools.hide') : label('tools.show')}
         tabTop={64}
-        style={{ top: 'var(--top-bar-height)', right: toolOpen ? toolWidth : 0 }}
+        style={{ right: toolOpen ? toolWidth : 0 }}
         onResize={setToolWidth}
         onReset={() => setToolWidth(TOOL_WIDTH_DEFAULT)}
         onToggle={() => setToolOpen(!toolOpen)}

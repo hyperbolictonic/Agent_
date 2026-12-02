@@ -448,6 +448,93 @@ describe('chats', () => {
     expect(existsSync(join(folder, '.opencode', 'agents', 'grace-hopper.md'))).toBe(true)
   })
 
+  it('edits a project session roster without touching the project config', async () => {
+    const folder = join(root, 'Editable')
+    await mkdir(folder)
+    const helper: Bot = { ...BOT, id: 'bot-2', name: 'Grace Hopper' }
+    const bots = {
+      list: async () => [BOT, helper],
+      get: async (id: string) => [BOT, helper].find((bot) => bot.id === id)
+    } as unknown as BotRegistry
+    const project = projectAt(folder)
+    const instructions: string[] = []
+    const port = {
+      ...fakePort(),
+      setInstruction: async (_sessionID: string, key: string, value: string) => {
+        instructions.push(`${key}:${value}`)
+      }
+    } as unknown as OpenCodePort
+    const runner = new ChatRunner(
+      bots,
+      chats,
+      fakeRoles(),
+      fakeSettings(),
+      port,
+      undefined,
+      fakeProjects(project)
+    )
+    const created = await runner.create({
+      projectID: project.id,
+      participants: [{ kind: 'agent', id: BOT.id, name: BOT.name }]
+    })
+    const documentBefore = await readFile(join(folder, 'AGENTS.md'), 'utf8')
+
+    const next = await runner.updateParticipants({
+      chatID: created.chat.id,
+      participants: [
+        { kind: 'agent', id: BOT.id, name: BOT.name },
+        { kind: 'agent', id: helper.id, name: helper.name }
+      ]
+    })
+
+    expect(next.participants.map((item) => item.handle)).toEqual(['ada-lovelace', 'grace-hopper'])
+    expect(next.customRoster).toBe(true)
+    expect(await readFile(join(folder, 'AGENTS.md'), 'utf8')).toBe(documentBefore)
+    expect(existsSync(join(folder, '.opencode', 'agents', 'grace-hopper.md'))).toBe(true)
+    expect(instructions.at(-1)).toContain('@grace-hopper')
+
+    const trimmed = await runner.updateParticipants({
+      chatID: created.chat.id,
+      participants: [{ kind: 'agent', id: BOT.id, name: BOT.name }]
+    })
+    expect(trimmed.participants.map((item) => item.handle)).toEqual(['ada-lovelace'])
+    expect(instructions.at(-1)).not.toContain('@grace-hopper')
+    expect(existsSync(join(folder, '.opencode', 'agents', 'grace-hopper.md'))).toBe(true)
+  })
+
+  it('keeps an edited project roster when the project syncs', async () => {
+    const folder = join(root, 'Pinned')
+    await mkdir(folder)
+    const project = projectAt(folder)
+    const port = {
+      ...fakePort(),
+      setInstruction: async () => undefined
+    } as unknown as OpenCodePort
+    const runner = new ChatRunner(
+      fakeBots(),
+      chats,
+      fakeRoles(),
+      fakeSettings(),
+      port,
+      undefined,
+      fakeProjects(project)
+    )
+    const created = await runner.create({
+      projectID: project.id,
+      participants: [{ kind: 'agent', id: BOT.id, name: BOT.name }]
+    })
+    await runner.updateParticipants({
+      chatID: created.chat.id,
+      participants: [{ kind: 'agent', id: BOT.id, name: BOT.name }]
+    })
+
+    await chats.syncProjectRosters(project.id, new Map(), [])
+
+    const stored = (await chats.list())[0]
+    expect(stored.customRoster).toBe(true)
+    expect(stored.participants.map((item) => item.handle)).toEqual(['ada-lovelace'])
+  })
+
   it('moves an existing chat to a project and keeps the old workspace', async () => {
     const folder = join(root, 'Site')
     await mkdir(folder)

@@ -1,3 +1,4 @@
+import { label } from '../../../../shared/labels'
 import { useActiveSession, useActiveTurns } from '@/hooks/use-active-session'
 import { useAppStore } from '@/stores/app-store'
 import { SelectField } from './select-field'
@@ -20,7 +21,8 @@ export function ModelPicker(): React.JSX.Element {
 
   return (
     <SelectField
-      label="Model"
+      label={label('chat.model')}
+      placeholder={label('chat.default')}
       value={current}
       disabled={!session || models.length === 0}
       options={models.map((model) => ({

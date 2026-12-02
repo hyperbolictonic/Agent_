@@ -228,7 +228,7 @@ export class ChatRegistry {
     const now = Date.now()
     await this.store.write(
       chats.map((chat) => {
-        if (chat.projectID !== projectID) return chat
+        if (chat.projectID !== projectID || chat.customRoster) return chat
         const teamRoster = chat.projectTeamID ? byTeam.get(chat.projectTeamID) : undefined
         return { ...chat, participants: teamRoster ?? fallback, updatedAt: now }
       })
@@ -257,42 +257,47 @@ export class ChatRegistry {
     if (index === -1) throw new Error('Chat not found')
 
     const current = chats[index]
-    if (current.projectID) {
-      throw new Error("This chat uses its project's roster. Edit the project instead.")
-    }
+    const projectChat = Boolean(current.projectID)
     const participants = resolved.map((item) => item.participant)
-    const agentsDir = join(current.workspace, '.opencode', 'agents')
-    await mkdir(agentsDir, { recursive: true })
+    if (!projectChat) {
+      const agentsDir = join(current.workspace, '.opencode', 'agents')
+      await mkdir(agentsDir, { recursive: true })
 
-    const kept = new Set(
-      resolved
-        .filter((item) => item.participant.kind === 'agent')
-        .map((item) => item.participant.handle)
-    )
-    for (const old of current.participants) {
-      if (old.kind !== 'agent' || kept.has(old.handle)) continue
-      await rm(join(agentsDir, `${old.handle}.md`), { force: true })
-    }
-    for (const item of resolved) {
-      if (item.participant.kind !== 'agent') continue
+      const kept = new Set(
+        resolved
+          .filter((item) => item.participant.kind === 'agent')
+          .map((item) => item.participant.handle)
+      )
+      for (const old of current.participants) {
+        if (old.kind !== 'agent' || kept.has(old.handle)) continue
+        await rm(join(agentsDir, `${old.handle}.md`), { force: true })
+      }
+      for (const item of resolved) {
+        if (item.participant.kind !== 'agent') continue
+        await writeFile(
+          join(agentsDir, `${item.participant.handle}.md`),
+          buildParticipantAgent(item.participant, item.instructions, {
+            model: item.model,
+            permissions: item.permissions,
+            steps: item.steps
+          }),
+          'utf8'
+        )
+      }
+
       await writeFile(
-        join(agentsDir, `${item.participant.handle}.md`),
-        buildParticipantAgent(item.participant, item.instructions, {
-          model: item.model,
-          permissions: item.permissions,
-          steps: item.steps
-        }),
+        join(current.workspace, 'AGENTS.md'),
+        buildChatDocument(current.name, participants, current.brief),
         'utf8'
       )
     }
 
-    await writeFile(
-      join(current.workspace, 'AGENTS.md'),
-      buildChatDocument(current.name, participants, current.brief),
-      'utf8'
-    )
-
-    const chat: Chat = { ...current, participants, updatedAt: Date.now() }
+    const chat: Chat = {
+      ...current,
+      participants,
+      customRoster: projectChat ? true : current.customRoster,
+      updatedAt: Date.now()
+    }
     const next = [...chats]
     next[index] = chat
     await this.store.write(next)

@@ -12,6 +12,7 @@ export function SelectField({
   options,
   maxWidth = 'max-w-48',
   disabled,
+  placeholder,
   onChange
 }: {
   label: string
@@ -19,6 +20,7 @@ export function SelectField({
   options: SelectOption[]
   maxWidth?: string
   disabled?: boolean
+  placeholder?: string
   onChange: (value: string) => void
 }): React.JSX.Element {
   const groups = new Map<string, SelectOption[]>()
@@ -39,7 +41,7 @@ export function SelectField({
     >
       {value ? null : (
         <option value="" disabled>
-          {label}
+          {placeholder ?? label}
         </option>
       )}
       {[...groups].map(([group, items]) =>
