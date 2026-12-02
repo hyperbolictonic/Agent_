@@ -22,8 +22,20 @@
   --ring: var(--foreground);
 
   @apply relative z-10 h-8 w-11 flex-none skew-x-[-11deg] rounded-t-md! rounded-b-none! border border-b-0 px-0;
-  @apply border-border/60 bg-muted text-muted-foreground/55;
-  @apply hover:bg-muted/70 hover:text-foreground/80;
+  @apply border-border/60 bg-muted;
+  @apply hover:bg-muted/70;
+
+  /* The shared primitive sets text colours with its own dark/hover rules, so
+     the strip's greys are declared here with importance instead of @apply. */
+  color: color-mix(in oklab, var(--muted-foreground) 55%, transparent) !important;
+
+  &:hover {
+    color: color-mix(in oklab, var(--foreground) 80%, transparent) !important;
+  }
+
+  &[data-active] {
+    color: var(--foreground) !important;
+  }
   @apply data-active:border-border/70! data-active:bg-background! data-active:text-foreground!;
   @apply dark:data-active:border-border/70! dark:data-active:bg-background! dark:data-active:text-foreground!;
   @apply transition-colors duration-200 ease-out motion-reduce:transition-none;
