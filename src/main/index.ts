@@ -1,4 +1,4 @@
-import { app, BrowserWindow, shell } from 'electron'
+import { app, BrowserWindow, screen, shell } from 'electron'
 import { join } from 'node:path'
 import { electronApp, is, optimizer } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
@@ -25,9 +25,13 @@ function broadcast(event: AppEvent): void {
 }
 
 function createWindow(): void {
+  // Fit the first window to the display: on a 1280x720 desktop an 820px-tall
+  // window opens taller than the screen, and Windows then restores it into a
+  // cramped strip when it is maximised or un-minimised.
+  const { workAreaSize } = screen.getPrimaryDisplay()
   mainWindow = new BrowserWindow({
-    width: 1280,
-    height: 820,
+    width: Math.min(1280, workAreaSize.width),
+    height: Math.min(820, workAreaSize.height),
     minWidth: 960,
     minHeight: 640,
     show: false,
