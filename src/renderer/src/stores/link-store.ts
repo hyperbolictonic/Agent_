@@ -13,12 +13,20 @@ export interface SessionLink {
   sessionID: string
   title: string
   delivery: LinkDelivery
+  /** Set when the link was created by a handoff into a project. */
+  projectID?: string
 }
 
 interface LinkState {
   links: Record<string, SessionLink>
 
-  link(ownerID: string, sessionID: string, title: string, delivery?: LinkDelivery): void
+  link(
+    ownerID: string,
+    sessionID: string,
+    title: string,
+    delivery?: LinkDelivery,
+    projectID?: string
+  ): void
   setDelivery(ownerID: string, delivery: LinkDelivery): void
   fork(ownerID: string): Promise<void>
   unlink(ownerID: string): void
@@ -50,12 +58,19 @@ function write(links: Record<string, SessionLink>): void {
 export const useLinkStore = create<LinkState>()((set, get) => ({
   links: read(),
 
-  link(ownerID, sessionID, title, delivery = 'queue') {
+  link(ownerID, sessionID, title, delivery, projectID) {
     if (!ownerID || !sessionID || ownerID === sessionID) return
     const previous = get().links[ownerID]
+    const same = previous?.sessionID === sessionID
     const next = {
       ...get().links,
-      [ownerID]: { ownerID, sessionID, title, delivery: delivery ?? previous?.delivery ?? 'queue' }
+      [ownerID]: {
+        ownerID,
+        sessionID,
+        title,
+        delivery: delivery ?? (same ? previous.delivery : 'queue'),
+        projectID: projectID ?? (same ? previous.projectID : undefined)
+      }
     }
     set({ links: next })
     write(next)

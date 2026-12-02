@@ -11,6 +11,7 @@ import { useProjectStore } from './project-store'
 import { useReadStore } from './read-store'
 import { useTeamStore } from './team-store'
 import { createSettingsActions } from './settings-actions'
+import { createViewActions } from './view-actions'
 
 let started = false
 let sessionRefreshTimer: ReturnType<typeof setTimeout> | null = null
@@ -459,41 +460,10 @@ export const useAppStore = create<AppState>()((set, get) => ({
     set({ error: null })
   },
 
-  setSidebarView(view) {
-    set({ sidebarView: view, settingsOpen: false })
+  fail(message) {
+    set({ error: message })
   },
 
-  setToolPanelTab(tab) {
-    set({ toolPanelTab: tab })
-  },
-
-  setSettingsOpen(open) {
-    set({ settingsOpen: open })
-  },
-
-  setSettingsSection(section) {
-    set({ settingsSection: section })
-  },
-
-  setNewSessionOpen(open) {
-    set({ newSessionOpen: open })
-  },
-
-  setSessionQuery(query) {
-    set({ sessionQuery: query })
-  },
-
-  setSessionFacets(facets) {
-    set({ sessionFacets: facets })
-  },
-
-  setSessionSort(sort) {
-    set({ sessionSort: sort })
-  },
-
-  selectFile(path) {
-    set({ selectedFile: path })
-  },
-
+  ...createViewActions(set),
   ...createSettingsActions(set)
 }))

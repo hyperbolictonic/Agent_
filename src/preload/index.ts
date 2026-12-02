@@ -24,6 +24,7 @@ const api: DesktopApi = {
   updateTeam: (input) => ipcRenderer.invoke('team:update', input),
   removeTeam: (id) => ipcRenderer.invoke('team:remove', { id }),
   listProjects: () => ipcRenderer.invoke('project:list'),
+  writeHandoff: (input) => ipcRenderer.invoke('handoff:write', input),
   createProject: (input) => ipcRenderer.invoke('project:create', input),
   updateProject: (input) => ipcRenderer.invoke('project:update', input),
   removeProject: (id) => ipcRenderer.invoke('project:remove', { id }),

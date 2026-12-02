@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-203 modules, 421 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+208 modules, 435 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -44,6 +44,7 @@
 | `main/opencode/port.ts` | 2: CreateSessionRequest, OpenCodePort |
 | `main/opencode/supervisor.ts` | 1: OpenCodeSupervisor |
 | `main/projects/config.ts` | 4: teamInstruction, removeProjectConfig, applyManagedBlock, writeProjectConfig |
+| `main/projects/handoff.ts` | 1: writeHandoffBrief |
 | `main/projects/registry.ts` | 3: requireProjectFolder, ProjectRegistry, ProjectPatch |
 | `main/roles/registry.ts` | 2: RoleRegistry, RolePatch |
 | `main/settings.ts` | 1: SettingsService |
@@ -71,8 +72,10 @@
 | `renderer/src/components/chat/mention-menu.tsx` | 1: MentionMenu |
 | `renderer/src/components/chat/mention.ts` | 8: inlineToken, mentionToken, applyToken, applyMention, matchMentions, matchSessions, InlineToken, MentionToken |
 | `renderer/src/components/chat/session-candidates.ts` | 6: sessionHandle, addressedMessage, resolveSubmission, sessionCandidates, SessionCandidate, Submission |
+| `renderer/src/components/chat/session-handoff.ts` | 9: matchHandoff, handoffBrief, planHandoff, startHandoff, handoffFromComposer, HandoffRequest, HandoffResult, HandoffPlan, … (9) |
 | `renderer/src/components/chat/turn-speaker.ts` | 3: turnSpeaker, TurnSpeaker, TurnSpeakerContext |
 | `renderer/src/components/chat/turn-view.tsx` | 1: TurnView |
+| `renderer/src/components/chat/use-composer-commands.ts` | 1: useComposerCommands |
 | `renderer/src/components/chat/use-mentions.ts` | 3: useMentions, Completion, Mentions |
 | `renderer/src/components/common/background-swatches.tsx` | 1: BackgroundSwatches |
 | `renderer/src/components/common/create-dialog.tsx` | 1: CreateDialog |
@@ -123,11 +126,8 @@
 | `renderer/src/components/shell/column-handle.tsx` | 1: ColumnHandle |
 | `renderer/src/components/shell/connection-badge.tsx` | 1: ConnectionBadge |
 | `renderer/src/components/shell/create-agent-dialog.tsx` | 1: CreateAgentDialog |
-| `renderer/src/components/shell/model-picker.tsx` | 1: ModelPicker |
-| `renderer/src/components/shell/new-session-dialog.tsx` | 1: NewSessionDialog |
-| `renderer/src/components/shell/new-session-team.tsx` | 1: NewSessionTeam |
 
-… and 69 more module(s) — grep the full index.
+… and 74 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

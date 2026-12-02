@@ -46,6 +46,7 @@ export interface DesktopApi {
   updateTeam(input: UpdateTeamInput): Promise<Team>
   removeTeam(id: string): Promise<Team[]>
   listProjects(): Promise<Project[]>
+  writeHandoff(input: { directory: string; content: string }): Promise<void>
   createProject(input: CreateProjectInput): Promise<Project>
   updateProject(input: UpdateProjectInput): Promise<Project>
   removeProject(id: string): Promise<Project[]>

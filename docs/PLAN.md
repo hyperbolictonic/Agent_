@@ -21,7 +21,7 @@ behind a seam we define now, not code we ship now.
 
 - Browser automation, CDP, or the Hypagon Gateway.
 - Cloud VMs or remote execution.
-- Multiple bots, routines, marketplace, bot-to-bot handoff.
+- Multiple bots, routines, marketplace.
 - Multi-user accounts, sync, or a server deployment.
 - Voice, mobile, or app-side file editing.
 
@@ -1171,10 +1171,14 @@ missions, boards, or dispatches: the conversation is the product.
   Typing `/` lists commands in the same menu: `/tell <session> <message>` is the
   command form of the same routing, `/link <session>` links a session to the
   chat and shows a bar with Open, Unlink and a queue/steer delivery toggle,
-  `/fork` copies the linked session's history into a child and links that, and
-  `/stop`, `/new`, `/rename <title>` and `/review` act on the active session
-  without a model turn. Relayed messages carry a `from` header with the origin
-  session id, so the other agent can reply with `tell_session` or `/tell <id>`.
+  `/fork` copies the linked session's history into a child and links that,
+  `/handoff <project> <goal>` starts a session inside that project's folder with
+  its roster, writes `HANDOFF.md` (goal, origin id, what done means), sends the
+  goal and links the new session; a project already held by another live link
+  refuses a second handoff and names the owner, and `/stop`, `/new`,
+  `/rename <title>` and `/review` act on the active session without a model turn.
+  Relayed messages carry a `from` header with the origin session id, so the other
+  agent can reply with `tell_session` or `/tell <id>`.
   A `#` that filters to nothing (an issue number, a markdown heading) closes the
   list and stays literal text.
 

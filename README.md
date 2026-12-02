@@ -66,8 +66,10 @@ existing bots, chats, teams and settings survive the rename.
   session instead, queued behind its current turn. Typing `/` lists commands:
   `/tell <session> <message>` routes like `#`, `/link <session>` links a session
   to the chat (with a queue/steer toggle), `/fork` branches the linked session
-  and links the copy, and `/stop`, `/new`, `/rename <title>` and `/review` act
-  on the active session. A `#` that matches nothing stays literal text.
+  and links the copy, `/handoff <project> <goal>` creates a session in that
+  project, writes its `HANDOFF.md` brief and links it (one handoff per project at
+  a time), and `/stop`, `/new`, `/rename <title>` and `/review` act on the active
+  session. A `#` that matches nothing stays literal text.
 - The first of your agents in the roster hosts the conversation (marked **Host**),
   owning the workspace and starting the session. At least one of your agents is
   required; OpenCode-only rosters need a host from your side.

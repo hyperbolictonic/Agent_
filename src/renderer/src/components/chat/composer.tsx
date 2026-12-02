@@ -8,9 +8,7 @@ import { useChatStore } from '@/stores/chat-store'
 import { useLinkStore } from '@/stores/link-store'
 import { useProjectStore } from '@/stores/project-store'
 import { ComposerError } from './composer-error'
-import { runComposerCommand } from './composer-commands'
 import { ComposerHint } from './composer-hint'
-import type { ComposerCommand } from './commands'
 import { LinkedSession } from './linked-session'
 import { MentionMenu } from './mention-menu'
 import {
@@ -19,6 +17,7 @@ import {
   type SessionCandidate,
   type Submission
 } from './session-candidates'
+import { useComposerCommands } from './use-composer-commands'
 import { useMentions } from './use-mentions'
 
 function ComposerInput({
@@ -127,14 +126,10 @@ export function Composer(): React.JSX.Element {
   const send = useAppStore((state) => state.send)
   const sendToSession = useAppStore((state) => state.sendToSession)
   const interrupt = useAppStore((state) => state.interrupt)
-  const renameSession = useAppStore((state) => state.renameSession)
-  const setNewSessionOpen = useAppStore((state) => state.setNewSessionOpen)
   const selectSession = useAppStore((state) => state.selectSession)
   const clearError = useAppStore((state) => state.clearError)
   const link = useLinkStore((state) => (activeSessionID ? state.links[activeSessionID] : undefined))
-  const setLink = useLinkStore((state) => state.link)
   const setDelivery = useLinkStore((state) => state.setDelivery)
-  const forkLink = useLinkStore((state) => state.fork)
   const unlink = useLinkStore((state) => state.unlink)
   const chat = useChatStore((state) =>
     state.chats.find((item) => item.sessionID === activeSessionID)
@@ -148,18 +143,11 @@ export function Composer(): React.JSX.Element {
     excludeID: activeSessionID ?? undefined,
     currentProjectID: chat?.projectID
   })
-
-  const runCommand = (name: ComposerCommand, args: string): void =>
-    runComposerCommand(name, args, {
-      activeSessionID,
-      targets,
-      interrupt: () => void interrupt(),
-      openNewSession: () => setNewSessionOpen(true),
-      rename: (sessionID, title) => void renameSession(sessionID, title),
-      send: (text) => void send(text),
-      link: setLink,
-      forkLinked: () => void forkLink(activeSessionID ?? '')
-    })
+  const current = sessions.find((session) => session.id === activeSessionID)
+  const runCommand = useComposerCommands(
+    targets,
+    current ? { id: current.id, title: current.title } : undefined
+  )
   const submit = (submission: Submission): void => {
     if (submission.kind === 'session') {
       const delivery = link?.sessionID === submission.sessionID ? link.delivery : 'queue'

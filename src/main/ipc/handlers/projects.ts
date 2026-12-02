@@ -5,9 +5,11 @@ import {
   updateProjectSchema,
   type CreateProjectInput
 } from '../../../shared/project-contracts'
+import { handoffBriefSchema } from '../../../shared/handoff-contracts'
 import type { Project } from '../../../shared/project-types'
 import type { Services } from '../../composition'
 import { removeProjectConfig } from '../../projects/config'
+import { writeHandoffBrief } from '../../projects/handoff'
 
 /** Write the project files, then drop the record if anything conflicts. */
 async function createProject(services: Services, input: CreateProjectInput): Promise<Project> {
@@ -42,5 +44,10 @@ export function registerProjectHandlers(services: Services): void {
       await removeProjectConfig(project).catch(() => {})
     }
     return services.projects.remove(id)
+  })
+
+  ipcMain.handle('handoff:write', async (_event, input: unknown) => {
+    const parsed = handoffBriefSchema.parse(input)
+    await writeHandoffBrief(parsed.directory, parsed.content)
   })
 }

@@ -126,4 +126,6 @@ export interface AppState {
   setModuleEnabled(id: string, enabled: boolean): Promise<void>
   apply(event: AppEvent): void
   clearError(): void
+  /** Surface a refusal or failure in the composer's error banner. */
+  fail(message: string): void
 }
