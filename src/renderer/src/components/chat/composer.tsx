@@ -131,7 +131,9 @@ function QuoteStrip({
   return (
     <div className="flex items-start gap-2 rounded-md border-s-2 border-border bg-muted/40 px-2 py-1.5 text-xs">
       <div className="min-w-0 flex-1">
-        <p className="truncate font-medium text-foreground">Replying to {quote.name}</p>
+        <p className="truncate font-medium text-foreground">
+          {quote.source === 'selection' ? 'Quoting' : 'Replying to'} {quote.name}
+        </p>
         <p className="line-clamp-2 text-muted-foreground">{quote.text}</p>
       </div>
       <button

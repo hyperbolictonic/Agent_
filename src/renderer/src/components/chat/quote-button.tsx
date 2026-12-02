@@ -12,13 +12,20 @@ function quotedText(turn: ChatTurn): string {
   return text.length > 500 ? `${text.slice(0, 497)}…` : text
 }
 
-/** Add this reply to the composer's quote strip; the text is copied, not linked. */
+/**
+ * Quote this reply into the composer. The header uses the quiet icon; the row
+ * under the reply spells it out, so a long reply can be quoted from either end.
+ */
 export function QuoteButton({
   turn,
-  name
+  name,
+  showLabel = false,
+  alwaysVisible = false
 }: {
   turn: ChatTurn
   name: string
+  showLabel?: boolean
+  alwaysVisible?: boolean
 }): React.JSX.Element | null {
   const sessionID = useAppStore((state) => state.activeSessionID)
   const quoteReply = useAppStore((state) => state.quoteReply)
@@ -32,12 +39,17 @@ export function QuoteButton({
       aria-label={`Quote ${name}`}
       title="Quote reply"
       onClick={() => {
-        quoteReply({ sessionID, turnID: turn.id, name, text })
+        quoteReply({ sessionID, turnID: turn.id, name, text, source: 'reply' })
         document.querySelector<HTMLTextAreaElement>('[data-slot="composer-input"]')?.focus()
       }}
-      className="shrink-0 rounded-md p-1 text-muted-foreground/60 opacity-0 outline-none transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring/50 group-hover/message:opacity-100"
+      className={`flex shrink-0 items-center gap-1 rounded-md p-1 text-muted-foreground/60 outline-none transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring/50 ${
+        alwaysVisible
+          ? 'text-xs opacity-60 hover:opacity-100'
+          : 'opacity-0 group-hover/message:opacity-100'
+      }`}
     >
       <MessageSquareQuoteIcon className="size-3.5" />
+      {showLabel ? <span>Quote</span> : null}
     </button>
   )
 }

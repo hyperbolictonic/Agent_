@@ -2,6 +2,7 @@ import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
 import type { Chat } from '../../../../shared/chat-types'
 import type { ChatTurn } from '../../../../shared/types'
+import { SelectionQuote } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import {
   Empty,
@@ -94,44 +95,48 @@ function ChatBody({
 
   return (
     <div className="pane-fill">
-      <MessageScrollerProvider autoScroll defaultScrollPosition="end">
-        <MessageScroller>
-          <MessageScrollerViewport>
-            <MessageScrollerContent role="list" className="mx-auto w-full max-w-3xl px-4 py-6">
-              {turns.map((turn, index) => {
-                const speaker = turnSpeaker(turn, { chat, bots, agents, sessionBotID })
-                const previous = index > 0 ? turns[index - 1] : undefined
-                const previousSpeaker =
-                  previous && previous.role === 'assistant'
-                    ? turnSpeaker(previous, { chat, bots, agents, sessionBotID })
-                    : undefined
-                const showHeader = !previousSpeaker || previousSpeaker.key !== speaker?.key
-                // OpenCode diffs between user messages, so a reply's window is
-                // bracketed by the user turn before it and the one after.
-                const paths = turn.snapshot?.files ?? []
-                const from = paths.length > 0 ? lastUserBefore(turns, index) : null
-                const to = paths.length > 0 ? nextUserAfter(turns, index) : null
-                const changes = from ? { from, ...(to ? { to } : {}), paths } : undefined
-                return (
-                  <MessageScrollerItem
-                    key={turn.id}
-                    messageId={turn.id}
-                    role="listitem"
-                    scrollAnchor={index === turns.length - 1}
-                  >
-                    <TurnView
-                      turn={turn}
-                      speaker={speaker}
-                      showHeader={showHeader}
-                      changes={changes}
-                    />
-                  </MessageScrollerItem>
-                )
-              })}
-            </MessageScrollerContent>
-          </MessageScrollerViewport>
-        </MessageScroller>
-      </MessageScrollerProvider>
+      <SelectionQuote
+        name={chat?.name ?? bots.find((bot) => bot.id === sessionBotID)?.name ?? 'this session'}
+      >
+        <MessageScrollerProvider autoScroll defaultScrollPosition="end">
+          <MessageScroller>
+            <MessageScrollerViewport>
+              <MessageScrollerContent role="list" className="mx-auto w-full max-w-3xl px-4 py-6">
+                {turns.map((turn, index) => {
+                  const speaker = turnSpeaker(turn, { chat, bots, agents, sessionBotID })
+                  const previous = index > 0 ? turns[index - 1] : undefined
+                  const previousSpeaker =
+                    previous && previous.role === 'assistant'
+                      ? turnSpeaker(previous, { chat, bots, agents, sessionBotID })
+                      : undefined
+                  const showHeader = !previousSpeaker || previousSpeaker.key !== speaker?.key
+                  // OpenCode diffs between user messages, so a reply's window is
+                  // bracketed by the user turn before it and the one after.
+                  const paths = turn.snapshot?.files ?? []
+                  const from = paths.length > 0 ? lastUserBefore(turns, index) : null
+                  const to = paths.length > 0 ? nextUserAfter(turns, index) : null
+                  const changes = from ? { from, ...(to ? { to } : {}), paths } : undefined
+                  return (
+                    <MessageScrollerItem
+                      key={turn.id}
+                      messageId={turn.id}
+                      role="listitem"
+                      scrollAnchor={index === turns.length - 1}
+                    >
+                      <TurnView
+                        turn={turn}
+                        speaker={speaker}
+                        showHeader={showHeader}
+                        changes={changes}
+                      />
+                    </MessageScrollerItem>
+                  )
+                })}
+              </MessageScrollerContent>
+            </MessageScrollerViewport>
+          </MessageScroller>
+        </MessageScrollerProvider>
+      </SelectionQuote>
     </div>
   )
 }

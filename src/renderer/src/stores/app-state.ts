@@ -19,6 +19,8 @@ export interface QuotedReply {
   turnID: string
   name: string
   text: string
+  /** A whole reply, or a selected passage from the transcript or a viewer. */
+  source?: 'reply' | 'selection'
 }
 
 /** A partial update to an agent profile. */

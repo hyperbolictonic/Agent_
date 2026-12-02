@@ -1,7 +1,7 @@
 import { FileIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Streamdown } from 'streamdown'
-import { DiffView, HintText } from '@/components/common'
+import { DiffView, HintText, SelectionQuote } from '@/components/common'
 import { CodeBlockCopyButton } from '@/components/ui/code-block'
 import { AudioView, ImageView, TableView, VideoView } from '@/components/viewer'
 import { useHighlightedCode } from '@/hooks/use-highlighted-code'
@@ -250,34 +250,36 @@ function ViewerBody({
   const waiting = active !== 'diff' && !media && (state === null || state.kind === 'loading')
 
   return (
-    <div className="pane-fill overflow-auto">
-      {active === 'diff' ? <FileDiffBody diff={diff} /> : null}
-      {active === 'media' ? <MediaBody kind={kind} target={target} path={path} /> : null}
-      {active === 'table' && table ? <TableView table={table} /> : null}
-      {waiting ? (
-        <div className="p-3">
-          <HintText>Loading…</HintText>
-        </div>
-      ) : null}
-      {!media && active !== 'diff' && state?.kind === 'error' ? (
-        <div className="p-3">
-          <HintText tone="danger">{state.message}</HintText>
-        </div>
-      ) : null}
-      {!media && active !== 'diff' && file?.binary ? (
-        <div className="p-3">
-          <HintText>Binary file — no text preview.</HintText>
-        </div>
-      ) : null}
-      {active === 'rendered' && text !== null && canRender ? (
-        <div className="min-w-0 px-4 py-3 text-sm leading-relaxed">
-          <Streamdown>{text}</Streamdown>
-        </div>
-      ) : null}
-      {active === 'source' && text !== null ? (
-        <FileText text={text} path={path} truncated={file?.truncated ?? false} />
-      ) : null}
-    </div>
+    <SelectionQuote name={path}>
+      <div className="pane-fill overflow-auto">
+        {active === 'diff' ? <FileDiffBody diff={diff} /> : null}
+        {active === 'media' ? <MediaBody kind={kind} target={target} path={path} /> : null}
+        {active === 'table' && table ? <TableView table={table} /> : null}
+        {waiting ? (
+          <div className="p-3">
+            <HintText>Loading…</HintText>
+          </div>
+        ) : null}
+        {!media && active !== 'diff' && state?.kind === 'error' ? (
+          <div className="p-3">
+            <HintText tone="danger">{state.message}</HintText>
+          </div>
+        ) : null}
+        {!media && active !== 'diff' && file?.binary ? (
+          <div className="p-3">
+            <HintText>Binary file — no text preview.</HintText>
+          </div>
+        ) : null}
+        {active === 'rendered' && text !== null && canRender ? (
+          <div className="min-w-0 px-4 py-3 text-sm leading-relaxed">
+            <Streamdown>{text}</Streamdown>
+          </div>
+        ) : null}
+        {active === 'source' && text !== null ? (
+          <FileText text={text} path={path} truncated={file?.truncated ?? false} />
+        ) : null}
+      </div>
+    </SelectionQuote>
   )
 }
 

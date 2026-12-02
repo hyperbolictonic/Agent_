@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-246 modules, 517 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+247 modules, 518 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -99,6 +99,7 @@
 | `renderer/src/components/common/labeled-field.tsx` | 1: LabeledField |
 | `renderer/src/components/common/layout.tsx` | 6: Title, MetaText, Grow, Stack, PageColumn, Row |
 | `renderer/src/components/common/search-field.tsx` | 1: SearchField |
+| `renderer/src/components/common/selection-quote.tsx` | 1: SelectionQuote |
 | `renderer/src/components/common/toggle-switch.tsx` | 1: ToggleSwitch |
 | `renderer/src/components/explorer/change-list.tsx` | 1: ChangeList |
 | `renderer/src/components/explorer/explorer-view.tsx` | 1: ExplorerView |
@@ -125,10 +126,9 @@
 | `renderer/src/components/settings/panel-flow.tsx` | 2: PanelFlow, DetailHeader |
 | `renderer/src/components/settings/project-browser.tsx` | 1: ProjectBrowser |
 | `renderer/src/components/settings/project-create-dialog.tsx` | 1: ProjectCreateDialog |
-| `renderer/src/components/settings/project-editor.tsx` | 2: ProjectEditor, ProjectPatch |
 
-… and 111 more module(s) — grep the full index.
+… and 112 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 
-> 19 user-facing surface(s) (+11 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).
+> 19 user-facing surface(s) (+12 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).

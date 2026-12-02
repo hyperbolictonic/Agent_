@@ -208,6 +208,11 @@ export function TurnView({
         {changes && changes.paths.length > 0 ? (
           <TurnDiff from={changes.from} to={changes.to} paths={changes.paths} />
         ) : null}
+        {speaker ? (
+          <div className="flex">
+            <QuoteButton turn={turn} name={speaker.name} showLabel alwaysVisible />
+          </div>
+        ) : null}
       </MessageContent>
     </Message>
   )
