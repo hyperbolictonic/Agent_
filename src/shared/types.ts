@@ -22,6 +22,8 @@ export interface ModelOption {
   id: string
   name: string
   type: string
+  /** Provider-defined variants, such as reasoning effort. */
+  variants?: string[]
 }
 
 /** An agent as offered by the picker. */

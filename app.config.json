@@ -178,6 +178,7 @@
     "chat.settings.empty": "One agent on this session. Add a participant to bring another in.",
     "chat.agent": "Agent",
     "chat.model": "Model",
+    "chat.reasoning": "Reasoning",
     "chat.default": "Default",
     "chat.addParticipant": "Add participant",
     "chat.removeParticipant": "Remove {name}",

@@ -105,7 +105,7 @@ export interface AppState {
   /** Send a message to another session, keeping that session's context. */
   sendToSession(sessionID: string, text: string, delivery?: 'queue' | 'steer'): Promise<void>
   interrupt(): Promise<void>
-  setModel(model: ModelOption): Promise<void>
+  setModel(model: ModelRef): Promise<void>
   setAgent(agent: string): Promise<void>
   renameSession(sessionID: string, title: string): Promise<void>
   loadApprovals(): Promise<void>

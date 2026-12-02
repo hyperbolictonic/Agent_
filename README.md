@@ -86,16 +86,16 @@ existing bots, chats, teams and settings survive the rename.
   The header also remembers which teams seeded the chat, and renaming or deleting
   the session keeps the chat record and workspace in step.
 - The top bar belongs to the chat column and stops at the tool panel. Its cog
-  opens session settings: agent, model, and one row per participant with its
-  avatar, handle, model slot and remove control, plus **Add participant** and
-  **Save as team**. The panel eases open and pushes the chat down; its contents
-  mount once it is fully open and unmount as it closes. Escape closes it.
-  A single-agent session shows its agent as the one participant; adding another
-  gives the session its own workspace, moves the live conversation there and
-  records the roster, so every session is configured the same way. Files the
-  agent already created in its own workspace stay there. Project sessions edit
-  their roster too — new participants get a managed agent file, removals leave
-  the project's pool alone, and a later project change no longer overwrites that
+  opens session settings: one card per participant with its avatar, handle, model
+  and reasoning controls, Host badge, model slot and remove button, plus
+  **Add participant** and **Save as team**. The panel eases open and pushes the
+  chat down; its contents mount once it is fully open and unmount as it closes.
+  Escape closes it. A single-agent session shows its agent as the one participant;
+  adding another gives the session its own workspace, moves the live conversation
+  there and records the roster, so every session is configured the same way. Files
+  the agent already created in its own workspace stay there. Project sessions edit
+  their roster too — new participants get a managed agent file, removals leave the
+  project's pool alone, and a later project change no longer overwrites that
   session's roster.
 - Projects view: a dedicated nav entry lists project folders with their sessions
   nested underneath. **New project** creates a Git-ready folder under the

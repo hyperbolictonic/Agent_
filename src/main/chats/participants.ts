@@ -37,7 +37,7 @@ export async function resolveParticipants(
       const role = await roles.get(bot.profile.roleID)
       const skillIDs = [...new Set([...bot.profile.skillIDs, ...(role?.skillIDs ?? [])])]
       const mode: SpendMode = entry.spendMode ?? before?.spendMode ?? settings.defaultSpendMode
-      const model = resolveModel(bot.profile, defaults, mode)
+      const model = entry.model ?? resolveModel(bot.profile, defaults, mode)
       const description =
         entry.description?.trim() ||
         bot.profile.description?.trim() ||
@@ -50,7 +50,8 @@ export async function resolveParticipants(
           name: bot.name,
           handle: before?.handle ?? chatHandle(entry.name, taken),
           description,
-          spendMode: mode
+          spendMode: mode,
+          model: entry.model
         },
         instructions: resolveInstructions(role, skillIDs, bot.profile),
         model: model ? `${model.providerID}/${model.id}` : undefined,

@@ -1,4 +1,4 @@
-import type { SessionSummary } from './types'
+import type { ModelRef, SessionSummary } from './types'
 import type { SpendMode } from './spend'
 
 /** Who can be handed work in a chat: an app agent or an OpenCode agent. */
@@ -12,6 +12,8 @@ export interface ChatParticipant {
   description: string
   /** Which model slot this participant spends; app agents only. */
   spendMode?: SpendMode
+  /** A model chosen for this participant in this session. */
+  model?: ModelRef
 }
 
 /** A team that seeded a chat, snapshotted so a later rename or delete still shows. */

@@ -37,12 +37,14 @@ export function toModelOption(model: {
   id: string
   name: string
   type?: string
+  variants?: Array<{ id: string }>
 }): ModelOption {
   return {
     providerID: model.providerID,
     id: model.id,
     name: model.name,
-    type: model.type ?? 'chat'
+    type: model.type ?? 'chat',
+    variants: model.variants?.length ? model.variants.map((variant) => variant.id) : undefined
   }
 }
 

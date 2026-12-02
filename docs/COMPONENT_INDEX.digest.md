@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-212 modules, 448 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+212 modules, 449 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -72,7 +72,7 @@
 | `renderer/src/components/chat/linked-session.tsx` | 1: LinkedSession |
 | `renderer/src/components/chat/mention-menu.tsx` | 1: MentionMenu |
 | `renderer/src/components/chat/mention.ts` | 8: inlineToken, mentionToken, applyToken, applyMention, matchMentions, matchSessions, InlineToken, MentionToken |
-| `renderer/src/components/chat/roster-edits.ts` | 3: rosterOf, withSpendMode, withoutParticipant |
+| `renderer/src/components/chat/roster-edits.ts` | 4: rosterOf, withSpendMode, withModel, withoutParticipant |
 | `renderer/src/components/chat/session-candidates.ts` | 6: sessionHandle, addressedMessage, resolveSubmission, sessionCandidates, SessionCandidate, Submission |
 | `renderer/src/components/chat/session-config-panel.tsx` | 1: SessionConfigPanel |
 | `renderer/src/components/chat/session-handoff.ts` | 9: matchHandoff, handoffBrief, planHandoff, startHandoff, handoffFromComposer, HandoffRequest, HandoffResult, HandoffPlan, … (9) |

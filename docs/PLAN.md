@@ -1155,15 +1155,17 @@ missions, boards, or dispatches: the conversation is the product.
   Removing a team recomputes the roster from the teams that remain; clearing
   them returns the roster to the default host. A team always opens a chat, even
   with one member, so the brief has somewhere to live.
-- A running chat's roster is editable from its session settings panel: one row
-  per participant with its handle, model slot and remove control, plus Add
-  participant and Save as team. Add any candidate, remove anyone except the host,
-  who owns the session. An edit rewrites `AGENTS.md`, writes or deletes the
-  affected `.opencode/agents/*.md` file, and keeps every unchanged participant's
-  handle, so mentions already in the thread still resolve. The stored `Chat` and
-  the OpenCode agent list both update without restarting the session: OpenCode
-  hot-reloads the workspace's agent files, and delivers ambient `AGENTS.md`
-  changes before the next prompt.
+- A running chat's roster is editable from its session settings panel: one card
+  per participant with its model and reasoning controls, handle, model slot and
+  remove button, plus Add participant and Save as team. The card for the host
+  edits the session's model and its reasoning variant; every other app agent's
+  card stores a model override for this session. Add any candidate, remove anyone
+  except the host, who owns the session. An edit rewrites `AGENTS.md`, writes or
+  deletes the affected `.opencode/agents/*.md` file, and keeps every unchanged
+  participant's handle, so mentions already in the thread still resolve. The
+  stored `Chat` and the OpenCode agent list both update without restarting the
+  session: OpenCode hot-reloads the workspace's agent files, and delivers ambient
+  `AGENTS.md` changes before the next prompt.
 - A project session edits its own roster the same way: it writes the project's
   managed agent file for anyone new and leaves the pool's files alone on removal,
   and it rewrites its session instruction so the coordinator delegates only to

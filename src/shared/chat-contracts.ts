@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { modelRefSchema } from './contracts'
 
 /** One invited participant, shared by chat and project contracts. */
 export const chatParticipantSchema = z.object({
@@ -6,7 +7,9 @@ export const chatParticipantSchema = z.object({
   id: z.string().min(1),
   name: z.string().trim().min(1).max(60),
   description: z.string().trim().max(400).optional(),
-  spendMode: z.enum(['free', 'paid']).optional()
+  spendMode: z.enum(['free', 'paid']).optional(),
+  /** A model chosen for this participant in this session. */
+  model: modelRefSchema.optional()
 })
 
 /** A team reference carried by a chat or project. */

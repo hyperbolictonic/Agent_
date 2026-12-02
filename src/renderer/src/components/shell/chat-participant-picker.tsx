@@ -1,23 +1,25 @@
 import { label } from '../../../../shared/labels'
-import { ToggleSwitch } from '@/components/common'
+import { MetaText, ToggleSwitch } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { AgentAvatar } from '@/components/shell/agent-avatar'
 import type { ChatCandidate } from './chat-candidates'
 
-/** One roster line: identity, an optional detail line, and trailing controls. */
+/** One roster line: identity, an optional detail line, controls, and trailing actions. */
 export function ParticipantRow({
   candidate,
   detail,
+  controls,
   size = 'sm',
   children
 }: {
   candidate: ChatCandidate
   detail?: React.ReactNode
+  controls?: React.ReactNode
   size?: 'sm' | 'default'
   children?: React.ReactNode
 }): React.JSX.Element {
   return (
-    <div className="flex items-center gap-3 rounded-md border border-border px-3 py-2 transition-colors hover:bg-muted/40">
+    <div className="flex items-center gap-3 rounded-md border border-border px-3 py-2">
       <AgentAvatar
         name={candidate.name}
         color={candidate.color}
@@ -26,12 +28,13 @@ export function ParticipantRow({
         badge={candidate.badge}
         size={size}
       />
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm">{candidate.name}</span>
-        {detail ? (
-          <span className="block truncate text-[11px] text-muted-foreground">{detail}</span>
-        ) : null}
-      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="flex min-w-0 items-baseline gap-2">
+          <span className="truncate text-sm">{candidate.name}</span>
+          {detail ? <MetaText className="truncate">{detail}</MetaText> : null}
+        </span>
+        {controls}
+      </div>
       {children}
     </div>
   )

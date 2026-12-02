@@ -22,6 +22,8 @@ export interface ConvertDeps {
  * session there, and record the roster. The conversation carries over.
  */
 export async function convertSession(deps: ConvertDeps, input: ConvertSessionInput): Promise<Chat> {
+  const existing = (await deps.chats.list()).find((chat) => chat.sessionID === input.sessionID)
+  if (existing) return existing
   const bots = await deps.bots.list()
   const host = bots.find((bot) => bot.id === input.botID)
   if (!host) throw new Error('Agent not found')

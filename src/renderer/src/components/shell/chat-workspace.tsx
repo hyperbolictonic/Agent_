@@ -19,6 +19,7 @@ export function ChatWorkspace(): React.JSX.Element {
   useEffect(() => {
     if (!configOpen) return
     const onKey = (event: KeyboardEvent): void => {
+      if (event.defaultPrevented) return
       if (event.key === 'Escape') setConfigOpen(false)
     }
     window.addEventListener('keydown', onKey)

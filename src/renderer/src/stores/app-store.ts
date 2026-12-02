@@ -321,13 +321,11 @@ export const useAppStore = create<AppState>()((set, get) => ({
     try {
       await window.api.setModel({
         sessionID,
-        model: { providerID: model.providerID, id: model.id }
+        model: { providerID: model.providerID, id: model.id, variant: model.variant }
       })
       set((state) => ({
         sessions: state.sessions.map((session) =>
-          session.id === sessionID
-            ? { ...session, model: { providerID: model.providerID, id: model.id } }
-            : session
+          session.id === sessionID ? { ...session, model: { ...model } } : session
         )
       }))
     } catch (error) {
