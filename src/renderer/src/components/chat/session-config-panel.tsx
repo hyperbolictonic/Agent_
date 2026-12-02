@@ -85,8 +85,8 @@ function SessionConfigContent(): React.JSX.Element {
           />
         </div>
       ) : (
-        <p className="flex flex-1 items-center text-xs text-muted-foreground">
-          {label('chat.noSession')}
+        <p className="flex max-w-72 flex-1 items-center text-xs text-muted-foreground">
+          {label('chat.settings.empty')}
         </p>
       )}
       {chat ? <SaveTeamDialog chat={chat} open={savingTeam} onOpenChange={setSavingTeam} /> : null}

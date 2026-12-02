@@ -175,6 +175,7 @@
     "chat.openCodeAgents": "OpenCode agents",
     "chat.participants": "Participants",
     "chat.settings": "Session settings",
+    "chat.settings.empty": "This session runs on its own. Start a chat with several agents to add participants.",
     "chat.agent": "Agent",
     "chat.model": "Model",
     "chat.default": "Default",
