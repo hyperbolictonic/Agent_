@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 212 files, 449 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 212 files, 455 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -18,7 +18,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/layout.tsx` | `Row` | Inline group whose children sit side by side, vertically centred. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (99)
+## Components (105)
 
 | File | Export | When to use |
 |---|---|---|
@@ -89,11 +89,17 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/agents-view.tsx` | `AgentsView` | List the app agents for management and show OpenCode agents read-only.  * @surface view.agents - Roster of app agents and OpenCode agents. |
 | `renderer/src/components/shell/app-sidebar.tsx` | `AppSidebar` | Host the active view heading and its panel. |
 | `renderer/src/components/shell/chat-participant-picker.tsx` | `ParticipantRow` | One roster line: identity, an optional detail line, controls, and trailing actions. |
+| `renderer/src/components/shell/chat-participant-picker.tsx` | `RosterHeading` | The persistent column-heading bar above the roster rows; the action cell stays blank. |
+| `renderer/src/components/shell/chat-participant-picker.tsx` | `RosterTable` | The roster viewport: heading and rows share one horizontal scroll surface and |
+| `renderer/src/components/shell/chat-participant-picker.tsx` | `RosterParticipantRow` | One aligned roster line on the shared grid: identity, model, reasoning, status, action. |
 | `renderer/src/components/shell/chat-participant-picker.tsx` | `ChatParticipantPicker` | Conversation roster: app agents and OpenCode agents, one paid slot per agent. |
+| `renderer/src/components/shell/chat-participant-picker.tsx` | `ROSTER_GRID` | The shared roster grid: participant, model, reasoning, status, remove. |
 | `renderer/src/components/shell/chat-workspace.tsx` | `ChatWorkspace` | Chat column plus the tools column and their shared edge handle. |
 | `renderer/src/components/shell/column-handle.tsx` | `ColumnHandle` | One shared edge for a column: drag to resize, tab to show or hide it. |
 | `renderer/src/components/shell/connection-badge.tsx` | `ConnectionBadge` | Show whether the OpenCode service is connected. |
 | `renderer/src/components/shell/create-agent-dialog.tsx` | `CreateAgentDialog` | Create a new agent with its own workspace.  * @surface agent.create - Create a new agent with its own workspace. |
+| `renderer/src/components/shell/model-control.tsx` | `ModelSelect` | The model picker alone, for callers that place model and reasoning in separate slots. |
+| `renderer/src/components/shell/model-control.tsx` | `ReasoningSelect` | The reasoning picker alone, or nothing when the selected model has no |
 | `renderer/src/components/shell/model-control.tsx` | `ModelControl` | A themed model picker with the model's reasoning variants beside it. |
 | `renderer/src/components/shell/new-session-dialog.tsx` | `NewSessionDialog` | Choose one or many agents for a new conversation. |
 | `renderer/src/components/shell/new-session-team.tsx` | `NewSessionTeam` | Teams applied to the conversation roster, with a way to add more or clear. |

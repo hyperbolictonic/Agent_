@@ -11,11 +11,12 @@ Run the UI pipeline in order. Each step feeds the next; do not merge them.
 2. **Design.** Ask `ui-designer` for a spec for the scope. Give it the task, the
    files and constraints you know, and the usage line. It returns layout,
    hierarchy, components to reuse (with paths), states, tokens, copy and
-   accessibility notes.
-3. **Build.** Hand that spec to `ui-builder` (or `ui-builder-workhorse` when the
-   change is long or touches many files). The builder follows the spec; gaps go
-   back to the designer rather than being invented. It verifies with the
-   project's checks and screenshots where it can.
+   accessibility notes. When the visual direction is unclear, ask it for one or
+   two concept images with `codex-imagegen` and keep the saved paths.
+3. **Build.** Hand that spec (and any concept image paths) to `ui-builder` (or
+   `ui-builder-workhorse` when the change is long or touches many files). The
+   builder follows the spec; gaps go back to the designer rather than being
+   invented. It verifies with the project's checks and screenshots where it can.
 4. **Review.** Give `ui-critic` the spec, the implemented files and any
    screenshots or renders. It reports P0/P1/P2 findings and spec drift.
 5. **Fix and re-check.** Apply the must-fix findings with the builder, then ask

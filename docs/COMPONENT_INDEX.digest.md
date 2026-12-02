@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-212 modules, 449 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+212 modules, 455 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -124,7 +124,7 @@
 | `renderer/src/components/shell/agents-view.tsx` | 1: AgentsView |
 | `renderer/src/components/shell/app-sidebar.tsx` | 1: AppSidebar |
 | `renderer/src/components/shell/chat-candidates.ts` | 2: chatCandidates, ChatCandidate |
-| `renderer/src/components/shell/chat-participant-picker.tsx` | 2: ParticipantRow, ChatParticipantPicker |
+| `renderer/src/components/shell/chat-participant-picker.tsx` | 6: ParticipantRow, RosterHeading, RosterTable, RosterParticipantRow, ChatParticipantPicker, ROSTER_GRID |
 | `renderer/src/components/shell/chat-workspace.tsx` | 1: ChatWorkspace |
 
 … and 78 more module(s) — grep the full index.

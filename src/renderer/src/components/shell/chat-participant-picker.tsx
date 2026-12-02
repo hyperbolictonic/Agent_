@@ -1,9 +1,19 @@
 import { label } from '../../../../shared/labels'
 import { MetaText, ToggleSwitch } from '@/components/common'
+import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
 import { Item, ItemActions, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { AgentAvatar } from '@/components/shell/agent-avatar'
 import type { ChatCandidate } from './chat-candidates'
+
+/**
+ * The shared roster grid: participant, model, reasoning, status, remove.
+ * The heading bar and every row use the same template so columns line up.
+ * Padding is not included: rows keep the Item's own px-3 and the heading
+ * adds its own, so both share one content origin.
+ */
+export const ROSTER_GRID =
+  'grid grid-cols-[minmax(140px,1fr)_minmax(120px,160px)_88px_96px_24px] gap-2'
 
 /** One roster line: identity, an optional detail line, controls, and trailing actions. */
 export function ParticipantRow({
@@ -39,6 +49,99 @@ export function ParticipantRow({
         {controls}
       </ItemContent>
       {children ? <ItemActions>{children}</ItemActions> : null}
+    </Item>
+  )
+}
+
+/** The persistent column-heading bar above the roster rows; the action cell stays blank. */
+export function RosterHeading(): React.JSX.Element {
+  return (
+    <div
+      role="row"
+      className={cn(
+        ROSTER_GRID,
+        'shrink-0 px-3 py-1 pe-5 text-xs text-muted-foreground [&>span]:truncate'
+      )}
+    >
+      <span role="columnheader">{label('chat.roster.name')}</span>
+      <span role="columnheader">{label('chat.model')}</span>
+      <span role="columnheader">{label('chat.reasoning')}</span>
+      <span role="columnheader">{label('chat.roster.status')}</span>
+      <span role="columnheader" aria-hidden />
+    </div>
+  )
+}
+
+/**
+ * The roster viewport: heading and rows share one horizontal scroll surface and
+ * its 560px minimum width, while only the rows scroll vertically. The scrollbar
+ * gutter matches the heading's right padding so the columns stay aligned.
+ * Exposed as a table so screen readers get column semantics for the grid.
+ */
+export function RosterTable({ rows }: { rows: React.ReactNode }): React.JSX.Element {
+  return (
+    <div className="flex min-h-0 flex-1 flex-col overflow-x-auto">
+      <div
+        role="table"
+        aria-label={label('chat.participants')}
+        className="flex min-w-[560px] flex-1 flex-col gap-1"
+      >
+        <RosterHeading />
+        <div
+          role="rowgroup"
+          className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto [scrollbar-gutter:stable]"
+        >
+          {rows}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** One aligned roster line on the shared grid: identity, model, reasoning, status, action. */
+export function RosterParticipantRow({
+  candidate,
+  detail,
+  model,
+  reasoning,
+  status,
+  action
+}: {
+  candidate: ChatCandidate
+  detail?: React.ReactNode
+  model?: React.ReactNode
+  reasoning?: React.ReactNode
+  status?: React.ReactNode
+  action?: React.ReactNode
+}): React.JSX.Element {
+  return (
+    <Item role="row" variant="muted" size="sm" className={cn('min-h-12 items-center', ROSTER_GRID)}>
+      <div role="cell" className="flex min-w-0 items-center gap-2">
+        <AgentAvatar
+          name={candidate.name}
+          color={candidate.color}
+          src={candidate.src}
+          background={candidate.background}
+          badge={candidate.badge}
+          size="sm"
+        />
+        <div className="flex min-w-0 flex-col">
+          <ItemTitle className="truncate">{candidate.name}</ItemTitle>
+          {detail ? <MetaText className="truncate">{detail}</MetaText> : null}
+        </div>
+      </div>
+      <div role="cell" className="min-w-0">
+        {model}
+      </div>
+      <div role="cell" className="min-w-0">
+        {reasoning}
+      </div>
+      <div role="cell" className="flex min-w-0 flex-col items-start justify-center gap-1">
+        {status}
+      </div>
+      <div role="cell" className="flex items-center justify-center">
+        {action}
+      </div>
     </Item>
   )
 }

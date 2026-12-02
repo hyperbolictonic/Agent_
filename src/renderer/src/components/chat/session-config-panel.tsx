@@ -5,8 +5,8 @@ import type { ModelRef } from '../../../../shared/types'
 import { MetaText } from '@/components/common'
 import { AgentPicker } from '@/components/shell/agent-picker'
 import { chatCandidates } from '@/components/shell/chat-candidates'
-import { ParticipantRow } from '@/components/shell/chat-participant-picker'
-import { ModelControl } from '@/components/shell/model-control'
+import { RosterParticipantRow, RosterTable } from '@/components/shell/chat-participant-picker'
+import { ModelSelect, ReasoningSelect } from '@/components/shell/model-control'
 import { TeamCreateDialog } from '@/components/teams/team-create-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -20,11 +20,17 @@ import { AddParticipantMenu, ChatParticipants } from './chat-participants'
 const DURATION = 200
 const MIN_HEIGHT = 210
 const MAX_HEIGHT = 360
-const ROW_HEIGHT = 72
+/** One roster row plus the gap below it. */
+const ROW_HEIGHT = 52
+/** A host row stacks its Host and spend badges, so it runs taller. */
+const HOST_ROW_EXTRA = 12
+/** Header, column headings, and the footer, once. */
+const OVERHEAD = 148
 
 /** The height a session needs: header, its participant rows, and the footer. */
-function panelHeight(count: number): number {
-  return Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, 108 + count * ROW_HEIGHT))
+function panelHeight(count: number, hostRows: number): number {
+  const needed = OVERHEAD + count * ROW_HEIGHT + hostRows * HOST_ROW_EXTRA
+  return Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, needed))
 }
 
 function SaveTeamDialog({
@@ -65,15 +71,26 @@ function SessionHostCard(): React.JSX.Element | null {
   const candidate = chatCandidates([bot], [], false)[0]
 
   return (
-    <ParticipantRow
+    <RosterParticipantRow
       candidate={candidate}
-      size="default"
-      controls={
-        <ModelControl value={session?.model} onChange={(model: ModelRef) => void setModel(model)} />
+      model={
+        <ModelSelect
+          value={session?.model}
+          ariaLabel={label('chat.modelFor', { name: bot.name })}
+          className="w-full"
+          onChange={(model: ModelRef) => void setModel(model)}
+        />
       }
-    >
-      <Badge variant="secondary">{label('chat.host')}</Badge>
-    </ParticipantRow>
+      reasoning={
+        <ReasoningSelect
+          value={session?.model}
+          ariaLabel={label('chat.reasoningFor', { name: bot.name })}
+          className="w-full"
+          onChange={(model: ModelRef) => void setModel(model)}
+        />
+      }
+      status={<Badge variant="secondary">{label('chat.host')}</Badge>}
+    />
   )
 }
 
@@ -126,10 +143,10 @@ function PanelHeader({
   action?: React.ReactNode
 }): React.JSX.Element {
   return (
-    <div className="flex shrink-0 items-center gap-2">
+    <div className="flex shrink-0 flex-wrap items-center gap-2">
       <MetaText>{label('chat.participants')}</MetaText>
       <Badge variant="secondary">{count}</Badge>
-      <div className="ms-auto flex items-center gap-2">
+      <div className="ms-auto flex flex-wrap items-center gap-2">
         <MetaText>{label('chat.agent')}</MetaText>
         <AgentPicker />
         {action}
@@ -168,7 +185,7 @@ function SessionConfigContent(): React.JSX.Element {
         <ChatParticipants chat={chat} />
       ) : (
         <div className="flex min-h-0 flex-1 flex-col gap-2">
-          <SessionHostCard />
+          <RosterTable rows={<SessionHostCard />} />
           {chatError ? <p className="text-xs text-destructive">{chatError}</p> : null}
           <p className="text-xs text-muted-foreground">{label('chat.settings.empty')}</p>
           <div className="mt-auto">
@@ -188,16 +205,22 @@ function SessionConfigContent(): React.JSX.Element {
 export function SessionConfigPanel({ open }: { open: boolean }): React.JSX.Element {
   const mounted = useMountedAfter(open, DURATION)
   const activeSessionID = useAppStore((state) => state.activeSessionID)
-  const count = useChatStore(
-    (state) => state.chats.find((item) => item.sessionID === activeSessionID)?.participants.length
+  const chat = useChatStore((state) =>
+    state.chats.find((item) => item.sessionID === activeSessionID)
   )
+  const count = chat?.participants.length ?? 1
+  const hostRows = chat
+    ? chat.participants.filter(
+        (participant) => participant.kind === 'agent' && participant.id === chat.botID
+      ).length
+    : 0
 
   return (
     <div
       id="session-config"
       data-slot="session-config"
       className="shrink-0 overflow-hidden transition-[height] duration-200 ease-out motion-reduce:transition-none"
-      style={{ height: open ? panelHeight(count ?? 1) : 0 }}
+      style={{ height: open ? panelHeight(count, hostRows) : 0 }}
     >
       {mounted ? <SessionConfigContent /> : null}
     </div>

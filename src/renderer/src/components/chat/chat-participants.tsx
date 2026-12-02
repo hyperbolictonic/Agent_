@@ -13,8 +13,8 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { chatCandidates, type ChatCandidate } from '@/components/shell/chat-candidates'
-import { ParticipantRow } from '@/components/shell/chat-participant-picker'
-import { ModelControl } from '@/components/shell/model-control'
+import { RosterParticipantRow, RosterTable } from '@/components/shell/chat-participant-picker'
+import { ModelSelect, ReasoningSelect } from '@/components/shell/model-control'
 import { useActiveSession } from '@/hooks/use-active-session'
 import { useAgentSettingsStore } from '@/stores/agent-settings-store'
 import { useAppStore } from '@/stores/app-store'
@@ -96,7 +96,7 @@ function AddParticipant({ chat }: { chat: Chat }): React.JSX.Element {
   )
 }
 
-/** One participant: its model control, host badge, model slot, and remove. */
+/** One roster line for a participant: identity, model cell, status badges, and remove. */
 function ParticipantCard({
   chat,
   participant,
@@ -116,54 +116,73 @@ function ParticipantCard({
   const paid = participant.spendMode === 'paid'
 
   return (
-    <ParticipantRow
+    <RosterParticipantRow
       candidate={candidate}
       detail={`@${participant.handle}`}
-      size="default"
-      controls={
+      model={
         participant.kind === 'agent' ? (
-          <ModelControl value={model} onChange={onModelChange} />
+          <ModelSelect
+            value={model}
+            ariaLabel={label('chat.modelFor', { name: participant.name })}
+            className="w-full"
+            onChange={onModelChange}
+          />
         ) : (
-          <MetaText>{label('chat.opencodeAgent')}</MetaText>
+          <MetaText className="truncate">{label('chat.opencodeAgent')}</MetaText>
         )
       }
-    >
-      {host ? <Badge variant="secondary">{label('chat.host')}</Badge> : null}
-      {participant.kind === 'agent' ? (
-        <Badge
-          variant={paid ? 'secondary' : 'outline'}
-          className="cursor-pointer"
-          render={
-            <button
-              type="button"
-              aria-pressed={paid}
-              aria-label={label('chat.participantPaid', { name: participant.name })}
-              onClick={() =>
-                void update({
-                  chatID: chat.id,
-                  participants: withSpendMode(chat, participant, !paid)
-                })
+      reasoning={
+        participant.kind === 'agent' ? (
+          <ReasoningSelect
+            value={model}
+            ariaLabel={label('chat.reasoningFor', { name: participant.name })}
+            className="w-full"
+            onChange={onModelChange}
+          />
+        ) : undefined
+      }
+      status={
+        <>
+          {host ? <Badge variant="secondary">{label('chat.host')}</Badge> : null}
+          {participant.kind === 'agent' ? (
+            <Badge
+              variant={paid ? 'secondary' : 'outline'}
+              className="cursor-pointer"
+              render={
+                <button
+                  type="button"
+                  aria-pressed={paid}
+                  aria-label={label('chat.participantPaid', { name: participant.name })}
+                  onClick={() =>
+                    void update({
+                      chatID: chat.id,
+                      participants: withSpendMode(chat, participant, !paid)
+                    })
+                  }
+                />
               }
-            />
-          }
-        >
-          {paid ? label('chat.spend.paid') : label('chat.spend.free')}
-        </Badge>
-      ) : null}
-      {host ? null : (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
-          aria-label={label('chat.removeParticipant', { name: participant.name })}
-          onClick={() =>
-            void update({ chatID: chat.id, participants: withoutParticipant(chat, participant) })
-          }
-        >
-          <XIcon />
-        </Button>
-      )}
-    </ParticipantRow>
+            >
+              {paid ? label('chat.spend.paid') : label('chat.spend.free')}
+            </Badge>
+          ) : null}
+        </>
+      }
+      action={
+        host ? undefined : (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            aria-label={label('chat.removeParticipant', { name: participant.name })}
+            onClick={() =>
+              void update({ chatID: chat.id, participants: withoutParticipant(chat, participant) })
+            }
+          >
+            <XIcon />
+          </Button>
+        )
+      }
+    />
   )
 }
 
@@ -193,8 +212,8 @@ export function ChatParticipants({ chat }: { chat: Chat }): React.JSX.Element {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
-      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pe-1">
-        {chat.participants.map((participant) => {
+      <RosterTable
+        rows={chat.participants.map((participant) => {
           const host = participant.kind === 'agent' && participant.id === chat.botID
           return (
             <ParticipantCard
@@ -219,7 +238,7 @@ export function ChatParticipants({ chat }: { chat: Chat }): React.JSX.Element {
             />
           )
         })}
-      </div>
+      />
       <div className="flex shrink-0 flex-col gap-1">
         <AddParticipant chat={chat} />
         {error ? <p className="text-xs text-destructive">{error}</p> : null}
