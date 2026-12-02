@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Project } from '../../../../shared/project-types'
 import type { Bot } from '../../../../shared/types'
 import type { SessionLink } from '@/stores/link-store'
-import { handoffBrief, matchHandoff, planHandoff } from './session-handoff'
+import { handoffBrief, matchHandoff, planHandoff, type HandoffRequest } from './session-handoff'
 
 const project: Project = {
   id: 'proj_1',
@@ -27,7 +27,7 @@ const bot: Bot = {
   profile: {}
 } as Bot
 
-function request(overrides: Partial<Parameters<typeof planHandoff>[0]> = {}) {
+function request(overrides: Partial<HandoffRequest> = {}): HandoffRequest {
   return {
     args: 'Anti Slop verify the gate output',
     projects: [project, emptyProject],
