@@ -1,4 +1,4 @@
-import { RefreshCwIcon } from 'lucide-react'
+import { PanelLeftCloseIcon, RefreshCwIcon } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -6,6 +6,39 @@ import { TreeRows, type TreeDirs } from './tree-rows'
 
 /** The workspace a tree browses: exactly one of an agent or a chat. */
 export type TreeTarget = { chatID: string } | { botID: string }
+
+/** The tree's header: its scope, refresh, and the fold-away control. */
+function TreeHeader({
+  chatScoped,
+  onRefresh,
+  onCollapse
+}: {
+  chatScoped: boolean
+  onRefresh: () => void
+  onCollapse?: () => void
+}): React.JSX.Element {
+  return (
+    <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border/60 px-2">
+      <span className="truncate text-xs font-medium text-muted-foreground">
+        {chatScoped ? 'Chat workspace' : 'Workspace'}
+      </span>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        className="ms-auto"
+        aria-label="Refresh files"
+        onClick={onRefresh}
+      >
+        <RefreshCwIcon />
+      </Button>
+      {onCollapse ? (
+        <Button variant="ghost" size="icon-sm" aria-label="Hide files" onClick={onCollapse}>
+          <PanelLeftCloseIcon />
+        </Button>
+      ) : null}
+    </div>
+  )
+}
 
 /**
  * Lazy workspace tree: a folder asks for its children the first time it opens,
@@ -15,12 +48,14 @@ export function FileTree({
   target,
   chatScoped,
   selectedPath,
-  onSelectFile
+  onSelectFile,
+  onCollapse
 }: {
   target: TreeTarget
   chatScoped: boolean
   selectedPath: string | null
   onSelectFile: (path: string) => void
+  onCollapse?: () => void
 }): React.JSX.Element {
   const [dirs, setDirs] = useState<TreeDirs>({})
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
@@ -69,20 +104,7 @@ export function FileTree({
 
   return (
     <div className="panel-column">
-      <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border/60 px-2">
-        <span className="truncate text-xs font-medium text-muted-foreground">
-          {chatScoped ? 'Chat workspace' : 'Workspace'}
-        </span>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className="ms-auto"
-          aria-label="Refresh files"
-          onClick={refresh}
-        >
-          <RefreshCwIcon />
-        </Button>
-      </div>
+      <TreeHeader chatScoped={chatScoped} onRefresh={refresh} onCollapse={onCollapse} />
       <ScrollArea className="pane-fill">
         <div className="flex min-w-0 flex-col gap-0.5 p-2">
           <TreeRows
