@@ -161,6 +161,7 @@ export function Composer(): React.JSX.Element {
         {error ? <ComposerError message={error} onDismiss={clearError} /> : null}
 
         <ComposerInput
+          key={activeSessionID ?? 'none'}
           disabled={!activeSessionID}
           running={running}
           placeholder={activeSessionID ? 'Ask anything' : 'Create a session to start'}
