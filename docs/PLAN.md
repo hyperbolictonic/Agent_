@@ -654,7 +654,7 @@ In rough order, each behind an existing seam:
 2. Multiple bots and a bot switcher.
 3. Routines/automations (`/api/experimental/automation`).
 4. Skills browser and bot presets.
-5. Subagent sessions and handoff.
+5. Subagent sessions; session-to-session handoff already ships in the composer.
 6. Chrome attach provider (CDP to the user's own browser).
 7. Artifacts/diff pane.
 8. Sandbox/container provider.
