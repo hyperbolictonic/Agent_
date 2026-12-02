@@ -3,6 +3,7 @@ import { label } from '../../../../shared/labels'
 import { ChatPane, SessionConfigPanel } from '@/components/chat'
 import { ToolPanel } from '@/components/tools'
 import { TOOL_WIDTH_DEFAULT, TOOL_WIDTH_MAX, TOOL_WIDTH_MIN } from '@/lib/tool-width'
+import { useAppStore } from '@/stores/app-store'
 import { useLayoutStore } from '@/stores/layout-store'
 import { ColumnHandle } from './column-handle'
 import { TopBar } from './top-bar'
@@ -14,13 +15,18 @@ export function ChatWorkspace(): React.JSX.Element {
   const setToolWidth = useLayoutStore((state) => state.setToolWidth)
   const setToolOpen = useLayoutStore((state) => state.setToolOpen)
   const setColumnResizing = useLayoutStore((state) => state.setColumnResizing)
-  const [configOpen, setConfigOpen] = useState(false)
+  const activeSessionID = useAppStore((state) => state.activeSessionID)
+  // Settings belong to one session: the panel opens for the session it was
+  // toggled on and closes by itself when that session goes away.
+  const [configFor, setConfigFor] = useState<string | null>(null)
+  if (configFor !== null && configFor !== activeSessionID) setConfigFor(null)
+  const configOpen = configFor !== null
 
   useEffect(() => {
     if (!configOpen) return
     const onKey = (event: KeyboardEvent): void => {
       if (event.defaultPrevented) return
-      if (event.key === 'Escape') setConfigOpen(false)
+      if (event.key === 'Escape') setConfigFor(null)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -30,9 +36,12 @@ export function ChatWorkspace(): React.JSX.Element {
     <>
       <div className="flex min-h-0 flex-1">
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <TopBar configOpen={configOpen} onToggleConfig={() => setConfigOpen(!configOpen)} />
+          <TopBar
+            configOpen={configOpen}
+            onToggleConfig={() => setConfigFor(configOpen ? null : activeSessionID)}
+          />
           <SessionConfigPanel open={configOpen} />
-          <ChatPane />
+          <ChatPane dimmed={configOpen} />
         </div>
         {/* Kept mounted so its content slides out with the column, like the
             navigation column, instead of vanishing before the edge arrives.

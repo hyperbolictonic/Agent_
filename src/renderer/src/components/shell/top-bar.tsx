@@ -1,6 +1,7 @@
 import { CircleStopIcon, FolderIcon, Settings2Icon } from 'lucide-react'
 import { label } from '../../../../shared/labels'
 import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
 import { useProjectStore } from '@/stores/project-store'
@@ -50,16 +51,27 @@ export function TopBar({
             Stop
           </Button>
         ) : null}
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={label('chat.settings')}
-          aria-expanded={configOpen}
-          aria-controls="session-config"
-          onClick={onToggleConfig}
-        >
-          <Settings2Icon />
-        </Button>
+        {session ? (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={label('chat.settings')}
+                  aria-expanded={configOpen}
+                  aria-controls="session-config"
+                  onClick={onToggleConfig}
+                >
+                  <Settings2Icon />
+                </Button>
+              }
+            />
+            <TooltipContent side="left" sideOffset={8}>
+              {label('chat.settings')}
+            </TooltipContent>
+          </Tooltip>
+        ) : null}
       </div>
     </header>
   )

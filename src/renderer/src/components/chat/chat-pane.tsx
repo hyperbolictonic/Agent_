@@ -1,3 +1,4 @@
+import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
 import type { Chat } from '../../../../shared/chat-types'
 import type { ChatTurn } from '../../../../shared/types'
@@ -108,9 +109,12 @@ function ChatBody({
   )
 }
 
-/** Render the active session's turns and the composer.  * @primitive Chat transcript, approvals, and composer, hosted by the session view.
+/**
+ * Render the active session's turns and the composer. The transcript dims while
+ * the session settings panel is open so the panel reads as the focused task.
+ * @primitive Chat transcript, approvals, and composer, hosted by the session view.
  */
-export function ChatPane(): React.JSX.Element {
+export function ChatPane({ dimmed }: { dimmed?: boolean }): React.JSX.Element {
   const activeSessionID = useAppStore((state) => state.activeSessionID)
   const bots = useAppStore((state) => state.bots)
   const agents = useAppStore((state) => state.agents)
@@ -128,15 +132,22 @@ export function ChatPane(): React.JSX.Element {
 
   return (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <ChatBody
-        activeSessionID={activeSessionID}
-        turns={visibleTurns}
-        chat={chat}
-        bots={bots}
-        agents={agents}
-        sessionBotID={session?.botID}
-        onNewSession={() => setNewSessionOpen(true)}
-      />
+      <div
+        className={cn(
+          'flex min-h-0 flex-1 flex-col transition-[filter] duration-200 ease-out',
+          dimmed ? 'blur-[1.5px]' : 'blur-[0px]'
+        )}
+      >
+        <ChatBody
+          activeSessionID={activeSessionID}
+          turns={visibleTurns}
+          chat={chat}
+          bots={bots}
+          agents={agents}
+          sessionBotID={session?.botID}
+          onNewSession={() => setNewSessionOpen(true)}
+        />
+      </div>
 
       <p role="status" aria-live="polite" className="sr-only">
         {pending.length > 0 ? label('chat.approvalPending', { count: pending.length }) : ''}

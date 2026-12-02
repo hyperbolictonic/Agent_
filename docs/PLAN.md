@@ -1115,6 +1115,39 @@ contract should stay runtime-neutral: an OpenCode turn, a Codex turn, and a
 FAL-MCP tool call should all report the same way, and the UI should not care
 which one produced the work.
 
+### Codex account surfaces: usage and images
+
+We already reach into a signed-in Codex account from the outside, and the pattern
+is worth repeating inside the app:
+
+- **Rate limits.** `codex app-server` speaks JSON-RPC over stdio:
+  `initialize` (with a `clientInfo`) then `account/rateLimits/read`. The reply
+  carries the plan type, a 5-hour window and a weekly window
+  (`usedPercent`, `resetsAt`, `windowDurationMins`), a credits balance, and the
+  reset-credit count. A Plus account has no monthly window, so the UI should say
+  so rather than invent one. Credentials come from `~/.codex/auth.json`; the
+  app never has to hold a key. `scripts/codex-usage.mjs` is the working
+  reference (`pnpm codex:usage`, `--json`).
+- **Images.** The `codex-imagegen` MCP (`npx -y codex-imagegen-mcp`) borrows the
+  same sign-in, so image generation costs the Codex plan rather than a separate
+  FAL key. It exposes `generate_image`, `edit_image`, `remove_background` and
+  `auth_status`.
+
+What that could become in Agent_:
+
+- A **usage meter** in the status bar or settings that reads the two windows
+  through main (a `CodexAccountPort` with a spawn-based adapter), refreshed on
+  demand rather than polled.
+- **Codex as a participant** that contributes images while an OpenCode agent
+  does the code, which is the A2A idea above with a concrete first use case.
+- **Image generation as a tool** any participant can call, with the file landing
+  in the workspace and the chat showing a thumbnail plus the path — the same
+  artifact contract as the media section.
+
+Keep the seam in `main`, behind a port, and treat the wire format as
+experimental: the app-server and its methods are marked `[experimental]`, so the
+adapter should degrade to "usage unavailable" rather than break a session.
+
 Open questions: runtime per agent profile, per conversation, or per invited
 participant? Does A2A earn its keep before we have a second real use case? Do
 we ship FAL MCP first because it is the smallest path to generated media?
@@ -1158,12 +1191,16 @@ missions, boards, or dispatches: the conversation is the product.
 - A running chat's roster is editable from its session settings panel: one row
   per participant under a fixed Participant / Model / Reasoning / Status column
   bar, with its model and reasoning controls, handle, model slot and remove
-  button, plus Add participant and Save as team. The card for the host edits the
-  session's model and its reasoning variant; every other app agent's row stores a
-  model override for this session, and its reasoning variant is written into the
-  participant's subagent file as the `providerID`/`model`/`variant` object. Add
-  any candidate, remove anyone except the host, who owns the session. An edit
-  rewrites `AGENTS.md`, writes or deletes the affected
+  button, plus Add participant and Save as team. The panel grows out of the top
+  bar (its cog carries a label tooltip), pushes the chat down, and blurs the
+  transcript by two pixels in the same 200ms ease; the composer stays crisp
+  because it sits outside the panel's sibling column. Escape closes the panel, and
+  so does leaving or deleting the session it was opened for. The card for the host
+  edits the session's model and its reasoning variant; every other app agent's row
+  stores a model override for this session, and its reasoning variant is written
+  into the participant's subagent file as the `providerID`/`model`/`variant`
+  object. Add any candidate, remove anyone except the host, who owns the session.
+  An edit rewrites `AGENTS.md`, writes or deletes the affected
   `.opencode/agents/*.md` file, and keeps every unchanged participant's handle,
   so mentions already in the thread still resolve. The stored `Chat` and the
   OpenCode agent list both update without restarting the session: OpenCode
