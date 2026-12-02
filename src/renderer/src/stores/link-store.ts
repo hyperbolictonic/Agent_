@@ -20,6 +20,7 @@ interface LinkState {
 
   link(ownerID: string, sessionID: string, title: string, delivery?: LinkDelivery): void
   setDelivery(ownerID: string, delivery: LinkDelivery): void
+  fork(ownerID: string): Promise<void>
   unlink(ownerID: string): void
 }
 
@@ -66,6 +67,13 @@ export const useLinkStore = create<LinkState>()((set, get) => ({
     const next = { ...get().links, [ownerID]: { ...current, delivery } }
     set({ links: next })
     write(next)
+  },
+
+  async fork(ownerID) {
+    const current = get().links[ownerID]
+    if (!current) return
+    const child = await window.api.forkSession(current.sessionID)
+    get().link(ownerID, child.id, child.title)
   },
 
   unlink(ownerID) {

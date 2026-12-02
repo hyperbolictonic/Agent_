@@ -10,6 +10,7 @@ export interface CommandContext {
   rename(sessionID: string, title: string): void
   send(text: string): void
   link(ownerID: string, sessionID: string, title: string): void
+  forkLinked(): void
 }
 
 /** Run one local slash command. An unknown name is ignored. */
@@ -30,5 +31,7 @@ export function runComposerCommand(
       (item) => item.handle === ref || item.title.toLowerCase() === ref
     )
     if (target) context.link(context.activeSessionID, target.id, target.title)
+  } else if (name === 'fork') {
+    context.forkLinked()
   }
 }

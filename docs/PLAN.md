@@ -1170,7 +1170,8 @@ missions, boards, or dispatches: the conversation is the product.
   delivery, so a working session accepts it and runs it after the current turn.
   Typing `/` lists commands in the same menu: `/tell <session> <message>` is the
   command form of the same routing, `/link <session>` links a session to the
-  chat and shows a bar with Open, Unlink and a queue/steer delivery toggle, and
+  chat and shows a bar with Open, Unlink and a queue/steer delivery toggle,
+  `/fork` copies the linked session's history into a child and links that, and
   `/stop`, `/new`, `/rename <title>` and `/review` act on the active session
   without a model turn. Relayed messages carry a `from` header with the origin
   session id, so the other agent can reply with `tell_session` or `/tell <id>`.

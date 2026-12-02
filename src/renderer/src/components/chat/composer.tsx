@@ -134,13 +134,13 @@ export function Composer(): React.JSX.Element {
   const link = useLinkStore((state) => (activeSessionID ? state.links[activeSessionID] : undefined))
   const setLink = useLinkStore((state) => state.link)
   const setDelivery = useLinkStore((state) => state.setDelivery)
+  const forkLink = useLinkStore((state) => state.fork)
   const unlink = useLinkStore((state) => state.unlink)
   const chat = useChatStore((state) =>
     state.chats.find((item) => item.sessionID === activeSessionID)
   )
   const chats = useChatStore((state) => state.chats)
   const projects = useProjectStore((state) => state.projects)
-
   const targets = sessionCandidates({
     sessions,
     projects,
@@ -157,9 +157,9 @@ export function Composer(): React.JSX.Element {
       openNewSession: () => setNewSessionOpen(true),
       rename: (sessionID, title) => void renameSession(sessionID, title),
       send: (text) => void send(text),
-      link: setLink
+      link: setLink,
+      forkLinked: () => void forkLink(activeSessionID ?? '')
     })
-
   const submit = (submission: Submission): void => {
     if (submission.kind === 'session') {
       const delivery = link?.sessionID === submission.sessionID ? link.delivery : 'queue'

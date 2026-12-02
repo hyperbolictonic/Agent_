@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-202 modules, 420 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+203 modules, 421 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -30,6 +30,7 @@
 | `main/opencode/adapter/catalog.ts` | 1: OpenCodeCatalog |
 | `main/opencode/adapter/connection.ts` | 2: OpenCodeConnection, Client |
 | `main/opencode/adapter/events.ts` | 1: OpenCodeEvents |
+| `main/opencode/adapter/fork.ts` | 1: forkSession |
 | `main/opencode/adapter/inbox.ts` | 1: inbox |
 | `main/opencode/adapter/index.ts` | 1: createOpenCodeAdapter |
 | `main/opencode/adapter/instructions.ts` | 1: setInstruction |
@@ -125,9 +126,8 @@
 | `renderer/src/components/shell/model-picker.tsx` | 1: ModelPicker |
 | `renderer/src/components/shell/new-session-dialog.tsx` | 1: NewSessionDialog |
 | `renderer/src/components/shell/new-session-team.tsx` | 1: NewSessionTeam |
-| `renderer/src/components/shell/review-action.tsx` | 1: ReviewAction |
 
-… and 68 more module(s) — grep the full index.
+… and 69 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

@@ -76,6 +76,11 @@ export function registerSessionHandlers(services: Services): void {
     return services.port.inbox(sessionID)
   })
 
+  ipcMain.handle('session:fork', async (_event, input: unknown) => {
+    const { sessionID } = sessionIDSchema.parse(input)
+    return services.port.forkSession(sessionID)
+  })
+
   ipcMain.handle('session:interrupt', async (_event, input: unknown) => {
     const { sessionID } = sessionIDSchema.parse(input)
     await services.port.interrupt(sessionID)

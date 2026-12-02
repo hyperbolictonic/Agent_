@@ -29,6 +29,8 @@ export interface OpenCodePort {
   prompt(sessionID: string, text: string, delivery?: 'queue' | 'steer'): Promise<void>
   /** Pending messages a session has not delivered yet. */
   inbox(sessionID: string): Promise<number>
+  /** Copy a session's history into a child that can run separately. */
+  forkSession(sessionID: string): Promise<{ id: string; title: string }>
   interrupt(sessionID: string): Promise<void>
   setModel(sessionID: string, model: ModelRef): Promise<void>
   setAgent(sessionID: string, agent: string): Promise<void>

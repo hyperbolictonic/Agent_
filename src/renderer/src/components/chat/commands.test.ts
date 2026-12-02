@@ -28,6 +28,7 @@ describe('slash commands', () => {
   it('separates commands the composer runs from tell', () => {
     expect(isComposerCommand('stop')).toBe(true)
     expect(isComposerCommand('rename')).toBe(true)
+    expect(isComposerCommand('fork')).toBe(true)
     expect(isComposerCommand('tell')).toBe(false)
     expect(isComposerCommand('zzz')).toBe(false)
   })
