@@ -28,24 +28,36 @@ export interface HandoffResult {
 export interface HandoffPlan {
   project: Project
   goal: string
+  /** The project team to scope the session to, when the project has teams. */
+  teamID?: string
   participants: CreateChatParticipant[]
 }
 
 /** Either a plan to carry out, or the reason nothing was created. */
 export type HandoffDecision = { plan: HandoffPlan } | { refusal: string }
 
+/** The longest name in `items` that starts `text`, and the text after it. */
+function takePrefix<T extends { name: string }>(
+  text: string,
+  items: T[]
+): { item: T; rest: string } | null {
+  const lower = text.toLowerCase()
+  const match = items
+    .filter((item) => {
+      const name = item.name.toLowerCase()
+      return lower === name || lower.startsWith(`${name} `)
+    })
+    .sort((left, right) => right.name.length - left.name.length)[0]
+  return match ? { item: match, rest: text.slice(match.name.length).trim() } : null
+}
+
 /** Match the longest project name prefix; the rest of the text is the goal. */
 export function matchHandoff(
   args: string,
   projects: Project[]
 ): { project: Project; goal: string } | null {
-  const text = args.trim()
-  const match = projects
-    .filter((project) => text.toLowerCase().startsWith(`${project.name.toLowerCase()} `))
-    .sort((left, right) => right.name.length - left.name.length)[0]
-  if (!match) return null
-  const goal = text.slice(match.name.length).trim()
-  return goal ? { project: match, goal } : null
+  const match = takePrefix(args.trim(), projects)
+  return match?.rest ? { project: match.item, goal: match.rest } : null
 }
 
 /** The HANDOFF.md body written into the target project. */
@@ -84,7 +96,7 @@ function participantsOf(request: HandoffRequest, project: Project): CreateChatPa
       spendMode
     }))
   }
-  const bot = request.bots.find((item) => item.id === request.activeBotID)
+  const bot = request.bots.find((item) => item.id === request.activeBotID) ?? request.bots[0]
   return bot ? [{ kind: 'agent' as const, id: bot.id, name: bot.name }] : []
 }
 
@@ -93,6 +105,24 @@ function blockingLink(request: HandoffRequest, project: Project): SessionLink | 
   return Object.values(request.links).find(
     (link) => link.projectID === project.id && link.ownerID !== request.ownerID
   )
+}
+
+/** The project team named after the project, when the project has teams. */
+function teamOf(
+  project: Project,
+  goal: string
+): { teamID?: string; goal: string } | { refusal: string } {
+  const teams = project.teams ?? []
+  if (teams.length === 0) return { goal }
+  const match = takePrefix(goal, teams)
+  if (!match) {
+    const names = teams.map((team) => team.name).join(', ')
+    return {
+      refusal: `${project.name} has teams (${names}). Put one after the project name.`
+    }
+  }
+  if (!match.rest) return { refusal: `Add a goal after ${match.item.name}.` }
+  return { teamID: match.item.id, goal: match.rest }
 }
 
 /** Decide whether a handoff can start, and why not when it cannot. */
@@ -107,11 +137,20 @@ export function planHandoff(request: HandoffRequest): HandoffDecision {
       refusal: `${match.project.name} is already handed to ${blocking.title}. Unlink it there first.`
     }
   }
+  const scoped = teamOf(match.project, match.goal)
+  if ('refusal' in scoped) return scoped
   const participants = participantsOf(request, match.project)
   if (participants.length === 0) {
-    return { refusal: `Add a participant to ${match.project.name}, or select an agent first.` }
+    return { refusal: 'Create an agent first; a handoff needs one to run it.' }
   }
-  return { plan: { project: match.project, goal: match.goal, participants } }
+  return {
+    plan: {
+      project: match.project,
+      goal: scoped.goal,
+      teamID: scoped.teamID,
+      participants
+    }
+  }
 }
 
 /** Create the session, write HANDOFF.md and send the goal. */
@@ -120,10 +159,11 @@ export async function startHandoff(
 ): Promise<{ result: HandoffResult } | { refusal: string }> {
   const decision = planHandoff(request)
   if ('refusal' in decision) return decision
-  const { project, goal, participants } = decision.plan
+  const { project, goal, teamID, participants } = decision.plan
   try {
     const created = await useChatStore.getState().create({
       projectID: project.id,
+      teamID,
       name: `Handoff: ${goal}`.slice(0, 80),
       brief: goal.slice(0, 4000),
       participants

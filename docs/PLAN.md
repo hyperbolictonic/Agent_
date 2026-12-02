@@ -1174,8 +1174,9 @@ missions, boards, or dispatches: the conversation is the product.
   `/fork` copies the linked session's history into a child and links that,
   `/handoff <project> <goal>` starts a session inside that project's folder with
   its roster, writes `HANDOFF.md` (goal, origin id, what done means), sends the
-  goal and links the new session; a project already held by another live link
-  refuses a second handoff and names the owner, and `/stop`, `/new`,
+  goal and links the new session; a project with teams takes the team name after
+  the project (`/handoff Site Launch ship it`), and a project already held by
+  another live link refuses a second handoff and names the owner. `/stop`, `/new`,
   `/rename <title>` and `/review` act on the active session without a model turn.
   Relayed messages carry a `from` header with the origin session id, so the other
   agent can reply with `tell_session` or `/tell <id>`.

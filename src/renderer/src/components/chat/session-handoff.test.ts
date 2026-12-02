@@ -101,12 +101,40 @@ describe('handoff planning', () => {
   })
 
   it('refuses when nobody can work on the project', () => {
-    const decision = planHandoff(request({ args: 'Empty verify', activeBotID: null }))
-    expect('refusal' in decision && decision.refusal).toContain('Add a participant')
+    const decision = planHandoff(request({ args: 'Empty verify', activeBotID: null, bots: [] }))
+    expect('refusal' in decision && decision.refusal).toContain('Create an agent first')
   })
 
   it('refuses text that names no project', () => {
     const decision = planHandoff(request({ args: 'Unknown fix it' }))
     expect('refusal' in decision && decision.refusal).toContain('/handoff <project> <goal>')
+  })
+})
+
+describe('handoff teams', () => {
+  const teamed: Project = {
+    ...project,
+    id: 'proj_team',
+    name: 'Site',
+    teams: [
+      { id: 'team_1', name: 'Build' },
+      { id: 'team_2', name: 'Launch' }
+    ]
+  }
+
+  it('scopes the session to the team named after the project', () => {
+    const decision = planHandoff(request({ args: 'Site Launch ship the page', projects: [teamed] }))
+    expect('plan' in decision && decision.plan.teamID).toBe('team_2')
+    expect('plan' in decision && decision.plan.goal).toBe('ship the page')
+  })
+
+  it('lists the teams when the text names none', () => {
+    const decision = planHandoff(request({ args: 'Site ship the page', projects: [teamed] }))
+    expect('refusal' in decision && decision.refusal).toContain('Build, Launch')
+  })
+
+  it('needs a goal after the team name', () => {
+    const decision = planHandoff(request({ args: 'Site Build', projects: [teamed] }))
+    expect('refusal' in decision && decision.refusal).toContain('Add a goal after Build')
   })
 })
