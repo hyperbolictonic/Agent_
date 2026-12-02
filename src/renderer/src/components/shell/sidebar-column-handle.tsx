@@ -26,7 +26,6 @@ export function SidebarColumnHandle(): React.JSX.Element {
       controlsId="app-sidebar"
       resizeLabel={label('nav.resize')}
       tabLabel={open ? label('nav.hide') : label('nav.show')}
-      tabTop={112}
       style={{ left: `calc(var(--nav-width) + ${open ? width : 0}px)` }}
       onResize={(next) => setWidth(clampSidebarWidth(next))}
       onReset={() => setWidth(SIDEBAR_WIDTH_DEFAULT)}

@@ -68,7 +68,6 @@ export function ChatWorkspace(): React.JSX.Element {
         controlsId="tool-panel"
         resizeLabel={label('tools.resize')}
         tabLabel={toolOpen ? label('tools.hide') : label('tools.show')}
-        tabTop={64}
         style={{ right: toolOpen ? toolWidth : 0 }}
         onResize={setToolWidth}
         onReset={() => setToolWidth(TOOL_WIDTH_DEFAULT)}

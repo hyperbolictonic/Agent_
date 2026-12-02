@@ -181,7 +181,7 @@ export function ColumnHandle({
   controlsId,
   resizeLabel,
   tabLabel,
-  tabTop = 64,
+  tabTop = 112,
   style,
   className,
   onResize,
@@ -197,6 +197,10 @@ export function ColumnHandle({
   controlsId: string
   resizeLabel: string
   tabLabel: string
+  /**
+   * Where the tab sits down the edge. The default lines both outer columns up
+   * below the navigation header, so their tabs read as one row of chrome.
+   */
   tabTop?: number
   style?: React.CSSProperties
   className?: string
