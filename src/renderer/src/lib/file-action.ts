@@ -9,6 +9,46 @@ export interface FileActionSpec {
   prompt: (path: string) => string
 }
 
+/** Grammars whose files take comments, so auto-commenting them makes sense. */
+const COMMENTABLE = new Set([
+  'bash',
+  'c',
+  'cpp',
+  'csharp',
+  'css',
+  'dockerfile',
+  'go',
+  'html',
+  'ini',
+  'java',
+  'javascript',
+  'jsx',
+  'kotlin',
+  'makefile',
+  'php',
+  'python',
+  'ruby',
+  'rust',
+  'scss',
+  'sql',
+  'svelte',
+  'swift',
+  'toml',
+  'tsx',
+  'typescript',
+  'vue',
+  'xml',
+  'yaml'
+])
+
+/**
+ * Whether a language is code or a script whose files take comments. Markdown,
+ * JSON, diffs and plain text are not, so they never offer auto-commenting.
+ */
+export function canAutoComment(language: string | null): boolean {
+  return language !== null && COMMENTABLE.has(language)
+}
+
 /** The actions, in the order the viewer shows them. */
 export const FILE_ACTIONS: FileActionSpec[] = [
   {
@@ -25,8 +65,16 @@ export const FILE_ACTIONS: FileActionSpec[] = [
   },
   {
     id: 'document',
-    label: 'Document this file',
+    label: 'Auto-comment this file',
     prompt: (path) =>
       `Add or improve the documentation comments in \`${path}\` without changing behaviour, then summarise what you changed.`
   }
 ]
+
+/**
+ * The actions that suit one file: review and explain always, auto-comment only
+ * for code and scripts.
+ */
+export function actionsFor(language: string | null): FileActionSpec[] {
+  return FILE_ACTIONS.filter((action) => action.id !== 'document' || canAutoComment(language))
+}
