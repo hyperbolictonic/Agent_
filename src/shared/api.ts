@@ -1,5 +1,9 @@
 import type { AppEvent } from './events'
-import type { CreateChatInput, UpdateChatParticipantsInput } from './chat-contracts'
+import type {
+  ConvertSessionInput,
+  CreateChatInput,
+  UpdateChatParticipantsInput
+} from './chat-contracts'
 import type { Chat, CreatedChat } from './chat-types'
 import type { CreateRoleInput, UpdateRoleInput } from './role-contracts'
 import type { Settings, SetAgentDefaultsInput } from './settings'
@@ -52,6 +56,7 @@ export interface DesktopApi {
   removeProject(id: string): Promise<Project[]>
   listChats(): Promise<Chat[]>
   createChat(input: CreateChatInput): Promise<CreatedChat>
+  convertSession(input: ConvertSessionInput): Promise<Chat>
   updateChatParticipants(input: UpdateChatParticipantsInput): Promise<Chat>
   removeChat(id: string): Promise<Chat[]>
   createBot(input: { name: string; instructions?: string }): Promise<Bot>

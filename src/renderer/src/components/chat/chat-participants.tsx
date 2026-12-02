@@ -36,16 +36,14 @@ function candidateOf(
   )
 }
 
-/** Add one candidate the chat does not already have, as a dashed row. */
-function AddParticipant({ chat }: { chat: Chat }): React.JSX.Element {
-  const bots = useAppStore((state) => state.bots)
-  const agents = useAppStore((state) => state.agents)
-  const showOpenCodeAgents = useAppStore((state) => state.showOpenCodeAgents)
-  const update = useChatStore((state) => state.updateParticipants)
-  const available = chatCandidates(bots, agents, showOpenCodeAgents).filter(
-    (candidate) => !chat.participants.some((item) => `${item.kind}:${item.id}` === candidate.key)
-  )
-
+/** The dashed row that opens a menu of candidates to add. */
+export function AddParticipantMenu({
+  available,
+  onAdd
+}: {
+  available: ChatCandidate[]
+  onAdd: (candidate: ChatCandidate) => void
+}): React.JSX.Element {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -58,23 +56,38 @@ function AddParticipant({ chat }: { chat: Chat }): React.JSX.Element {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
         {available.map((candidate) => (
-          <DropdownMenuItem
-            key={candidate.key}
-            onClick={() =>
-              void update({
-                chatID: chat.id,
-                participants: [
-                  ...rosterOf(chat),
-                  { kind: candidate.kind, id: candidate.id, name: candidate.name }
-                ]
-              })
-            }
-          >
+          <DropdownMenuItem key={candidate.key} onClick={() => onAdd(candidate)}>
             {candidate.name}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
+  )
+}
+
+/** Add one candidate the chat does not already have. */
+function AddParticipant({ chat }: { chat: Chat }): React.JSX.Element {
+  const bots = useAppStore((state) => state.bots)
+  const agents = useAppStore((state) => state.agents)
+  const showOpenCodeAgents = useAppStore((state) => state.showOpenCodeAgents)
+  const update = useChatStore((state) => state.updateParticipants)
+  const available = chatCandidates(bots, agents, showOpenCodeAgents).filter(
+    (candidate) => !chat.participants.some((item) => `${item.kind}:${item.id}` === candidate.key)
+  )
+
+  return (
+    <AddParticipantMenu
+      available={available}
+      onAdd={(candidate) =>
+        void update({
+          chatID: chat.id,
+          participants: [
+            ...rosterOf(chat),
+            { kind: candidate.kind, id: candidate.id, name: candidate.name }
+          ]
+        })
+      }
+    />
   )
 }
 
@@ -149,6 +162,7 @@ export function ChatParticipants({
   const bots = useAppStore((state) => state.bots)
   const models = useAppStore((state) => state.models)
   const agents = useAppStore((state) => state.agents)
+  const error = useChatStore((state) => state.error)
   const defaultFreeModel = useAgentSettingsStore((state) => state.defaultFreeModel)
   const defaultPaidModel = useAgentSettingsStore((state) => state.defaultPaidModel)
   const project = useProjectStore((state) =>
@@ -192,6 +206,7 @@ export function ChatParticipants({
         ))}
         <AddParticipant chat={chat} />
       </div>
+      {error ? <p className="shrink-0 text-xs text-destructive">{error}</p> : null}
       {chat.projectID || chat.teams?.length ? (
         <MetaText as="div" className="shrink-0 truncate">
           {chat.projectID

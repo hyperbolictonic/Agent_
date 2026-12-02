@@ -13,6 +13,7 @@ import type { RoleRegistry } from '../roles/registry'
 import type { SettingsService } from '../settings'
 import type { TeamRegistry } from '../teams/registry'
 import { ChatRegistry, chatHandle } from './registry'
+import { convertSession } from './convert'
 import { ChatRunner } from './runner'
 import { ChatStore } from './store'
 
@@ -135,6 +136,77 @@ function projectAt(folder: string): Project {
 }
 
 describe('chats', () => {
+  it('gives a one-agent session a roster in its own workspace', async () => {
+    const helper: Bot = { ...BOT, id: 'bot-2', name: 'Grace Hopper' }
+    const bots = {
+      list: async () => [BOT, helper],
+      get: async (id: string) => [BOT, helper].find((bot) => bot.id === id)
+    } as unknown as BotRegistry
+    const moved: string[] = []
+    const port = {
+      ...fakePort(),
+      moveSession: async (sessionID: string, directory: string) => {
+        moved.push(`${sessionID}:${directory}`)
+      }
+    } as unknown as OpenCodePort
+    const chat = await convertSession(
+      {
+        bots,
+        chats,
+        roles: fakeRoles(),
+        settings: fakeSettings(),
+        port,
+        chatParent: async () => root
+      },
+      {
+        sessionID: 'ses_live',
+        botID: BOT.id,
+        title: 'Planning',
+        participant: { kind: 'agent', id: helper.id, name: helper.name }
+      }
+    )
+
+    expect(chat.sessionID).toBe('ses_live')
+    expect(chat.participants.map((item) => item.handle)).toEqual(['ada-lovelace', 'grace-hopper'])
+    expect(moved[0].startsWith('ses_live:')).toBe(true)
+    expect(existsSync(join(chat.workspace, 'AGENTS.md'))).toBe(true)
+    const brief = await readFile(join(chat.workspace, 'AGENTS.md'), 'utf8')
+    expect(brief).toContain('@grace-hopper')
+  })
+
+  it('drops the new workspace when the session cannot move', async () => {
+    const helper: Bot = { ...BOT, id: 'bot-2', name: 'Grace Hopper' }
+    const bots = {
+      list: async () => [BOT, helper],
+      get: async (id: string) => [BOT, helper].find((bot) => bot.id === id)
+    } as unknown as BotRegistry
+    const port = {
+      ...fakePort(),
+      moveSession: async () => {
+        throw new Error('Session is running')
+      }
+    } as unknown as OpenCodePort
+
+    await expect(
+      convertSession(
+        {
+          bots,
+          chats,
+          roles: fakeRoles(),
+          settings: fakeSettings(),
+          port,
+          chatParent: async () => root
+        },
+        {
+          sessionID: 'ses_live',
+          botID: BOT.id,
+          participant: { kind: 'agent', id: helper.id, name: helper.name }
+        }
+      )
+    ).rejects.toThrow('Session is running')
+    expect(await chats.list()).toEqual([])
+  })
+
   it('turns participant names into unique delegation handles', () => {
     const taken = new Set<string>()
     expect(chatHandle('Ada Lovelace', taken)).toBe('ada-lovelace')

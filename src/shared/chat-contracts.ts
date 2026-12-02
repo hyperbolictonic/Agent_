@@ -36,6 +36,14 @@ export const createChatSchema = z.object({
 /** Validate a chat-scoped request. */
 export const chatIDSchema = z.object({ id: z.string().min(1) })
 
+/** Validate turning a one-agent session into one with a roster. */
+export const convertSessionSchema = z.object({
+  sessionID: z.string().min(1),
+  botID: z.string().min(1),
+  title: z.string().trim().max(120).optional(),
+  participant: chatParticipantSchema
+})
+
 /** Validate a roster edit on an existing chat. */
 export const updateChatParticipantsSchema = z.object({
   chatID: z.string().min(1),
@@ -46,5 +54,7 @@ export const updateChatParticipantsSchema = z.object({
 export type CreateChatParticipant = z.infer<typeof chatParticipantSchema>
 /** Inferred input for opening a chat. */
 export type CreateChatInput = z.infer<typeof createChatSchema>
+/** Inferred input for giving a session a roster. */
+export type ConvertSessionInput = z.infer<typeof convertSessionSchema>
 /** Inferred input for editing a chat roster. */
 export type UpdateChatParticipantsInput = z.infer<typeof updateChatParticipantsSchema>

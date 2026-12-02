@@ -1,10 +1,12 @@
 import { ipcMain } from 'electron'
 import {
   chatIDSchema,
+  convertSessionSchema,
   createChatSchema,
   updateChatParticipantsSchema
 } from '../../../shared/chat-contracts'
 import type { Services } from '../../composition'
+import { convertSession } from '../../chats/convert'
 
 /** Register chat handlers. */
 export function registerChatHandlers(services: Services): void {
@@ -12,6 +14,20 @@ export function registerChatHandlers(services: Services): void {
   ipcMain.handle('chat:create', async (_event, input: unknown) => {
     const parsed = createChatSchema.parse(input)
     return services.chatRunner.create(parsed)
+  })
+  ipcMain.handle('chat:convert', async (_event, input: unknown) => {
+    const parsed = convertSessionSchema.parse(input)
+    return convertSession(
+      {
+        bots: services.registry,
+        chats: services.chats,
+        roles: services.roles,
+        settings: services.settings,
+        port: services.port,
+        chatParent: (parent) => services.locations.chatParent(parent)
+      },
+      parsed
+    )
   })
   ipcMain.handle('chat:updateParticipants', async (_event, input: unknown) => {
     const parsed = updateChatParticipantsSchema.parse(input)

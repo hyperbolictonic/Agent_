@@ -30,6 +30,7 @@ const api: DesktopApi = {
   removeProject: (id) => ipcRenderer.invoke('project:remove', { id }),
   listChats: () => ipcRenderer.invoke('chat:list'),
   createChat: (input) => ipcRenderer.invoke('chat:create', input),
+  convertSession: (input) => ipcRenderer.invoke('chat:convert', input),
   updateChatParticipants: (input) => ipcRenderer.invoke('chat:updateParticipants', input),
   removeChat: (id) => ipcRenderer.invoke('chat:remove', { id }),
   createBot: (input) => ipcRenderer.invoke('bot:create', input),

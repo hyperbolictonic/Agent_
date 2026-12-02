@@ -1128,8 +1128,14 @@ missions, boards, or dispatches: the conversation is the product.
 ### What a chat is
 
 - There is one entry point: **New session**, with one roster. Choosing a single
-  agent gives a plain session; choosing more turns the same conversation into a
-  chat. Two dialogs for one job is the failure the surface gate exists to catch.
+  agent gives a session with one participant; choosing more adds participants to
+  the same conversation. Two dialogs for one job is the failure the surface gate
+  exists to catch.
+- A one-agent session can gain participants later from session settings: the
+  runner creates a workspace for the roster, moves the live OpenCode session
+  there and attaches the chat record, so the conversation carries over and the
+  model is the same from then on. Files the agent made in its own workspace stay
+  behind; its cwd is the new session workspace.
 - One selected app agent hosts the session (marked **Host**), owning the
   workspace and starting it. At least one app agent is required; an OpenCode-only
   roster has no workspace owner.

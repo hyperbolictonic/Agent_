@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 211 files, 443 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 212 files, 448 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -18,7 +18,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/layout.tsx` | `Row` | Inline group whose children sit side by side, vertically centred. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (98)
+## Components (99)
 
 | File | Export | When to use |
 |---|---|---|
@@ -32,6 +32,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/agents/model-slot.tsx` | `ModelSlot` | One free/paid model slot: a model select plus a reset to the inherited default. |
 | `renderer/src/components/chat/approval-card.tsx` | `ApprovalCard` | Ask the user to allow or deny a tool before it runs. |
 | `renderer/src/components/chat/chat-pane.tsx` | `ChatPane` | Render the active session's turns and the composer.  * @primitive Chat transcript, approvals, and composer, hosted by the session view. |
+| `renderer/src/components/chat/chat-participants.tsx` | `AddParticipantMenu` | The dashed row that opens a menu of candidates to add. |
 | `renderer/src/components/chat/chat-participants.tsx` | `ChatParticipants` | One row per participant, with the host and model slot in view. |
 | `renderer/src/components/chat/composer-error.tsx` | `ComposerError` | Show the last prompt error above the composer. |
 | `renderer/src/components/chat/composer-hint.tsx` | `ComposerHint` | The keyboard hint under the composer, trimmed to what the session offers. |
@@ -157,12 +158,14 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_MAX` | The widest the tools column can grow before it crowds the chat. |
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_DEFAULT` | Initial tools width, and the value a double-click restores. |
 
-## Types (240)
+## Types (244)
 
 | File | Export | When to use |
 |---|---|---|
 | `main/bots/registry.ts` | `BotRegistry` | Store and create bots, and keep every bot workspace scaffolded. |
 | `main/bots/registry.ts` | `BotPatch` *(type)* | A partial update to an agent profile. |
+| `main/chats/convert.ts` | `convertSession` | Give a one-agent session a roster: create its own workspace, move the live |
+| `main/chats/convert.ts` | `ConvertDeps` *(type)* | What a session conversion needs: the same pieces the chat runner holds. |
 | `main/chats/registry.ts` | `chatHandle` | Turn a display name into the handle and file stem used for delegation. |
 | `main/chats/registry.ts` | `buildChatDocument` | The AGENTS.md brief that tells the coordinator who it can delegate to. |
 | `main/chats/registry.ts` | `buildParticipantAgent` | The subagent file that makes an app agent callable from the chat. |
@@ -294,9 +297,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/chat-contracts.ts` | `chatTeamRefSchema` | A team reference carried by a chat or project. |
 | `shared/chat-contracts.ts` | `createChatSchema` | Validate a new chat and its invited participants. |
 | `shared/chat-contracts.ts` | `chatIDSchema` | Validate a chat-scoped request. |
+| `shared/chat-contracts.ts` | `convertSessionSchema` | Validate turning a one-agent session into one with a roster. |
 | `shared/chat-contracts.ts` | `updateChatParticipantsSchema` | Validate a roster edit on an existing chat. |
 | `shared/chat-contracts.ts` | `CreateChatParticipant` *(type)* | One invited participant as the renderer sends it. |
 | `shared/chat-contracts.ts` | `CreateChatInput` *(type)* | Inferred input for opening a chat. |
+| `shared/chat-contracts.ts` | `ConvertSessionInput` *(type)* | Inferred input for giving a session a roster. |
 | `shared/chat-contracts.ts` | `UpdateChatParticipantsInput` *(type)* | Inferred input for editing a chat roster. |
 | `shared/chat-types.ts` | `ChatParticipant` *(type)* | Who can be handed work in a chat: an app agent or an OpenCode agent. |
 | `shared/chat-types.ts` | `ChatTeamRef` *(type)* | A team that seeded a chat, snapshotted so a later rename or delete still shows. |

@@ -1,5 +1,9 @@
 import { create } from 'zustand'
-import type { CreateChatInput, UpdateChatParticipantsInput } from '../../../shared/chat-contracts'
+import type {
+  ConvertSessionInput,
+  CreateChatInput,
+  UpdateChatParticipantsInput
+} from '../../../shared/chat-contracts'
 import type { Chat, CreatedChat } from '../../../shared/chat-types'
 import type { MoveSessionToProjectInput } from '../../../shared/project-contracts'
 import { messageOf, settle } from './store-utils'
@@ -10,6 +14,7 @@ interface ChatState {
 
   load(): Promise<void>
   create(input: CreateChatInput): Promise<CreatedChat | undefined>
+  convert(input: ConvertSessionInput): Promise<Chat | undefined>
   updateParticipants(input: UpdateChatParticipantsInput): Promise<Chat | undefined>
   moveToProject(input: MoveSessionToProjectInput): Promise<Chat | undefined>
   remove(id: string): Promise<void>
@@ -37,6 +42,14 @@ export const useChatStore = create<ChatState>()((set) => ({
       (created, state) => ({
         chats: [...state.chats, created.chat]
       })
+    )
+  },
+
+  async convert(input) {
+    return settle(
+      set,
+      () => window.api.convertSession(input),
+      (chat, state) => ({ chats: [...state.chats, chat] })
     )
   },
 

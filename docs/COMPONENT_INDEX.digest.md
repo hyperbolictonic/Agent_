@@ -2,12 +2,13 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-211 modules, 443 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+212 modules, 448 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
 | `main/bots/registry.ts` | 2: BotRegistry, BotPatch |
 | `main/bots/workspace.ts` | 3: buildAgentsDocument, scaffoldWorkspace, writeAgentsDocument |
+| `main/chats/convert.ts` | 2: convertSession, ConvertDeps |
 | `main/chats/participants.ts` | 1: resolveParticipants |
 | `main/chats/project-session.ts` | 4: projectTeams, resolveProjectPool, teamParticipants, requireTeam |
 | `main/chats/registry.ts` | 5: chatHandle, buildChatDocument, buildParticipantAgent, ChatRegistry, ResolvedParticipant |
@@ -62,7 +63,7 @@
 | `renderer/src/components/agents/model-slot.tsx` | 1: ModelSlot |
 | `renderer/src/components/chat/approval-card.tsx` | 1: ApprovalCard |
 | `renderer/src/components/chat/chat-pane.tsx` | 1: ChatPane |
-| `renderer/src/components/chat/chat-participants.tsx` | 1: ChatParticipants |
+| `renderer/src/components/chat/chat-participants.tsx` | 2: AddParticipantMenu, ChatParticipants |
 | `renderer/src/components/chat/commands.ts` | 6: isComposerCommand, matchCommands, parseCommand, SLASH_COMMANDS, ComposerCommand, SlashCommand |
 | `renderer/src/components/chat/composer-commands.ts` | 2: runComposerCommand, CommandContext |
 | `renderer/src/components/chat/composer-error.tsx` | 1: ComposerError |
@@ -125,9 +126,8 @@
 | `renderer/src/components/shell/chat-candidates.ts` | 2: chatCandidates, ChatCandidate |
 | `renderer/src/components/shell/chat-participant-picker.tsx` | 2: ParticipantRow, ChatParticipantPicker |
 | `renderer/src/components/shell/chat-workspace.tsx` | 1: ChatWorkspace |
-| `renderer/src/components/shell/column-handle.tsx` | 1: ColumnHandle |
 
-… and 77 more module(s) — grep the full index.
+… and 78 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 
