@@ -22,7 +22,6 @@ export function ExplorerView(): React.JSX.Element {
   const chatID = chat?.id ?? null
   const selectedFile = useAppStore((state) => state.selectedFile)
   const selectFile = useAppStore((state) => state.selectFile)
-  const setToolPanelTab = useAppStore((state) => state.setToolPanelTab)
   const toolWidth = useLayoutStore((state) => state.toolWidth)
 
   const target = useMemo<TreeTarget | null>(() => {
@@ -39,35 +38,32 @@ export function ExplorerView(): React.JSX.Element {
     )
   }
 
-  const wide = toolWidth >= VIEWER_MIN_TOOL_WIDTH
+  const tree = (
+    <FileTree
+      target={target}
+      chatScoped={Boolean(chatID)}
+      selectedPath={selectedFile}
+      onSelectFile={selectFile}
+    />
+  )
 
-  const open = (path: string): void => {
-    selectFile(path)
-    // Without room for the viewer, hand the file to the Preview tab as before.
-    if (!wide) setToolPanelTab('preview')
-  }
-
-  if (!wide) {
+  if (toolWidth < VIEWER_MIN_TOOL_WIDTH) {
+    // Too narrow for 3.2 beside 3.1: the viewer sits under the tree instead.
     return (
-      <FileTree
-        target={target}
-        chatScoped={Boolean(chatID)}
-        selectedPath={selectedFile}
-        onSelectFile={open}
-      />
+      <div className="panel-column">
+        <div className="flex min-h-0 flex-1 flex-col">{tree}</div>
+        {selectedFile ? (
+          <div className="h-2/5 min-h-0 shrink-0 border-t border-border/60">
+            <FileViewer target={target} path={selectedFile} />
+          </div>
+        ) : null}
+      </div>
     )
   }
 
   return (
     <div className="flex h-full min-h-0">
-      <div className="w-60 shrink-0 border-e border-border/60">
-        <FileTree
-          target={target}
-          chatScoped={Boolean(chatID)}
-          selectedPath={selectedFile}
-          onSelectFile={open}
-        />
-      </div>
+      <div className="w-60 shrink-0 border-e border-border/60">{tree}</div>
       <div className="min-w-0 flex-1">
         <FileViewer target={target} path={selectedFile} />
       </div>

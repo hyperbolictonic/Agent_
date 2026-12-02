@@ -19,14 +19,14 @@ existing bots, chats, teams and settings survive the rename.
   workspace in another folder. Existing workspaces keep their stored paths.
 - Session list, create, rename, delete, and model/agent pickers.
 - Streaming chat with markdown, reasoning traces, and tool traces.
-- Tool output collapses into a trace and mirrors in the Activity view.
-- The sidebar is resizable: drag its right edge to give the Activity view room for
-  tool output, or double-click the edge to reset. Scrollbars are slim and themed.
+- Tool output collapses into a trace and mirrors in the Activity panel in column 3.
+- The sidebar is resizable: drag its right edge to give the view room, or
+  double-click the edge to reset. Scrollbars are slim and themed.
 - Approval prompts for `ask` permissions: Allow, Always, Deny, with recovery
   after a reload and auto-reject on interrupt.
-- VS Code-style view nav (Sessions, Projects, Activity, Agents), Agents manager,
-  collapsible sidebar, and a resizable tool panel with Explorer, Terminal,
-  Preview, and Browser.
+- VS Code-style view nav (Sessions, Projects, Agents), Agents manager,
+  collapsible sidebar, and a resizable tool panel with Explorer, Activity,
+  Terminal, and Browser.
 - Labels, modules, and module toggles: `app.config.json` holds every user-facing
   string; **Settings → Modules** turns optional panels on and off and persists
   the choice to `userData/settings.json`.
@@ -127,8 +127,8 @@ existing bots, chats, teams and settings survive the rename.
   one click; completed work still stays below the session being viewed. Active
   and running sessions float to the top while several sessions keep working
   without tabs.
-- Column 1 is headed by the active view's name (Sessions, Projects, Activity,
-  Agents) instead of an agent summary. Column 2 shows **Project / Session** for
+- Column 1 is headed by the active view's name (Sessions, Projects, Agents)
+  instead of an agent summary. Column 2 shows **Project / Session** for
   project sessions and the session title alone otherwise. Assistant messages
   carry the speaking agent's avatar and name once per consecutive group, with a
   group-level timestamp; user messages keep their bubble. A polite live region

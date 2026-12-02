@@ -3,8 +3,8 @@ import {
   FolderIcon,
   FolderTreeIcon,
   GlobeIcon,
-  ImageIcon,
   MessageSquareIcon,
+  PlugIcon,
   TerminalIcon,
   UsersIcon
 } from 'lucide-react'
@@ -13,7 +13,7 @@ import { ExplorerView } from '@/components/explorer'
 import { ProjectsView } from '@/components/projects'
 import { AgentsView } from '@/components/shell/agents-view'
 import { SessionsView } from '@/components/shell/sessions-view'
-import { BrowserPane, PreviewPane, TerminalPane } from '@/components/tools'
+import { BrowserPane, McpPane, TerminalPane } from '@/components/tools'
 import type { PluginDefinition } from './types'
 
 /** The modules compiled into this build, in nav order. */
@@ -63,7 +63,7 @@ export const corePlugin: PluginDefinition = {
       detailKey: 'module.activity.detail',
       required: true,
       defaultEnabled: true,
-      contributes: { views: [{ id: 'activity', order: 30, component: ActivityList }] }
+      contributes: { toolPanels: [{ id: 'activity', order: 7, component: ActivityList }] }
     },
     {
       id: 'agents',
@@ -112,14 +112,14 @@ export const corePlugin: PluginDefinition = {
       contributes: { toolPanels: [{ id: 'terminal', order: 10, component: TerminalPane }] }
     },
     {
-      id: 'preview',
+      id: 'mcp',
       version: '0.1.0',
-      icon: ImageIcon,
-      nameKey: 'module.preview.name',
-      summaryKey: 'module.preview.summary',
-      detailKey: 'module.preview.detail',
+      icon: PlugIcon,
+      nameKey: 'module.mcp.name',
+      summaryKey: 'module.mcp.summary',
+      detailKey: 'module.mcp.detail',
       defaultEnabled: true,
-      contributes: { toolPanels: [{ id: 'preview', order: 20, component: PreviewPane }] }
+      contributes: { toolPanels: [{ id: 'mcp', order: 20, component: McpPane }] }
     },
     {
       id: 'browser',

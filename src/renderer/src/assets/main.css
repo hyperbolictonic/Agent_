@@ -11,6 +11,16 @@
   min-height: 0;
 }
 
+/** A tool panel's own full-height column: header, scrolling body. */
+@utility panel-column {
+  @apply flex h-full min-h-0 flex-col;
+}
+
+/** Small secondary copy: sizes, counts, paths. */
+@utility meta-copy {
+  @apply text-[11px] text-muted-foreground;
+}
+
 /**
  * A folder tab on the tools column's top edge: slanted shoulders, the bar's
  * grey when closed, and the column's own surface when open, so the open tab

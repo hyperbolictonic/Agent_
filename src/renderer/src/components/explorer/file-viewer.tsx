@@ -63,15 +63,13 @@ export function FileViewer({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="panel-column">
       <div className="flex h-9 shrink-0 items-center gap-2 border-b border-border/60 px-3">
         <span className="min-w-0 truncate text-xs text-muted-foreground" title={path}>
           {path}
         </span>
         {state?.kind === 'ready' ? (
-          <span className="ms-auto shrink-0 text-[11px] text-muted-foreground">
-            {formatBytes(state.file.size)}
-          </span>
+          <span className="ms-auto shrink-0 meta-copy">{formatBytes(state.file.size)}</span>
         ) : null}
       </div>
       <div className="pane-fill overflow-auto">
@@ -114,8 +112,8 @@ function FileText({ text, truncated }: { text: string; truncated: boolean }): Re
         </div>
       ))}
       {clipped ? (
-        <p className="px-3 py-2 text-[11px] text-muted-foreground">
-          Showing the first {shown.length.toLocaleString()} lines.
+        <p className="px-3 py-2 meta-copy">
+          Showing the first {new Intl.NumberFormat().format(shown.length)} lines.
         </p>
       ) : null}
     </div>

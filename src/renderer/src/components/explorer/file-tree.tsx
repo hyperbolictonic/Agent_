@@ -68,7 +68,7 @@ export function FileTree({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="panel-column">
       <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border/60 px-2">
         <span className="truncate text-xs font-medium text-muted-foreground">
           {chatScoped ? 'Chat workspace' : 'Workspace'}

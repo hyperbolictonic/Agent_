@@ -206,7 +206,7 @@ export function SessionFilterPanel({
       />
 
       <div className="flex items-center justify-between border-t border-border/60 pt-2">
-        <span className="text-[11px] text-muted-foreground">
+        <span className="meta-copy">
           {activeCount > 0
             ? label('sessions.filters.count', { count: activeCount })
             : label('sessions.filters.none')}

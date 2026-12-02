@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-215 modules, 463 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+217 modules, 466 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -19,6 +19,7 @@
 | `main/computer/workspace-provider.ts` | 2: WorkspaceProvider, WorkspaceOptions |
 | `main/ipc/handlers/app.ts` | 1: registerAppHandlers |
 | `main/ipc/handlers/chats.ts` | 1: registerChatHandlers |
+| `main/ipc/handlers/mcp.ts` | 1: registerMcpHandlers |
 | `main/ipc/handlers/permissions.ts` | 1: registerPermissionHandlers |
 | `main/ipc/handlers/projects.ts` | 1: registerProjectHandlers |
 | `main/ipc/handlers/roles.ts` | 1: registerRoleHandlers |
@@ -125,9 +126,8 @@
 | `renderer/src/components/shell/agent-picker.tsx` | 1: AgentPicker |
 | `renderer/src/components/shell/agent-preset-picker.tsx` | 1: AgentPresetPicker |
 | `renderer/src/components/shell/agents-view.tsx` | 1: AgentsView |
-| `renderer/src/components/shell/app-sidebar.tsx` | 1: AppSidebar |
 
-… and 81 more module(s) — grep the full index.
+… and 83 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

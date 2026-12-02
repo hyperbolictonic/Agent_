@@ -1,4 +1,5 @@
 import type { AppEvent } from '../../shared/events'
+import type { McpServerInfo } from '../../shared/mcp'
 import type {
   AgentOption,
   ApprovalPart,
@@ -39,6 +40,8 @@ export interface OpenCodePort {
   renameSession(sessionID: string, title: string): Promise<void>
   removeSession(sessionID: string): Promise<void>
   pendingPermissions(directory: string): Promise<ApprovalPart[]>
+  /** The MCP servers configured for one workspace, with their live status. */
+  mcpServers(directory: string): Promise<McpServerInfo[]>
   replyPermission(
     sessionID: string,
     requestID: string,

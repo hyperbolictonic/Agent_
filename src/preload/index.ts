@@ -51,6 +51,7 @@ const api: DesktopApi = {
   replyPermission: (input) => ipcRenderer.invoke('permission:reply', input),
   listFiles: (input) => ipcRenderer.invoke('workspace:list', input),
   readFile: (input) => ipcRenderer.invoke('workspace:read', input),
+  listMcpServers: (input) => ipcRenderer.invoke('mcp:list', input),
   onEvent: (listener) => {
     const handler = (_event: unknown, event: AppEvent): void => listener(event)
     ipcRenderer.on('app:event', handler)

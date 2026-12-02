@@ -212,9 +212,7 @@ function RoleSection({
         background={background}
         onSelect={onSelect}
       />
-      {missing ? (
-        <p className="text-[11px] text-muted-foreground">{label('agentAvatar.unavailableHint')}</p>
-      ) : null}
+      {missing ? <p className="meta-copy">{label('agentAvatar.unavailableHint')}</p> : null}
     </PickerSection>
   )
 }

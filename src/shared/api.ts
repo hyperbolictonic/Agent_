@@ -1,4 +1,5 @@
 import type { AppEvent } from './events'
+import type { McpServerInfo } from './mcp'
 import type {
   ConvertSessionInput,
   CreateChatInput,
@@ -95,5 +96,6 @@ export interface DesktopApi {
   readFile(
     input: { botID: string; path: string } | { chatID: string; path: string }
   ): Promise<FileReadResult>
+  listMcpServers(input: { botID: string } | { chatID: string }): Promise<McpServerInfo[]>
   onEvent(listener: (event: AppEvent) => void): () => void
 }

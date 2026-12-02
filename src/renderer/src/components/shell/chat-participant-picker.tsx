@@ -172,7 +172,7 @@ function CandidateRow({
   return (
     <ParticipantRow candidate={candidate}>
       {host ? (
-        <span className="rounded-full border border-border px-1.5 py-0.5 text-[11px] text-muted-foreground">
+        <span className="rounded-full border border-border px-1.5 py-0.5 meta-copy">
           {label('chat.host')}
         </span>
       ) : canHost && onSetHost ? (
@@ -189,7 +189,7 @@ function CandidateRow({
       {showPaid && candidate.kind === 'agent' && selected ? (
         readOnly ? (
           paid ? (
-            <span className="text-[11px] text-muted-foreground">{label('chat.spend.paid')}</span>
+            <span className="meta-copy">{label('chat.spend.paid')}</span>
           ) : null
         ) : (
           <ToggleSwitch

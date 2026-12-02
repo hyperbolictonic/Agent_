@@ -441,10 +441,10 @@ when its team brief or roster changes, and workspace migration.
 ### Shell
 
 - Far left: an always-visible view nav (VS Code style) switching the panel
-  between **Sessions**, **Projects**, **Activity**, and **Agents**, with a
-  settings cog and the connection dot at the bottom.
+  between **Sessions**, **Projects**, and **Agents**, with a settings cog and the
+  connection dot at the bottom.
 - Left: collapsible `Sidebar` panel headed by the active view's icon and name
-  (**Sessions**, **Projects**, **Activity**, **Agents**), not an agent summary.
+  (**Sessions**, **Projects**, **Agents**), not an agent summary.
   **Sessions** is one flat list across agents and projects. Sessions that belong
   to a project show its name in small print under the title. The filter icon
   opens a faceted panel for status (running, needs attention, unread), any number
