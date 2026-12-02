@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-235 modules, 493 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+234 modules, 495 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -17,6 +17,7 @@
 | `main/composition.ts` | 2: createServices, Services |
 | `main/computer/provider.ts` | 3: FileCapability, ComputerCapabilities, ComputerProvider |
 | `main/computer/workspace-provider.ts` | 1: WorkspaceProvider |
+| `main/git/status.ts` | 1: parseChanges |
 | `main/ipc/handlers/app.ts` | 1: registerAppHandlers |
 | `main/ipc/handlers/chats.ts` | 1: registerChatHandlers |
 | `main/ipc/handlers/git.ts` | 1: registerGitHandlers |
@@ -65,15 +66,6 @@
 | `renderer/src/components/agents/agent-setup.tsx` | 1: AgentSetup |
 | `renderer/src/components/agents/agent-skills.tsx` | 1: AgentSkills |
 | `renderer/src/components/agents/model-slot.tsx` | 1: ModelSlot |
-| `renderer/src/components/changes/change-diff.tsx` | 1: ChangeDiff |
-| `renderer/src/components/changes/changes-layout.tsx` | 1: ChangesLayout |
-| `renderer/src/components/changes/changes-list.tsx` | 1: ChangeList |
-| `renderer/src/components/changes/changes-pane.tsx` | 1: ChangesPane |
-| `renderer/src/components/changes/diff-view.tsx` | 1: DiffView |
-| `renderer/src/components/changes/reply-changes.tsx` | 1: ReplyChanges |
-| `renderer/src/components/changes/use-changes.ts` | 2: useChanges, DiffTarget |
-| `renderer/src/components/changes/use-reply-diff.ts` | 2: useReplyDiff, ReplyDiffRequest |
-| `renderer/src/components/changes/working-changes.tsx` | 1: WorkingChanges |
 | `renderer/src/components/chat/approval-card.tsx` | 1: ApprovalCard |
 | `renderer/src/components/chat/chat-pane.tsx` | 1: ChatPane |
 | `renderer/src/components/chat/chat-participants.tsx` | 2: AddParticipantMenu, ChatParticipants |
@@ -94,8 +86,10 @@
 | `renderer/src/components/chat/turn-view.tsx` | 1: TurnView |
 | `renderer/src/components/chat/use-composer-commands.ts` | 1: useComposerCommands |
 | `renderer/src/components/chat/use-mentions.ts` | 3: useMentions, Completion, Mentions |
+| `renderer/src/components/chat/use-reply-diff.ts` | 2: useReplyDiff, ReplyDiffRequest |
 | `renderer/src/components/common/background-swatches.tsx` | 1: BackgroundSwatches |
 | `renderer/src/components/common/create-dialog.tsx` | 1: CreateDialog |
+| `renderer/src/components/common/diff-view.tsx` | 1: DiffView |
 | `renderer/src/components/common/enum-select.tsx` | 2: EnumSelect, EnumOption |
 | `renderer/src/components/common/field-label.tsx` | 1: FieldLabel |
 | `renderer/src/components/common/hint-text.tsx` | 1: HintText |
@@ -103,11 +97,17 @@
 | `renderer/src/components/common/layout.tsx` | 6: Title, MetaText, Grow, Stack, PageColumn, Row |
 | `renderer/src/components/common/search-field.tsx` | 1: SearchField |
 | `renderer/src/components/common/toggle-switch.tsx` | 1: ToggleSwitch |
+| `renderer/src/components/explorer/change-list.tsx` | 1: ChangeList |
 | `renderer/src/components/explorer/explorer-view.tsx` | 1: ExplorerView |
 | `renderer/src/components/explorer/file-actions.tsx` | 1: FileActions |
-| `renderer/src/components/explorer/file-tree.tsx` | 2: FileTree, TreeTarget |
+| `renderer/src/components/explorer/file-tree.tsx` | 2: FileTree, ExplorerMode |
 | `renderer/src/components/explorer/file-viewer.tsx` | 1: FileViewer |
+| `renderer/src/components/explorer/target.ts` | 1: TreeTarget |
 | `renderer/src/components/explorer/tree-rows.tsx` | 2: TreeRows, TreeDirs |
+| `renderer/src/components/explorer/use-file-diff.ts` | 1: useFileDiff |
+| `renderer/src/components/explorer/use-file-read.ts` | 2: useFileRead, ReadState |
+| `renderer/src/components/explorer/use-tree-dirs.ts` | 2: useTreeDirs, TreeState |
+| `renderer/src/components/explorer/use-workspace-changes.ts` | 2: useWorkspaceChanges, WorkspaceChangesResult |
 | `renderer/src/components/projects/project-group.tsx` | 1: ProjectGroup |
 | `renderer/src/components/projects/project-groups.ts` | 3: groupProjectSessions, ProjectGroupItem, ProjectGroupInput |
 | `renderer/src/components/projects/projects-view.tsx` | 1: ProjectsView |
@@ -131,4 +131,4 @@
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 
-> 20 user-facing surface(s) (+7 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).
+> 19 user-facing surface(s) (+7 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).

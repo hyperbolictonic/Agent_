@@ -1,5 +1,6 @@
 import { ChevronDownIcon, ChevronRightIcon, FileIcon, FolderIcon } from 'lucide-react'
 import { HintText } from '@/components/common'
+import type { GitChange } from '../../../../shared/git'
 import type { FileEntry } from '../../../../shared/types'
 
 /** The children loaded for one workspace folder. */
@@ -7,16 +8,34 @@ export interface TreeDirs {
   [path: string]: { entries: FileEntry[]; error: string | null }
 }
 
+/** The mark colour: additions green, deletions red, the rest neutral. */
+function markTone(status: GitChange['status']): string {
+  if (status === 'added') return 'text-emerald-600 dark:text-emerald-300'
+  if (status === 'deleted' || status === 'conflicted') return 'text-rose-600 dark:text-rose-300'
+  if (status === 'renamed') return 'text-sky-600 dark:text-sky-300'
+  return 'text-muted-foreground'
+}
+
+/** The letter a changed file shows in the tree. */
+function markOf(status: GitChange['status']): string {
+  if (status === 'untracked') return '?'
+  if (status === 'conflicted') return '!'
+  return status.slice(0, 1).toUpperCase()
+}
+
 /** Render the loaded part of the tree: rows, inline loading and inline errors. */
 export function TreeRows({
   dirs,
   expanded,
+  statuses,
   selectedPath,
   onToggle,
   onSelect
 }: {
   dirs: TreeDirs
   expanded: Set<string>
+  /** Working-tree status by workspace path, for the row marks. */
+  statuses: Record<string, GitChange['status']>
   selectedPath: string | null
   onToggle: (path: string) => void
   onSelect: (path: string) => void
@@ -53,6 +72,7 @@ export function TreeRows({
     for (const entry of dir.entries) {
       const open = entry.type === 'directory' && expanded.has(entry.path)
       const selected = entry.type === 'file' && entry.path === selectedPath
+      const status = entry.type === 'file' ? statuses[entry.path] : undefined
       rows.push(
         <button
           key={entry.path}
@@ -80,6 +100,14 @@ export function TreeRows({
             </>
           )}
           <span className="truncate">{entry.name}</span>
+          {status ? (
+            <span
+              title={status}
+              className={`ms-auto shrink-0 font-mono text-[10px] uppercase ${markTone(status)}`}
+            >
+              {markOf(status)}
+            </span>
+          ) : null}
         </button>
       )
       if (open) walk(entry.path, depth + 1)

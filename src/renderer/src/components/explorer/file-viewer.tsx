@@ -1,19 +1,38 @@
 import { FileIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Streamdown } from 'streamdown'
-import { HintText } from '@/components/common'
+import { DiffView, HintText } from '@/components/common'
 import { useHighlightedCode } from '@/hooks/use-highlighted-code'
 import { languageForPath } from '@/lib/file-language'
-import type { FileReadResult } from '../../../../shared/workspace'
-import type { TreeTarget } from './file-tree'
+import type { GitChange } from '../../../../shared/git'
 import { FileActions } from './file-actions'
+import type { TreeTarget } from './target'
+import { useFileDiff } from './use-file-diff'
+import { useFileRead } from './use-file-read'
 
 /** The most lines the viewer renders; longer files say so instead of hanging. */
 const MAX_LINES = 5000
 /** Above this, tokenising or rendering costs more than it helps. */
 const MAX_HIGHLIGHT_CHARS = 200_000
 
-type Mode = 'rendered' | 'source'
+type Mode = 'rendered' | 'source' | 'diff'
+
+interface ViewOption {
+  id: Mode
+  label: string
+}
+
+/** What the header can switch between for this file, given its format and status. */
+function viewOptions(markdown: boolean, changed: boolean): ViewOption[] {
+  const options: ViewOption[] = markdown
+    ? [
+        { id: 'rendered', label: 'Rendered' },
+        { id: 'source', label: 'Source' }
+      ]
+    : [{ id: 'source', label: 'Code' }]
+  if (changed) options.push({ id: 'diff', label: 'Diff' })
+  return options
+}
 
 function formatBytes(size: number): string {
   if (size < 1024) return `${size} B`
@@ -21,28 +40,22 @@ function formatBytes(size: number): string {
   return `${(size / (1024 * 1024)).toFixed(1)} MB`
 }
 
-type ReadState =
-  { kind: 'loading' } | { kind: 'ready'; file: FileReadResult } | { kind: 'error'; message: string }
-
-/** The viewer's header: the path, one-click file work, and the markdown switch. */
+/** The viewer's header: the path, one-click file work, and the view switch. */
 function ViewerHeader({
   path,
   size,
-  markdown,
-  mode,
-  canRender,
+  options,
+  active,
   canAct,
   onMode
 }: {
   path: string
   size?: number
-  markdown: boolean
-  mode: Mode
-  canRender: boolean
+  options: ViewOption[]
+  active: Mode
   canAct: boolean
   onMode: (mode: Mode) => void
 }): React.JSX.Element {
-  const active: Mode = canRender ? mode : 'source'
   const title = size === undefined ? path : `${path} · ${formatBytes(size)}`
 
   return (
@@ -52,26 +65,25 @@ function ViewerHeader({
       </span>
       <div className="ms-auto flex shrink-0 items-center gap-1">
         {canAct ? <FileActions path={path} /> : null}
-        {markdown ? (
+        {options.length > 1 ? (
           <div
             role="group"
-            aria-label="Markdown view"
+            aria-label="File view"
             className="flex items-center gap-0.5 rounded-md bg-muted p-0.5"
           >
-            {(['rendered', 'source'] as const).map((option) => (
+            {options.map((option) => (
               <button
-                key={option}
+                key={option.id}
                 type="button"
-                aria-pressed={active === option}
-                disabled={option === 'rendered' && !canRender}
-                onClick={() => onMode(option)}
-                className={`rounded px-1.5 py-0.5 text-[11px] capitalize disabled:opacity-50 ${
-                  active === option
+                aria-pressed={active === option.id}
+                onClick={() => onMode(option.id)}
+                className={`rounded px-1.5 py-0.5 text-[11px] ${
+                  active === option.id
                     ? 'bg-background text-foreground shadow-sm'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                {option}
+                {option.label}
               </button>
             ))}
           </div>
@@ -91,84 +103,95 @@ function EmptyViewer(): React.JSX.Element {
   )
 }
 
+/** The file's working-tree patch, or why there isn't one yet. */
+function FileDiffBody({ diff }: { diff: ReturnType<typeof useFileDiff> }): React.JSX.Element {
+  if (diff.error) {
+    return (
+      <div className="p-3">
+        <HintText tone="danger">{diff.error}</HintText>
+      </div>
+    )
+  }
+  if (!diff.loaded || !diff.diff) {
+    return (
+      <div className="p-3">
+        <HintText>Loading diff…</HintText>
+      </div>
+    )
+  }
+  return <DiffView diff={diff.diff} />
+}
+
 /** The selected workspace file, read through the workspace port. */
 export function FileViewer({
   target,
-  path
+  path,
+  status,
+  diffRequest
 }: {
   target: TreeTarget
   path: string | null
+  /** The file's working-tree status, when git reports one. */
+  status?: GitChange['status']
+  /** Set when a changed file is picked, so the viewer opens on its patch. */
+  diffRequest?: { path: string; nonce: number } | null
 }): React.JSX.Element {
-  const key = path ? `${'chatID' in target ? target.chatID : target.botID}:${path}` : null
-  const [result, setResult] = useState<{ key: string; state: ReadState } | null>(null)
-  const [view, setView] = useState<{ path: string; mode: Mode } | null>(null)
+  const [view, setView] = useState<{ path: string; mode: Mode; nonce: number | null } | null>(null)
+  const state = useFileRead(target, path)
 
-  useEffect(() => {
-    if (!path || !key) return
-    let active = true
-    void window.api
-      .readFile({ ...target, path })
-      .then((file) => {
-        if (active) setResult({ key, state: { kind: 'ready', file } })
-      })
-      .catch((cause: unknown) => {
-        if (!active) return
-        setResult({
-          key,
-          state: {
-            kind: 'error',
-            message: cause instanceof Error ? cause.message : String(cause)
-          }
-        })
-      })
-    return () => {
-      active = false
-    }
-  }, [key, path, target])
+  const markdown = path !== null && languageForPath(path) === 'markdown'
+  const options = viewOptions(markdown, status !== undefined)
+  // A pick from the Changed list asks for the patch; a later toggle wins until
+  // the next pick, so the viewer never fights the user's choice.
+  const intent = diffRequest && diffRequest.path === path ? diffRequest.nonce : null
+  const chosen = view && view.path === path && view.nonce === intent ? view.mode : null
+  const active: Mode =
+    chosen && options.some((option) => option.id === chosen)
+      ? chosen
+      : intent !== null && options.some((option) => option.id === 'diff')
+        ? 'diff'
+        : options[0].id
+  const diff = useFileDiff(target, path, active === 'diff')
 
-  if (!path || !key) return <EmptyViewer />
+  if (!path) return <EmptyViewer />
 
-  // Loading is derived: a path with no matching result yet is still in flight.
-  const state: ReadState | null = result?.key === key ? result.state : null
   const file = state?.kind === 'ready' ? state.file : null
   const text = file?.text ?? null
-  const markdown = languageForPath(path) === 'markdown'
   const canRender = markdown && text !== null && text.length <= MAX_HIGHLIGHT_CHARS
-  const mode = view && view.path === path ? view.mode : 'rendered'
 
   return (
     <div className="panel-column">
       <ViewerHeader
         path={path}
         size={file?.size}
-        markdown={markdown}
-        mode={mode}
-        canRender={canRender}
-        canAct={text !== null}
-        onMode={(next) => setView({ path, mode: next })}
+        options={options}
+        active={active}
+        canAct={text !== null && active !== 'diff'}
+        onMode={(mode) => setView({ path, mode, nonce: intent })}
       />
       <div className="pane-fill overflow-auto">
-        {state === null || state?.kind === 'loading' ? (
+        {active === 'diff' ? <FileDiffBody diff={diff} /> : null}
+        {active !== 'diff' && (state === null || state?.kind === 'loading') ? (
           <div className="p-3">
             <HintText>Loading…</HintText>
           </div>
         ) : null}
-        {state?.kind === 'error' ? (
+        {active !== 'diff' && state?.kind === 'error' ? (
           <div className="p-3">
             <HintText tone="danger">{state.message}</HintText>
           </div>
         ) : null}
-        {file?.binary ? (
+        {active !== 'diff' && file?.binary ? (
           <div className="p-3">
             <HintText>Binary file — no text preview.</HintText>
           </div>
         ) : null}
-        {text !== null && canRender && mode === 'rendered' ? (
+        {active === 'rendered' && text !== null && canRender ? (
           <div className="min-w-0 px-4 py-3 text-sm leading-relaxed">
             <Streamdown>{text}</Streamdown>
           </div>
         ) : null}
-        {text !== null && !(canRender && mode === 'rendered') ? (
+        {active !== 'diff' && text !== null && !(active === 'rendered' && canRender) ? (
           <FileText text={text} path={path} truncated={file?.truncated ?? false} />
         ) : null}
       </div>

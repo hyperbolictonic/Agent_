@@ -1,5 +1,6 @@
 export { BackgroundSwatches } from './background-swatches'
 export { CreateDialog } from './create-dialog'
+export { DiffView } from './diff-view'
 export { EnumSelect } from './enum-select'
 export { FieldLabel } from './field-label'
 export { HintText } from './hint-text'

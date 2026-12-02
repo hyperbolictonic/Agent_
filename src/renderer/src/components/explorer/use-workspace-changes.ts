@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { GitChange } from '../../../../shared/git'
+import type { TreeTarget } from './target'
 
-/** The workspace a change list belongs to: exactly one of an agent or a chat. */
-export type DiffTarget = { chatID: string } | { botID: string }
-
-interface ChangesResult {
+/** The workspace's uncommitted changes, with the refresh control the tree uses. */
+export interface WorkspaceChangesResult {
   files: GitChange[]
   error: string | null
   /** False when the workspace has no repository to compare against. */
@@ -15,7 +14,7 @@ interface ChangesResult {
 }
 
 /** Load the workspace's uncommitted changes, and reload on refresh. */
-export function useChanges(target: DiffTarget | null): ChangesResult {
+export function useWorkspaceChanges(target: TreeTarget | null): WorkspaceChangesResult {
   const [version, setVersion] = useState(0)
   const [result, setResult] = useState<{
     key: string

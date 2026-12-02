@@ -1,4 +1,4 @@
-import { HintText } from '@/components/common'
+import { HintText } from './hint-text'
 import type { GitDiff } from '../../../../shared/git'
 
 /** One patch line's tone: headers muted, hunks accented, adds/removes tinted. */
@@ -10,7 +10,7 @@ function lineClass(line: string): string {
   return 'text-muted-foreground'
 }
 
-/** A unified diff, read-only.  * @primitive Unified patch text with add/remove tinting, used by the Changes panel.
+/** A unified diff, read-only.  * @primitive Unified patch text with add/remove tinting.
  */
 export function DiffView({ diff }: { diff: GitDiff }): React.JSX.Element {
   if (!diff.patch.trim()) {

@@ -1,10 +1,10 @@
-import { ChevronRightIcon, FileDiffIcon, PanelRightOpenIcon } from 'lucide-react'
+import { ChevronRightIcon, FileDiffIcon } from 'lucide-react'
 import { useState } from 'react'
+import { DiffView } from '@/components/common'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { useAppStore } from '@/stores/app-store'
 import type { TurnFileDiff } from '../../../../shared/git'
-import { DiffView } from '../changes/diff-view'
-import { useReplyDiff } from '../changes/use-reply-diff'
+import { useReplyDiff } from './use-reply-diff'
 
 /** The letter a change row shows, in git's own vocabulary. */
 function statusLetter(status: TurnFileDiff['status']): string {
@@ -36,14 +36,12 @@ function DiffHeader({
   count,
   additions,
   deletions,
-  showTotals,
-  onOpenPanel
+  showTotals
 }: {
   count: number
   additions: number
   deletions: number
   showTotals: boolean
-  onOpenPanel: () => void
 }): React.JSX.Element {
   return (
     <div className="flex w-full min-w-0 items-center gap-1 text-muted-foreground">
@@ -62,15 +60,6 @@ function DiffHeader({
           <ChevronRightIcon className="size-4 transition-transform group-aria-expanded/diff:rotate-90" />
         </span>
       </CollapsibleTrigger>
-      <button
-        type="button"
-        aria-label="Open in Changes"
-        title="Open in Changes"
-        onClick={onOpenPanel}
-        className="rounded-md p-0.5 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
-      >
-        <PanelRightOpenIcon className="size-4" />
-      </button>
     </div>
   )
 }
@@ -183,7 +172,6 @@ export function TurnDiff({
   paths: string[]
 }): React.JSX.Element | null {
   const sessionID = useAppStore((state) => state.activeSessionID)
-  const showReplyDiff = useAppStore((state) => state.showReplyDiff)
   const [open, setOpen] = useState(false)
   const [selected, setSelected] = useState<string | null>(null)
 
@@ -201,7 +189,6 @@ export function TurnDiff({
         additions={additions}
         deletions={deletions}
         showTotals={loaded && !error && files.length > 0}
-        onOpenPanel={() => showReplyDiff({ sessionID, from, ...(to ? { to } : {}), paths })}
       />
       <CollapsibleContent className="min-w-0">
         <DiffFiles

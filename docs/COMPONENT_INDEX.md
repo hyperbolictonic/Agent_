@@ -2,15 +2,14 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 235 files, 493 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 234 files, 495 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
-## Layouts (8)
+## Layouts (7)
 
 | File | Export | When to use |
 |---|---|---|
-| `renderer/src/components/changes/changes-layout.tsx` | `ChangesLayout` | The changes split: list and body side by side, or stacked when narrow. |
 | `renderer/src/components/common/layout.tsx` | `Title` | One-line title in a row, card, or pane header. |
 | `renderer/src/components/common/layout.tsx` | `MetaText` | Small muted line under a title or beside a row. |
 | `renderer/src/components/common/layout.tsx` | `Grow` | Takes the leftover width of a flex row and clips its content. |
@@ -19,7 +18,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/layout.tsx` | `Row` | Inline group whose children sit side by side, vertically centred. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (118)
+## Components (114)
 
 | File | Export | When to use |
 |---|---|---|
@@ -31,12 +30,6 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/agents/agent-setup.tsx` | `AgentSetup` | Role, model slots, definition, and extra skills for one agent. |
 | `renderer/src/components/agents/agent-skills.tsx` | `AgentSkills` | The additive skill packs an agent can turn on. |
 | `renderer/src/components/agents/model-slot.tsx` | `ModelSlot` | One free/paid model slot: a model select plus a reset to the inherited default. |
-| `renderer/src/components/changes/change-diff.tsx` | `ChangeDiff` | One file's patch, loaded when it is selected. |
-| `renderer/src/components/changes/changes-list.tsx` | `ChangeList` | The changed-file list: status letter, path, and a refresh control. |
-| `renderer/src/components/changes/changes-pane.tsx` | `ChangesPane` | The workspace's changes: git's uncommitted work, or the files one reply |
-| `renderer/src/components/changes/diff-view.tsx` | `DiffView` | A unified diff, read-only.  * @primitive Unified patch text with add/remove tinting, used by the Changes panel. |
-| `renderer/src/components/changes/reply-changes.tsx` | `ReplyChanges` | One reply's changes, read from its snapshot pair. |
-| `renderer/src/components/changes/working-changes.tsx` | `WorkingChanges` | The workspace's uncommitted changes, from git. |
 | `renderer/src/components/chat/approval-card.tsx` | `ApprovalCard` | Ask the user to allow or deny a tool before it runs. |
 | `renderer/src/components/chat/chat-pane.tsx` | `ChatPane` | Render the active session's turns and the composer. The transcript dims while |
 | `renderer/src/components/chat/chat-participants.tsx` | `AddParticipantMenu` | The dashed row that opens a menu of candidates to add. |
@@ -51,6 +44,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/turn-view.tsx` | `TurnView` | Render one chat turn with the speaking agent's identity and its parts.  * @primitive Renders one chat turn. |
 | `renderer/src/components/common/background-swatches.tsx` | `BackgroundSwatches` | Swatches for transparent, preset, and custom avatar backgrounds. |
 | `renderer/src/components/common/create-dialog.tsx` | `CreateDialog` | Dialog chrome for "name it, then create it" flows. |
+| `renderer/src/components/common/diff-view.tsx` | `DiffView` | A unified diff, read-only.  * @primitive Unified patch text with add/remove tinting. |
 | `renderer/src/components/common/enum-select.tsx` | `EnumSelect` | A compact select over a fixed set of string values. |
 | `renderer/src/components/common/enum-select.tsx` | `EnumOption` *(type)* | A labelled value/label pair for a select control. |
 | `renderer/src/components/common/field-label.tsx` | `FieldLabel` | Small label used above compact form controls. |
@@ -58,10 +52,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/labeled-field.tsx` | `LabeledField` | A form control stacked under its field label. |
 | `renderer/src/components/common/search-field.tsx` | `SearchField` | Single-line search input with a clear action. |
 | `renderer/src/components/common/toggle-switch.tsx` | `ToggleSwitch` | Accessible on/off switch used across settings. |
-| `renderer/src/components/explorer/explorer-view.tsx` | `ExplorerView` | Browse the active agent or chat workspace. The tree fills the tab on its own |
+| `renderer/src/components/explorer/change-list.tsx` | `ChangeList` | The changed-file list: status letter and path, with its loading and empty states. |
+| `renderer/src/components/explorer/explorer-view.tsx` | `ExplorerView` | Browse the active agent or chat workspace, switch to git's changed files, and |
 | `renderer/src/components/explorer/file-actions.tsx` | `FileActions` | One-click work on the file in front of you: review it, explain it, or add |
-| `renderer/src/components/explorer/file-tree.tsx` | `FileTree` | Lazy workspace tree: a folder asks for its children the first time it opens, |
-| `renderer/src/components/explorer/file-tree.tsx` | `TreeTarget` *(type)* | The workspace a tree browses: exactly one of an agent or a chat. |
+| `renderer/src/components/explorer/file-tree.tsx` | `FileTree` | Lazy workspace tree with a git view beside it: a folder asks for its children |
+| `renderer/src/components/explorer/file-tree.tsx` | `ExplorerMode` *(type)* | The two things the explorer pane can show: the tree, or git's change list. |
 | `renderer/src/components/explorer/file-viewer.tsx` | `FileViewer` | The selected workspace file, read through the workspace port. |
 | `renderer/src/components/explorer/tree-rows.tsx` | `TreeRows` | Render the loaded part of the tree: rows, inline loading and inline errors. |
 | `renderer/src/components/explorer/tree-rows.tsx` | `TreeDirs` *(type)* | The children loaded for one workspace folder. |
@@ -187,7 +182,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/tool-width.ts` | `TOOL_NAV_COLLAPSE_AT` | Past this width the navigation column steps aside to give the tools room. |
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_DEFAULT` | Initial tools width, and the value a double-click restores. |
 
-## Types (255)
+## Types (260)
 
 | File | Export | When to use |
 |---|---|---|
@@ -223,10 +218,6 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/teams/registry.ts` | `TeamPatch` *(type)* | A partial update to a team. |
 | `main/workspaces/repos.ts` | `backfillWorkspaceRepos` | Give workspaces created before git became mandatory their own repo, so |
 | `main/workspaces/repos.ts` | `WorkspaceRoots` *(type)* | The workspaces the app owns, grouped by the store that holds them. |
-| `renderer/src/components/changes/use-changes.ts` | `useChanges` | Load the workspace's uncommitted changes, and reload on refresh. |
-| `renderer/src/components/changes/use-changes.ts` | `DiffTarget` *(type)* | The workspace a change list belongs to: exactly one of an agent or a chat. |
-| `renderer/src/components/changes/use-reply-diff.ts` | `useReplyDiff` | The files one reply changed, read from its snapshot pair. |
-| `renderer/src/components/changes/use-reply-diff.ts` | `ReplyDiffRequest` *(type)* | Which reply the Changes panel should show, bracketed by user messages. |
 | `renderer/src/components/chat/commands.ts` | `isComposerCommand` | True when the composer, not the model, executes the command. |
 | `renderer/src/components/chat/commands.ts` | `matchCommands` | Commands whose name starts with the query, in list order. |
 | `renderer/src/components/chat/commands.ts` | `parseCommand` | Split a leading `/name args` into its parts, or null for ordinary text. |
@@ -264,6 +255,15 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/use-mentions.ts` | `useMentions` | Track the composer text and complete `@handle`, `#session` and `/command`. |
 | `renderer/src/components/chat/use-mentions.ts` | `Completion` *(type)* | One row in the composer's completion list. |
 | `renderer/src/components/chat/use-mentions.ts` | `Mentions` *(type)* | Text, caret, and the completion list the composer shows above it. |
+| `renderer/src/components/chat/use-reply-diff.ts` | `useReplyDiff` | The files one reply changed, read from its snapshot pair. |
+| `renderer/src/components/chat/use-reply-diff.ts` | `ReplyDiffRequest` *(type)* | Which reply the Changes panel should show, bracketed by user messages. |
+| `renderer/src/components/explorer/target.ts` | `TreeTarget` *(type)* | The workspace a tree browses: exactly one of an agent or a chat. |
+| `renderer/src/components/explorer/use-file-read.ts` | `useFileRead` | Read the selected workspace file, keeping the last answer until the next lands. |
+| `renderer/src/components/explorer/use-file-read.ts` | `ReadState` *(type)* | What the viewer knows about the selected file: in flight, readable, or refused. |
+| `renderer/src/components/explorer/use-tree-dirs.ts` | `useTreeDirs` | Lazy tree state: a folder asks for its children the first time it opens, so a |
+| `renderer/src/components/explorer/use-tree-dirs.ts` | `TreeState` *(type)* | The loaded part of a workspace tree, and the controls that grow it. |
+| `renderer/src/components/explorer/use-workspace-changes.ts` | `useWorkspaceChanges` | Load the workspace's uncommitted changes, and reload on refresh. |
+| `renderer/src/components/explorer/use-workspace-changes.ts` | `WorkspaceChangesResult` *(type)* | The workspace's uncommitted changes, with the refresh control the tree uses. |
 | `renderer/src/components/projects/project-groups.ts` | `groupProjectSessions` | Group sessions under their project, filtered by project name or session title. |
 | `renderer/src/components/projects/project-groups.ts` | `ProjectGroupItem` *(type)* | One project folder and the sessions that run inside it. |
 | `renderer/src/components/projects/project-groups.ts` | `ProjectGroupInput` *(type)* | The projects, sessions, and lookup data needed to build the folder tree. |
@@ -447,7 +447,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `WorkspaceInfo` *(type)* | Where new workspaces are created, resolved for Settings and New session. |
 | `shared/workspace.ts` | `FileReadResult` *(type)* | One workspace file's contents as the viewer receives them. |
 
-## Modules (77)
+## Modules (79)
 
 | File | Export | When to use |
 |---|---|---|
@@ -462,6 +462,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/chats/runner.ts` | `ChatRunner` | Open a chat: materialise its participants and start the coordinating session. |
 | `main/chats/store.ts` | `ChatStore` | Persist chats, their participants, and their workspace paths. |
 | `main/computer/workspace-provider.ts` | `WorkspaceProvider` | Expose one bot or chat workspace directory through the computer port. |
+| `main/git/status.ts` | `parseChanges` | Turn `git status --porcelain=v1` output into the change list the tree shows. |
 | `main/ipc/handlers/app.ts` | `registerAppHandlers` | Register bootstrap and bot-creation handlers. |
 | `main/ipc/handlers/chats.ts` | `registerChatHandlers` | Register chat handlers. |
 | `main/ipc/handlers/git.ts` | `registerGitHandlers` | Register the read-only git surface behind the Changes panel. |
@@ -502,6 +503,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/roster-edits.ts` | `withModel` | The same roster with one participant's model chosen for this session. |
 | `renderer/src/components/chat/roster-edits.ts` | `withoutParticipant` | The same roster without one participant. |
 | `renderer/src/components/chat/use-composer-commands.ts` | `useComposerCommands` | Wire the composer's slash commands to the app stores. |
+| `renderer/src/components/explorer/use-file-diff.ts` | `useFileDiff` | The working-tree diff for one file, loaded only while the Diff view asks. |
 | `renderer/src/components/settings/role-icon.ts` | `roleIcon` | Resolve a role's icon role to the default pack asset and colour. |
 | `renderer/src/components/settings/use-panel-flow.ts` | `usePanelFlow` | Track which item in a collection is open in a detail panel, and hand focus |
 | `renderer/src/components/shell/use-new-conversation.ts` | `useNewConversation` | The conversation roster: pick one or many, and one of your agents hosts it. |

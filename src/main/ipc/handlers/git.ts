@@ -3,9 +3,10 @@ import { readFile } from 'node:fs/promises'
 import { isAbsolute, resolve, sep } from 'node:path'
 import { promisify } from 'node:util'
 import { ipcMain } from 'electron'
-import type { GitChange, GitChangesResult, GitDiff } from '../../../shared/git'
+import type { GitChangesResult, GitDiff } from '../../../shared/git'
 import { workspaceListSchema } from '../../../shared/contracts'
 import type { Services } from '../../composition'
+import { parseChanges } from '../../git/status'
 import { requireBot } from '../require-bot'
 
 const run = promisify(execFile)
@@ -15,35 +16,15 @@ const MAX_PATCH = 400_000
 /** The most of an untracked file a synthetic diff will describe. */
 const MAX_UNTRACKED = 200_000
 
+/** How much of a file to sniff before deciding it is binary. */
+const BINARY_SNIFF = 8192
+
 async function git(cwd: string, args: string[]): Promise<string> {
   const { stdout } = await run('git', ['-C', cwd, ...args], {
     timeout: 10_000,
     maxBuffer: 8 * 1024 * 1024
   })
   return stdout
-}
-
-/** Map porcelain status codes onto the words the panel shows. */
-function statusOf(code: string): GitChange['status'] {
-  if (code === '??') return 'untracked'
-  if (code.includes('U') || code === 'AA' || code === 'DD') return 'conflicted'
-  if (code.includes('R')) return 'renamed'
-  if (code.includes('A')) return 'added'
-  if (code.includes('D')) return 'deleted'
-  return 'modified'
-}
-
-function parseChanges(output: string): GitChange[] {
-  return output
-    .split('\n')
-    .filter((line) => line.trim().length > 3)
-    .map((line) => {
-      const code = line.slice(0, 2)
-      const rest = line.slice(3)
-      const path = rest.includes(' -> ') ? (rest.split(' -> ').pop() ?? rest) : rest
-      return { path, status: statusOf(code) }
-    })
-    .sort((left, right) => left.path.localeCompare(right.path))
 }
 
 /** A workspace directory for the agent or chat an IPC input names. */
@@ -75,7 +56,12 @@ function insideWorkspace(root: string, path: string): string {
  * new files still read as diffs.
  */
 async function untrackedDiff(root: string, path: string): Promise<GitDiff> {
-  const text = await readFile(resolve(root, path), 'utf8')
+  const buffer = await readFile(resolve(root, path))
+  // A binary file has no text diff to synthesise; say so instead of showing noise.
+  if (buffer.subarray(0, BINARY_SNIFF).includes(0)) {
+    return { path, patch: '', truncated: false }
+  }
+  const text = buffer.toString('utf8')
   const body = text.length > MAX_UNTRACKED ? text.slice(0, MAX_UNTRACKED) : text
   const lines = body.split('\n')
   if (lines.length > 0 && lines[lines.length - 1] === '') lines.pop()

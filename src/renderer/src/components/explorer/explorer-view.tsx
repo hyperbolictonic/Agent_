@@ -1,28 +1,42 @@
 import { PanelLeftOpenIcon } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
 import { useLayoutStore } from '@/stores/layout-store'
-import { FileTree, type TreeTarget } from './file-tree'
+import type { GitChange } from '../../../../shared/git'
+import { FileTree, type ExplorerMode, type TreeTarget } from './file-tree'
 import { FileViewer } from './file-viewer'
+import { useWorkspaceChanges, type WorkspaceChangesResult } from './use-workspace-changes'
 
 /** The tools column needs this much room before the viewer joins the tree. */
 const VIEWER_MIN_TOOL_WIDTH = 560
 
 interface ExplorerProps {
   target: TreeTarget
-  chatScoped: boolean
   selectedFile: string | null
+  selectedStatus?: GitChange['status']
+  diffRequest: { path: string; nonce: number } | null
+  statuses: Record<string, GitChange['status']>
+  changes: WorkspaceChangesResult
+  mode: ExplorerMode
+  onMode: (mode: ExplorerMode) => void
   onSelectFile: (path: string) => void
+  onSelectChanged: (path: string) => void
 }
 
 /** 3.1 and 3.2 side by side; 3.1 can fold away to give the viewer the width. */
 function WideExplorer({
   target,
-  chatScoped,
   selectedFile,
-  onSelectFile
+  selectedStatus,
+  diffRequest,
+  statuses,
+  changes,
+  mode,
+  onMode,
+  onSelectFile,
+  onSelectChanged
 }: ExplorerProps): React.JSX.Element {
   const [treeOpen, setTreeOpen] = useState(true)
 
@@ -32,9 +46,13 @@ function WideExplorer({
         <div className="w-60 shrink-0 border-e border-border/60">
           <FileTree
             target={target}
-            chatScoped={chatScoped}
             selectedPath={selectedFile}
+            statuses={statuses}
+            changes={changes}
+            mode={mode}
+            onMode={onMode}
             onSelectFile={onSelectFile}
+            onSelectChanged={onSelectChanged}
             onCollapse={() => setTreeOpen(false)}
           />
         </div>
@@ -52,7 +70,12 @@ function WideExplorer({
         </div>
       )}
       <div className="min-w-0 flex-1">
-        <FileViewer target={target} path={selectedFile} />
+        <FileViewer
+          target={target}
+          path={selectedFile}
+          status={selectedStatus}
+          diffRequest={diffRequest}
+        />
       </div>
     </div>
   )
@@ -61,23 +84,38 @@ function WideExplorer({
 /** Too narrow for 3.2 beside 3.1: the viewer sits under the tree instead. */
 function StackedExplorer({
   target,
-  chatScoped,
   selectedFile,
-  onSelectFile
+  selectedStatus,
+  diffRequest,
+  statuses,
+  changes,
+  mode,
+  onMode,
+  onSelectFile,
+  onSelectChanged
 }: ExplorerProps): React.JSX.Element {
   return (
     <div className="panel-column">
       <div className="flex min-h-0 flex-1 flex-col">
         <FileTree
           target={target}
-          chatScoped={chatScoped}
           selectedPath={selectedFile}
+          statuses={statuses}
+          changes={changes}
+          mode={mode}
+          onMode={onMode}
           onSelectFile={onSelectFile}
+          onSelectChanged={onSelectChanged}
         />
       </div>
       {selectedFile ? (
         <div className="h-2/5 min-h-0 shrink-0 border-t border-border/60">
-          <FileViewer target={target} path={selectedFile} />
+          <FileViewer
+            target={target}
+            path={selectedFile}
+            status={selectedStatus}
+            diffRequest={diffRequest}
+          />
         </div>
       ) : null}
     </div>
@@ -85,8 +123,8 @@ function StackedExplorer({
 }
 
 /**
- * Browse the active agent or chat workspace. The tree fills the tab on its own
- * until the column is wide enough to hold a viewer beside it.
+ * Browse the active agent or chat workspace, switch to git's changed files, and
+ * read the selected file or its working-tree diff.
  * @surface panel.explorer - Browse the active agent or chat workspace files.
  */
 export function ExplorerView(): React.JSX.Element {
@@ -99,6 +137,8 @@ export function ExplorerView(): React.JSX.Element {
   const selectedFile = useAppStore((state) => state.selectedFile)
   const selectFile = useAppStore((state) => state.selectFile)
   const toolWidth = useLayoutStore((state) => state.toolWidth)
+  const [mode, setMode] = useState<ExplorerMode>('files')
+  const [diffRequest, setDiffRequest] = useState<{ path: string; nonce: number } | null>(null)
 
   const target = useMemo<TreeTarget | null>(() => {
     if (chatID) return { chatID }
@@ -106,15 +146,36 @@ export function ExplorerView(): React.JSX.Element {
     return null
   }, [botID, chatID])
 
+  const changes = useWorkspaceChanges(target)
+  const statuses = useMemo(() => {
+    const next: Record<string, GitChange['status']> = {}
+    for (const file of changes.files) next[file.path] = file.status
+    return next
+  }, [changes.files])
+
+  const openChanged = useCallback(
+    (path: string) => {
+      selectFile(path)
+      setDiffRequest((current) => ({ path, nonce: (current?.nonce ?? 0) + 1 }))
+    },
+    [selectFile]
+  )
+
   if (!target) {
     return <p className="p-3 text-xs text-muted-foreground">No agent selected.</p>
   }
 
   const props: ExplorerProps = {
     target,
-    chatScoped: Boolean(chatID),
     selectedFile,
-    onSelectFile: selectFile
+    selectedStatus: selectedFile ? statuses[selectedFile] : undefined,
+    diffRequest,
+    statuses,
+    changes,
+    mode,
+    onMode: setMode,
+    onSelectFile: selectFile,
+    onSelectChanged: openChanged
   }
 
   return toolWidth < VIEWER_MIN_TOOL_WIDTH ? (

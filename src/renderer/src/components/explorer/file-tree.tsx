@@ -1,120 +1,142 @@
 import { PanelLeftCloseIcon, RefreshCwIcon } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { TreeRows, type TreeDirs } from './tree-rows'
+import type { GitChange } from '../../../../shared/git'
+import { ChangeList } from './change-list'
+import type { TreeTarget } from './target'
+import { useTreeDirs } from './use-tree-dirs'
+import type { WorkspaceChangesResult } from './use-workspace-changes'
+import { TreeRows } from './tree-rows'
 
-/** The workspace a tree browses: exactly one of an agent or a chat. */
-export type TreeTarget = { chatID: string } | { botID: string }
+export type { TreeTarget } from './target'
 
-/** The tree's header: its scope, refresh, and the fold-away control. */
+/** The two things the explorer pane can show: the tree, or git's change list. */
+export type ExplorerMode = 'files' | 'changed'
+
+const MODES: Array<{ id: ExplorerMode; label: string }> = [
+  { id: 'files', label: 'Files' },
+  { id: 'changed', label: 'Changed' }
+]
+
+/** The explorer's header: view switch, change count, refresh, fold-away. */
 function TreeHeader({
-  chatScoped,
+  mode,
+  changes,
+  onMode,
   onRefresh,
   onCollapse
 }: {
-  chatScoped: boolean
+  mode: ExplorerMode
+  changes: WorkspaceChangesResult
+  onMode: (mode: ExplorerMode) => void
   onRefresh: () => void
   onCollapse?: () => void
 }): React.JSX.Element {
   return (
     <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border/60 px-2">
-      <span className="truncate text-xs font-medium text-muted-foreground">
-        {chatScoped ? 'Chat workspace' : 'Workspace'}
-      </span>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        className="ms-auto"
-        aria-label="Refresh files"
-        onClick={onRefresh}
+      <div
+        role="group"
+        aria-label="Explorer view"
+        className="flex items-center gap-0.5 rounded-md bg-muted p-0.5"
       >
-        <RefreshCwIcon />
-      </Button>
-      {onCollapse ? (
-        <Button variant="ghost" size="icon-sm" aria-label="Hide files" onClick={onCollapse}>
-          <PanelLeftCloseIcon />
+        {MODES.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            aria-pressed={mode === option.id}
+            onClick={() => onMode(option.id)}
+            className={`rounded px-1.5 py-0.5 text-[11px] ${
+              mode === option.id
+                ? 'bg-background text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+      <div className="ms-auto flex shrink-0 items-center gap-1">
+        {mode === 'changed' && changes.loaded && changes.repo ? (
+          <span className="tabular-nums text-[11px] text-muted-foreground">
+            {changes.files.length} changed
+          </span>
+        ) : null}
+        <Button variant="ghost" size="icon-sm" aria-label="Refresh" onClick={onRefresh}>
+          <RefreshCwIcon />
         </Button>
-      ) : null}
+        {onCollapse ? (
+          <Button variant="ghost" size="icon-sm" aria-label="Hide files" onClick={onCollapse}>
+            <PanelLeftCloseIcon />
+          </Button>
+        ) : null}
+      </div>
     </div>
   )
 }
 
 /**
- * Lazy workspace tree: a folder asks for its children the first time it opens,
- * so a big workspace costs only what has been looked at.
+ * Lazy workspace tree with a git view beside it: a folder asks for its children
+ * the first time it opens, and the Changed view lists what git reports.
  */
 export function FileTree({
   target,
-  chatScoped,
   selectedPath,
+  statuses,
+  changes,
+  mode,
+  onMode,
   onSelectFile,
+  onSelectChanged,
   onCollapse
 }: {
   target: TreeTarget
-  chatScoped: boolean
   selectedPath: string | null
+  statuses: Record<string, GitChange['status']>
+  changes: WorkspaceChangesResult
+  mode: ExplorerMode
+  onMode: (mode: ExplorerMode) => void
   onSelectFile: (path: string) => void
+  onSelectChanged: (path: string) => void
   onCollapse?: () => void
 }): React.JSX.Element {
-  const [dirs, setDirs] = useState<TreeDirs>({})
-  const [expanded, setExpanded] = useState<Set<string>>(new Set())
+  const { dirs, expanded, toggle, refresh } = useTreeDirs(target)
 
-  // A folder with no entry yet is the one being fetched.
-  const load = useCallback(
-    (path: string) => {
-      void window.api
-        .listFiles({ ...target, path })
-        .then((entries) => setDirs((current) => ({ ...current, [path]: { entries, error: null } })))
-        .catch((cause: unknown) =>
-          setDirs((current) => ({
-            ...current,
-            [path]: {
-              entries: [],
-              error: cause instanceof Error ? cause.message : String(cause)
-            }
-          }))
-        )
-    },
-    [target]
-  )
-
-  useEffect(() => {
-    load('')
-  }, [load])
-
-  const toggle = (path: string): void => {
-    setExpanded((current) => {
-      const next = new Set(current)
-      if (next.has(path)) {
-        next.delete(path)
-      } else {
-        next.add(path)
-        if (!dirs[path] || dirs[path].error) load(path)
-      }
-      return next
-    })
-  }
-
-  const refresh = (): void => {
-    setDirs({})
-    setExpanded(new Set())
-    load('')
+  const onRefresh = (): void => {
+    refresh()
+    changes.refresh()
   }
 
   return (
     <div className="panel-column">
-      <TreeHeader chatScoped={chatScoped} onRefresh={refresh} onCollapse={onCollapse} />
+      <TreeHeader
+        mode={mode}
+        changes={changes}
+        onMode={onMode}
+        onRefresh={onRefresh}
+        onCollapse={onCollapse}
+      />
       <ScrollArea className="pane-fill">
-        <div className="flex min-w-0 flex-col gap-0.5 p-2">
-          <TreeRows
-            dirs={dirs}
-            expanded={expanded}
-            selectedPath={selectedPath}
-            onToggle={toggle}
-            onSelect={onSelectFile}
+        {mode === 'changed' ? (
+          <ChangeList
+            files={changes.files}
+            loaded={changes.loaded}
+            repo={changes.repo}
+            error={changes.error}
+            active={selectedPath}
+            onSelect={onSelectChanged}
           />
-        </div>
+        ) : (
+          <div className="flex min-w-0 flex-col gap-0.5 p-2">
+            <TreeRows
+              dirs={dirs}
+              expanded={expanded}
+              statuses={statuses}
+              selectedPath={selectedPath}
+              onToggle={toggle}
+              onSelect={onSelectFile}
+            />
+          </div>
+        )}
       </ScrollArea>
     </div>
   )

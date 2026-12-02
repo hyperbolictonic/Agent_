@@ -26,7 +26,7 @@ existing bots, chats, teams and settings survive the rename.
   after a reload and auto-reject on interrupt.
 - VS Code-style view nav (Sessions, Projects, Agents), Agents manager,
   collapsible sidebar, and a resizable tool panel with Explorer, Activity,
-  Terminal, and Browser.
+  Terminal, MCP, and Browser.
 - Labels, modules, and module toggles: `app.config.json` holds every user-facing
   string; **Settings → Modules** turns optional panels on and off and persists
   the choice to `userData/settings.json`.
@@ -145,7 +145,9 @@ existing bots, chats, teams and settings survive the rename.
 - Explorer lives in the right tool panel and follows the active session, so the
   file tree stays visible beside the chat: a plain session browses its agent
   workspace, while a chat browses the chat's own workspace, including its
-  `AGENTS.md` and the generated `.opencode/agents/*.md` files.
+  `AGENTS.md` and the generated `.opencode/agents/*.md` files. Its **Changed**
+  view lists git's uncommitted files with status marks, and the viewer switches
+  between **Code** and the file's working-tree **Diff**.
 - Agent presets: Planner, Code reviewer, and Writer seed a new agent's
   standing instructions in its `AGENTS.md`.
 - OpenCode agents appear in the Agents manager, session filter, and new-session

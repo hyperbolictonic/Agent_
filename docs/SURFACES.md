@@ -12,11 +12,11 @@ One row per user-facing entry point. A capability owns exactly one surface.
 | `module.details` | `ModuleDialog` | Show one module summary and its toggle. |
 | `panel.browser` | `BrowserPane` | In-app browser tool panel. |
 | `panel.explorer` | `ExplorerView` | Browse the active agent or chat workspace files. |
-| `panel.preview` | `PreviewPane` | Preview the file selected in Explorer. |
+| `panel.mcp` | `McpPane` | List the workspace's MCP servers and their status. |
 | `panel.terminal` | `TerminalPane` | Terminal tool panel for the active agent. |
 | `project.create` | `ProjectCreateDialog` | Choose a folder and name for a new project. |
 | `role.create` | `RoleCreateDialog` | Name a new role before editing it. |
-| `session.configure` | `SessionConfigPanel` | Configure the active session's agent, model and participants. |
+| `session.configure` | `SessionConfigPanel` | Configure the active session's participants and models. |
 | `session.delete` | `SessionDeleteDialog` | Confirm deleting a session. |
 | `session.move` | `SessionMoveDialog` | Move a session into a project. |
 | `session.rename` | `SessionRenameDialog` | Rename a session. |
