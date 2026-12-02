@@ -6,6 +6,7 @@ import { useHighlightedCode } from '@/hooks/use-highlighted-code'
 import { languageForPath } from '@/lib/file-language'
 import type { FileReadResult } from '../../../../shared/workspace'
 import type { TreeTarget } from './file-tree'
+import { FileActions } from './file-actions'
 
 /** The most lines the viewer renders; longer files say so instead of hanging. */
 const MAX_LINES = 5000
@@ -23,13 +24,14 @@ function formatBytes(size: number): string {
 type ReadState =
   { kind: 'loading' } | { kind: 'ready'; file: FileReadResult } | { kind: 'error'; message: string }
 
-/** The viewer's header: the path, the markdown switch, and the file size. */
+/** The viewer's header: the path, one-click file work, and the markdown switch. */
 function ViewerHeader({
   path,
   size,
   markdown,
   mode,
   canRender,
+  canAct,
   onMode
 }: {
   path: string
@@ -37,44 +39,44 @@ function ViewerHeader({
   markdown: boolean
   mode: Mode
   canRender: boolean
+  canAct: boolean
   onMode: (mode: Mode) => void
 }): React.JSX.Element {
   const active: Mode = canRender ? mode : 'source'
+  const title = size === undefined ? path : `${path} · ${formatBytes(size)}`
 
   return (
     <div className="flex h-9 shrink-0 items-center gap-2 border-b border-border/60 px-3">
-      <span className="min-w-0 truncate text-xs text-muted-foreground" title={path}>
+      <span className="min-w-0 truncate text-xs text-muted-foreground" title={title}>
         {path}
       </span>
-      {markdown ? (
-        <div
-          role="group"
-          aria-label="Markdown view"
-          className="ms-auto flex shrink-0 items-center gap-0.5 rounded-md bg-muted p-0.5"
-        >
-          {(['rendered', 'source'] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={active === option}
-              disabled={option === 'rendered' && !canRender}
-              onClick={() => onMode(option)}
-              className={`rounded px-1.5 py-0.5 text-[11px] capitalize disabled:opacity-50 ${
-                active === option
-                  ? 'bg-background text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {option}
-            </button>
-          ))}
-        </div>
-      ) : null}
-      {size !== undefined ? (
-        <span className={`shrink-0 meta-copy ${markdown ? '' : 'ms-auto'}`}>
-          {formatBytes(size)}
-        </span>
-      ) : null}
+      <div className="ms-auto flex shrink-0 items-center gap-1">
+        {canAct ? <FileActions path={path} /> : null}
+        {markdown ? (
+          <div
+            role="group"
+            aria-label="Markdown view"
+            className="flex items-center gap-0.5 rounded-md bg-muted p-0.5"
+          >
+            {(['rendered', 'source'] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={active === option}
+                disabled={option === 'rendered' && !canRender}
+                onClick={() => onMode(option)}
+                className={`rounded px-1.5 py-0.5 text-[11px] capitalize disabled:opacity-50 ${
+                  active === option
+                    ? 'bg-background text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
     </div>
   )
 }
@@ -142,6 +144,7 @@ export function FileViewer({
         markdown={markdown}
         mode={mode}
         canRender={canRender}
+        canAct={text !== null}
         onMode={(next) => setView({ path, mode: next })}
       />
       <div className="pane-fill overflow-auto">

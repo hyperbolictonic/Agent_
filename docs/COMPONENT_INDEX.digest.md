@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-218 modules, 467 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+220 modules, 471 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -91,6 +91,7 @@
 | `renderer/src/components/common/search-field.tsx` | 1: SearchField |
 | `renderer/src/components/common/toggle-switch.tsx` | 1: ToggleSwitch |
 | `renderer/src/components/explorer/explorer-view.tsx` | 1: ExplorerView |
+| `renderer/src/components/explorer/file-actions.tsx` | 1: FileActions |
 | `renderer/src/components/explorer/file-tree.tsx` | 2: FileTree, TreeTarget |
 | `renderer/src/components/explorer/file-viewer.tsx` | 1: FileViewer |
 | `renderer/src/components/explorer/tree-rows.tsx` | 2: TreeRows, TreeDirs |
@@ -125,9 +126,8 @@
 | `renderer/src/components/shell/agent-avatar.tsx` | 2: AgentAvatar, OPEN_CODE_COLOR |
 | `renderer/src/components/shell/agent-picker.tsx` | 1: AgentPicker |
 | `renderer/src/components/shell/agent-preset-picker.tsx` | 1: AgentPresetPicker |
-| `renderer/src/components/shell/agents-view.tsx` | 1: AgentsView |
 
-… and 84 more module(s) — grep the full index.
+… and 86 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

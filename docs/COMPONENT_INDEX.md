@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 218 files, 467 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 220 files, 471 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -18,7 +18,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/layout.tsx` | `Row` | Inline group whose children sit side by side, vertically centred. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (110)
+## Components (111)
 
 | File | Export | When to use |
 |---|---|---|
@@ -51,6 +51,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/search-field.tsx` | `SearchField` | Single-line search input with a clear action. |
 | `renderer/src/components/common/toggle-switch.tsx` | `ToggleSwitch` | Accessible on/off switch used across settings. |
 | `renderer/src/components/explorer/explorer-view.tsx` | `ExplorerView` | Browse the active agent or chat workspace. The tree fills the tab on its own |
+| `renderer/src/components/explorer/file-actions.tsx` | `FileActions` | One-click work on the file in front of you: review it, explain it, or add |
 | `renderer/src/components/explorer/file-tree.tsx` | `FileTree` | Lazy workspace tree: a folder asks for its children the first time it opens, |
 | `renderer/src/components/explorer/file-tree.tsx` | `TreeTarget` *(type)* | The workspace a tree browses: exactly one of an agent or a chat. |
 | `renderer/src/components/explorer/file-viewer.tsx` | `FileViewer` | The selected workspace file, read through the workspace port. |
@@ -149,7 +150,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/adapter/permissions.ts` | `OpenCodePermissions` | Answer pending tool-permission requests from the UI. |
 | `main/opencode/adapter/sessions.ts` | `OpenCodeSessions` | Own session lifecycle, prompts, and model/agent switching. |
 
-## Utils (18)
+## Utils (21)
 
 | File | Export | When to use |
 |---|---|---|
@@ -157,6 +158,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/agent-icons.ts` | `AGENT_BACKGROUND_COLORS` | Background swatches offered by the avatar picker. |
 | `renderer/src/lib/agent-icons.ts` | `AGENT_ICON_PACKS` | Every bundled style with its role-to-URL map, in menu order. |
 | `renderer/src/lib/agent-icons.ts` | `AgentIconPack` *(type)* | One bundled icon style and the role assets it contains. |
+| `renderer/src/lib/file-action.ts` | `FILE_ACTIONS` | The actions, in the order the viewer shows them. |
+| `renderer/src/lib/file-action.ts` | `FileAction` *(type)* | What the file viewer can ask the open session to do with the file in front. |
+| `renderer/src/lib/file-action.ts` | `FileActionSpec` *(type)* | One thing the viewer can ask the open session to do with the file in front. |
 | `renderer/src/lib/file-language.ts` | `languageForPath` | The Shiki language for a file path, or null when the viewer should render it |
 | `renderer/src/lib/model-options.ts` | `modelValue` | Stable value for one model in a select control. |
 | `renderer/src/lib/model-options.ts` | `modelFromValue` | Parse a select value back into a model reference. |
