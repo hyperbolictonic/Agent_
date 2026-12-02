@@ -1,7 +1,13 @@
-import { readdir, stat } from 'node:fs/promises'
+import { open, readdir, stat } from 'node:fs/promises'
 import { relative, resolve, sep } from 'node:path'
 import type { FileEntry } from '../../shared/types'
+import type { FileReadResult } from '../../shared/workspace'
 import type { ComputerProvider } from './provider'
+
+/** The most the viewer will show; longer files arrive truncated. */
+const MAX_READ_BYTES = 512 * 1024
+/** How much of a file to sniff before deciding it is binary. */
+const SNIFF_BYTES = 8192
 
 /** Which dot-prefixed entries a workspace exposes; everything else stays hidden. */
 export interface WorkspaceOptions {
@@ -12,7 +18,8 @@ export interface WorkspaceOptions {
 export class WorkspaceProvider implements ComputerProvider {
   readonly id = 'workspace'
   readonly files = {
-    list: (path = ''): Promise<FileEntry[]> => this.list(path)
+    list: (path = ''): Promise<FileEntry[]> => this.list(path),
+    read: (path: string): Promise<FileReadResult> => this.read(path)
   }
 
   constructor(
@@ -57,5 +64,37 @@ export class WorkspaceProvider implements ComputerProvider {
 
   private isHidden(name: string): boolean {
     return name.startsWith('.') && !this.options.includeHidden?.includes(name)
+  }
+
+  /**
+   * Read a file for the viewer: up to a cap, decoded as UTF-8 unless the head
+   * looks binary. Reading a folder is refused rather than guessing.
+   */
+  private async read(path: string): Promise<FileReadResult> {
+    const file = this.resolveInside(path)
+    const info = await stat(file)
+    if (info.isDirectory()) throw new Error('That path is a folder')
+    const handle = await open(file, 'r')
+    try {
+      const length = Math.min(info.size, MAX_READ_BYTES + 1)
+      const buffer = Buffer.alloc(length)
+      const { bytesRead } = await handle.read(buffer, 0, length, 0)
+      const head = buffer.subarray(0, Math.min(bytesRead, SNIFF_BYTES))
+      const binary = head.includes(0)
+      if (binary) {
+        return { path, size: info.size, text: null, binary: true, truncated: false }
+      }
+      const truncated = bytesRead > MAX_READ_BYTES
+      const body = buffer.subarray(0, Math.min(bytesRead, MAX_READ_BYTES))
+      return {
+        path,
+        size: info.size,
+        text: body.toString('utf8'),
+        binary: false,
+        truncated
+      }
+    } finally {
+      await handle.close()
+    }
   }
 }

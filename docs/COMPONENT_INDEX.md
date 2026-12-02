@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 212 files, 457 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 215 files, 463 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -18,7 +18,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/layout.tsx` | `Row` | Inline group whose children sit side by side, vertically centred. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (105)
+## Components (110)
 
 | File | Export | When to use |
 |---|---|---|
@@ -50,7 +50,12 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/labeled-field.tsx` | `LabeledField` | A form control stacked under its field label. |
 | `renderer/src/components/common/search-field.tsx` | `SearchField` | Single-line search input with a clear action. |
 | `renderer/src/components/common/toggle-switch.tsx` | `ToggleSwitch` | Accessible on/off switch used across settings. |
-| `renderer/src/components/explorer/explorer-view.tsx` | `ExplorerView` | Browse the active agent or chat workspace one folder at a time.  * @surface panel.explorer - Browse the active agent or chat workspace files. |
+| `renderer/src/components/explorer/explorer-view.tsx` | `ExplorerView` | Browse the active agent or chat workspace. The tree fills the tab on its own |
+| `renderer/src/components/explorer/file-tree.tsx` | `FileTree` | Lazy workspace tree: a folder asks for its children the first time it opens, |
+| `renderer/src/components/explorer/file-tree.tsx` | `TreeTarget` *(type)* | The workspace a tree browses: exactly one of an agent or a chat. |
+| `renderer/src/components/explorer/file-viewer.tsx` | `FileViewer` | The selected workspace file, read through the workspace port. |
+| `renderer/src/components/explorer/tree-rows.tsx` | `TreeRows` | Render the loaded part of the tree: rows, inline loading and inline errors. |
+| `renderer/src/components/explorer/tree-rows.tsx` | `TreeDirs` *(type)* | The children loaded for one workspace folder. |
 | `renderer/src/components/projects/project-group.tsx` | `ProjectGroup` | A project folder with its sessions nested underneath and management actions. |
 | `renderer/src/components/projects/projects-view.tsx` | `ProjectsView` | Project folders with their sessions nested, plus project management.  * @surface view.projects - Project folders, nested sessions, and management actions. |
 | `renderer/src/components/settings/agent-settings.tsx` | `AgentSettings` | Roles, avatar styles, teams, and projects for the agent system. |
@@ -166,7 +171,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/tool-width.ts` | `TOOL_NAV_COLLAPSE_AT` | Past this width the navigation column steps aside to give the tools room. |
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_DEFAULT` | Initial tools width, and the value a double-click restores. |
 
-## Types (244)
+## Types (245)
 
 | File | Export | When to use |
 |---|---|---|
@@ -412,6 +417,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/types.ts` | `Part` *(type)* | Any renderable piece of an assistant turn. |
 | `shared/types.ts` | `ChatTurn` *(type)* | One user or assistant turn in a session. |
 | `shared/types.ts` | `FileEntry` *(type)* | One entry in the workspace file pane. |
+| `shared/types.ts` | `FileReadResult` *(type)* | One file's contents as the viewer receives them. |
 | `shared/types.ts` | `Bootstrap` *(type)* | The initial payload the renderer needs to start. |
 | `shared/workspace.ts` | `WorkspaceInfo` *(type)* | Where new workspaces are created, resolved for Settings and New session. |
 
@@ -437,7 +443,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/ipc/handlers/sessions.ts` | `registerSessionHandlers` | Register session lifecycle and prompt handlers. |
 | `main/ipc/handlers/settings.ts` | `registerSettingsHandlers` | Register settings reads, module toggles, visibility, avatars, models, and workspace folders. |
 | `main/ipc/handlers/teams.ts` | `registerTeamHandlers` | Register team list, create, update, and delete handlers. |
-| `main/ipc/handlers/workspace.ts` | `registerWorkspaceHandlers` | Register read-only workspace listing plus the workspace-folder picker. |
+| `main/ipc/handlers/workspace.ts` | `registerWorkspaceHandlers` | Register read-only workspace access plus the workspace-folder picker. |
 | `main/ipc/require-bot.ts` | `requireBot` | Resolve a bot by id, throwing when the id is unknown. |
 | `main/ipc/router.ts` | `registerIpc` | Register every IPC handler group against the main-process services. |
 | `main/opencode/normalize/content.ts` | `textFromContent` | Flatten OpenCode tool content into displayable text. |

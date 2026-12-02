@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-212 modules, 457 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+215 modules, 463 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -90,6 +90,9 @@
 | `renderer/src/components/common/search-field.tsx` | 1: SearchField |
 | `renderer/src/components/common/toggle-switch.tsx` | 1: ToggleSwitch |
 | `renderer/src/components/explorer/explorer-view.tsx` | 1: ExplorerView |
+| `renderer/src/components/explorer/file-tree.tsx` | 2: FileTree, TreeTarget |
+| `renderer/src/components/explorer/file-viewer.tsx` | 1: FileViewer |
+| `renderer/src/components/explorer/tree-rows.tsx` | 2: TreeRows, TreeDirs |
 | `renderer/src/components/projects/project-group.tsx` | 1: ProjectGroup |
 | `renderer/src/components/projects/project-groups.ts` | 3: groupProjectSessions, ProjectGroupItem, ProjectGroupInput |
 | `renderer/src/components/projects/projects-view.tsx` | 1: ProjectsView |
@@ -123,11 +126,8 @@
 | `renderer/src/components/shell/agent-preset-picker.tsx` | 1: AgentPresetPicker |
 | `renderer/src/components/shell/agents-view.tsx` | 1: AgentsView |
 | `renderer/src/components/shell/app-sidebar.tsx` | 1: AppSidebar |
-| `renderer/src/components/shell/chat-candidates.ts` | 2: chatCandidates, ChatCandidate |
-| `renderer/src/components/shell/chat-participant-picker.tsx` | 6: ParticipantRow, RosterHeading, RosterTable, RosterParticipantRow, ChatParticipantPicker, ROSTER_GRID |
-| `renderer/src/components/shell/chat-workspace.tsx` | 1: ChatWorkspace |
 
-… and 78 more module(s) — grep the full index.
+… and 81 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

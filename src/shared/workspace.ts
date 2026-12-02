@@ -11,3 +11,14 @@ export interface WorkspaceInfo {
   /** Parent for projects created from scratch. */
   projects: string
 }
+
+/** One workspace file's contents as the viewer receives them. */
+export interface FileReadResult {
+  path: string
+  size: number
+  /** UTF-8 text, or null when the file is binary or cannot be shown. */
+  text: string | null
+  binary: boolean
+  /** True when the file exceeded the viewer's limit and only the head is here. */
+  truncated: boolean
+}

@@ -42,4 +42,39 @@ describe('WorkspaceProvider', () => {
     const provider = new WorkspaceProvider(await workspace())
     await expect(provider.files.list('../')).rejects.toThrow('Path escapes the workspace')
   })
+
+  it('reads a text file for the viewer', async () => {
+    const root = await workspace()
+    const provider = new WorkspaceProvider(root)
+    const file = await provider.files.read('AGENTS.md')
+    expect(file.text).toBe('# Chat\n')
+    expect(file.binary).toBe(false)
+    expect(file.truncated).toBe(false)
+    expect(file.size).toBeGreaterThan(0)
+  })
+
+  it('refuses to read past the workspace or to read a folder', async () => {
+    const root = await workspace()
+    const provider = new WorkspaceProvider(root)
+    await expect(provider.files.read('../AGENTS.md')).rejects.toThrow('Path escapes the workspace')
+    await expect(provider.files.read('.')).rejects.toThrow('folder')
+  })
+
+  it('reports a binary file instead of decoding it', async () => {
+    const root = await workspace()
+    await writeFile(join(root, 'logo.bin'), Buffer.from([0, 1, 2, 3, 0]))
+    const provider = new WorkspaceProvider(root)
+    const file = await provider.files.read('logo.bin')
+    expect(file.binary).toBe(true)
+    expect(file.text).toBeNull()
+  })
+
+  it('truncates a file larger than the viewer limit', async () => {
+    const root = await workspace()
+    await writeFile(join(root, 'big.txt'), 'a'.repeat(600 * 1024))
+    const provider = new WorkspaceProvider(root)
+    const file = await provider.files.read('big.txt')
+    expect(file.truncated).toBe(true)
+    expect(file.text?.length).toBe(512 * 1024)
+  })
 })

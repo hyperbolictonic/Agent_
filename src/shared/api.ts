@@ -15,7 +15,7 @@ import type {
   UpdateProjectInput
 } from './project-contracts'
 import type { Project } from './project-types'
-import type { WorkspaceInfo } from './workspace'
+import type { FileReadResult, WorkspaceInfo } from './workspace'
 import type {
   AgentIconRef,
   AgentRole,
@@ -92,5 +92,8 @@ export interface DesktopApi {
   listFiles(
     input: { botID: string; path?: string } | { chatID: string; path?: string }
   ): Promise<FileEntry[]>
+  readFile(
+    input: { botID: string; path: string } | { chatID: string; path: string }
+  ): Promise<FileReadResult>
   onEvent(listener: (event: AppEvent) => void): () => void
 }
