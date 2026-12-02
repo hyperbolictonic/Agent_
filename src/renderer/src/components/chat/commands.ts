@@ -24,7 +24,7 @@ export const SLASH_COMMANDS: SlashCommand[] = [
   {
     name: 'handoff',
     summary: 'Create a session in a project and hand it this goal',
-    usage: '/handoff <project> <goal>'
+    usage: '/handoff <project> [team] <goal>'
   }
 ]
 
