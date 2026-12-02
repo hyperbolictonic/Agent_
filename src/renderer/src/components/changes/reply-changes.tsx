@@ -37,7 +37,7 @@ export function ReplyChanges({
           Uncommitted
         </button>
         <span className="rounded bg-muted px-1.5 py-0.5 text-foreground">
-          This reply · {reply.files}
+          This reply · {reply.paths.length}
         </span>
       </div>
       <div className="pane-fill min-h-0">

@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-235 modules, 494 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+235 modules, 493 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -16,7 +16,7 @@
 | `main/chats/store.ts` | 1: ChatStore |
 | `main/composition.ts` | 2: createServices, Services |
 | `main/computer/provider.ts` | 3: FileCapability, ComputerCapabilities, ComputerProvider |
-| `main/computer/workspace-provider.ts` | 2: WorkspaceProvider, WorkspaceOptions |
+| `main/computer/workspace-provider.ts` | 1: WorkspaceProvider |
 | `main/ipc/handlers/app.ts` | 1: registerAppHandlers |
 | `main/ipc/handlers/chats.ts` | 1: registerChatHandlers |
 | `main/ipc/handlers/git.ts` | 1: registerGitHandlers |
@@ -89,7 +89,7 @@
 | `renderer/src/components/chat/session-candidates.ts` | 6: sessionHandle, addressedMessage, resolveSubmission, sessionCandidates, SessionCandidate, Submission |
 | `renderer/src/components/chat/session-config-panel.tsx` | 1: SessionConfigPanel |
 | `renderer/src/components/chat/session-handoff.ts` | 9: matchHandoff, handoffBrief, planHandoff, startHandoff, handoffFromComposer, HandoffRequest, HandoffResult, HandoffPlan, … (9) |
-| `renderer/src/components/chat/turn-changes.tsx` | 1: TurnChanges |
+| `renderer/src/components/chat/turn-diff.tsx` | 1: TurnDiff |
 | `renderer/src/components/chat/turn-speaker.ts` | 3: turnSpeaker, TurnSpeaker, TurnSpeakerContext |
 | `renderer/src/components/chat/turn-view.tsx` | 1: TurnView |
 | `renderer/src/components/chat/use-composer-commands.ts` | 1: useComposerCommands |
@@ -131,4 +131,4 @@
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 
-> 20 user-facing surface(s) (+6 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).
+> 20 user-facing surface(s) (+7 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).

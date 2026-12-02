@@ -17,7 +17,9 @@ export function DiffView({ diff }: { diff: GitDiff }): React.JSX.Element {
     return (
       <div className="p-3">
         <HintText>
-          {diff.truncated ? 'This diff is too large to show.' : 'No changes git can show yet.'}
+          {diff.truncated
+            ? 'This diff is too large to show.'
+            : 'No text diff — binary or empty file.'}
         </HintText>
       </div>
     )

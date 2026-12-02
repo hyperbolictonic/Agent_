@@ -7,7 +7,8 @@ export interface ReplyDiffRequest {
   from: string
   /** The user message that ends the window; omitted for the latest reply. */
   to?: string
-  files: number
+  /** The files that reply recorded, so later work in the window is not claimed. */
+  paths: string[]
 }
 
 interface ReplyDiffResult {
@@ -25,18 +26,25 @@ export function useReplyDiff(request: ReplyDiffRequest | null): ReplyDiffResult 
     error: string | null
   }>({ key: '', files: [], error: null })
 
-  const key = request ? `${request.sessionID}:${request.from}:${request.to ?? ''}` : null
+  const sessionID = request?.sessionID ?? null
+  const from = request?.from ?? null
+  const to = request?.to ?? null
+  const paths = request?.paths.join('\n') ?? null
+  const key =
+    sessionID && from && paths !== null ? `${sessionID}:${from}:${to ?? ''}:${paths}` : null
+
   const load = useCallback(() => {
-    if (!request || !key) return
+    if (!sessionID || !from || paths === null || !key) return
+    const wanted = paths.split('\n')
     let active = true
     void window.api
-      .sessionDiff({
-        sessionID: request.sessionID,
-        from: request.from,
-        ...(request.to ? { to: request.to } : {})
-      })
+      .sessionDiff({ sessionID, from, ...(to ? { to } : {}) })
       .then((files) => {
-        if (active) setResult({ key, files, error: null })
+        if (active) {
+          // The window can span later replies; only this reply's files belong here.
+          const own = files.filter((file) => wanted.includes(file.file))
+          setResult({ key, files: own, error: null })
+        }
       })
       .catch((cause: unknown) => {
         if (!active) return
@@ -49,7 +57,7 @@ export function useReplyDiff(request: ReplyDiffRequest | null): ReplyDiffResult 
     return () => {
       active = false
     }
-  }, [key, request])
+  }, [from, key, paths, sessionID, to])
 
   useEffect(load, [load])
 

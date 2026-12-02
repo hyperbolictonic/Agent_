@@ -108,10 +108,10 @@ function ChatBody({
                 const showHeader = !previousSpeaker || previousSpeaker.key !== speaker?.key
                 // OpenCode diffs between user messages, so a reply's window is
                 // bracketed by the user turn before it and the one after.
-                const changeFiles = turn.snapshot?.files?.length ?? 0
-                const from = changeFiles ? lastUserBefore(turns, index) : null
-                const to = changeFiles ? nextUserAfter(turns, index) : null
-                const changes = from ? { from, ...(to ? { to } : {}) } : undefined
+                const paths = turn.snapshot?.files ?? []
+                const from = paths.length > 0 ? lastUserBefore(turns, index) : null
+                const to = paths.length > 0 ? nextUserAfter(turns, index) : null
+                const changes = from ? { from, ...(to ? { to } : {}), paths } : undefined
                 return (
                   <MessageScrollerItem
                     key={turn.id}
@@ -124,7 +124,6 @@ function ChatBody({
                       speaker={speaker}
                       showHeader={showHeader}
                       changes={changes}
-                      changeFiles={changeFiles}
                     />
                   </MessageScrollerItem>
                 )
