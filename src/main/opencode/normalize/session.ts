@@ -146,7 +146,8 @@ function toAssistantTurn(assistant: RawAssistantMessage): ChatTurn {
     createdAt: assistant.time.created,
     agent: assistant.agent,
     model: assistant.model,
-    parts: toAssistantParts(assistant)
+    parts: toAssistantParts(assistant),
+    snapshot: assistant.snapshot
   }
 }
 

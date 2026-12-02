@@ -156,6 +156,8 @@ export interface ChatTurn {
   parts: Part[]
   agent?: string
   model?: ModelRef
+  /** The workspace snapshots this reply ran between, when OpenCode kept them. */
+  snapshot?: { start?: string; end?: string; files?: string[] }
 }
 
 /** One entry in the workspace file pane. */

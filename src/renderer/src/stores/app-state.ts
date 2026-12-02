@@ -73,6 +73,8 @@ export interface AppState {
   sidebarView: string
   toolPanelTab: string
   selectedFile: string | null
+  /** The reply whose changes the Changes panel is showing, if any. */
+  replyDiff: { sessionID: string; from: string; to?: string; files: number } | null
   moduleOverrides: Record<string, boolean>
   settingsOpen: boolean
   settingsSection: SettingsTab
@@ -114,6 +116,8 @@ export interface AppState {
   setSidebarView(view: string): void
   setToolPanelTab(tab: string): void
   selectFile(path: string | null): void
+  showReplyDiff(target: { sessionID: string; from: string; to?: string; files: number }): void
+  clearReplyDiff(): void
   setSettingsOpen(open: boolean): void
   setSettingsSection(section: SettingsTab): void
   setNewSessionOpen(open: boolean): void

@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-228 modules, 482 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+234 modules, 490 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -32,6 +32,7 @@
 | `main/ipc/router.ts` | 1: registerIpc |
 | `main/opencode/adapter/catalog.ts` | 1: OpenCodeCatalog |
 | `main/opencode/adapter/connection.ts` | 2: OpenCodeConnection, Client |
+| `main/opencode/adapter/diff.ts` | 1: sessionDiff |
 | `main/opencode/adapter/events.ts` | 1: OpenCodeEvents |
 | `main/opencode/adapter/fork.ts` | 1: forkSession |
 | `main/opencode/adapter/inbox.ts` | 1: inbox |
@@ -64,10 +65,14 @@
 | `renderer/src/components/agents/agent-skills.tsx` | 1: AgentSkills |
 | `renderer/src/components/agents/model-slot.tsx` | 1: ModelSlot |
 | `renderer/src/components/changes/change-diff.tsx` | 1: ChangeDiff |
+| `renderer/src/components/changes/changes-layout.tsx` | 1: ChangesLayout |
 | `renderer/src/components/changes/changes-list.tsx` | 1: ChangeList |
 | `renderer/src/components/changes/changes-pane.tsx` | 1: ChangesPane |
 | `renderer/src/components/changes/diff-view.tsx` | 1: DiffView |
+| `renderer/src/components/changes/reply-changes.tsx` | 1: ReplyChanges |
 | `renderer/src/components/changes/use-changes.ts` | 2: useChanges, DiffTarget |
+| `renderer/src/components/changes/use-reply-diff.ts` | 2: useReplyDiff, ReplyDiffRequest |
+| `renderer/src/components/changes/working-changes.tsx` | 1: WorkingChanges |
 | `renderer/src/components/chat/approval-card.tsx` | 1: ApprovalCard |
 | `renderer/src/components/chat/chat-pane.tsx` | 1: ChatPane |
 | `renderer/src/components/chat/chat-participants.tsx` | 2: AddParticipantMenu, ChatParticipants |
@@ -83,6 +88,7 @@
 | `renderer/src/components/chat/session-candidates.ts` | 6: sessionHandle, addressedMessage, resolveSubmission, sessionCandidates, SessionCandidate, Submission |
 | `renderer/src/components/chat/session-config-panel.tsx` | 1: SessionConfigPanel |
 | `renderer/src/components/chat/session-handoff.ts` | 9: matchHandoff, handoffBrief, planHandoff, startHandoff, handoffFromComposer, HandoffRequest, HandoffResult, HandoffPlan, … (9) |
+| `renderer/src/components/chat/turn-changes.tsx` | 1: TurnChanges |
 | `renderer/src/components/chat/turn-speaker.ts` | 3: turnSpeaker, TurnSpeaker, TurnSpeakerContext |
 | `renderer/src/components/chat/turn-view.tsx` | 1: TurnView |
 | `renderer/src/components/chat/use-composer-commands.ts` | 1: useComposerCommands |
@@ -120,14 +126,8 @@
 | `renderer/src/components/settings/role-create-dialog.tsx` | 1: RoleCreateDialog |
 | `renderer/src/components/settings/role-editor.tsx` | 2: RoleEditor, RolePatch |
 | `renderer/src/components/settings/role-filter.ts` | 2: filterRoles, RoleKind |
-| `renderer/src/components/settings/role-icon.ts` | 1: roleIcon |
-| `renderer/src/components/settings/roles-settings.tsx` | 1: RolesSettings |
-| `renderer/src/components/settings/settings-cards.tsx` | 3: CardGrid, SettingsCard, AddCard |
-| `renderer/src/components/settings/settings-nav.tsx` | 1: SettingsNav |
-| `renderer/src/components/settings/settings-pane.tsx` | 1: SettingsPane |
-| `renderer/src/components/settings/team-browser.tsx` | 1: TeamBrowser |
 
-… and 93 more module(s) — grep the full index.
+… and 99 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

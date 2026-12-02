@@ -48,6 +48,7 @@ export interface RawAssistantMessage {
   model?: { providerID: string; id: string; variant?: string }
   time: { created: number }
   content: RawAssistantContent[]
+  snapshot?: { start?: string; end?: string; files?: string[] }
 }
 
 /** Any persisted message the normalizer may encounter. */

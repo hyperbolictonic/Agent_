@@ -16,6 +16,8 @@ export function createViewActions(
   | 'setSessionFacets'
   | 'setSessionSort'
   | 'selectFile'
+  | 'showReplyDiff'
+  | 'clearReplyDiff'
 > {
   return {
     setSidebarView(view) {
@@ -52,6 +54,14 @@ export function createViewActions(
 
     selectFile(path) {
       set({ selectedFile: path })
+    },
+
+    showReplyDiff(target) {
+      set({ replyDiff: target, toolPanelTab: 'changes' })
+    },
+
+    clearReplyDiff() {
+      set({ replyDiff: null })
     }
   }
 }

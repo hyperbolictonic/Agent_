@@ -1,4 +1,5 @@
 import type { AppEvent } from '../../shared/events'
+import type { TurnFileDiff } from '../../shared/git'
 import type { McpServerInfo } from '../../shared/mcp'
 import type {
   AgentOption,
@@ -27,6 +28,8 @@ export interface OpenCodePort {
   sessions(directory: string, botID: string): Promise<SessionSummary[]>
   createSession(input: CreateSessionRequest): Promise<SessionSummary>
   messages(sessionID: string): Promise<ChatTurn[]>
+  /** Files a reply changed, between the snapshots that message recorded. */
+  sessionDiff(sessionID: string, from?: string, to?: string): Promise<TurnFileDiff[]>
   prompt(sessionID: string, text: string, delivery?: 'queue' | 'steer'): Promise<void>
   /** Pending messages a session has not delivered yet. */
   inbox(sessionID: string): Promise<number>

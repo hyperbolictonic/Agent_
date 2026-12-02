@@ -12,3 +12,14 @@ export interface GitDiff {
   /** True when the patch was cut at the size limit. */
   truncated: boolean
 }
+
+/** One file's change between two OpenCode snapshots, as a reply made it. */
+export interface TurnFileDiff {
+  file: string
+  patch: string
+  additions: number
+  deletions: number
+  status: 'added' | 'deleted' | 'modified'
+  /** True when OpenCode cut the list short. */
+  more?: true
+}

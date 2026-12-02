@@ -27,6 +27,22 @@ import { Composer } from './composer'
 import { turnSpeaker } from './turn-speaker'
 import { TurnView } from './turn-view'
 
+/** The user message that opens the window a reply at `index` ran in. */
+function lastUserBefore(turns: ChatTurn[], index: number): string | null {
+  for (let cursor = index - 1; cursor >= 0; cursor -= 1) {
+    if (turns[cursor].role === 'user') return turns[cursor].id
+  }
+  return null
+}
+
+/** The user message that closes that window, when one follows. */
+function nextUserAfter(turns: ChatTurn[], index: number): string | null {
+  for (let cursor = index + 1; cursor < turns.length; cursor += 1) {
+    if (turns[cursor].role === 'user') return turns[cursor].id
+  }
+  return null
+}
+
 function ChatBody({
   activeSessionID,
   turns,
@@ -90,6 +106,12 @@ function ChatBody({
                     ? turnSpeaker(previous, { chat, bots, agents, sessionBotID })
                     : undefined
                 const showHeader = !previousSpeaker || previousSpeaker.key !== speaker?.key
+                // OpenCode diffs between user messages, so a reply's window is
+                // bracketed by the user turn before it and the one after.
+                const changeFiles = turn.snapshot?.files?.length ?? 0
+                const from = changeFiles ? lastUserBefore(turns, index) : null
+                const to = changeFiles ? nextUserAfter(turns, index) : null
+                const changes = from ? { from, ...(to ? { to } : {}) } : undefined
                 return (
                   <MessageScrollerItem
                     key={turn.id}
@@ -97,7 +119,13 @@ function ChatBody({
                     role="listitem"
                     scrollAnchor={index === turns.length - 1}
                   >
-                    <TurnView turn={turn} speaker={speaker} showHeader={showHeader} />
+                    <TurnView
+                      turn={turn}
+                      speaker={speaker}
+                      showHeader={showHeader}
+                      changes={changes}
+                      changeFiles={changeFiles}
+                    />
                   </MessageScrollerItem>
                 )
               })}

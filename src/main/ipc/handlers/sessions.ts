@@ -1,4 +1,5 @@
 import { ipcMain } from 'electron'
+import { z } from 'zod'
 import {
   createSessionSchema,
   promptSchema,
@@ -37,8 +38,24 @@ async function listSessions(services: Services): Promise<SessionSummary[]> {
     .sort((a, b) => b.updatedAt - a.updatedAt)
 }
 
+/** Read-only session reads: the transcript, and one reply's file changes. */
+function registerReadHandlers(services: Services): void {
+  ipcMain.handle('session:messages', async (_event, input: unknown) => {
+    const { sessionID } = sessionIDSchema.parse(input)
+    return services.port.messages(sessionID)
+  })
+
+  ipcMain.handle('session:diff', async (_event, input: unknown) => {
+    const { sessionID, from, to } = sessionIDSchema
+      .extend({ from: z.string().optional(), to: z.string().optional() })
+      .parse(input)
+    return services.port.sessionDiff(sessionID, from, to)
+  })
+}
+
 /** Register session lifecycle and prompt handlers. */
 export function registerSessionHandlers(services: Services): void {
+  registerReadHandlers(services)
   ipcMain.handle('session:list', () => listSessions(services))
 
   ipcMain.handle('session:create', async (_event, input: unknown) => {
@@ -59,11 +76,6 @@ export function registerSessionHandlers(services: Services): void {
       agent: parsed.agent,
       model
     })
-  })
-
-  ipcMain.handle('session:messages', async (_event, input: unknown) => {
-    const { sessionID } = sessionIDSchema.parse(input)
-    return services.port.messages(sessionID)
   })
 
   ipcMain.handle('session:prompt', async (_event, input: unknown) => {

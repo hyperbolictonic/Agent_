@@ -22,6 +22,7 @@ import {
   TraceTitle
 } from '@/components/ui/trace'
 import type { ChatTurn, Part, ToolPart } from '../../../../shared/types'
+import { TurnChanges } from './turn-changes'
 import type { TurnSpeaker } from './turn-speaker'
 
 function toolInputLabel(part: ToolPart): string {
@@ -145,11 +146,15 @@ function PartView({ part }: { part: Part }): React.JSX.Element | null {
 export function TurnView({
   turn,
   speaker,
-  showHeader = true
+  showHeader = true,
+  changes,
+  changeFiles = 0
 }: {
   turn: ChatTurn
   speaker?: TurnSpeaker
   showHeader?: boolean
+  changes?: { from: string; to?: string }
+  changeFiles?: number
 }): React.JSX.Element {
   if (turn.role === 'user') {
     const text = turn.parts
@@ -200,6 +205,11 @@ export function TurnView({
         {turn.parts.map((part) => (
           <PartView key={part.id} part={part} />
         ))}
+        {changes && changeFiles > 0 ? (
+          <div className="flex">
+            <TurnChanges files={changeFiles} range={changes} />
+          </div>
+        ) : null}
       </MessageContent>
     </Message>
   )

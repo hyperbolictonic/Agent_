@@ -1,6 +1,7 @@
 import type { OpenCodePort } from '../port'
 import { OpenCodeCatalog } from './catalog'
 import { OpenCodeConnection } from './connection'
+import { sessionDiff } from './diff'
 import { OpenCodeEvents } from './events'
 import { forkSession } from './fork'
 import { inbox } from './inbox'
@@ -25,6 +26,7 @@ export function createOpenCodeAdapter(): OpenCodePort {
     sessions: (directory, botID) => sessions.list(directory, botID),
     createSession: (input) => sessions.create(input),
     messages: (sessionID) => sessions.messages(sessionID),
+    sessionDiff: (sessionID, from, to) => sessionDiff(connection, sessionID, from, to),
     prompt: (sessionID, text, delivery) => sessions.prompt(sessionID, text, delivery),
     inbox: (sessionID) => inbox(connection, sessionID),
     forkSession: (sessionID) => forkSession(connection, sessionID),

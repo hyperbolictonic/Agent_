@@ -2,14 +2,15 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 228 files, 482 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 234 files, 490 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
-## Layouts (7)
+## Layouts (8)
 
 | File | Export | When to use |
 |---|---|---|
+| `renderer/src/components/changes/changes-layout.tsx` | `ChangesLayout` | The changes split: list and body side by side, or stacked when narrow. |
 | `renderer/src/components/common/layout.tsx` | `Title` | One-line title in a row, card, or pane header. |
 | `renderer/src/components/common/layout.tsx` | `MetaText` | Small muted line under a title or beside a row. |
 | `renderer/src/components/common/layout.tsx` | `Grow` | Takes the leftover width of a flex row and clips its content. |
@@ -18,7 +19,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/layout.tsx` | `Row` | Inline group whose children sit side by side, vertically centred. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (115)
+## Components (118)
 
 | File | Export | When to use |
 |---|---|---|
@@ -32,8 +33,10 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/agents/model-slot.tsx` | `ModelSlot` | One free/paid model slot: a model select plus a reset to the inherited default. |
 | `renderer/src/components/changes/change-diff.tsx` | `ChangeDiff` | One file's patch, loaded when it is selected. |
 | `renderer/src/components/changes/changes-list.tsx` | `ChangeList` | The changed-file list: status letter, path, and a refresh control. |
-| `renderer/src/components/changes/changes-pane.tsx` | `ChangesPane` | The workspace's uncommitted changes: a list of files git reports, and the |
+| `renderer/src/components/changes/changes-pane.tsx` | `ChangesPane` | The workspace's changes: git's uncommitted work, or the files one reply |
 | `renderer/src/components/changes/diff-view.tsx` | `DiffView` | A unified diff, read-only.  * @primitive Unified patch text with add/remove tinting, used by the Changes panel. |
+| `renderer/src/components/changes/reply-changes.tsx` | `ReplyChanges` | One reply's changes, read from its snapshot pair. |
+| `renderer/src/components/changes/working-changes.tsx` | `WorkingChanges` | The workspace's uncommitted changes, from git. |
 | `renderer/src/components/chat/approval-card.tsx` | `ApprovalCard` | Ask the user to allow or deny a tool before it runs. |
 | `renderer/src/components/chat/chat-pane.tsx` | `ChatPane` | Render the active session's turns and the composer. The transcript dims while |
 | `renderer/src/components/chat/chat-participants.tsx` | `AddParticipantMenu` | The dashed row that opens a menu of candidates to add. |
@@ -44,6 +47,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/linked-session.tsx` | `LinkedSession` | The linked-session bar above the composer. |
 | `renderer/src/components/chat/mention-menu.tsx` | `MentionMenu` | The `@`/`#` completion listbox above the composer. Keyboard is the textarea's. |
 | `renderer/src/components/chat/session-config-panel.tsx` | `SessionConfigPanel` | Session settings that grow out of the top bar and push the chat down. |
+| `renderer/src/components/chat/turn-changes.tsx` | `TurnChanges` | The "N files" chip on an assistant reply that changed the workspace. Clicking |
 | `renderer/src/components/chat/turn-view.tsx` | `TurnView` | Render one chat turn with the speaking agent's identity and its parts.  * @primitive Renders one chat turn. |
 | `renderer/src/components/common/background-swatches.tsx` | `BackgroundSwatches` | Swatches for transparent, preset, and custom avatar backgrounds. |
 | `renderer/src/components/common/create-dialog.tsx` | `CreateDialog` | Dialog chrome for "name it, then create it" flows. |
@@ -138,13 +142,14 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-pane.tsx` | `TerminalPane` | Placeholder until the persistent terminal lands.  * @surface panel.terminal - Terminal tool panel for the active agent. |
 | `renderer/src/components/tools/tool-panel.tsx` | `ToolPanel` | Resizable right-hand surface driven by the enabled tool panel modules. |
 
-## Services (11)
+## Services (12)
 
 | File | Export | When to use |
 |---|---|---|
 | `main/opencode/adapter/catalog.ts` | `OpenCodeCatalog` | Read models, agents and MCP servers for a workspace from OpenCode. |
 | `main/opencode/adapter/connection.ts` | `OpenCodeConnection` | Discover or start the service and hold one authenticated client. |
 | `main/opencode/adapter/connection.ts` | `Client` *(type)* | The generated OpenCode client type shared by the adapters. |
+| `main/opencode/adapter/diff.ts` | `sessionDiff` | The files a session changed between two snapshots. Without a range OpenCode |
 | `main/opencode/adapter/events.ts` | `OpenCodeEvents` | Turn the OpenCode SSE stream into normalized app events. |
 | `main/opencode/adapter/fork.ts` | `forkSession` | Fork a session, copying its history into a child that can run separately. |
 | `main/opencode/adapter/inbox.ts` | `inbox` | Count the messages a session has queued but not delivered yet. |
@@ -182,7 +187,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/tool-width.ts` | `TOOL_NAV_COLLAPSE_AT` | Past this width the navigation column steps aside to give the tools room. |
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_DEFAULT` | Initial tools width, and the value a double-click restores. |
 
-## Types (251)
+## Types (254)
 
 | File | Export | When to use |
 |---|---|---|
@@ -220,6 +225,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/teams/registry.ts` | `TeamPatch` *(type)* | A partial update to a team. |
 | `renderer/src/components/changes/use-changes.ts` | `useChanges` | Load the workspace's uncommitted changes, and reload on refresh. |
 | `renderer/src/components/changes/use-changes.ts` | `DiffTarget` *(type)* | The workspace a change list belongs to: exactly one of an agent or a chat. |
+| `renderer/src/components/changes/use-reply-diff.ts` | `useReplyDiff` | The files one reply changed, read from its snapshot pair. |
+| `renderer/src/components/changes/use-reply-diff.ts` | `ReplyDiffRequest` *(type)* | Which reply the Changes panel should show, bracketed by user messages. |
 | `renderer/src/components/chat/commands.ts` | `isComposerCommand` | True when the composer, not the model, executes the command. |
 | `renderer/src/components/chat/commands.ts` | `matchCommands` | Commands whose name starts with the query, in list order. |
 | `renderer/src/components/chat/commands.ts` | `parseCommand` | Split a leading `/name args` into its parts, or null for ordinary text. |
@@ -357,6 +364,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/events.ts` | `AppEvent` *(type)* | The normalized event union the renderer consumes. |
 | `shared/git.ts` | `GitChange` *(type)* | One uncommitted change in a workspace, as the Changes panel lists it. |
 | `shared/git.ts` | `GitDiff` *(type)* | One file's diff: unified patch text, or a note when git has none to show. |
+| `shared/git.ts` | `TurnFileDiff` *(type)* | One file's change between two OpenCode snapshots, as a reply made it. |
 | `shared/handoff-contracts.ts` | `handoffBriefSchema` | Validate a handoff brief before it is written into a project. |
 | `shared/handoff-contracts.ts` | `HandoffBriefInput` *(type)* | Inferred input for writing a handoff brief. |
 | `shared/labels.ts` | `label` | Resolve a label, interpolating `{name}` placeholders. |

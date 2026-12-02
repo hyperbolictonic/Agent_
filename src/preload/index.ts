@@ -38,6 +38,7 @@ const api: DesktopApi = {
   listSessions: () => ipcRenderer.invoke('session:list'),
   createSession: (input) => ipcRenderer.invoke('session:create', input),
   messages: (sessionID) => ipcRenderer.invoke('session:messages', { sessionID }),
+  sessionDiff: (input) => ipcRenderer.invoke('session:diff', input),
   prompt: (input) => ipcRenderer.invoke('session:prompt', input),
   inbox: (sessionID) => ipcRenderer.invoke('session:inbox', { sessionID }),
   forkSession: (sessionID) => ipcRenderer.invoke('session:fork', { sessionID }),

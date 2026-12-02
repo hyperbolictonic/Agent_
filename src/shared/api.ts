@@ -1,5 +1,5 @@
 import type { AppEvent } from './events'
-import type { GitChange, GitDiff } from './git'
+import type { GitChange, GitDiff, TurnFileDiff } from './git'
 import type { McpServerInfo } from './mcp'
 import type {
   ConvertSessionInput,
@@ -76,6 +76,7 @@ export interface DesktopApi {
     spendMode?: 'free' | 'paid'
   }): Promise<SessionSummary>
   messages(sessionID: string): Promise<ChatTurn[]>
+  sessionDiff(input: { sessionID: string; from?: string; to?: string }): Promise<TurnFileDiff[]>
   prompt(input: { sessionID: string; text: string; delivery?: 'queue' | 'steer' }): Promise<void>
   inbox(sessionID: string): Promise<number>
   forkSession(sessionID: string): Promise<{ id: string; title: string }>
