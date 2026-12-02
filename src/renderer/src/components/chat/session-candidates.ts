@@ -1,7 +1,7 @@
 import type { Chat } from '../../../../shared/chat-types'
 import type { Project } from '../../../../shared/project-types'
 import type { SessionSummary } from '../../../../shared/types'
-import { parseCommand } from './commands'
+import { parseCommand, isComposerCommand, type ComposerCommand } from './commands'
 
 /** One session a message can be addressed to with `#handle`. */
 export interface SessionCandidate {
@@ -40,14 +40,17 @@ export function addressedMessage(
   return session ? { session, text: match[2] } : null
 }
 
-/** Where a composer submission goes: another session, or this one. */
+/** Where a composer submission goes: another session, a local command, or this one. */
 export type Submission =
-  { kind: 'session'; sessionID: string; text: string } | { kind: 'message'; text: string }
+  | { kind: 'session'; sessionID: string; text: string }
+  | { kind: 'command'; name: ComposerCommand; args: string }
+  | { kind: 'message'; text: string }
 
 /**
  * Resolve one composer submission. `#handle message` and
- * `/tell handle message` address another session; everything else, including
- * an address that does not resolve, is an ordinary message.
+ * `/tell handle message` address another session, `/stop`, `/new`, `/rename`
+ * and `/review` run locally, and everything else - including an address that
+ * does not resolve - is an ordinary message.
  */
 export function resolveSubmission(value: string, sessions: SessionCandidate[]): Submission {
   const command = parseCommand(value)
@@ -56,6 +59,9 @@ export function resolveSubmission(value: string, sessions: SessionCandidate[]): 
     if (addressed) {
       return { kind: 'session', sessionID: addressed.session.id, text: addressed.text }
     }
+  }
+  if (command && isComposerCommand(command.name)) {
+    return { kind: 'command', name: command.name, args: command.args }
   }
   const addressed = addressedMessage(value, sessions)
   if (addressed) {

@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-196 modules, 407 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+196 modules, 409 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -60,7 +60,7 @@
 | `renderer/src/components/chat/approval-card.tsx` | 1: ApprovalCard |
 | `renderer/src/components/chat/chat-pane.tsx` | 1: ChatPane |
 | `renderer/src/components/chat/chat-participants.tsx` | 1: ChatParticipants |
-| `renderer/src/components/chat/commands.ts` | 4: matchCommands, parseCommand, SLASH_COMMANDS, SlashCommand |
+| `renderer/src/components/chat/commands.ts` | 6: isComposerCommand, matchCommands, parseCommand, SLASH_COMMANDS, ComposerCommand, SlashCommand |
 | `renderer/src/components/chat/composer-error.tsx` | 1: ComposerError |
 | `renderer/src/components/chat/composer.tsx` | 1: Composer |
 | `renderer/src/components/chat/mention-menu.tsx` | 1: MentionMenu |

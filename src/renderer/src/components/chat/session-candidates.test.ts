@@ -6,7 +6,8 @@ import {
   addressedMessage,
   resolveSubmission,
   sessionCandidates,
-  sessionHandle
+  sessionHandle,
+  type SessionCandidate
 } from './session-candidates'
 
 const session = (id: string, title: string, updatedAt = 0): SessionSummary => ({
@@ -118,6 +119,24 @@ describe('session candidates', () => {
     expect(resolveSubmission('/tell missing verify', candidates)).toEqual({
       kind: 'message',
       text: '/tell missing verify'
+    })
+  })
+
+  it('routes local commands to the composer', () => {
+    const candidates: SessionCandidate[] = []
+    expect(resolveSubmission('/stop', candidates)).toEqual({
+      kind: 'command',
+      name: 'stop',
+      args: ''
+    })
+    expect(resolveSubmission('/rename Launch page', candidates)).toEqual({
+      kind: 'command',
+      name: 'rename',
+      args: 'Launch page'
+    })
+    expect(resolveSubmission('/zzz do it', candidates)).toEqual({
+      kind: 'message',
+      text: '/zzz do it'
     })
   })
 })

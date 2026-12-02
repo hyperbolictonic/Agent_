@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 196 files, 407 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 196 files, 409 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -151,7 +151,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_MAX` | The widest the tools column can grow before it crowds the chat. |
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_DEFAULT` | Initial tools width, and the value a double-click restores. |
 
-## Types (219)
+## Types (221)
 
 | File | Export | When to use |
 |---|---|---|
@@ -185,9 +185,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/roles/registry.ts` | `RolePatch` *(type)* | A partial update to a role. |
 | `main/teams/registry.ts` | `TeamRegistry` | Store reusable teams: a named roster plus the brief it works from. |
 | `main/teams/registry.ts` | `TeamPatch` *(type)* | A partial update to a team. |
+| `renderer/src/components/chat/commands.ts` | `isComposerCommand` | True when the composer, not the model, executes the command. |
 | `renderer/src/components/chat/commands.ts` | `matchCommands` | Commands whose name starts with the query, in list order. |
 | `renderer/src/components/chat/commands.ts` | `parseCommand` | Split a leading `/name args` into its parts, or null for ordinary text. |
 | `renderer/src/components/chat/commands.ts` | `SLASH_COMMANDS` | Commands the composer knows. Add one here; the menu and parser follow. |
+| `renderer/src/components/chat/commands.ts` | `ComposerCommand` *(type)* | Commands the composer runs itself. |
 | `renderer/src/components/chat/commands.ts` | `SlashCommand` *(type)* | One slash command the composer offers. |
 | `renderer/src/components/chat/mention.ts` | `inlineToken` | Find the inline token around the caret for one of `sigils`. |
 | `renderer/src/components/chat/mention.ts` | `mentionToken` | The `@` token around the caret. |
@@ -202,7 +204,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/session-candidates.ts` | `resolveSubmission` | Resolve one composer submission. `#handle message` and |
 | `renderer/src/components/chat/session-candidates.ts` | `sessionCandidates` | Sessions a composer can address, current project first and then by recency. |
 | `renderer/src/components/chat/session-candidates.ts` | `SessionCandidate` *(type)* | One session a message can be addressed to with `#handle`. |
-| `renderer/src/components/chat/session-candidates.ts` | `Submission` *(type)* | Where a composer submission goes: another session, or this one. |
+| `renderer/src/components/chat/session-candidates.ts` | `Submission` *(type)* | Where a composer submission goes: another session, a local command, or this one. |
 | `renderer/src/components/chat/turn-speaker.ts` | `turnSpeaker` | Resolve who is speaking, preferring an explicit participant over the host. |
 | `renderer/src/components/chat/turn-speaker.ts` | `TurnSpeaker` *(type)* | The identity shown above one assistant turn group. |
 | `renderer/src/components/chat/turn-speaker.ts` | `TurnSpeakerContext` *(type)* | The chat, bots, and session fallback used to identify a speaker. |

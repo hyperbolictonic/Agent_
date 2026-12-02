@@ -1,16 +1,30 @@
+/** Commands the composer runs itself. */
+export type ComposerCommand = 'stop' | 'new' | 'rename' | 'review'
+
 /** One slash command the composer offers. */
 export interface SlashCommand {
-  name: string
+  name: ComposerCommand | 'tell'
   summary: string
+  usage?: string
 }
 
 /** Commands the composer knows. Add one here; the menu and parser follow. */
 export const SLASH_COMMANDS: SlashCommand[] = [
   {
     name: 'tell',
-    summary: 'Send this message to another session: /tell <session> <message>'
-  }
+    summary: 'Send this message to another session',
+    usage: '/tell <session> <message>'
+  },
+  { name: 'stop', summary: 'Stop the active run' },
+  { name: 'new', summary: 'Start a new session' },
+  { name: 'rename', summary: 'Rename the active session', usage: '/rename <title>' },
+  { name: 'review', summary: 'Ask the active session to review the current changes' }
 ]
+
+/** True when the composer, not the model, executes the command. */
+export function isComposerCommand(name: string): name is ComposerCommand {
+  return name !== 'tell' && SLASH_COMMANDS.some((command) => command.name === name)
+}
 
 /** Commands whose name starts with the query, in list order. */
 export function matchCommands(query: string, commands = SLASH_COMMANDS): SlashCommand[] {

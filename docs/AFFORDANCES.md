@@ -4,8 +4,8 @@
 
 One row per interaction. A capability owns exactly one implementation.
 
-| Capability | Owner | What it does |
-|---|---|---|
+| Capability    | Owner                                             | What it does                         |
+| ------------- | ------------------------------------------------- | ------------------------------------ |
 | `column.edge` | `renderer/src/components/shell/column-handle.tsx` | Resize a column and show or hide it. |
 
 Declare one with `@affordance <capability> - <summary>` on the component that

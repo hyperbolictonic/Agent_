@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { matchCommands, parseCommand, SLASH_COMMANDS } from './commands'
+import { isComposerCommand, matchCommands, parseCommand, SLASH_COMMANDS } from './commands'
 
 describe('slash commands', () => {
   it('parses a leading command and its arguments', () => {
@@ -23,5 +23,12 @@ describe('slash commands', () => {
       SLASH_COMMANDS.map((command) => command.name)
     )
     expect(matchCommands('zzz')).toEqual([])
+  })
+
+  it('separates commands the composer runs from tell', () => {
+    expect(isComposerCommand('stop')).toBe(true)
+    expect(isComposerCommand('rename')).toBe(true)
+    expect(isComposerCommand('tell')).toBe(false)
+    expect(isComposerCommand('zzz')).toBe(false)
   })
 })

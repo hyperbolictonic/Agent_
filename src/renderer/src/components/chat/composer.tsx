@@ -7,8 +7,14 @@ import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
 import { useProjectStore } from '@/stores/project-store'
 import { ComposerError } from './composer-error'
+import type { ComposerCommand } from './commands'
 import { MentionMenu } from './mention-menu'
-import { sessionCandidates, resolveSubmission, type SessionCandidate } from './session-candidates'
+import {
+  sessionCandidates,
+  resolveSubmission,
+  type SessionCandidate,
+  type Submission
+} from './session-candidates'
 import { useMentions } from './use-mentions'
 
 function ComposerInput({
@@ -17,8 +23,7 @@ function ComposerInput({
   placeholder,
   participants,
   sessions,
-  onSend,
-  onSendTo,
+  onSubmit,
   onStop
 }: {
   disabled: boolean
@@ -26,8 +31,7 @@ function ComposerInput({
   placeholder: string
   participants: ChatParticipant[]
   sessions: SessionCandidate[]
-  onSend: (value: string) => void
-  onSendTo: (sessionID: string, value: string) => void
+  onSubmit: (submission: Submission) => void
   onStop: () => void
 }): React.JSX.Element {
   const textarea = useRef<HTMLTextAreaElement>(null)
@@ -43,10 +47,8 @@ function ComposerInput({
   const submit = (): void => {
     const value = text.trim()
     if (!value || disabled || running) return
-    const submission = resolveSubmission(value, sessions)
     reset()
-    if (submission.kind === 'session') onSendTo(submission.sessionID, submission.text)
-    else onSend(submission.text)
+    onSubmit(resolveSubmission(value, sessions))
     textarea.current?.focus()
   }
 
@@ -121,6 +123,8 @@ export function Composer(): React.JSX.Element {
   const send = useAppStore((state) => state.send)
   const sendToSession = useAppStore((state) => state.sendToSession)
   const interrupt = useAppStore((state) => state.interrupt)
+  const renameSession = useAppStore((state) => state.renameSession)
+  const setNewSessionOpen = useAppStore((state) => state.setNewSessionOpen)
   const clearError = useAppStore((state) => state.clearError)
   const chat = useChatStore((state) =>
     state.chats.find((item) => item.sessionID === activeSessionID)
@@ -136,6 +140,21 @@ export function Composer(): React.JSX.Element {
     currentProjectID: chat?.projectID
   })
 
+  const runCommand = (name: ComposerCommand, args: string): void => {
+    if (name === 'stop') void interrupt()
+    else if (name === 'new') setNewSessionOpen(true)
+    else if (name === 'rename' && activeSessionID) void renameSession(activeSessionID, args)
+    else if (name === 'review') {
+      void send('Review the current changes and report correctness issues with file and line.')
+    }
+  }
+
+  const submit = (submission: Submission): void => {
+    if (submission.kind === 'session') void sendToSession(submission.sessionID, submission.text)
+    else if (submission.kind === 'command') runCommand(submission.name, submission.args)
+    else void send(submission.text)
+  }
+
   return (
     <div className="shrink-0 border-t border-border/60 bg-background px-4 py-3">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-2">
@@ -147,8 +166,7 @@ export function Composer(): React.JSX.Element {
           placeholder={activeSessionID ? 'Ask anything' : 'Create a session to start'}
           participants={chat?.participants ?? []}
           sessions={targets}
-          onSend={(value) => void send(value)}
-          onSendTo={(sessionID, value) => void sendToSession(sessionID, value)}
+          onSubmit={submit}
           onStop={() => void interrupt()}
         />
 
