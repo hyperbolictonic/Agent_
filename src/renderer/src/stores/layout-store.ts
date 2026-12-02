@@ -1,6 +1,11 @@
 import { create } from 'zustand'
 import { clampSidebarWidth, SIDEBAR_WIDTH_DEFAULT } from '../lib/sidebar-width'
-import { clampToolWidth, TOOL_WIDTH_DEFAULT } from '../lib/tool-width'
+import {
+  clampToolWidth,
+  TOOL_NAV_COLLAPSE_AT,
+  TOOL_WIDTH_DEFAULT,
+  toolWidthWithNav
+} from '../lib/tool-width'
 
 const SIDEBAR_WIDTH_KEY = 'agent.sidebar-width'
 const SIDEBAR_OPEN_KEY = 'agent.sidebar-open'
@@ -65,10 +70,13 @@ function readInitial(): Pick<
 > {
   const sidebar = readNumber(SIDEBAR_WIDTH_KEY)
   const tool = readNumber(TOOL_WIDTH_KEY)
+  const sidebarOpen = readFlag(SIDEBAR_OPEN_KEY)
+  const toolWidth = tool ? clampToolWidth(tool) : TOOL_WIDTH_DEFAULT
   return {
     sidebarWidth: sidebar ? clampSidebarWidth(sidebar) : SIDEBAR_WIDTH_DEFAULT,
-    sidebarOpen: readFlag(SIDEBAR_OPEN_KEY),
-    toolWidth: tool ? clampToolWidth(tool) : TOOL_WIDTH_DEFAULT,
+    sidebarOpen,
+    // A wide tools column and an open navigation column cannot both stand.
+    toolWidth: sidebarOpen ? toolWidthWithNav(toolWidth) : toolWidth,
     toolOpen: readFlag(TOOL_OPEN_KEY)
   }
 }
@@ -101,16 +109,27 @@ export const useLayoutStore = create<LayoutState>()((set, get) => ({
   },
 
   setSidebarOpen(open) {
-    if (get().sidebarOpen === open) return
-    set({ sidebarOpen: open })
+    const state = get()
+    if (state.sidebarOpen === open) return
+    // Reopening the navigation column pushes a wide tools column back to the
+    // width where all three columns still fit.
+    const toolWidth = open ? toolWidthWithNav(state.toolWidth) : state.toolWidth
+    set({ sidebarOpen: open, toolWidth })
     write(SIDEBAR_OPEN_KEY, String(open))
+    if (toolWidth !== state.toolWidth) scheduleWrite(TOOL_WIDTH_KEY, String(toolWidth))
   },
 
   setToolWidth(width) {
     const next = clampToolWidth(width)
-    if (get().toolWidth === next) return
-    set({ toolWidth: next })
+    const state = get()
+    if (state.toolWidth === next) return
+    // Growing past the threshold hands the tools column the navigation
+    // column's space; the navigation column eases shut and stays shut when the
+    // width comes back down, so it never flickers mid-drag.
+    const collapseNav = next > TOOL_NAV_COLLAPSE_AT && state.sidebarOpen
+    set(collapseNav ? { toolWidth: next, sidebarOpen: false } : { toolWidth: next })
     scheduleWrite(TOOL_WIDTH_KEY, String(next))
+    if (collapseNav) write(SIDEBAR_OPEN_KEY, 'false')
   },
 
   setToolOpen(open) {

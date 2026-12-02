@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 212 files, 455 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 212 files, 457 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -144,7 +144,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/adapter/permissions.ts` | `OpenCodePermissions` | Answer pending tool-permission requests from the UI. |
 | `main/opencode/adapter/sessions.ts` | `OpenCodeSessions` | Own session lifecycle, prompts, and model/agent switching. |
 
-## Utils (15)
+## Utils (17)
 
 | File | Export | When to use |
 |---|---|---|
@@ -160,8 +160,10 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/sidebar-width.ts` | `SIDEBAR_WIDTH_MAX` | The widest the sidebar can grow before it crowds the chat panes. |
 | `renderer/src/lib/sidebar-width.ts` | `SIDEBAR_WIDTH_DEFAULT` | Initial sidebar width, and the value a double-click restores. |
 | `renderer/src/lib/tool-width.ts` | `clampToolWidth` | Round and clamp a tools width to the range the layout can survive. |
+| `renderer/src/lib/tool-width.ts` | `toolWidthWithNav` | The tools width when the navigation column opens again: a wide tools column |
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_MIN` | The narrowest the tools column stays usable at. |
-| `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_MAX` | The widest the tools column can grow before it crowds the chat. |
+| `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_MAX` | The widest the tools column can grow: enough room for a file viewer. |
+| `renderer/src/lib/tool-width.ts` | `TOOL_NAV_COLLAPSE_AT` | Past this width the navigation column steps aside to give the tools room. |
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_DEFAULT` | Initial tools width, and the value a double-click restores. |
 
 ## Types (244)
