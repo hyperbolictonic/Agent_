@@ -37,6 +37,7 @@ export function WorkingChanges({ wide }: { wide: boolean }): React.JSX.Element {
         <ChangeList
           files={changes.files}
           loaded={changes.loaded}
+          repo={changes.repo}
           error={changes.error}
           active={active}
           onSelect={setSelected}

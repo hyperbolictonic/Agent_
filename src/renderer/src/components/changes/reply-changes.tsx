@@ -48,6 +48,7 @@ export function ReplyChanges({
             <ChangeList
               files={changes}
               loaded={loaded}
+              repo
               error={error}
               active={active}
               onSelect={setSelected}

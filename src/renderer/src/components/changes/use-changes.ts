@@ -7,6 +7,8 @@ export type DiffTarget = { chatID: string } | { botID: string }
 interface ChangesResult {
   files: GitChange[]
   error: string | null
+  /** False when the workspace has no repository to compare against. */
+  repo: boolean
   /** True once a response for the current target has arrived. */
   loaded: boolean
   refresh: () => void
@@ -18,8 +20,9 @@ export function useChanges(target: DiffTarget | null): ChangesResult {
   const [result, setResult] = useState<{
     key: string
     files: GitChange[]
+    repo: boolean
     error: string | null
-  }>({ key: '', files: [], error: null })
+  }>({ key: '', files: [], repo: true, error: null })
 
   const scope = target ? ('chatID' in target ? target.chatID : target.botID) : null
   const key = scope === null ? null : `${scope}:${version}`
@@ -29,14 +32,15 @@ export function useChanges(target: DiffTarget | null): ChangesResult {
     let active = true
     void window.api
       .listGitChanges(target)
-      .then((files) => {
-        if (active) setResult({ key, files, error: null })
+      .then((next) => {
+        if (active) setResult({ key, files: next.changes, repo: next.repo, error: null })
       })
       .catch((cause: unknown) => {
         if (!active) return
         setResult({
           key,
           files: [],
+          repo: true,
           error: cause instanceof Error ? cause.message : String(cause)
         })
       })
@@ -51,6 +55,7 @@ export function useChanges(target: DiffTarget | null): ChangesResult {
   return {
     files: current?.files ?? [],
     error: current?.error ?? null,
+    repo: current?.repo ?? true,
     loaded: current !== null,
     refresh
   }

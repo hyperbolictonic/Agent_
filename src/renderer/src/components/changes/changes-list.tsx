@@ -8,6 +8,7 @@ import type { GitChange } from '../../../../shared/git'
 export function ChangeList({
   files,
   loaded,
+  repo,
   error,
   active,
   onSelect,
@@ -15,6 +16,8 @@ export function ChangeList({
 }: {
   files: GitChange[]
   loaded: boolean
+  /** False when the workspace has no repository to compare against. */
+  repo: boolean
   error: string | null
   active: string | null
   onSelect: (path: string) => void
@@ -24,7 +27,7 @@ export function ChangeList({
     <div className="panel-column">
       <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border/60 px-2">
         <span className="truncate text-xs font-medium text-muted-foreground">
-          {loaded ? `${files.length} changed` : 'Changes'}
+          {loaded && repo ? `${files.length} changed` : 'Changes'}
         </span>
         <Button
           variant="ghost"
@@ -40,7 +43,12 @@ export function ChangeList({
         <div className="flex flex-col gap-0.5 p-2">
           {!loaded ? <HintText>Loading…</HintText> : null}
           {error ? <HintText tone="danger">{error}</HintText> : null}
-          {loaded && files.length === 0 ? <HintText>No uncommitted changes.</HintText> : null}
+          {loaded && !error && !repo ? (
+            <HintText>This workspace is not a git repository.</HintText>
+          ) : null}
+          {loaded && !error && repo && files.length === 0 ? (
+            <HintText>No uncommitted changes.</HintText>
+          ) : null}
           {files.map((file) => (
             <button
               key={file.path}

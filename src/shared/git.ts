@@ -4,6 +4,12 @@ export interface GitChange {
   status: 'modified' | 'added' | 'deleted' | 'renamed' | 'untracked' | 'conflicted'
 }
 
+/** The change list plus whether the workspace is a git repository at all. */
+export interface GitChangesResult {
+  repo: boolean
+  changes: GitChange[]
+}
+
 /** One file's diff: unified patch text, or a note when git has none to show. */
 export interface GitDiff {
   path: string

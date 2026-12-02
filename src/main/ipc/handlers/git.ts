@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { isAbsolute, resolve, sep } from 'node:path'
 import { promisify } from 'node:util'
 import { ipcMain } from 'electron'
-import type { GitChange, GitDiff } from '../../../shared/git'
+import type { GitChange, GitChangesResult, GitDiff } from '../../../shared/git'
 import { workspaceListSchema } from '../../../shared/contracts'
 import type { Services } from '../../composition'
 import { requireBot } from '../require-bot'
@@ -90,10 +90,16 @@ async function untrackedDiff(root: string, path: string): Promise<GitDiff> {
 
 /** Register the read-only git surface behind the Changes panel. */
 export function registerGitHandlers(services: Services): void {
-  ipcMain.handle('git:changes', async (_event, input: unknown) => {
+  ipcMain.handle('git:changes', async (_event, input: unknown): Promise<GitChangesResult> => {
     const parsed = workspaceListSchema.parse(input)
     const root = await directoryFor(services, parsed)
-    return parseChanges(await git(root, ['status', '--porcelain=v1', '--untracked-files=all']))
+    // Agent workspaces are not always repositories; say so instead of failing.
+    const inside = await git(root, ['rev-parse', '--is-inside-work-tree']).catch(() => '')
+    if (inside.trim() !== 'true') return { repo: false, changes: [] }
+    return {
+      repo: true,
+      changes: parseChanges(await git(root, ['status', '--porcelain=v1', '--untracked-files=all']))
+    }
   })
 
   ipcMain.handle('git:diff', async (_event, input: unknown): Promise<GitDiff> => {
@@ -101,6 +107,8 @@ export function registerGitHandlers(services: Services): void {
     if (!parsed.path) throw new Error('Provide a file path')
     const root = await directoryFor(services, parsed)
     const path = insideWorkspace(root, parsed.path)
+    const inside = await git(root, ['rev-parse', '--is-inside-work-tree']).catch(() => '')
+    if (inside.trim() !== 'true') return { path, patch: '', truncated: false }
     const status = await git(root, ['status', '--porcelain=v1', '--', path]).catch(() => '')
     if (status.startsWith('??')) return untrackedDiff(root, path)
     // A repository without commits has no HEAD to diff against.
