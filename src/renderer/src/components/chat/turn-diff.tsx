@@ -2,6 +2,10 @@ import { ChevronRightIcon, FileDiffIcon } from 'lucide-react'
 import { useState } from 'react'
 import { DiffView } from '@/components/common'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { AudioView, ImageView, VideoView } from '@/components/viewer'
+import { useWorkspaceTarget } from '@/hooks/use-workspace-target'
+import { fileKind, isMediaKind } from '@/lib/file-kind'
+import { fileUrl, type FileTarget } from '@/lib/file-url'
 import { useAppStore } from '@/stores/app-store'
 import type { TurnFileDiff } from '../../../../shared/git'
 import { useReplyDiff } from './use-reply-diff'
@@ -68,12 +72,16 @@ function DiffHeader({
 function DiffFile({
   file,
   expanded,
+  target,
   onToggle
 }: {
   file: TurnFileDiff
   expanded: boolean
+  target: FileTarget | null
   onToggle: () => void
 }): React.JSX.Element {
+  const kind = fileKind(file.file)
+  const media = isMediaKind(kind)
   return (
     <div className="min-w-0">
       <button
@@ -103,14 +111,28 @@ function DiffFile({
         </span>
       </button>
       {expanded ? (
-        <div
-          role="region"
-          aria-label={`Diff for ${file.file}`}
-          tabIndex={0}
-          className="my-1 max-h-64 min-w-0 overflow-auto rounded-md border border-border/60 outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-        >
-          <DiffView diff={{ path: file.file, patch: file.patch, truncated: Boolean(file.more) }} />
-        </div>
+        media && target ? (
+          <div className="my-1 h-56 min-w-0 overflow-hidden rounded-md border border-border/60">
+            {kind === 'image' ? (
+              <ImageView src={fileUrl(target, file.file)} alt={file.file} />
+            ) : kind === 'video' ? (
+              <VideoView src={fileUrl(target, file.file)} name={file.file} />
+            ) : (
+              <AudioView src={fileUrl(target, file.file)} name={file.file} />
+            )}
+          </div>
+        ) : (
+          <div
+            role="region"
+            aria-label={`Diff for ${file.file}`}
+            tabIndex={0}
+            className="my-1 max-h-64 min-w-0 overflow-auto rounded-md border border-border/60 outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+          >
+            <DiffView
+              diff={{ path: file.file, patch: file.patch, truncated: Boolean(file.more) }}
+            />
+          </div>
+        )
       ) : null}
     </div>
   )
@@ -122,12 +144,14 @@ function DiffFiles({
   loaded,
   error,
   selected,
+  target,
   onSelect
 }: {
   files: TurnFileDiff[]
   loaded: boolean
   error: string | null
   selected: string | null
+  target: FileTarget | null
   onSelect: (path: string | null) => void
 }): React.JSX.Element {
   return (
@@ -150,6 +174,7 @@ function DiffFiles({
           key={file.file}
           file={file}
           expanded={selected === file.file}
+          target={target}
           onToggle={() => onSelect(selected === file.file ? null : file.file)}
         />
       ))}
@@ -159,7 +184,7 @@ function DiffFiles({
 
 /**
  * A reply's changes, expanded in the transcript: the file list and each patch
- * inline, with the Changes panel a click away for the full review.
+ * inline, with media changed by the reply shown in its wrapper instead.
  * @primitive Collapsible per-reply file list with inline patches.
  */
 export function TurnDiff({
@@ -172,6 +197,7 @@ export function TurnDiff({
   paths: string[]
 }): React.JSX.Element | null {
   const sessionID = useAppStore((state) => state.activeSessionID)
+  const target = useWorkspaceTarget()
   const [open, setOpen] = useState(false)
   const [selected, setSelected] = useState<string | null>(null)
 
@@ -196,6 +222,7 @@ export function TurnDiff({
           loaded={loaded}
           error={error}
           selected={selected}
+          target={target}
           onSelect={setSelected}
         />
       </CollapsibleContent>

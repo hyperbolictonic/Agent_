@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-235 modules, 498 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+244 modules, 514 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -55,6 +55,7 @@
 | `main/settings.ts` | 1: SettingsService |
 | `main/storage/json-store.ts` | 1: JsonStore |
 | `main/teams/registry.ts` | 2: TeamRegistry, TeamPatch |
+| `main/workspace-protocol.ts` | 2: registerWorkspaceScheme, registerWorkspaceProtocol |
 | `main/workspaces/git.ts` | 2: initializeWorkspaceRepo, ensureWorkspaceRepo |
 | `main/workspaces/locations.ts` | 3: folderName, workspaceFolder, WorkspaceLocations |
 | `main/workspaces/repos.ts` | 2: backfillWorkspaceRepos, WorkspaceRoots |
@@ -125,10 +126,9 @@
 | `renderer/src/components/settings/project-editor.tsx` | 2: ProjectEditor, ProjectPatch |
 | `renderer/src/components/settings/projects-settings.tsx` | 1: ProjectsSettings |
 | `renderer/src/components/settings/role-browser.tsx` | 1: RoleBrowser |
-| `renderer/src/components/settings/role-create-dialog.tsx` | 1: RoleCreateDialog |
 
-… and 101 more module(s) — grep the full index.
+… and 109 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 
-> 19 user-facing surface(s) (+7 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).
+> 19 user-facing surface(s) (+11 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).

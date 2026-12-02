@@ -1,35 +1,49 @@
 import { FileIcon } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Streamdown } from 'streamdown'
 import { DiffView, HintText } from '@/components/common'
+import { AudioView, ImageView, TableView, VideoView } from '@/components/viewer'
 import { useHighlightedCode } from '@/hooks/use-highlighted-code'
+import { parseDelimited } from '@/lib/delimited'
+import { fileKind, isMediaKind, tableDelimiter, type FileKind } from '@/lib/file-kind'
+import { fileUrl } from '@/lib/file-url'
 import { languageForPath } from '@/lib/file-language'
 import type { GitChange } from '../../../../shared/git'
 import { FileActions } from './file-actions'
 import type { TreeTarget } from './target'
 import { useFileDiff } from './use-file-diff'
-import { useFileRead } from './use-file-read'
+import { useFileRead, type ReadState } from './use-file-read'
 
 /** The most lines the viewer renders; longer files say so instead of hanging. */
 const MAX_LINES = 5000
 /** Above this, tokenising or rendering costs more than it helps. */
 const MAX_HIGHLIGHT_CHARS = 200_000
 
-type Mode = 'rendered' | 'source' | 'diff'
+type Mode = 'rendered' | 'source' | 'table' | 'media' | 'diff'
 
 interface ViewOption {
   id: Mode
   label: string
 }
 
-/** What the header can switch between for this file, given its format and status. */
-function viewOptions(markdown: boolean, changed: boolean): ViewOption[] {
-  const options: ViewOption[] = markdown
-    ? [
-        { id: 'rendered', label: 'Rendered' },
-        { id: 'source', label: 'Source' }
-      ]
-    : [{ id: 'source', label: 'Code' }]
+/** What the header can switch between for this file, given its kind and status. */
+function viewOptions(kind: FileKind, changed: boolean): ViewOption[] {
+  let options: ViewOption[]
+  if (kind === 'markdown') {
+    options = [
+      { id: 'rendered', label: 'Rendered' },
+      { id: 'source', label: 'Source' }
+    ]
+  } else if (kind === 'table') {
+    options = [
+      { id: 'table', label: 'Table' },
+      { id: 'source', label: 'Text' }
+    ]
+  } else if (isMediaKind(kind)) {
+    options = [{ id: 'media', label: 'Preview' }]
+  } else {
+    options = [{ id: 'source', label: 'Code' }]
+  }
   if (changed) options.push({ id: 'diff', label: 'Diff' })
   return options
 }
@@ -122,7 +136,23 @@ function FileDiffBody({ diff }: { diff: ReturnType<typeof useFileDiff> }): React
   return <DiffView diff={diff.diff} />
 }
 
-/** The selected workspace file, read through the workspace port. */
+/** Images, video and audio read from the workspace URL rather than text. */
+function MediaBody({
+  kind,
+  target,
+  path
+}: {
+  kind: FileKind
+  target: TreeTarget
+  path: string
+}): React.JSX.Element {
+  const src = fileUrl(target, path)
+  if (kind === 'image') return <ImageView src={src} alt={path} />
+  if (kind === 'video') return <VideoView src={src} name={path} />
+  return <AudioView src={src} name={path} />
+}
+
+/** The selected workspace file, through the wrapper its kind asks for. */
 export function FileViewer({
   target,
   path,
@@ -137,10 +167,16 @@ export function FileViewer({
   diffRequest?: { path: string; nonce: number } | null
 }): React.JSX.Element {
   const [view, setView] = useState<{ path: string; mode: Mode; nonce: number | null } | null>(null)
-  const state = useFileRead(target, path)
-
-  const markdown = path !== null && languageForPath(path) === 'markdown'
-  const options = viewOptions(markdown, status !== undefined)
+  const kind = path ? fileKind(path) : 'code'
+  const media = isMediaKind(kind)
+  const state = useFileRead(target, path, !media)
+  const text = state?.kind === 'ready' ? state.file.text : null
+  const table = useMemo(
+    () =>
+      kind === 'table' && text !== null ? parseDelimited(text, tableDelimiter(path ?? '')) : null,
+    [kind, path, text]
+  )
+  const options = viewOptions(kind, status !== undefined)
   // A pick from the Changed list asks for the patch; a later toggle wins until
   // the next pick, so the viewer never fights the user's choice.
   const intent = diffRequest && diffRequest.path === path ? diffRequest.nonce : null
@@ -156,8 +192,7 @@ export function FileViewer({
   if (!path) return <EmptyViewer />
 
   const file = state?.kind === 'ready' ? state.file : null
-  const text = file?.text ?? null
-  const canRender = markdown && text !== null && text.length <= MAX_HIGHLIGHT_CHARS
+  const canRender = kind === 'markdown' && text !== null && text.length <= MAX_HIGHLIGHT_CHARS
 
   return (
     <div className="panel-column">
@@ -166,35 +201,80 @@ export function FileViewer({
         size={file?.size}
         options={options}
         active={active}
-        canAct={text !== null && active !== 'diff'}
+        canAct={text !== null && active !== 'diff' && !media}
         onMode={(mode) => setView({ path, mode, nonce: intent })}
       />
-      <div className="pane-fill overflow-auto">
-        {active === 'diff' ? <FileDiffBody diff={diff} /> : null}
-        {active !== 'diff' && (state === null || state?.kind === 'loading') ? (
-          <div className="p-3">
-            <HintText>Loading…</HintText>
-          </div>
-        ) : null}
-        {active !== 'diff' && state?.kind === 'error' ? (
-          <div className="p-3">
-            <HintText tone="danger">{state.message}</HintText>
-          </div>
-        ) : null}
-        {active !== 'diff' && file?.binary ? (
-          <div className="p-3">
-            <HintText>Binary file — no text preview.</HintText>
-          </div>
-        ) : null}
-        {active === 'rendered' && text !== null && canRender ? (
-          <div className="min-w-0 px-4 py-3 text-sm leading-relaxed">
-            <Streamdown>{text}</Streamdown>
-          </div>
-        ) : null}
-        {active !== 'diff' && text !== null && !(active === 'rendered' && canRender) ? (
-          <FileText text={text} path={path} truncated={file?.truncated ?? false} />
-        ) : null}
-      </div>
+      <ViewerBody
+        active={active}
+        kind={kind}
+        target={target}
+        path={path}
+        state={state}
+        file={file}
+        text={text}
+        table={table}
+        diff={diff}
+        canRender={canRender}
+      />
+    </div>
+  )
+}
+
+/** The body under the header: one branch per view kind. */
+function ViewerBody({
+  active,
+  kind,
+  target,
+  path,
+  state,
+  file,
+  text,
+  table,
+  diff,
+  canRender
+}: {
+  active: Mode
+  kind: FileKind
+  target: TreeTarget
+  path: string
+  state: ReadState | null
+  file: Extract<ReadState, { kind: 'ready' }>['file'] | null
+  text: string | null
+  table: ReturnType<typeof parseDelimited> | null
+  diff: ReturnType<typeof useFileDiff>
+  canRender: boolean
+}): React.JSX.Element {
+  const media = isMediaKind(kind)
+  const waiting = active !== 'diff' && !media && (state === null || state.kind === 'loading')
+
+  return (
+    <div className="pane-fill overflow-auto">
+      {active === 'diff' ? <FileDiffBody diff={diff} /> : null}
+      {active === 'media' ? <MediaBody kind={kind} target={target} path={path} /> : null}
+      {active === 'table' && table ? <TableView table={table} /> : null}
+      {waiting ? (
+        <div className="p-3">
+          <HintText>Loading…</HintText>
+        </div>
+      ) : null}
+      {!media && active !== 'diff' && state?.kind === 'error' ? (
+        <div className="p-3">
+          <HintText tone="danger">{state.message}</HintText>
+        </div>
+      ) : null}
+      {!media && active !== 'diff' && file?.binary ? (
+        <div className="p-3">
+          <HintText>Binary file — no text preview.</HintText>
+        </div>
+      ) : null}
+      {active === 'rendered' && text !== null && canRender ? (
+        <div className="min-w-0 px-4 py-3 text-sm leading-relaxed">
+          <Streamdown>{text}</Streamdown>
+        </div>
+      ) : null}
+      {active === 'source' && text !== null ? (
+        <FileText text={text} path={path} truncated={file?.truncated ?? false} />
+      ) : null}
     </div>
   )
 }

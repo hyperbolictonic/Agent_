@@ -6,11 +6,13 @@ import type { AppEvent } from '../shared/events'
 import { createServices, type Services } from './composition'
 import { registerIpc } from './ipc/router'
 import { backfillWorkspaceRepos } from './workspaces/repos'
+import { registerWorkspaceProtocol, registerWorkspaceScheme } from './workspace-protocol'
 
 // The product is Agent_ now, but the data folder keeps its old name so bots,
 // chats, teams, settings and sessions saved before the rename still load.
 app.setName('Agent_')
 app.setPath('userData', join(app.getPath('appData'), 'bot-factory'))
+registerWorkspaceScheme()
 
 const services = createServices()
 let mainWindow: BrowserWindow | null = null
@@ -88,6 +90,7 @@ app.whenReady().then(() => {
   services.supervisor.onStatus((status) => broadcast({ type: 'server.status', status }))
 
   registerIpc(services)
+  registerWorkspaceProtocol(services)
   createWindow()
 
   void services.registry

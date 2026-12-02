@@ -150,6 +150,12 @@ existing bots, chats, teams and settings survive the rename.
   between **Code** and the file's working-tree **Diff**. When the column is too
   narrow for both, the tree and viewer stack and their divider drags (double-click
   resets it) like the column edges.
+- Viewers follow the file kind: images, video and audio stream from the
+  workspace (`agent-file://`) into native players, CSV/TSV open as a table with a
+  **Text** switch, and Markdown/code keep their rendered and highlighted views.
+  The wrapper primitives take overlay and toolbar slots, so image annotation or
+  segmentation can be added without changing the viewer dispatcher. The same
+  wrappers appear inline in chat when a reply changes a media file.
 - Agent presets: Planner, Code reviewer, and Writer seed a new agent's
   standing instructions in its `AGENTS.md`.
 - OpenCode agents appear in the Agents manager, session filter, and new-session

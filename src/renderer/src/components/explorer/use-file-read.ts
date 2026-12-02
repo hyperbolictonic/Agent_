@@ -7,9 +7,13 @@ export type ReadState =
   { kind: 'loading' } | { kind: 'ready'; file: FileReadResult } | { kind: 'error'; message: string }
 
 /** Read the selected workspace file, keeping the last answer until the next lands. */
-export function useFileRead(target: TreeTarget, path: string | null): ReadState | null {
+export function useFileRead(
+  target: TreeTarget,
+  path: string | null,
+  enabled = true
+): ReadState | null {
   const scope = 'chatID' in target ? target.chatID : target.botID
-  const key = path ? `${scope}:${path}` : null
+  const key = path && enabled ? `${scope}:${path}` : null
   const [result, setResult] = useState<{ key: string; state: ReadState } | null>(null)
 
   useEffect(() => {

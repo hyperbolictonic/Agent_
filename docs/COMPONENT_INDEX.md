@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 235 files, 498 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 244 files, 514 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -18,7 +18,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/layout.tsx` | `Row` | Inline group whose children sit side by side, vertically centred. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (114)
+## Components (118)
 
 | File | Export | When to use |
 |---|---|---|
@@ -57,7 +57,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/explorer/file-actions.tsx` | `FileActions` | One-click work on the file in front of you: review it, explain it, or add |
 | `renderer/src/components/explorer/file-tree.tsx` | `FileTree` | Lazy workspace tree with a git view beside it: a folder asks for its children |
 | `renderer/src/components/explorer/file-tree.tsx` | `ExplorerMode` *(type)* | The two things the explorer pane can show: the tree, or git's change list. |
-| `renderer/src/components/explorer/file-viewer.tsx` | `FileViewer` | The selected workspace file, read through the workspace port. |
+| `renderer/src/components/explorer/file-viewer.tsx` | `FileViewer` | The selected workspace file, through the wrapper its kind asks for. |
 | `renderer/src/components/explorer/tree-rows.tsx` | `TreeRows` | Render the loaded part of the tree: rows, inline loading and inline errors. |
 | `renderer/src/components/explorer/tree-rows.tsx` | `TreeDirs` *(type)* | The children loaded for one workspace folder. |
 | `renderer/src/components/projects/project-group.tsx` | `ProjectGroup` | A project folder with its sessions nested underneath and management actions. |
@@ -136,6 +136,10 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/mcp-pane.tsx` | `McpPane` | The MCP servers the active workspace's OpenCode config provides, with the |
 | `renderer/src/components/tools/terminal-pane.tsx` | `TerminalPane` | Placeholder until the persistent terminal lands.  * @surface panel.terminal - Terminal tool panel for the active agent. |
 | `renderer/src/components/tools/tool-panel.tsx` | `ToolPanel` | Resizable right-hand surface driven by the enabled tool panel modules. |
+| `renderer/src/components/viewer/image-view.tsx` | `ImageView` | An image served from a workspace URL. The overlay and toolbar slots are the |
+| `renderer/src/components/viewer/media-view.tsx` | `VideoView` | A video from a workspace URL, with the same overlay seam as images. |
+| `renderer/src/components/viewer/media-view.tsx` | `AudioView` | An audio file: a quiet card with the native transport. |
+| `renderer/src/components/viewer/table-view.tsx` | `TableView` | A parsed CSV or TSV as a scrollable table with a sticky header. |
 
 ## Services (12)
 
@@ -154,7 +158,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/adapter/permissions.ts` | `OpenCodePermissions` | Answer pending tool-permission requests from the UI. |
 | `main/opencode/adapter/sessions.ts` | `OpenCodeSessions` | Own session lifecycle, prompts, and model/agent switching. |
 
-## Utils (23)
+## Utils (32)
 
 | File | Export | When to use |
 |---|---|---|
@@ -162,12 +166,21 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/agent-icons.ts` | `AGENT_BACKGROUND_COLORS` | Background swatches offered by the avatar picker. |
 | `renderer/src/lib/agent-icons.ts` | `AGENT_ICON_PACKS` | Every bundled style with its role-to-URL map, in menu order. |
 | `renderer/src/lib/agent-icons.ts` | `AgentIconPack` *(type)* | One bundled icon style and the role assets it contains. |
+| `renderer/src/lib/delimited.ts` | `parseDelimited` | Split delimited text into cells, honouring quoted fields with embedded |
+| `renderer/src/lib/delimited.ts` | `ParsedTable` *(type)* | One parsed table: the header row and the rows under it. |
 | `renderer/src/lib/file-action.ts` | `canAutoComment` | Whether a language is code or a script whose files take comments. Markdown, |
 | `renderer/src/lib/file-action.ts` | `actionsFor` | The actions that suit one file: review and explain always, auto-comment only |
 | `renderer/src/lib/file-action.ts` | `FILE_ACTIONS` | The actions, in the order the viewer shows them. |
 | `renderer/src/lib/file-action.ts` | `FileAction` *(type)* | What the file viewer can ask the open session to do with the file in front. |
 | `renderer/src/lib/file-action.ts` | `FileActionSpec` *(type)* | One thing the viewer can ask the open session to do with the file in front. |
+| `renderer/src/lib/file-kind.ts` | `extensionOf` | The extension a path ends with, lowercased, without the dot. |
+| `renderer/src/lib/file-kind.ts` | `fileKind` | Which wrapper should show this file. |
+| `renderer/src/lib/file-kind.ts` | `isMediaKind` | True for kinds the browser renders from a URL instead of decoded text. |
+| `renderer/src/lib/file-kind.ts` | `tableDelimiter` | The delimiter a table file uses. |
+| `renderer/src/lib/file-kind.ts` | `FileKind` *(type)* | The kind of preview a path asks for, chosen from its extension. |
 | `renderer/src/lib/file-language.ts` | `languageForPath` | The Shiki language for a file path, or null when the viewer should render it |
+| `renderer/src/lib/file-url.ts` | `fileUrl` | The `agent-file://` URL for a workspace file, served as a stream by main. |
+| `renderer/src/lib/file-url.ts` | `FileTarget` *(type)* | A workspace the file protocol can serve: exactly one of an agent or a chat. |
 | `renderer/src/lib/model-options.ts` | `modelValue` | Stable value for one model in a select control. |
 | `renderer/src/lib/model-options.ts` | `modelFromValue` | Parse a select value back into a model reference. |
 | `renderer/src/lib/model-options.ts` | `modelSelectOptions` | Options for a grouped model select. |
@@ -447,7 +460,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `WorkspaceInfo` *(type)* | Where new workspaces are created, resolved for Settings and New session. |
 | `shared/workspace.ts` | `FileReadResult` *(type)* | One workspace file's contents as the viewer receives them. |
 
-## Modules (82)
+## Modules (85)
 
 | File | Export | When to use |
 |---|---|---|
@@ -493,6 +506,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/projects/handoff.ts` | `writeHandoffBrief` | Write HANDOFF.md into a project folder, touching nothing else. |
 | `main/settings.ts` | `SettingsService` | Persist per-user settings (module overrides, visibility, avatar packs, models). |
 | `main/storage/json-store.ts` | `JsonStore` | Small atomic JSON persistence for bots and settings. |
+| `main/workspace-protocol.ts` | `registerWorkspaceScheme` | Register the scheme before the app is ready so streams and fetch work. |
+| `main/workspace-protocol.ts` | `registerWorkspaceProtocol` | Wire `agent-file://<bot\|chat>/<id>/<path>` to the matching workspace. |
 | `main/workspaces/git.ts` | `initializeWorkspaceRepo` | Make a new workspace a Git worktree so OpenCode can snapshot and undo files. |
 | `main/workspaces/git.ts` | `ensureWorkspaceRepo` | Bring a workspace created before the git requirement up to date. Existing |
 | `main/workspaces/locations.ts` | `folderName` | Turn a display name into a safe single-folder name. |
@@ -514,6 +529,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/hooks/use-active-session.ts` | `useActiveTurns` | The active session's chat turns, empty when nothing is open. |
 | `renderer/src/hooks/use-inbox.ts` | `useInbox` | Poll how many messages a session has queued but not delivered yet. |
 | `renderer/src/hooks/use-mounted-after.ts` | `useMountedAfter` | Report `true` only after the open transition has run for `delay` ms. |
+| `renderer/src/hooks/use-workspace-target.ts` | `useWorkspaceTarget` | The workspace the active session runs in: its chat workspace when the session |
 | `renderer/src/plugins/builtin.ts` | `corePlugin` | The modules compiled into this build, in nav order. |
 | `renderer/src/plugins/registry.ts` | `isModuleEnabled` | Resolve enablement: required wins, then user settings, build config, default. |
 | `renderer/src/plugins/registry.ts` | `moduleRegistry` | The registry populated by the bundled plugins. |
