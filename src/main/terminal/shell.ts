@@ -9,6 +9,23 @@ export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, Math.round(value)))
 }
 
+/** PowerShell prompt that keeps the last two folders and trims long paths. */
+function shortPrompt(): string {
+  return [
+    'function global:prompt {',
+    '$p = $PWD.Path;',
+    "$h = [Environment]::GetFolderPath('UserProfile');",
+    '$l = Split-Path -Leaf $PWD;',
+    'if (-not $l) { $l = $p };',
+    "if ($l.Length -gt 24) { $l = $l.Substring(0, 10) + '...' + $l.Substring($l.Length - 10) };",
+    '$par = Split-Path -Leaf (Split-Path -Parent $PWD);',
+    "if ($p -eq $h) { $label = '~' } elseif ($par) { $label = $par + '\\' + $l } else { $label = $l };",
+    "if ($label.Length -gt 28) { $label = '...\\' + $l };",
+    "'PS ' + $label + '> '",
+    '}'
+  ].join(' ')
+}
+
 /** PowerShell when it is installed, then the platform shell. */
 export function defaultShell(): { file: string; args: string[] } {
   if (process.platform === 'win32') {
@@ -18,7 +35,8 @@ export function defaultShell(): { file: string; args: string[] } {
       '7',
       'pwsh.exe'
     )
-    if (existsSync(pwsh)) return { file: pwsh, args: ['-NoLogo'] }
+    const prompt = ['-NoLogo', '-NoExit', '-Command', shortPrompt()]
+    if (existsSync(pwsh)) return { file: pwsh, args: prompt }
     const powershell = join(
       process.env.SystemRoot ?? 'C:\\Windows',
       'System32',
@@ -26,7 +44,7 @@ export function defaultShell(): { file: string; args: string[] } {
       'v1.0',
       'powershell.exe'
     )
-    if (existsSync(powershell)) return { file: powershell, args: ['-NoLogo'] }
+    if (existsSync(powershell)) return { file: powershell, args: prompt }
     return { file: process.env.ComSpec ?? 'cmd.exe', args: [] }
   }
   return { file: process.env.SHELL ?? '/bin/bash', args: [] }
