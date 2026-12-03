@@ -1,13 +1,18 @@
-import { useRef, type RefObject } from 'react'
-import { cn } from 'cn'
+import { useRef, useState, type RefObject } from 'react'
 import { label } from '../../../../shared/labels'
 import type { TerminalTabInfo } from '../../../../shared/terminal'
-import { TerminalNewTab } from './terminal-new-tab'
+import {
+  MAX_GROUP_TABS,
+  visibleTabs,
+  type GroupColor,
+  type SelectMode,
+  type StripItem,
+  type TabGroup
+} from './terminal-groups'
+import { TerminalGroupCloseDialog } from './terminal-group-close-dialog'
 import { TerminalRenameInput } from './terminal-rename-input'
-import { TerminalSplitButton } from './terminal-split-button'
-import { TerminalTab } from './terminal-tab'
-import { TerminalTabOverflow } from './terminal-tab-overflow'
-import { TerminalTabRemotes } from './terminal-tab-remotes'
+import { StripDock, StripItems } from './terminal-strip-items'
+import { TerminalStripSurface } from './terminal-strip-surface'
 import { useTabFocus } from './use-tab-focus'
 import { useTabOverflow, useTabWheel } from './use-tab-overflow'
 import { useTabRename } from './use-tab-rename'
@@ -15,7 +20,7 @@ import { useTabRename } from './use-tab-rename'
 interface TabKeyContext {
   tabs: TerminalTabInfo[]
   activeID: string | null
-  onSelect: (id: string) => void
+  onSelect: (id: string, mode: SelectMode) => void
   tabRefs: RefObject<Map<string, HTMLDivElement>>
 }
 
@@ -33,7 +38,8 @@ function handleTabKeys(event: React.KeyboardEvent<HTMLDivElement>, context: TabK
   else return
   event.preventDefault()
   if (!next) return
-  if (next !== context.activeID) context.onSelect(next)
+  const mode: SelectMode = event.shiftKey ? 'range' : 'plain'
+  if (next !== context.activeID || mode === 'range') context.onSelect(next, mode)
   requestAnimationFrame(() => {
     const element = context.tabRefs.current.get(next)
     element?.focus({ preventScroll: true })
@@ -41,85 +47,364 @@ function handleTabKeys(event: React.KeyboardEvent<HTMLDivElement>, context: TabK
   })
 }
 
-/**
- * The row of terminal tabs for the active workspace: pick a shell, start one
- * more, rename a tab in place, or close it. Keeping the shells' screens alive
- * is the pane's job; this strip only drives which one is showing.
- */
-export function TerminalTabs({
-  tabs,
-  activeID,
-  focusRequest,
-  merged,
-  canSplit,
-  onSelect,
-  onCreate,
-  onSplit,
-  onClose,
-  onRename
+/** The close dialog and its three callbacks. */
+function GroupCloseHost({
+  group,
+  onDetach,
+  onCloseAll,
+  onDone
 }: {
-  tabs: TerminalTabInfo[]
-  activeID: string | null
-  /** Bumped by the pane when a close should land focus on the strip. */
-  focusRequest: number
-  /** True while a single pane owns the strip: the open tab merges into it. */
-  merged: boolean
-  canSplit: boolean
-  onSelect: (id: string) => void
-  onCreate: () => void
-  onSplit: () => void
-  onClose: (id: string) => void
-  onRename: (id: string, title: string) => void
+  group: TabGroup | null
+  onDetach: (id: string) => void
+  onCloseAll: (id: string) => void
+  onDone: () => void
 }): React.JSX.Element {
+  return (
+    <TerminalGroupCloseDialog
+      group={group}
+      onCancel={onDone}
+      onDetach={() => {
+        if (group) onDetach(group.id)
+        onDone()
+      }}
+      onCloseAll={() => {
+        if (group) onCloseAll(group.id)
+        onDone()
+      }}
+    />
+  )
+}
+
+interface StripController {
+  viewport: RefObject<HTMLDivElement | null>
+  content: RefObject<HTMLDivElement | null>
+  tabRefs: RefObject<Map<string, HTMLDivElement>>
+  setClosingID: (id: string | null) => void
+  activeGroup: TabGroup | undefined
+  groupFull: boolean
+  visible: TerminalTabInfo[]
+  rename: ReturnType<typeof useTabRename>
+  overflow: { left: boolean; right: boolean }
+  nudge: (direction: -1 | 1) => void
+  activeTab: TerminalTabInfo | null
+  closing: TabGroup | null
+  refFor: (id: string) => (element: HTMLDivElement | null) => void
+}
+
+function useStripController(input: {
+  tabs: TerminalTabInfo[]
+  groups: TabGroup[]
+  strip: StripItem[]
+  expandedGroupID: string | null
+  activeID: string | null
+  focusRequest: number
+  onRenameTab: (id: string, title: string) => void
+  onRenameGroup: (id: string, name: string) => void
+}): StripController {
+  const { tabs, groups, strip, expandedGroupID, activeID, focusRequest } = input
   const viewport = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
   const tabRefs = useRef(new Map<string, HTMLDivElement>())
-  const rename = useTabRename(tabRefs, content, onRename)
-  const { overflow, nudge, width } = useTabOverflow(viewport, content, tabs.length)
+  const [closingID, setClosingID] = useState<string | null>(null)
+  const activeGroup = groups.find((group) => group.tabs.includes(activeID ?? ''))
+  const groupFull = Boolean(activeGroup && activeGroup.tabs.length >= MAX_GROUP_TABS)
+  const visible = visibleTabs(strip, groups, tabs, expandedGroupID)
+  const rename = useTabRename(tabRefs, content, (id, title) => {
+    if (groups.some((group) => group.id === id)) input.onRenameGroup(id, title)
+    else input.onRenameTab(id, title)
+  })
+  const { overflow, nudge, width } = useTabOverflow(viewport, content, visible.length)
   useTabFocus(activeID, focusRequest, width, tabRefs)
   useTabWheel(viewport)
   const activeTab = tabs.find((tab) => tab.id === activeID) ?? null
+  const closing = groups.find((group) => group.id === closingID) ?? null
+  const refFor = (id: string) => (element: HTMLDivElement | null) => {
+    if (element) tabRefs.current.set(id, element)
+    else tabRefs.current.delete(id)
+  }
+
+  return {
+    viewport,
+    content,
+    tabRefs,
+    setClosingID,
+    activeGroup,
+    groupFull,
+    visible,
+    rename,
+    overflow,
+    nudge,
+    activeTab,
+    closing,
+    refFor
+  }
+}
+
+interface StripViewProps {
+  controller: StripController
+  tabs: TerminalTabInfo[]
+  groups: TabGroup[]
+  strip: StripItem[]
+  expandedGroupID: string | null
+  activeID: string | null
+  selectedTabIDs: string[]
+  merged: boolean
+  onSelectTab: (id: string, mode: SelectMode) => void
+  onSelectGroup: (id: string) => void
+  onCreateStandalone: () => void
+  onCreateChild: (groupID?: string) => void
+  onCreateGroup: () => void
+  onClose: (id: string) => void
+  onColorGroup: (id: string, color: GroupColor) => void
+  onDetachTab: (id: string) => void
+  onDetachTabs: (ids: string[]) => void
+  onAddToGroup: (ids: string[], groupID: string) => void
+  onGroupSelection: (ids: string[]) => void
+  onDropTabs: (ids: string[], targetID: string, after: boolean) => void
+  onReorderGroup: (groupID: string, targetID: string, after: boolean) => void
+}
+
+/** Wire the strip's callbacks into the shape its items expect. */
+function itemHandlers(input: {
+  selection: string[]
+  setClosingID: (id: string | null) => void
+  onSelectTab: (id: string, mode: SelectMode) => void
+  onSelectGroup: (id: string) => void
+  onClose: (id: string) => void
+  onDetachTab: (id: string) => void
+  onAddToGroup: (ids: string[], groupID: string) => void
+  onGroupSelection: (ids: string[]) => void
+  onDropTabs: (ids: string[], targetID: string, after: boolean) => void
+  onReorderGroup: (groupID: string, targetID: string, after: boolean) => void
+  onColorGroup: (id: string, color: GroupColor) => void
+  onCreateChild: (groupID?: string) => void
+}): React.ComponentProps<typeof StripItems>['handlers'] {
+  return {
+    selection: input.selection,
+    onSelectTab: input.onSelectTab,
+    onSelectGroup: input.onSelectGroup,
+    onClose: input.onClose,
+    onOpenTab: (id) => input.onSelectTab(id, 'plain'),
+    onDetachTab: input.onDetachTab,
+    onAddToGroup: input.onAddToGroup,
+    onGroupTabs: input.onGroupSelection,
+    onDropOnTab: input.onDropTabs,
+    onDropOnGroup: input.onAddToGroup,
+    onReorderGroup: input.onReorderGroup,
+    onColorGroup: input.onColorGroup,
+    onCreateChild: input.onCreateChild,
+    onRequestClose: input.setClosingID
+  }
+}
+
+/** Announce a multi-tab selection to screen readers without visible noise. */
+function SelectionStatus({ count }: { count: number }): React.JSX.Element | null {
+  if (count < 2) return null
+  return (
+    <p role="status" aria-live="polite" className="sr-only">
+      {label('terminal.selectedTabs', { count })}
+    </p>
+  )
+}
+
+/** The strip markup, separated from its controller for size. */
+function StripView({
+  controller,
+  tabs,
+  groups,
+  strip,
+  expandedGroupID,
+  activeID,
+  selectedTabIDs,
+  merged,
+  onSelectTab,
+  onSelectGroup,
+  onCreateStandalone,
+  onCreateChild,
+  onCreateGroup,
+  onClose,
+  onColorGroup,
+  onDetachTab,
+  onDetachTabs,
+  onAddToGroup,
+  onGroupSelection,
+  onDropTabs,
+  onReorderGroup
+}: StripViewProps): React.JSX.Element {
+  const {
+    viewport,
+    content,
+    tabRefs,
+    setClosingID,
+    activeGroup,
+    groupFull,
+    visible,
+    rename,
+    overflow,
+    nudge,
+    activeTab,
+    refFor
+  } = controller
 
   return (
-    <div
-      className={cn(
-        'relative mt-1.5 flex h-7 shrink-0 items-end px-2',
-        !merged && 'border-b border-border/60'
-      )}
-    >
+    <TerminalStripSurface merged={merged} onDetachTabs={onDetachTabs}>
+      <SelectionStatus count={selectedTabIDs.length} />
       <div ref={viewport} className="scrollbar-none min-w-0 flex-1 overflow-x-auto px-0.5">
         <div ref={content} className="relative w-max min-w-full">
           <div
-            role="tablist"
-            aria-label={label('terminal.tabList')}
-            aria-orientation="horizontal"
+            role="toolbar"
+            aria-label={label('terminal.views')}
             className="flex items-center gap-0.5"
-            onKeyDown={(event) => handleTabKeys(event, { tabs, activeID, onSelect, tabRefs })}
+            onKeyDown={(event) =>
+              handleTabKeys(event, {
+                tabs: visible,
+                activeID,
+                onSelect: onSelectTab,
+                tabRefs
+              })
+            }
           >
-            {tabs.map((tab) => (
-              <TerminalTab
-                key={tab.id}
-                tab={tab}
-                active={tab.id === activeID}
-                editing={rename.editingID === tab.id}
-                merged={merged}
-                tabRef={(element) => {
-                  if (element) tabRefs.current.set(tab.id, element)
-                  else tabRefs.current.delete(tab.id)
-                }}
-                onSelect={onSelect}
-                onClose={onClose}
-                onStartRename={rename.start}
-              />
-            ))}
+            <StripItems
+              strip={strip}
+              groups={groups}
+              tabs={tabs}
+              expandedGroupID={expandedGroupID}
+              activeID={activeID}
+              merged={merged}
+              refFor={refFor}
+              rename={rename}
+              handlers={itemHandlers({
+                selection: selectedTabIDs,
+                setClosingID,
+                onSelectTab,
+                onSelectGroup,
+                onClose,
+                onDetachTab,
+                onAddToGroup,
+                onGroupSelection,
+                onDropTabs,
+                onReorderGroup,
+                onColorGroup,
+                onCreateChild
+              })}
+            />
           </div>
           <TerminalRenameInput rename={rename} />
         </div>
       </div>
-      <TerminalTabOverflow left={overflow.left} right={overflow.right} onNudge={nudge} />
-      <TerminalSplitButton canSplit={canSplit} onSplit={onSplit} className="ml-1" />
-      <TerminalNewTab onCreate={onCreate} />
-      <TerminalTabRemotes activeTab={activeTab} onRename={rename.start} onClose={onClose} />
-    </div>
+      <StripDock
+        left={overflow.left}
+        right={overflow.right}
+        onNudge={nudge}
+        hasGroup={Boolean(activeGroup)}
+        groupFull={groupFull}
+        activeTab={activeTab}
+        onRename={rename.start}
+        onClose={onClose}
+        onCreateStandalone={onCreateStandalone}
+        onCreateChild={() => onCreateChild()}
+        onCreateGroup={onCreateGroup}
+      />
+    </TerminalStripSurface>
+  )
+}
+
+/** The shared strip of group chips, child tabs and standalone tabs. */
+export function TerminalTabs({
+  tabs,
+  groups,
+  strip,
+  expandedGroupID,
+  activeID,
+  selectedTabIDs,
+  focusRequest,
+  merged,
+  onSelectTab,
+  onSelectGroup,
+  onCreateStandalone,
+  onCreateChild,
+  onCreateGroup,
+  onClose,
+  onRenameTab,
+  onRenameGroup,
+  onColorGroup,
+  onDetachGroup,
+  onCloseGroup,
+  onDetachTab,
+  onDetachTabs,
+  onAddToGroup,
+  onGroupSelection,
+  onDropTabs,
+  onReorderGroup
+}: {
+  tabs: TerminalTabInfo[]
+  groups: TabGroup[]
+  strip: StripItem[]
+  expandedGroupID: string | null
+  activeID: string | null
+  selectedTabIDs: string[]
+  focusRequest: number
+  merged: boolean
+  onSelectTab: (id: string, mode: SelectMode) => void
+  onSelectGroup: (id: string) => void
+  onCreateStandalone: () => void
+  onCreateChild: (groupID?: string) => void
+  onCreateGroup: () => void
+  onClose: (id: string) => void
+  onRenameTab: (id: string, title: string) => void
+  onRenameGroup: (id: string, name: string) => void
+  onColorGroup: (id: string, color: GroupColor) => void
+  onDetachGroup: (id: string) => void
+  onCloseGroup: (id: string) => void
+  onDetachTab: (id: string) => void
+  onDetachTabs: (ids: string[]) => void
+  onAddToGroup: (ids: string[], groupID: string) => void
+  onGroupSelection: (ids: string[]) => void
+  onDropTabs: (ids: string[], targetID: string, after: boolean) => void
+  onReorderGroup: (groupID: string, targetID: string, after: boolean) => void
+}): React.JSX.Element {
+  const controller = useStripController({
+    tabs,
+    groups,
+    strip,
+    expandedGroupID,
+    activeID,
+    focusRequest,
+    onRenameTab,
+    onRenameGroup
+  })
+
+  return (
+    <>
+      <StripView
+        controller={controller}
+        tabs={tabs}
+        groups={groups}
+        strip={strip}
+        expandedGroupID={expandedGroupID}
+        activeID={activeID}
+        selectedTabIDs={selectedTabIDs}
+        merged={merged}
+        onSelectTab={onSelectTab}
+        onSelectGroup={onSelectGroup}
+        onCreateStandalone={onCreateStandalone}
+        onCreateChild={onCreateChild}
+        onCreateGroup={onCreateGroup}
+        onClose={onClose}
+        onColorGroup={onColorGroup}
+        onDetachTab={onDetachTab}
+        onDetachTabs={onDetachTabs}
+        onAddToGroup={onAddToGroup}
+        onGroupSelection={onGroupSelection}
+        onDropTabs={onDropTabs}
+        onReorderGroup={onReorderGroup}
+      />
+      <GroupCloseHost
+        group={controller.closing}
+        onDetach={onDetachGroup}
+        onCloseAll={onCloseGroup}
+        onDone={() => controller.setClosingID(null)}
+      />
+    </>
   )
 }

@@ -12,7 +12,6 @@ import {
   removeTab,
   type PaneState
 } from './terminal-panes'
-import { EMPTY_TABS, reduceTabs } from './terminal-reducer'
 
 function tab(id: string): TerminalTabInfo {
   return { id, title: id, cwd: 'C:\\', exited: false, exitCode: null }
@@ -158,25 +157,5 @@ describe('focusedPane and paneOf', () => {
   it('finds the owning pane for a tab', () => {
     expect(paneOf(panes, 'b')?.id).toBe('p2')
     expect(paneOf(panes, 'missing')).toBeUndefined()
-  })
-})
-
-describe('split limit', () => {
-  it('adds the shell to the focused pane instead of a fifth pane', () => {
-    const panes = ['p1', 'p2', 'p3', 'p4'].map((id) => pane(id, [`${id}-tab`]))
-    const tabs = panes.map((item) => tab(item.tabs[0]))
-    const state = {
-      ...EMPTY_TABS,
-      ready: true,
-      tabs,
-      panes,
-      focusedPaneID: 'p4',
-      activeID: 'p4-tab'
-    }
-    const next = reduceTabs(state, { type: 'split', tab: tab('e'), origin: null })
-    expect(next.panes).toHaveLength(MAX_PANES)
-    expect(next.panes[3].tabs).toEqual(['p4-tab', 'e'])
-    expect(next.activeID).toBe('e')
-    expect(next.focusID).toBe('e')
   })
 })

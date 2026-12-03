@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import { HintText } from '@/components/common'
 import { useTerminalScreen } from './terminal-screen'
 import { TerminalExitBanner } from './terminal-exit-banner'
@@ -16,7 +15,7 @@ export function TerminalView({
   focusOnActivate = true,
   focusOrigin = null,
   title,
-  paneActions
+  compactTitle = false
 }: {
   id: string
   active: boolean
@@ -29,8 +28,8 @@ export function TerminalView({
   focusOrigin?: HTMLElement | null
   /** The session name shown in the bar. */
   title?: string
-  /** Split and pane-menu controls for this pane, when split. */
-  paneActions?: ReactNode
+  /** True in a split grid, where the title must leave room for the path. */
+  compactTitle?: boolean
 }): React.JSX.Element {
   const { container, session, status, exitCode, error, copy, paste, clear, restart } =
     useTerminalScreen({ id, active, focusOnActivate, focusOrigin })
@@ -40,7 +39,7 @@ export function TerminalView({
       <TerminalToolbar
         cwd={session?.cwd}
         title={title}
-        paneActions={paneActions}
+        compactTitle={compactTitle}
         controls={{ onCopy: copy, onPaste: paste, onClear: clear, onRestart: restart }}
       />
       <div className="relative min-h-0 flex-1">

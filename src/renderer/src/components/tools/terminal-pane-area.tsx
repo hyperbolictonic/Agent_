@@ -4,29 +4,21 @@ import { TerminalPaneView } from './terminal-pane-view'
 import type { PaneState } from './terminal-panes'
 import { paneSpanClass, usePaneGrid } from './use-pane-grid'
 
-/** The measured pane grid; it owns the ResizeObserver for the layout breakpoint. */
+/** The measured pane grid for the active group. */
 export function TerminalPaneArea({
   panes,
   tabs,
   focusedPaneID,
   focusID,
   focusOrigin,
-  canSplit,
-  onFocusPane,
-  onSplit,
-  onMoveTab,
-  onClosePane
+  onFocusPane
 }: {
   panes: PaneState[]
   tabs: TerminalTabInfo[]
   focusedPaneID: string | null
   focusID: string | null
   focusOrigin: HTMLElement | null
-  canSplit: boolean
   onFocusPane: (id: string) => void
-  onSplit: () => void
-  onMoveTab: (id: string, paneID: string) => void
-  onClosePane: (id: string) => void
 }): React.JSX.Element {
   const { ref: gridRef, width, className } = usePaneGrid(panes.length)
 
@@ -41,17 +33,13 @@ export function TerminalPaneArea({
           key={pane.id}
           pane={pane}
           index={index}
-          panes={panes}
           tabs={tabs}
           focused={pane.id === focusedPaneID}
+          bordered={panes.length > 1}
           focusID={focusID}
           focusOrigin={focusOrigin}
-          canSplit={canSplit}
           spanClass={paneSpanClass(index, panes.length, width)}
           onFocusPane={onFocusPane}
-          onSplit={onSplit}
-          onMoveTab={onMoveTab}
-          onClosePane={onClosePane}
         />
       ))}
     </div>

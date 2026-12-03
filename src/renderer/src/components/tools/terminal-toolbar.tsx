@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import { ClipboardPasteIcon, CopyIcon, EraserIcon, RotateCcwIcon } from 'lucide-react'
 import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
@@ -26,14 +25,14 @@ export function TerminalToolbar({
   title,
   cwd,
   controls,
-  paneActions
+  compactTitle = false
 }: {
-  /** The session name; omitted in single-pane mode where the tab already names it. */
+  /** The session name shown in the bar. */
   title?: string
   cwd?: string
   controls?: TerminalScreenActions
-  /** Split and pane-menu controls, supplied only in split mode. */
-  paneActions?: ReactNode
+  /** True in a split grid, where the title must leave room for the path. */
+  compactTitle?: boolean
 }): React.JSX.Element {
   const actions = controls
     ? [
@@ -54,7 +53,7 @@ export function TerminalToolbar({
       ]
     : []
   const name = titleParts(title ?? '')
-  const tight = Boolean(paneActions)
+  const tight = compactTitle
 
   return (
     <div className="flex h-7 shrink-0 items-center gap-1 border-b border-border/60 bg-background px-2">
@@ -101,7 +100,6 @@ export function TerminalToolbar({
             <Icon />
           </Button>
         ))}
-        {paneActions}
       </div>
     </div>
   )

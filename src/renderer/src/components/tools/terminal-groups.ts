@@ -102,90 +102,27 @@ export function reconcileGroups(saved: GroupLayout | null, tabs: TerminalTabInfo
   }
 }
 
-/** Moves are all-or-nothing; source ordering is retained. */
-/** Add selected terminals to a group atomically, rejecting a move beyond the four-child limit. */
-export function moveTabsToGroup(
-  layout: GroupLayout,
-  selected: string[],
-  groupID: string
-): GroupLayout {
-  const group = layout.groups.find(({ id }) => id === groupID)
-  if (!group) return layout
-  const chosen = new Set(selected)
-  const moving = layout.strip
-    .flatMap((item) => {
-      if (item.kind === 'tab' && chosen.has(item.id)) return [item.id]
-      if (item.kind === 'group')
-        return (
-          layout.groups.find(({ id }) => id === item.id)?.tabs.filter((id) => chosen.has(id)) ?? []
-        )
-      return []
-    })
-    .filter((id, index, all) => all.indexOf(id) === index)
-  const additions = moving.filter((id) => !group.tabs.includes(id))
-  if (group.tabs.length + additions.length > MAX_GROUP_TABS) return layout
-  const sourceGroups = layout.groups.map((item) =>
-    item.id === groupID ? item : { ...item, tabs: item.tabs.filter((id) => !chosen.has(id)) }
-  )
-  const nextGroups = sourceGroups
-    .map((item) =>
-      item.id === groupID
-        ? {
-            ...item,
-            tabs: [...item.tabs, ...additions],
-            activeTabID: additions.at(-1) ?? item.activeTabID
-          }
-        : item
-    )
-    .filter((item) => item.tabs.length)
-  const nextStrip = layout.strip.flatMap((item) => {
-    if (item.kind === 'tab' && chosen.has(item.id)) return []
-    if (item.kind === 'group' && !nextGroups.some(({ id }) => id === item.id))
-      return item.id === groupID ? [item] : []
-    return [item]
+/** The terminal tabs currently visible in the strip, in strip order. */
+export function visibleTabs(
+  strip: StripItem[],
+  groups: TabGroup[],
+  tabs: TerminalTabInfo[],
+  expandedGroupID: string | null
+): TerminalTabInfo[] {
+  return strip.flatMap((item) => {
+    if (item.kind === 'tab') {
+      const tab = tabs.find((candidate) => candidate.id === item.id)
+      return tab ? [tab] : []
+    }
+    if (item.id !== expandedGroupID) return []
+    const group = groups.find((candidate) => candidate.id === item.id)
+    return group
+      ? group.tabs.flatMap((id) => {
+          const tab = tabs.find((candidate) => candidate.id === id)
+          return tab ? [tab] : []
+        })
+      : []
   })
-  return {
-    ...layout,
-    groups: nextGroups,
-    strip: nextStrip,
-    expandedGroupID: groupID,
-    activeTabID: additions.at(-1) ?? layout.activeTabID
-  }
-}
-
-/** Replace a group chip with its children as standalone tabs without closing shells. */
-export function detachGroup(layout: GroupLayout, groupID: string): GroupLayout {
-  const group = layout.groups.find(({ id }) => id === groupID)
-  if (!group) return layout
-  const index = layout.strip.findIndex((item) => item.kind === 'group' && item.id === groupID)
-  const strip = layout.strip.filter((item) => !(item.kind === 'group' && item.id === groupID))
-  strip.splice(Math.max(index, 0), 0, ...group.tabs.map((id) => ({ kind: 'tab' as const, id })))
-  return {
-    ...layout,
-    groups: layout.groups.filter(({ id }) => id !== groupID),
-    strip,
-    expandedGroupID: null,
-    activeTabID: group.activeTabID ?? group.tabs[0]
-  }
-}
-
-/** Remove a group and return its child IDs for the caller to close in the main process. */
-export function closeGroup(
-  layout: GroupLayout,
-  groupID: string
-): { layout: GroupLayout; closedIDs: string[] } {
-  const group = layout.groups.find(({ id }) => id === groupID)
-  if (!group) return { layout, closedIDs: [] }
-  const result = detachGroup(layout, groupID)
-  return {
-    layout: {
-      ...result,
-      strip: result.strip.filter((item) => item.kind !== 'tab' || !group.tabs.includes(item.id)),
-      activeTabID: null,
-      selectedTabIDs: result.selectedTabIDs.filter((id) => !group.tabs.includes(id))
-    },
-    closedIDs: group.tabs
-  }
 }
 
 /** Return an inclusive range in visible strip-child order for shift selection. */
@@ -198,4 +135,37 @@ export function selectionRange(
   const end = visibleIDs.indexOf(target)
   if (start < 0 || end < 0) return end < 0 ? [] : [target]
   return visibleIDs.slice(Math.min(start, end), Math.max(start, end) + 1)
+}
+
+/** The pointer modifiers that decide how a tab click changes the selection. */
+export type SelectMode = 'plain' | 'toggle' | 'range'
+
+/** The selected tabs and the anchor a shift-click ranges from. */
+export interface TabSelection {
+  selectedTabIDs: string[]
+  anchorTabID: string | null
+}
+
+/** Apply a plain, toggle or range click to the current selection. */
+export function selectTabs(
+  current: TabSelection,
+  visibleIDs: string[],
+  id: string,
+  mode: SelectMode
+): TabSelection {
+  if (mode === 'plain') return { selectedTabIDs: [id], anchorTabID: id }
+  if (mode === 'toggle') {
+    const selected = current.selectedTabIDs.includes(id)
+      ? current.selectedTabIDs.filter((candidate) => candidate !== id)
+      : [...current.selectedTabIDs, id]
+    return { selectedTabIDs: selected, anchorTabID: id }
+  }
+  const anchor = current.anchorTabID ?? id
+  const selected = selectionRange(visibleIDs, anchor, id)
+  return { selectedTabIDs: selected.length ? selected : [id], anchorTabID: anchor }
+}
+
+/** Pick the least-used group colour so new groups stay distinguishable. */
+export function nextGroupColor(groups: TabGroup[]): GroupColor {
+  return GROUP_COLORS[groups.length % GROUP_COLORS.length]
 }

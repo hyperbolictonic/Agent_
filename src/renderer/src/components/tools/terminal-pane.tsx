@@ -1,18 +1,81 @@
 import { TerminalIcon } from 'lucide-react'
-import { HintText } from '@/components/common'
-import { Button } from '@/components/ui/button'
 import { useWorkspaceTarget } from '@/hooks/use-workspace-target'
 import { label } from '../../../../shared/labels'
 import type { TerminalTarget } from '../../../../shared/terminal'
-import { EmptyPane } from './empty-pane'
-import { TerminalPaneArea } from './terminal-pane-area'
-import { scopeKey, useTerminalWorkspace } from './use-terminal-workspace'
 import { TerminalTabs } from './terminal-tabs'
+import { TerminalWorkspaceContent } from './terminal-workspace-content'
+import {
+  scopeKey,
+  useTerminalWorkspace,
+  type TerminalWorkspaceState
+} from './use-terminal-workspace'
+
+function TerminalLoading(): React.JSX.Element {
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
+      <TerminalIcon className="size-5 text-muted-foreground" />
+      <p className="text-xs text-muted-foreground">{label('terminal.opening')}</p>
+    </div>
+  )
+}
+
+/** The loaded terminal workspace: strip, empty state or active pane grid. */
+function TerminalWorkspaceBody({
+  terminal
+}: {
+  terminal: TerminalWorkspaceState
+}): React.JSX.Element {
+  const { tabs, groups, strip, expandedGroupID, activeID, selectedTabIDs, tabFocus, panes } =
+    terminal
+
+  return (
+    <div className="panel-column">
+      <TerminalTabs
+        tabs={tabs}
+        groups={groups}
+        strip={strip}
+        expandedGroupID={expandedGroupID}
+        activeID={activeID}
+        selectedTabIDs={selectedTabIDs}
+        focusRequest={tabFocus}
+        merged={panes.length === 1}
+        onSelectTab={terminal.selectTab}
+        onSelectGroup={terminal.selectGroup}
+        onCreateStandalone={terminal.createStandalone}
+        onCreateChild={terminal.createChild}
+        onCreateGroup={terminal.createGroup}
+        onClose={terminal.close}
+        onRenameTab={terminal.rename}
+        onRenameGroup={terminal.renameGroup}
+        onColorGroup={terminal.colorGroup}
+        onDetachGroup={terminal.detachGroup}
+        onCloseGroup={terminal.closeGroup}
+        onDetachTab={terminal.detachTab}
+        onDetachTabs={terminal.detachTabs}
+        onAddToGroup={terminal.addToGroup}
+        onGroupSelection={terminal.groupTabs}
+        onDropTabs={terminal.dropTabs}
+        onReorderGroup={terminal.reorder}
+      />
+      <TerminalWorkspaceContent
+        tabs={tabs}
+        panes={panes}
+        focusedPaneID={terminal.focusedPaneID}
+        focusID={terminal.focusID}
+        focusOrigin={terminal.focusOrigin}
+        error={terminal.error}
+        buttonRef={terminal.newTerminal}
+        onStart={terminal.createStandalone}
+        onFocusPane={terminal.selectTab}
+      />
+    </div>
+  )
+}
 
 /**
- * The terminal tool: a tab strip over every shell of the active workspace and
- * their screens. Shells keep running while the panel is closed; the strip and
- * its selection come back exactly as they were.
+ * The terminal tool: a strip of group chips and terminals over the active
+ * group's panes. Shells keep running while the panel is closed; the strip and
+ * its groups come back exactly as they were.
  * @surface panel.terminal - Terminal tool panel for the active agent.
  */
 export function TerminalPane(): React.JSX.Element {
@@ -33,81 +96,7 @@ export function TerminalPane(): React.JSX.Element {
 }
 
 function TerminalWorkspace({ target }: { target: TerminalTarget }): React.JSX.Element {
-  const {
-    tabs,
-    panes,
-    focusedPaneID,
-    activeID,
-    focusID,
-    focusOrigin,
-    canSplit,
-    ready,
-    error,
-    tabFocus,
-    newTerminal,
-    select,
-    create,
-    split,
-    close,
-    rename,
-    focusPane,
-    moveTab,
-    closePane
-  } = useTerminalWorkspace(target)
-
-  if (!ready) {
-    return (
-      <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
-        <TerminalIcon className="size-5 text-muted-foreground" />
-        <p className="text-xs text-muted-foreground">{label('terminal.opening')}</p>
-      </div>
-    )
-  }
-
-  return (
-    <div className="panel-column">
-      <TerminalTabs
-        tabs={tabs}
-        activeID={activeID}
-        focusRequest={tabFocus}
-        merged={panes.length === 1}
-        canSplit={canSplit}
-        onSelect={select}
-        onCreate={create}
-        onSplit={split}
-        onClose={close}
-        onRename={rename}
-      />
-      {error ? (
-        <div role="alert" className="border-b border-border/60 px-3 py-1">
-          <HintText tone="danger">{error}</HintText>
-        </div>
-      ) : null}
-      {tabs.length === 0 ? (
-        <EmptyPane
-          icon={<TerminalIcon />}
-          title={label('terminal.emptyTitle')}
-          description={label('terminal.emptyDetail')}
-          action={
-            <Button ref={newTerminal} size="sm" onClick={create}>
-              {label('terminal.start')}
-            </Button>
-          }
-        />
-      ) : (
-        <TerminalPaneArea
-          panes={panes}
-          tabs={tabs}
-          focusedPaneID={focusedPaneID}
-          focusID={focusID}
-          focusOrigin={focusOrigin}
-          canSplit={canSplit}
-          onFocusPane={focusPane}
-          onSplit={split}
-          onMoveTab={moveTab}
-          onClosePane={closePane}
-        />
-      )}
-    </div>
-  )
+  const terminal = useTerminalWorkspace(target)
+  if (!terminal.ready) return <TerminalLoading />
+  return <TerminalWorkspaceBody terminal={terminal} />
 }
