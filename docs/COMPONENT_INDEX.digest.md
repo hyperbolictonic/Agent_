@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-247 modules, 518 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+273 modules, 581 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -29,6 +29,7 @@
 | `main/ipc/handlers/sessions.ts` | 1: registerSessionHandlers |
 | `main/ipc/handlers/settings.ts` | 1: registerSettingsHandlers |
 | `main/ipc/handlers/teams.ts` | 1: registerTeamHandlers |
+| `main/ipc/handlers/terminal.ts` | 1: registerTerminalHandlers |
 | `main/ipc/handlers/workspace.ts` | 1: registerWorkspaceHandlers |
 | `main/ipc/require-bot.ts` | 1: requireBot |
 | `main/ipc/router.ts` | 1: registerIpc |
@@ -56,6 +57,12 @@
 | `main/settings.ts` | 1: SettingsService |
 | `main/storage/json-store.ts` | 1: JsonStore |
 | `main/teams/registry.ts` | 2: TeamRegistry, TeamPatch |
+| `main/terminal/io.ts` | 1: TerminalIO |
+| `main/terminal/runtime.ts` | 2: createTerminal, TerminalRuntime |
+| `main/terminal/session.ts` | 1: TerminalSession |
+| `main/terminal/shell.ts` | 6: clamp, defaultShell, shellTitle, nextTitle, shellEnv, appendBuffer |
+| `main/terminal/tabs.ts` | 1: TerminalTabs |
+| `main/terminal/workspace.ts` | 2: workspaceFor, TerminalServices |
 | `main/workspace-protocol.ts` | 2: registerWorkspaceScheme, registerWorkspaceProtocol |
 | `main/workspaces/git.ts` | 2: initializeWorkspaceRepo, ensureWorkspaceRepo |
 | `main/workspaces/locations.ts` | 3: folderName, workspaceFolder, WorkspaceLocations |
@@ -119,16 +126,9 @@
 | `renderer/src/components/settings/agent-settings.tsx` | 2: AgentSettings, AgentSection |
 | `renderer/src/components/settings/avatar-packs-settings.tsx` | 1: AvatarPacksSettings |
 | `renderer/src/components/settings/confirm-dialog.tsx` | 1: ConfirmDialog |
-| `renderer/src/components/settings/detail-section.tsx` | 1: SettingsDetailSection |
-| `renderer/src/components/settings/general-settings.tsx` | 1: GeneralSettings |
-| `renderer/src/components/settings/module-dialog.tsx` | 1: ModuleDialog |
-| `renderer/src/components/settings/modules-settings.tsx` | 1: ModulesSettings |
-| `renderer/src/components/settings/panel-flow.tsx` | 2: PanelFlow, DetailHeader |
-| `renderer/src/components/settings/project-browser.tsx` | 1: ProjectBrowser |
-| `renderer/src/components/settings/project-create-dialog.tsx` | 1: ProjectCreateDialog |
 
-… and 112 more module(s) — grep the full index.
+… and 138 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 
-> 19 user-facing surface(s) (+12 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).
+> 19 user-facing surface(s) (+13 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).

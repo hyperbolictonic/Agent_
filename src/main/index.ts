@@ -110,6 +110,7 @@ app.whenReady().then(() => {
 })
 
 app.on('before-quit', () => {
+  services.terminal.tabs.disposeAll()
   void services.supervisor.stop()
 })
 

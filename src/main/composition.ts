@@ -15,6 +15,7 @@ import { RoleRegistry } from './roles/registry'
 import { SettingsService } from './settings'
 import { TeamRegistry } from './teams/registry'
 import { WorkspaceLocations } from './workspaces/locations'
+import { createTerminal, type TerminalRuntime } from './terminal/runtime'
 
 /** The wired services that IPC and the supervisor depend on. */
 export interface Services {
@@ -28,6 +29,7 @@ export interface Services {
   supervisor: OpenCodeSupervisor
   settings: SettingsService
   locations: WorkspaceLocations
+  terminal: TerminalRuntime
   workspaceFor(bot: Bot): WorkspaceProvider
   /** Chat workspaces expose `.opencode` so generated subagents can be inspected. */
   workspaceForChat(chat: Chat): WorkspaceProvider
@@ -64,6 +66,7 @@ export function createServices(): Services {
     teams
   )
   const supervisor = new OpenCodeSupervisor(port)
+  const terminal = createTerminal({ registry, chats })
   return {
     registry,
     roles,
@@ -75,6 +78,7 @@ export function createServices(): Services {
     supervisor,
     settings,
     locations,
+    terminal,
     workspaceFor: (bot) => new WorkspaceProvider(bot.workspace),
     workspaceForChat: (chat) => new WorkspaceProvider(chat.workspace)
   }

@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
 import type { FileTarget } from '@/lib/file-url'
@@ -10,7 +11,10 @@ export function useWorkspaceTarget(): FileTarget | null {
   const botID = useAppStore((state) => state.activeBotID)
   const sessionID = useAppStore((state) => state.activeSessionID)
   const chat = useChatStore((state) => state.chats.find((item) => item.sessionID === sessionID))
+  const chatID = chat?.id ?? null
 
-  if (chat) return { chatID: chat.id }
-  return botID ? { botID } : null
+  return useMemo(() => {
+    if (chatID) return { chatID }
+    return botID ? { botID } : null
+  }, [botID, chatID])
 }

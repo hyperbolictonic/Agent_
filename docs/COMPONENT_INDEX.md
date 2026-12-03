@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 247 files, 518 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 273 files, 581 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -18,7 +18,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/layout.tsx` | `Row` | Inline group whose children sit side by side, vertically centred. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (120)
+## Components (129)
 
 | File | Export | When to use |
 |---|---|---|
@@ -134,9 +134,18 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/teams/team-create-dialog.tsx` | `TeamCreateDialog` | Name a new team, then hand it to the editor. A seed turns it into "save this |
 | `renderer/src/components/teams/team-create-dialog.tsx` | `TeamSeed` *(type)* | Values a caller can prefill when saving an existing roster as a team. |
 | `renderer/src/components/tools/browser-pane.tsx` | `BrowserPane` | Placeholder until the browser provider is connected.  * @surface panel.browser - In-app browser tool panel. |
-| `renderer/src/components/tools/empty-pane.tsx` | `EmptyPane` | Centered empty state shared by the tool panels.  * @primitive Placeholder when a tool panel has nothing to show. |
+| `renderer/src/components/tools/empty-pane.tsx` | `EmptyPane` | Centered empty state shared by the tool panels: what this panel shows when it |
 | `renderer/src/components/tools/mcp-pane.tsx` | `McpPane` | The MCP servers the active workspace's OpenCode config provides, with the |
-| `renderer/src/components/tools/terminal-pane.tsx` | `TerminalPane` | Placeholder until the persistent terminal lands.  * @surface panel.terminal - Terminal tool panel for the active agent. |
+| `renderer/src/components/tools/terminal-exit-banner.tsx` | `TerminalExitBanner` | The quiet strip shown when the shell has ended, with a way to restart. |
+| `renderer/src/components/tools/terminal-new-tab.tsx` | `TerminalNewTab` | The black, left-slanted chip docked at the strip's end. |
+| `renderer/src/components/tools/terminal-pane.tsx` | `TerminalPane` | The terminal tool: a tab strip over every shell of the active workspace and |
+| `renderer/src/components/tools/terminal-rename-input.tsx` | `TerminalRenameInput` | The measured inline editor, rendered beside the tablist, never inside it. |
+| `renderer/src/components/tools/terminal-tab-overflow.tsx` | `TerminalTabOverflow` | Pointer affordance for a strip that scrolls without a visible scrollbar. |
+| `renderer/src/components/tools/terminal-tab-remotes.tsx` | `TerminalTabRemotes` | Actions for the selected tab, exposed outside the tablist. They stay out of |
+| `renderer/src/components/tools/terminal-tab.tsx` | `TerminalTab` | One closed or open terminal tab; the editor is a sibling of the tablist. |
+| `renderer/src/components/tools/terminal-tabs.tsx` | `TerminalTabs` | The row of terminal tabs for the active workspace: pick a shell, start one |
+| `renderer/src/components/tools/terminal-toolbar.tsx` | `TerminalToolbar` | The active shell's cwd and the four quiet screen controls. |
+| `renderer/src/components/tools/terminal-view.tsx` | `TerminalView` | One tab's shell: the xterm screen, its toolbar, and the exit banner. It |
 | `renderer/src/components/tools/tool-panel.tsx` | `ToolPanel` | Resizable right-hand surface driven by the enabled tool panel modules. |
 | `renderer/src/components/viewer/image-view.tsx` | `ImageView` | An image served from a workspace URL. The overlay and toolbar slots are the |
 | `renderer/src/components/viewer/media-view.tsx` | `VideoView` | A video from a workspace URL, with the same overlay seam as images. |
@@ -197,7 +206,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/tool-width.ts` | `TOOL_NAV_COLLAPSE_AT` | Past this width the navigation column steps aside to give the tools room. |
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_DEFAULT` | Initial tools width, and the value a double-click restores. |
 
-## Types (261)
+## Types (292)
 
 | File | Export | When to use |
 |---|---|---|
@@ -231,6 +240,10 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/roles/registry.ts` | `RolePatch` *(type)* | A partial update to a role. |
 | `main/teams/registry.ts` | `TeamRegistry` | Store reusable teams: a named roster plus the brief it works from. |
 | `main/teams/registry.ts` | `TeamPatch` *(type)* | A partial update to a team. |
+| `main/terminal/runtime.ts` | `createTerminal` | Build the tab registry and its input surface. |
+| `main/terminal/runtime.ts` | `TerminalRuntime` *(type)* | The terminal services the IPC layer and app shutdown consume. |
+| `main/terminal/workspace.ts` | `workspaceFor` | The folder a workspace's shells run in. |
+| `main/terminal/workspace.ts` | `TerminalServices` *(type)* | What a terminal needs to find its workspace. |
 | `main/workspaces/repos.ts` | `backfillWorkspaceRepos` | Give workspaces created before git became mandatory their own repo, so |
 | `main/workspaces/repos.ts` | `WorkspaceRoots` *(type)* | The workspaces the app owns, grouped by the store that holds them. |
 | `renderer/src/components/chat/commands.ts` | `isComposerCommand` | True when the composer, not the model, executes the command. |
@@ -302,6 +315,26 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/session-list.ts` | `SessionListResult` *(type)* | The ordered rows and whether any facet is narrowing the list. |
 | `renderer/src/components/shell/session-projects.ts` | `sessionProjectIndex` | Map sessions to their project through the chat record that owns them. |
 | `renderer/src/components/shell/session-projects.ts` | `SessionProjectIndex` *(type)* | Resolve a session's project ID and name without repeating chat lookups. |
+| `renderer/src/components/tools/terminal-reducer.ts` | `reduceTabs` | Sequential updates: two closes in one tick must not resurrect each other. |
+| `renderer/src/components/tools/terminal-reducer.ts` | `EMPTY_TABS` | The starting point before a workspace's tabs have loaded. |
+| `renderer/src/components/tools/terminal-reducer.ts` | `TabState` *(type)* | The visible tabs and selection for one workspace. |
+| `renderer/src/components/tools/terminal-reducer.ts` | `TabAction` *(type)* | Every change a terminal pane can make to its tab list. |
+| `renderer/src/components/tools/terminal-screen.ts` | `useTerminalScreen` | Mount one tab's xterm and expose its controls to React. |
+| `renderer/src/components/tools/terminal-screen.ts` | `TerminalScreen` | One tab's xterm, its IPC wiring, and the focus rules for that screen. |
+| `renderer/src/components/tools/terminal-screen.ts` | `ScreenStatus` *(type)* | The screen lifecycle shown for one tab. |
+| `renderer/src/components/tools/terminal-screen.ts` | `ScreenFlags` *(type)* | Flags the view owns; the screen reads them so late async work can check. |
+| `renderer/src/components/tools/terminal-screen.ts` | `ScreenHooks` *(type)* | State the screen reports back to React. |
+| `renderer/src/components/tools/terminal-screen.ts` | `TerminalScreenApi` *(type)* | The React surface of one xterm screen. |
+| `renderer/src/components/tools/use-tab-overflow.ts` | `useTabWheel` | Vertical wheel scrolls the strip sideways while it can still move. |
+| `renderer/src/components/tools/use-tab-overflow.ts` | `useTabOverflow` | Whether the strip can scroll further in each direction. |
+| `renderer/src/components/tools/use-tab-overflow.ts` | `TabOverflow` *(type)* | Which edges of the strip still have hidden tabs. |
+| `renderer/src/components/tools/use-tab-rename.ts` | `useTabRename` | Inline rename state; the editor renders outside the tablist using `box`. |
+| `renderer/src/components/tools/use-tab-rename.ts` | `RenameBox` *(type)* | Where the inline editor sits over its tab, in strip coordinates. |
+| `renderer/src/components/tools/use-tab-rename.ts` | `TabRename` *(type)* | The inline rename state handed to the editor component. |
+| `renderer/src/components/tools/use-terminal-workspace.ts` | `scopeKey` | The stable key for a workspace's terminal tabs. |
+| `renderer/src/components/tools/use-terminal-workspace.ts` | `useTerminalWorkspace` | Load and operate one workspace's terminal tabs. |
+| `renderer/src/components/tools/use-terminal-workspace.ts` | `TerminalActions` *(type)* | The four tab commands the pane can issue. |
+| `renderer/src/components/tools/use-terminal-workspace.ts` | `TerminalWorkspaceState` *(type)* | Everything the terminal pane needs for one workspace. |
 | `renderer/src/plugins/types.ts` | `PluginDefinition` *(type)* | A bundled code unit that registers modules. |
 | `renderer/src/plugins/types.ts` | `ModuleDefinition` *(type)* | A user-facing feature with metadata and optional contributions. |
 | `renderer/src/plugins/types.ts` | `ModuleContributions` *(type)* | The extension points a module can fill. |
@@ -440,6 +473,13 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/team-contracts.ts` | `UpdateTeamInput` *(type)* | Inferred input for editing a team. |
 | `shared/team-types.ts` | `TeamMember` *(type)* | One member of a team: an app agent or an OpenCode agent. |
 | `shared/team-types.ts` | `Team` *(type)* | A named roster plus the brief that tells a chat what the team is for. |
+| `shared/terminal.ts` | `TerminalTarget` *(type)* | The workspace a terminal runs in: exactly one agent or chat. |
+| `shared/terminal.ts` | `TerminalTabInfo` *(type)* | One terminal tab in a workspace. |
+| `shared/terminal.ts` | `TerminalCreateInput` *(type)* | Create a terminal tab in one workspace. |
+| `shared/terminal.ts` | `TerminalAttachInput` *(type)* | Attach a screen to an existing tab, sizing the shell to fit it. |
+| `shared/terminal.ts` | `TerminalOpened` *(type)* | The tab's current state, replayed when the pane mounts again. |
+| `shared/terminal.ts` | `TerminalDataEvent` *(type)* | One chunk of terminal output. |
+| `shared/terminal.ts` | `TerminalExitEvent` *(type)* | The shell ended; the pane offers a restart. |
 | `shared/types.ts` | `ConnectionStatus` *(type)* | Lifecycle of the OpenCode connection shown in the UI. |
 | `shared/types.ts` | `ServerStatus` *(type)* | Connection state plus the server identity when known. |
 | `shared/types.ts` | `ModelRef` *(type)* | A provider/model pair used by sessions and prompts. |
@@ -463,7 +503,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `WorkspaceInfo` *(type)* | Where new workspaces are created, resolved for Settings and New session. |
 | `shared/workspace.ts` | `FileReadResult` *(type)* | One workspace file's contents as the viewer receives them. |
 
-## Modules (86)
+## Modules (109)
 
 | File | Export | When to use |
 |---|---|---|
@@ -490,6 +530,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/ipc/handlers/sessions.ts` | `registerSessionHandlers` | Register session lifecycle and prompt handlers. |
 | `main/ipc/handlers/settings.ts` | `registerSettingsHandlers` | Register settings reads, module toggles, visibility, avatars, models, and workspace folders. |
 | `main/ipc/handlers/teams.ts` | `registerTeamHandlers` | Register team list, create, update, and delete handlers. |
+| `main/ipc/handlers/terminal.ts` | `registerTerminalHandlers` | Register the PTY surface behind the terminal panel. |
 | `main/ipc/handlers/workspace.ts` | `registerWorkspaceHandlers` | Register read-only workspace access plus the workspace-folder picker. |
 | `main/ipc/require-bot.ts` | `requireBot` | Resolve a bot by id, throwing when the id is unknown. |
 | `main/ipc/router.ts` | `registerIpc` | Register every IPC handler group against the main-process services. |
@@ -510,6 +551,15 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/projects/handoff.ts` | `writeHandoffBrief` | Write HANDOFF.md into a project folder, touching nothing else. |
 | `main/settings.ts` | `SettingsService` | Persist per-user settings (module overrides, visibility, avatar packs, models). |
 | `main/storage/json-store.ts` | `JsonStore` | Small atomic JSON persistence for bots and settings. |
+| `main/terminal/io.ts` | `TerminalIO` | Input and resize calls from a screen; they never create or close tabs. |
+| `main/terminal/session.ts` | `TerminalSession` | One shell: its PTY, scrollback, and the screen currently receiving output. |
+| `main/terminal/shell.ts` | `clamp` | Round and clamp a terminal dimension to the PTY's safe range. |
+| `main/terminal/shell.ts` | `defaultShell` | PowerShell when it is installed, then the platform shell. |
+| `main/terminal/shell.ts` | `shellTitle` | A short, readable tab name for the shell that was started. |
+| `main/terminal/shell.ts` | `nextTitle` | The shell's name, numbered when that name is already on the strip. |
+| `main/terminal/shell.ts` | `shellEnv` | The environment a shell should see, without Electron's own switches. |
+| `main/terminal/shell.ts` | `appendBuffer` | Keep the tail of a session's output, cut at a line boundary where possible. |
+| `main/terminal/tabs.ts` | `TerminalTabs` | One PTY per tab. Tabs belong to a workspace; the shell and its scrollback |
 | `main/workspace-protocol.ts` | `registerWorkspaceScheme` | Register the scheme before the app is ready so streams and fetch work. |
 | `main/workspace-protocol.ts` | `registerWorkspaceProtocol` | Wire `agent-file://<bot\|chat>/<id>/<path>` to the matching workspace. |
 | `main/workspaces/git.ts` | `initializeWorkspaceRepo` | Make a new workspace a Git worktree so OpenCode can snapshot and undo files. |
@@ -529,6 +579,10 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/settings/role-icon.ts` | `roleIcon` | Resolve a role's icon role to the default pack asset and colour. |
 | `renderer/src/components/settings/use-panel-flow.ts` | `usePanelFlow` | Track which item in a collection is open in a detail panel, and hand focus |
 | `renderer/src/components/shell/use-new-conversation.ts` | `useNewConversation` | The conversation roster: pick one or many, and one of your agents hosts it. |
+| `renderer/src/components/tools/terminal-focus.ts` | `focusRing` | The strip's focus ring: a faint ink outline like the folder tabs. |
+| `renderer/src/components/tools/terminal-focus.ts` | `insetRing` | Inside the scrolling strip an outward ring would be clipped. |
+| `renderer/src/components/tools/terminal-theme.ts` | `terminalTheme` | The terminal palette, following the app's surface and light/dark mode. |
+| `renderer/src/components/tools/use-tab-focus.ts` | `useTabFocus` | Focus the active tab only when a close asked the strip to take focus. |
 | `renderer/src/hooks/use-active-session.ts` | `useActiveSession` | The session the app is currently showing, if any. |
 | `renderer/src/hooks/use-active-session.ts` | `useActiveTurns` | The active session's chat turns, empty when nothing is open. |
 | `renderer/src/hooks/use-inbox.ts` | `useInbox` | Poll how many messages a session has queued but not delivered yet. |
@@ -553,6 +607,15 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/team-merge.ts` | `teamMemberKey` | The roster key for a team member, matching how chat candidates are keyed. |
 | `shared/team-merge.ts` | `teamMemberKeys` | Every member of the given teams as roster keys, de-duplicated. |
 | `shared/team-merge.ts` | `combineTeamBriefs` | Combine several team briefs under their own headings, in the order applied. |
+| `shared/terminal-contracts.ts` | `terminalTargetSchema` | Validate a terminal workspace query. |
+| `shared/terminal-contracts.ts` | `terminalCreateSchema` | Validate creating a terminal tab in one workspace. |
+| `shared/terminal-contracts.ts` | `terminalAttachSchema` | Validate attaching a screen to an existing tab. |
+| `shared/terminal-contracts.ts` | `terminalIDSchema` | Validate a terminal-scoped input. |
+| `shared/terminal-contracts.ts` | `terminalRenameSchema` | Validate a tab rename. |
+| `shared/terminal-contracts.ts` | `terminalRestartSchema` | Validate restarting one shell on behalf of the current screen. |
+| `shared/terminal-contracts.ts` | `terminalDetachSchema` | Validate detaching this screen without disturbing a newer one. |
+| `shared/terminal-contracts.ts` | `terminalInputSchema` | Validate a keypress or paste; bounded so one message cannot flood the pty. |
+| `shared/terminal-contracts.ts` | `terminalResizeSchema` | Validate a terminal resize. |
 
 ## Manual Notes
 

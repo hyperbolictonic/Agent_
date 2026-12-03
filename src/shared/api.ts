@@ -1,4 +1,13 @@
 import type { AppEvent } from './events'
+import type {
+  TerminalAttachInput,
+  TerminalCreateInput,
+  TerminalDataEvent,
+  TerminalExitEvent,
+  TerminalOpened,
+  TerminalTabInfo,
+  TerminalTarget
+} from './terminal'
 import type { GitChangesResult, GitDiff, TurnFileDiff } from './git'
 import type { McpServerInfo } from './mcp'
 import type {
@@ -103,5 +112,17 @@ export interface DesktopApi {
   gitDiff(
     input: { botID: string; path: string } | { chatID: string; path: string }
   ): Promise<GitDiff>
+  listTerminals(target: TerminalTarget): Promise<TerminalTabInfo[]>
+  ensureTerminal(input: TerminalCreateInput): Promise<TerminalOpened>
+  createTerminal(input: TerminalCreateInput): Promise<TerminalOpened>
+  attachTerminal(input: TerminalAttachInput): Promise<TerminalOpened>
+  renameTerminal(input: { id: string; title: string }): Promise<void>
+  closeTerminal(id: string): void
+  writeTerminal(input: { id: string; data: string }): void
+  resizeTerminal(input: { id: string; cols: number; rows: number }): void
+  detachTerminal(input: { id: string; attachID: string }): void
+  restartTerminal(input: { id: string; attachID: string }): Promise<TerminalOpened | null>
+  onTerminalData(listener: (event: TerminalDataEvent) => void): () => void
+  onTerminalExit(listener: (event: TerminalExitEvent) => void): () => void
   onEvent(listener: (event: AppEvent) => void): () => void
 }

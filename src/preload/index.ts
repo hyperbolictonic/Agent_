@@ -1,6 +1,12 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { DesktopApi } from '../shared/api'
 import type { AppEvent } from '../shared/events'
+import type {
+  TerminalAttachInput,
+  TerminalCreateInput,
+  TerminalDataEvent,
+  TerminalExitEvent
+} from '../shared/terminal'
 
 const api: DesktopApi = {
   bootstrap: () => ipcRenderer.invoke('app:bootstrap'),
@@ -55,6 +61,32 @@ const api: DesktopApi = {
   listMcpServers: (input) => ipcRenderer.invoke('mcp:list', input),
   listGitChanges: (input) => ipcRenderer.invoke('git:changes', input),
   gitDiff: (input) => ipcRenderer.invoke('git:diff', input),
+  listTerminals: (target) => ipcRenderer.invoke('terminal:list', { target }),
+  ensureTerminal: (input: TerminalCreateInput) => ipcRenderer.invoke('terminal:ensure', input),
+  createTerminal: (input: TerminalCreateInput) => ipcRenderer.invoke('terminal:create', input),
+  attachTerminal: (input: TerminalAttachInput) => ipcRenderer.invoke('terminal:attach', input),
+  renameTerminal: (input) => ipcRenderer.invoke('terminal:rename', input),
+  closeTerminal: (id) => ipcRenderer.send('terminal:close', { id }),
+  writeTerminal: (input) => ipcRenderer.send('terminal:input', input),
+  resizeTerminal: (input) => ipcRenderer.send('terminal:resize', input),
+  detachTerminal: (input: { id: string; attachID: string }) =>
+    ipcRenderer.send('terminal:detach', input),
+  restartTerminal: (input: { id: string; attachID: string }) =>
+    ipcRenderer.invoke('terminal:restart', input),
+  onTerminalData: (listener) => {
+    const handler = (_event: unknown, event: TerminalDataEvent): void => listener(event)
+    ipcRenderer.on('terminal:data', handler)
+    return () => {
+      ipcRenderer.removeListener('terminal:data', handler)
+    }
+  },
+  onTerminalExit: (listener) => {
+    const handler = (_event: unknown, event: TerminalExitEvent): void => listener(event)
+    ipcRenderer.on('terminal:exit', handler)
+    return () => {
+      ipcRenderer.removeListener('terminal:exit', handler)
+    }
+  },
   onEvent: (listener) => {
     const handler = (_event: unknown, event: AppEvent): void => listener(event)
     ipcRenderer.on('app:event', handler)
