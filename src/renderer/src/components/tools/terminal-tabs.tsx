@@ -1,8 +1,10 @@
 import { useRef, type RefObject } from 'react'
+import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
 import type { TerminalTabInfo } from '../../../../shared/terminal'
 import { TerminalNewTab } from './terminal-new-tab'
 import { TerminalRenameInput } from './terminal-rename-input'
+import { TerminalSplitButton } from './terminal-split-button'
 import { TerminalTab } from './terminal-tab'
 import { TerminalTabOverflow } from './terminal-tab-overflow'
 import { TerminalTabRemotes } from './terminal-tab-remotes'
@@ -48,8 +50,11 @@ export function TerminalTabs({
   tabs,
   activeID,
   focusRequest,
+  merged,
+  canSplit,
   onSelect,
   onCreate,
+  onSplit,
   onClose,
   onRename
 }: {
@@ -57,8 +62,12 @@ export function TerminalTabs({
   activeID: string | null
   /** Bumped by the pane when a close should land focus on the strip. */
   focusRequest: number
+  /** True while a single pane owns the strip: the open tab merges into it. */
+  merged: boolean
+  canSplit: boolean
   onSelect: (id: string) => void
   onCreate: () => void
+  onSplit: () => void
   onClose: (id: string) => void
   onRename: (id: string, title: string) => void
 }): React.JSX.Element {
@@ -66,13 +75,18 @@ export function TerminalTabs({
   const content = useRef<HTMLDivElement>(null)
   const tabRefs = useRef(new Map<string, HTMLDivElement>())
   const rename = useTabRename(tabRefs, content, onRename)
-  const { overflow, nudge } = useTabOverflow(viewport, content, tabs.length)
-  useTabFocus(activeID, focusRequest, tabRefs)
+  const { overflow, nudge, width } = useTabOverflow(viewport, content, tabs.length)
+  useTabFocus(activeID, focusRequest, width, tabRefs)
   useTabWheel(viewport)
   const activeTab = tabs.find((tab) => tab.id === activeID) ?? null
 
   return (
-    <div className="relative mt-1.5 flex h-7 shrink-0 items-end px-2">
+    <div
+      className={cn(
+        'relative mt-1.5 flex h-7 shrink-0 items-end px-2',
+        !merged && 'border-b border-border/60'
+      )}
+    >
       <div ref={viewport} className="scrollbar-none min-w-0 flex-1 overflow-x-auto px-0.5">
         <div ref={content} className="relative w-max min-w-full">
           <div
@@ -88,6 +102,7 @@ export function TerminalTabs({
                 tab={tab}
                 active={tab.id === activeID}
                 editing={rename.editingID === tab.id}
+                merged={merged}
                 tabRef={(element) => {
                   if (element) tabRefs.current.set(tab.id, element)
                   else tabRefs.current.delete(tab.id)
@@ -102,6 +117,7 @@ export function TerminalTabs({
         </div>
       </div>
       <TerminalTabOverflow left={overflow.left} right={overflow.right} onNudge={nudge} />
+      <TerminalSplitButton canSplit={canSplit} onSplit={onSplit} />
       <TerminalNewTab onCreate={onCreate} />
       <TerminalTabRemotes activeTab={activeTab} onRename={rename.start} onClose={onClose} />
     </div>

@@ -117,11 +117,23 @@ export class TerminalScreen {
     if (this.disposed) return
     cancelAnimationFrame(this.focusFrame)
     this.focusFrame = requestAnimationFrame(() => {
-      if (this.disposed || document.activeElement !== this.expected) return
+      if (this.disposed || !this.holdsFocus()) return
       if (!this.flags.active || !this.flags.focusOnActivate) return
       if (!ownsFocus(this.element)) return
       this.term.focus()
     })
+  }
+
+  /**
+   * True when focus is where the request expected it. A split button that
+   * becomes disabled at the pane limit drops focus to the body; that is still
+   * the same intent, so the new shell may take it.
+   */
+  private holdsFocus(): boolean {
+    if (document.activeElement === this.expected) return true
+    const expected = this.expected
+    if (document.activeElement !== document.body) return false
+    return expected instanceof HTMLButtonElement && expected.isConnected && expected.disabled
   }
 
   dispose(): void {

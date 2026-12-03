@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 273 files, 581 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 280 files, 602 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -18,7 +18,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/layout.tsx` | `Row` | Inline group whose children sit side by side, vertically centred. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (129)
+## Components (134)
 
 | File | Export | When to use |
 |---|---|---|
@@ -138,8 +138,13 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/mcp-pane.tsx` | `McpPane` | The MCP servers the active workspace's OpenCode config provides, with the |
 | `renderer/src/components/tools/terminal-exit-banner.tsx` | `TerminalExitBanner` | The quiet strip shown when the shell has ended, with a way to restart. |
 | `renderer/src/components/tools/terminal-new-tab.tsx` | `TerminalNewTab` | The black, left-slanted chip docked at the strip's end. |
+| `renderer/src/components/tools/terminal-pane-area.tsx` | `TerminalPaneArea` | The measured pane grid; it owns the ResizeObserver for the layout breakpoint. |
+| `renderer/src/components/tools/terminal-pane-header.tsx` | `TerminalPaneHeader` | The compact title row that only appears once a workspace is split. |
+| `renderer/src/components/tools/terminal-pane-menu.tsx` | `TerminalPaneMenu` | Split, move, and close actions for one pane; the non-drag path. |
+| `renderer/src/components/tools/terminal-pane-view.tsx` | `TerminalPaneView` | One split pane: its header, drop target, and the screens of its tabs. |
 | `renderer/src/components/tools/terminal-pane.tsx` | `TerminalPane` | The terminal tool: a tab strip over every shell of the active workspace and |
 | `renderer/src/components/tools/terminal-rename-input.tsx` | `TerminalRenameInput` | The measured inline editor, rendered beside the tablist, never inside it. |
+| `renderer/src/components/tools/terminal-split-button.tsx` | `TerminalSplitButton` | Add another pane; disabled once the workspace has four. |
 | `renderer/src/components/tools/terminal-tab-overflow.tsx` | `TerminalTabOverflow` | Pointer affordance for a strip that scrolls without a visible scrollbar. |
 | `renderer/src/components/tools/terminal-tab-remotes.tsx` | `TerminalTabRemotes` | Actions for the selected tab, exposed outside the tablist. They stay out of |
 | `renderer/src/components/tools/terminal-tab.tsx` | `TerminalTab` | One closed or open terminal tab; the editor is a sibling of the tablist. |
@@ -206,7 +211,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/tool-width.ts` | `TOOL_NAV_COLLAPSE_AT` | Past this width the navigation column steps aside to give the tools room. |
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_DEFAULT` | Initial tools width, and the value a double-click restores. |
 
-## Types (292)
+## Types (305)
 
 | File | Export | When to use |
 |---|---|---|
@@ -315,10 +320,23 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/session-list.ts` | `SessionListResult` *(type)* | The ordered rows and whether any facet is narrowing the list. |
 | `renderer/src/components/shell/session-projects.ts` | `sessionProjectIndex` | Map sessions to their project through the chat record that owns them. |
 | `renderer/src/components/shell/session-projects.ts` | `SessionProjectIndex` *(type)* | Resolve a session's project ID and name without repeating chat lookups. |
+| `renderer/src/components/tools/terminal-panes.ts` | `newPaneID` | A fresh identifier for a new pane. |
+| `renderer/src/components/tools/terminal-panes.ts` | `paneOf` | The pane that owns a tab, if any. |
+| `renderer/src/components/tools/terminal-panes.ts` | `focusedPane` | The focused pane, falling back to the first one. |
+| `renderer/src/components/tools/terminal-panes.ts` | `activeTab` | The tab the shared strip should select for a focused pane. |
+| `renderer/src/components/tools/terminal-panes.ts` | `reconcile` | Rebuild a saved layout against the tabs main actually has right now. |
+| `renderer/src/components/tools/terminal-panes.ts` | `removeTab` | Remove one tab and, if its pane empties, the pane itself. |
+| `renderer/src/components/tools/terminal-panes.ts` | `moveTab` | Move a tab to another pane, dropping the source pane if it empties. |
+| `renderer/src/components/tools/terminal-panes.ts` | `closePane` | Fold one pane's tabs into its nearest neighbour, keeping the processes. |
+| `renderer/src/components/tools/terminal-panes.ts` | `addTab` | Assign a tab to a pane, creating a pane when the workspace has none. |
+| `renderer/src/components/tools/terminal-panes.ts` | `addPane` | Add a pane that shows one new tab. |
+| `renderer/src/components/tools/terminal-panes.ts` | `MAX_PANES` | The most panes a workspace can show; four fills a 2x2 grid. |
+| `renderer/src/components/tools/terminal-panes.ts` | `PaneState` *(type)* | One split pane: the tabs assigned to it and the one it shows. |
+| `renderer/src/components/tools/terminal-panes.ts` | `PaneLayout` *(type)* | A workspace's pane arrangement, remembered across panel unmounts. |
 | `renderer/src/components/tools/terminal-reducer.ts` | `reduceTabs` | Sequential updates: two closes in one tick must not resurrect each other. |
-| `renderer/src/components/tools/terminal-reducer.ts` | `EMPTY_TABS` | The starting point before a workspace's tabs have loaded. |
-| `renderer/src/components/tools/terminal-reducer.ts` | `TabState` *(type)* | The visible tabs and selection for one workspace. |
-| `renderer/src/components/tools/terminal-reducer.ts` | `TabAction` *(type)* | Every change a terminal pane can make to its tab list. |
+| `renderer/src/components/tools/terminal-reducer.ts` | `EMPTY_TABS` | The state before a workspace's tabs and panes have loaded. |
+| `renderer/src/components/tools/terminal-reducer.ts` | `TabState` *(type)* | The visible tabs, panes, and selection for one workspace. |
+| `renderer/src/components/tools/terminal-reducer.ts` | `TabAction` *(type)* | Every change a terminal workspace can make to its tabs and panes. |
 | `renderer/src/components/tools/terminal-screen.ts` | `useTerminalScreen` | Mount one tab's xterm and expose its controls to React. |
 | `renderer/src/components/tools/terminal-screen.ts` | `TerminalScreen` | One tab's xterm, its IPC wiring, and the focus rules for that screen. |
 | `renderer/src/components/tools/terminal-screen.ts` | `ScreenStatus` *(type)* | The screen lifecycle shown for one tab. |
@@ -332,8 +350,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/use-tab-rename.ts` | `RenameBox` *(type)* | Where the inline editor sits over its tab, in strip coordinates. |
 | `renderer/src/components/tools/use-tab-rename.ts` | `TabRename` *(type)* | The inline rename state handed to the editor component. |
 | `renderer/src/components/tools/use-terminal-workspace.ts` | `scopeKey` | The stable key for a workspace's terminal tabs. |
-| `renderer/src/components/tools/use-terminal-workspace.ts` | `useTerminalWorkspace` | Load and operate one workspace's terminal tabs. |
-| `renderer/src/components/tools/use-terminal-workspace.ts` | `TerminalActions` *(type)* | The four tab commands the pane can issue. |
+| `renderer/src/components/tools/use-terminal-workspace.ts` | `useTerminalWorkspace` | Load and operate one workspace's terminal tabs and panes. |
+| `renderer/src/components/tools/use-terminal-workspace.ts` | `TerminalActions` *(type)* | The tab and pane commands the terminal panel can issue. |
 | `renderer/src/components/tools/use-terminal-workspace.ts` | `TerminalWorkspaceState` *(type)* | Everything the terminal pane needs for one workspace. |
 | `renderer/src/plugins/types.ts` | `PluginDefinition` *(type)* | A bundled code unit that registers modules. |
 | `renderer/src/plugins/types.ts` | `ModuleDefinition` *(type)* | A user-facing feature with metadata and optional contributions. |
@@ -503,7 +521,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `WorkspaceInfo` *(type)* | Where new workspaces are created, resolved for Settings and New session. |
 | `shared/workspace.ts` | `FileReadResult` *(type)* | One workspace file's contents as the viewer receives them. |
 
-## Modules (109)
+## Modules (112)
 
 | File | Export | When to use |
 |---|---|---|
@@ -582,7 +600,10 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-focus.ts` | `focusRing` | The strip's focus ring: a faint ink outline like the folder tabs. |
 | `renderer/src/components/tools/terminal-focus.ts` | `insetRing` | Inside the scrolling strip an outward ring would be clipped. |
 | `renderer/src/components/tools/terminal-theme.ts` | `terminalTheme` | The terminal palette, following the app's surface and light/dark mode. |
-| `renderer/src/components/tools/use-tab-focus.ts` | `useTabFocus` | Focus the active tab only when a close asked the strip to take focus. |
+| `renderer/src/components/tools/use-pane-grid.ts` | `paneGridClass` | The grid template for 1–4 panes at a measured width. |
+| `renderer/src/components/tools/use-pane-grid.ts` | `paneSpanClass` | The first pane of a wide three-pane layout owns both left rows. |
+| `renderer/src/components/tools/use-pane-grid.ts` | `usePaneGrid` | Measure the pane container so the grid responds to the tools column, not the window. |
+| `renderer/src/components/tools/use-tab-focus.ts` | `useTabFocus` | Keep the selected tab visible; only focus it when a close asked for focus. |
 | `renderer/src/hooks/use-active-session.ts` | `useActiveSession` | The session the app is currently showing, if any. |
 | `renderer/src/hooks/use-active-session.ts` | `useActiveTurns` | The active session's chat turns, empty when nothing is open. |
 | `renderer/src/hooks/use-inbox.ts` | `useInbox` | Poll how many messages a session has queued but not delivered yet. |

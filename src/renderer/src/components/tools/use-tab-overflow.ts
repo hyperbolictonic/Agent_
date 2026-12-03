@@ -28,14 +28,17 @@ export function useTabOverflow(
   viewport: RefObject<HTMLDivElement | null>,
   content: RefObject<HTMLDivElement | null>,
   tabCount: number
-): { overflow: TabOverflow; nudge: (direction: -1 | 1) => void } {
+): { overflow: TabOverflow; nudge: (direction: -1 | 1) => void; width: number } {
   const [overflow, setOverflow] = useState<TabOverflow>({ left: false, right: false })
+  const [width, setWidth] = useState(0)
 
   // Watch both the viewport and the content so a rename can update this.
   useEffect(() => {
     const element = viewport.current
     if (!element) return
     const measure = (): void => {
+      const next = element.clientWidth
+      setWidth((current) => (current === next ? current : next))
       const left = element.scrollLeft > 1
       const right = element.scrollLeft + element.clientWidth < element.scrollWidth - 1
       setOverflow((current) =>
@@ -61,5 +64,5 @@ export function useTabOverflow(
     })
   }
 
-  return { overflow, nudge }
+  return { overflow, nudge, width }
 }

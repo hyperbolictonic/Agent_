@@ -5,9 +5,9 @@ import { useWorkspaceTarget } from '@/hooks/use-workspace-target'
 import { label } from '../../../../shared/labels'
 import type { TerminalTarget } from '../../../../shared/terminal'
 import { EmptyPane } from './empty-pane'
+import { TerminalPaneArea } from './terminal-pane-area'
 import { scopeKey, useTerminalWorkspace } from './use-terminal-workspace'
 import { TerminalTabs } from './terminal-tabs'
-import { TerminalView } from './terminal-view'
 
 /**
  * The terminal tool: a tab strip over every shell of the active workspace and
@@ -35,17 +35,24 @@ export function TerminalPane(): React.JSX.Element {
 function TerminalWorkspace({ target }: { target: TerminalTarget }): React.JSX.Element {
   const {
     tabs,
+    panes,
+    focusedPaneID,
     activeID,
     focusID,
     focusOrigin,
+    canSplit,
     ready,
     error,
     tabFocus,
     newTerminal,
     select,
     create,
+    split,
     close,
-    rename
+    rename,
+    focusPane,
+    moveTab,
+    closePane
   } = useTerminalWorkspace(target)
 
   if (!ready) {
@@ -63,8 +70,11 @@ function TerminalWorkspace({ target }: { target: TerminalTarget }): React.JSX.El
         tabs={tabs}
         activeID={activeID}
         focusRequest={tabFocus}
+        merged={panes.length === 1}
+        canSplit={canSplit}
         onSelect={select}
         onCreate={create}
+        onSplit={split}
         onClose={close}
         onRename={rename}
       />
@@ -85,23 +95,18 @@ function TerminalWorkspace({ target }: { target: TerminalTarget }): React.JSX.El
           }
         />
       ) : (
-        tabs.map((tab) => (
-          <div
-            key={tab.id}
-            role="tabpanel"
-            id={`terminal-panel-${tab.id}`}
-            aria-labelledby={`terminal-tab-${tab.id}`}
-            hidden={tab.id !== activeID}
-            className="min-h-0 flex-1"
-          >
-            <TerminalView
-              id={tab.id}
-              active={tab.id === activeID}
-              focusOnActivate={tab.id === focusID}
-              focusOrigin={tab.id === focusID ? focusOrigin : null}
-            />
-          </div>
-        ))
+        <TerminalPaneArea
+          panes={panes}
+          tabs={tabs}
+          focusedPaneID={focusedPaneID}
+          focusID={focusID}
+          focusOrigin={focusOrigin}
+          canSplit={canSplit}
+          onFocusPane={focusPane}
+          onSplit={split}
+          onMoveTab={moveTab}
+          onClosePane={closePane}
+        />
       )}
     </div>
   )

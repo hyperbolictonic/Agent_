@@ -1,9 +1,10 @@
 ﻿import { useEffect, useReducer, useRef, useState, type RefObject } from 'react'
 import type { TerminalTabInfo, TerminalTarget } from '../../../../shared/terminal'
 import { EMPTY_TABS, reduceTabs, type TabAction } from './terminal-reducer'
+import { MAX_PANES, reconcile, type PaneLayout, type PaneState } from './terminal-panes'
 
-/** Each workspace remembers its selected tab across panel unmounts. */
-const activeByScope = new Map<string, string>()
+/** Each workspace remembers its panes and tabs across panel unmounts. */
+const layouts = new Map<string, PaneLayout>()
 
 /** One ensure per workspace, shared by StrictMode's double mount. */
 const ensuring = new Map<string, Promise<TerminalTabInfo[]>>()
@@ -43,7 +44,7 @@ function ensureTabs(target: TerminalTarget): Promise<TerminalTabInfo[]> {
   return created
 }
 
-/** Load this workspace's tabs, creating the first one when it has none. */
+/** Load this workspace's tabs, restoring its pane layout when possible. */
 function useTerminalLoad(
   target: TerminalTarget,
   dispatch: (action: TabAction) => void,
@@ -60,14 +61,13 @@ function useTerminalLoad(
       }
       if (disposed) return
       const ended = exits.current
-      const selected =
-        list.find((tab) => tab.id === activeByScope.get(scopeKey(target))) ?? list.at(-1)
+      const tabs = list.map((tab) =>
+        ended.has(tab.id) ? { ...tab, exited: true, exitCode: ended.get(tab.id) ?? null } : tab
+      )
       dispatch({
         type: 'loaded',
-        tabs: list.map((tab) =>
-          ended.has(tab.id) ? { ...tab, exited: true, exitCode: ended.get(tab.id) ?? null } : tab
-        ),
-        activeID: selected?.id ?? null,
+        tabs,
+        layout: reconcile(layouts.get(scopeKey(target)) ?? null, tabs),
         origin
       })
     }
@@ -80,13 +80,17 @@ function useTerminalLoad(
   }, [target, dispatch, exits])
 }
 
-/** Remember the selection once the list is known. */
-function useTerminalSelection(scope: string, activeID: string | null, ready: boolean): void {
+/** Keep the workspace's pane arrangement for the next mount. */
+function usePaneMemory(
+  scope: string,
+  panes: PaneState[],
+  focusedPaneID: string | null,
+  ready: boolean
+): void {
   useEffect(() => {
     if (!ready) return
-    if (activeID) activeByScope.set(scope, activeID)
-    else activeByScope.delete(scope)
-  }, [activeID, ready, scope])
+    layouts.set(scope, { panes, focusedPaneID })
+  }, [scope, panes, focusedPaneID, ready])
 }
 
 /** Shells that end before the list arrives are replayed into the next load. */
@@ -121,27 +125,31 @@ function useEmptyFocus(
   }, [ready, count, focusEmpty, button])
 }
 
-/** The four tab commands the pane can issue. */
+/** The tab and pane commands the terminal panel can issue. */
 export interface TerminalActions {
   select: (id: string) => void
   create: () => void
+  split: () => void
   close: (id: string) => void
   rename: (id: string, title: string) => void
+  focusPane: (id: string) => void
+  moveTab: (id: string, paneID: string) => void
+  closePane: (id: string) => void
 }
 
 function useTerminalActions(input: {
   target: TerminalTarget
   tabs: TerminalTabInfo[]
+  paneCount: number
   dispatch: (action: TabAction) => void
   exits: RefObject<Map<string, number>>
   focusEmpty: RefObject<boolean>
   setTabFocus: (next: (current: number) => number) => void
 }): TerminalActions {
-  const { target, tabs, dispatch, exits, focusEmpty, setTabFocus } = input
+  const { target, tabs, paneCount, dispatch, exits, focusEmpty, setTabFocus } = input
 
-  const select = (id: string): void => dispatch({ type: 'select', id })
-
-  const create = (): void => {
+  const makeTab = (action: 'created' | 'split'): void => {
+    if (action === 'split' && paneCount >= MAX_PANES) return
     const origin = currentOrigin()
     void window.api
       .createTerminal({
@@ -150,9 +158,14 @@ function useTerminalActions(input: {
         rows: INITIAL_ROWS,
         attachID: crypto.randomUUID()
       })
-      .then((opened) => dispatch({ type: 'created', tab: opened, origin }))
+      .then((opened) => dispatch({ type: action, tab: opened, origin }))
       .catch((cause: unknown) => dispatch({ type: 'failed', message: messageOf(cause) }))
   }
+
+  const select = (id: string): void => dispatch({ type: 'select', id })
+  const create = (): void => makeTab('created')
+  const split = (): void => makeTab(tabs.length === 0 ? 'created' : 'split')
+  const focusPane = (id: string): void => dispatch({ type: 'focusPane', id })
 
   const close = (id: string): void => {
     window.api.closeTerminal(id)
@@ -160,6 +173,16 @@ function useTerminalActions(input: {
     focusEmpty.current = true
     setTabFocus((current) => current + 1)
     dispatch({ type: 'closed', id })
+  }
+
+  const moveTab = (id: string, paneID: string): void => {
+    dispatch({ type: 'moved', id, paneID })
+    setTabFocus((current) => current + 1)
+  }
+
+  const closePane = (id: string): void => {
+    dispatch({ type: 'closePane', id })
+    setTabFocus((current) => current + 1)
   }
 
   const rename = (id: string, title: string): void => {
@@ -182,42 +205,56 @@ function useTerminalActions(input: {
     })
   }
 
-  return { select, create, close, rename }
+  return { select, create, split, close, rename, focusPane, moveTab, closePane }
 }
 
 /** Everything the terminal pane needs for one workspace. */
 export interface TerminalWorkspaceState extends TerminalActions {
   tabs: TerminalTabInfo[]
+  panes: PaneState[]
+  focusedPaneID: string | null
   activeID: string | null
   focusID: string | null
   focusOrigin: HTMLElement | null
+  canSplit: boolean
   ready: boolean
   error: string | null
   tabFocus: number
   newTerminal: RefObject<HTMLButtonElement | null>
 }
 
-/** Load and operate one workspace's terminal tabs. */
+/** Load and operate one workspace's terminal tabs and panes. */
 export function useTerminalWorkspace(target: TerminalTarget): TerminalWorkspaceState {
   const scope = scopeKey(target)
   const [state, dispatch] = useReducer(reduceTabs, EMPTY_TABS)
-  const { tabs, activeID, focusID, focusOrigin, ready, error } = state
+  const { tabs, panes, focusedPaneID, activeID, focusID, focusOrigin, ready, error } = state
   const [tabFocus, setTabFocus] = useState(0)
   const focusEmpty = useRef(false)
   const newTerminal = useRef<HTMLButtonElement>(null)
   const exits = useRef(new Map<string, number>())
 
   useTerminalLoad(target, dispatch, exits)
-  useTerminalSelection(scope, activeID, ready)
+  usePaneMemory(scope, panes, focusedPaneID, ready)
   useTerminalExit(dispatch, exits)
   useEmptyFocus(ready, tabs.length, focusEmpty, newTerminal)
-  const actions = useTerminalActions({ target, tabs, dispatch, exits, focusEmpty, setTabFocus })
+  const actions = useTerminalActions({
+    target,
+    tabs,
+    paneCount: panes.length,
+    dispatch,
+    exits,
+    focusEmpty,
+    setTabFocus
+  })
 
   return {
     tabs,
+    panes,
+    focusedPaneID,
     activeID,
     focusID,
     focusOrigin,
+    canSplit: panes.length < MAX_PANES,
     ready,
     error,
     tabFocus,
