@@ -1,3 +1,4 @@
+export { ColorPicker } from './color-picker'
 export { BackgroundSwatches } from './background-swatches'
 export { CreateDialog } from './create-dialog'
 export { DiffView } from './diff-view'

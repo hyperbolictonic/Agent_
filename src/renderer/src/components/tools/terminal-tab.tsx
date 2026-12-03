@@ -3,7 +3,7 @@ import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
 import type { TerminalTabInfo } from '../../../../shared/terminal'
 import { TAB_DRAG_TYPE } from './terminal-drag'
-import { GROUP_TAB_TINT } from './terminal-group-colors'
+import { GROUP_TAB_TINT, groupColorStyle } from './terminal-group-colors'
 import type { GroupColor, SelectMode } from './terminal-groups'
 import { insetRing } from './terminal-focus'
 import { useTabDrop } from './use-tab-drop'
@@ -44,7 +44,7 @@ function shellClass(
   groupColor: GroupColor | null
 ): string {
   if (groupColor) {
-    const tint = active ? GROUP_TAB_TINT[groupColor].active : GROUP_TAB_TINT[groupColor].idle
+    const tint = active ? GROUP_TAB_TINT.active : GROUP_TAB_TINT.idle
     return cn(tint, active && merged && 'border-b-0')
   }
   if (active) return cn('border-border/70 bg-background', merged && 'border-b-0')
@@ -175,6 +175,7 @@ export function TerminalTab({
       role="presentation"
       data-preview-id={tab.id}
       data-preview-title={tab.title}
+      style={groupColor ? groupColorStyle(groupColor) : undefined}
       className={cn(
         'group relative flex h-6 min-w-20 max-w-40 shrink-0 items-center',
         active || selected ? 'text-foreground' : 'text-muted-foreground'

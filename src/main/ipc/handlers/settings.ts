@@ -7,6 +7,7 @@ import {
   setDefaultAvatarPackSchema,
   setModuleSchema,
   setOpenCodeAgentsSchema,
+  setTerminalPaletteSchema,
   setWorkspaceRootSchema
 } from '../../../shared/settings'
 import type { Services } from '../../composition'
@@ -44,5 +45,9 @@ export function registerSettingsHandlers(services: Services): void {
   ipcMain.handle('settings:setAgentDefaults', async (_event, input: unknown) => {
     const parsed = setAgentDefaultsSchema.parse(input)
     return services.settings.setAgentDefaults(parsed)
+  })
+  ipcMain.handle('settings:setTerminalPalette', async (_event, input: unknown) => {
+    const parsed = setTerminalPaletteSchema.parse(input)
+    return services.settings.setTerminalPalette(parsed.palette)
   })
 }

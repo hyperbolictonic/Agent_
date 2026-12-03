@@ -1,33 +1,20 @@
 import { ChevronDownIcon, ChevronRightIcon, EllipsisIcon, TerminalIcon } from 'lucide-react'
 import { cn } from 'cn'
+import { ColorPicker } from '@/components/common'
+import { AGENT_BACKGROUND_COLORS } from '@/lib/agent-icons'
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { label } from '../../../../shared/labels'
-import { GROUP_COLORS, MAX_GROUP_TABS, type GroupColor, type TabGroup } from './terminal-groups'
-import { GROUP_CHIP_TINT } from './terminal-group-colors'
+import { MAX_GROUP_TABS, type GroupColor, type TabGroup } from './terminal-groups'
+import { GROUP_CHIP_TINT, GROUP_COLOR_DOT, groupColorStyle } from './terminal-group-colors'
 import { insetRing } from './terminal-focus'
-
-const COLOR_CLASS: Record<GroupColor, string> = {
-  'chart-1': 'bg-[var(--chart-1)]',
-  'chart-2': 'bg-[var(--chart-2)]',
-  'chart-3': 'bg-[var(--chart-3)]',
-  'chart-5': 'bg-[var(--chart-5)]'
-}
-
-const COLOR_LABEL = {
-  'chart-1': 'terminal.colorTeal',
-  'chart-2': 'terminal.colorCoral',
-  'chart-3': 'terminal.colorCream',
-  'chart-5': 'terminal.colorSand'
-} as const
 
 /** The group chip's actions: rename, colour, move, new child, close. */
 function GroupMenu({
@@ -65,18 +52,20 @@ function GroupMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
         <DropdownMenuItem onClick={onStartRename}>{label('terminal.renameGroup')}</DropdownMenuItem>
-        <DropdownMenuRadioGroup
-          value={group.color}
-          onValueChange={(value) => onColor(group.id, value as GroupColor)}
-        >
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
           <DropdownMenuLabel>{label('terminal.changeColor')}</DropdownMenuLabel>
-          {GROUP_COLORS.map((color) => (
-            <DropdownMenuRadioItem key={color} value={color} className="gap-1.5">
-              <span aria-hidden="true" className={cn('size-2 rounded-full', COLOR_CLASS[color])} />
-              {label(COLOR_LABEL[color])}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
+          <div className="px-1.5 pb-1.5">
+            <ColorPicker
+              value={group.color}
+              onChange={(color) => {
+                if (color) onColor(group.id, color)
+              }}
+              presets={AGENT_BACKGROUND_COLORS}
+              ariaLabel={label('terminal.changeColor')}
+            />
+          </div>
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem disabled={!canMoveLeft} onClick={() => onMove(-1)}>
           {label('terminal.moveGroupLeft')}
@@ -132,6 +121,7 @@ export function TerminalGroupTab({
   return (
     <div
       role="presentation"
+      style={groupColorStyle(group.color)}
       className={cn(
         'group relative flex h-6 min-w-20 max-w-44 shrink-0 items-center',
         expanded ? 'text-foreground' : 'text-muted-foreground'
@@ -141,9 +131,7 @@ export function TerminalGroupTab({
         aria-hidden="true"
         className={cn(
           'absolute inset-0 -skew-x-[9deg] rounded-t-[4px] border transition-colors duration-150 motion-reduce:transition-none',
-          expanded
-            ? cn('border-border/70 bg-background', 'border-b-0')
-            : GROUP_CHIP_TINT[group.color]
+          expanded ? cn('border-border/70 bg-background', 'border-b-0') : GROUP_CHIP_TINT
         )}
       />
       <button
@@ -170,7 +158,7 @@ export function TerminalGroupTab({
       >
         <span
           aria-hidden="true"
-          className={cn('size-1.5 shrink-0 rounded-full', COLOR_CLASS[group.color])}
+          className={cn('size-1.5 shrink-0 rounded-full', GROUP_COLOR_DOT)}
         />
         <span className="min-w-0 truncate">{group.name}</span>
         <span aria-hidden="true" className="grid size-3 shrink-0 place-items-center">

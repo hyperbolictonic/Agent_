@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 298 files, 646 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 301 files, 660 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -20,7 +20,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-layout-store.ts` | `rememberLayout` | Persist a workspace's groups for a reload or crash, if storage allows. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (143)
+## Components (144)
 
 | File | Export | When to use |
 |---|---|---|
@@ -46,6 +46,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/turn-diff.tsx` | `TurnDiff` | A reply's changes, expanded in the transcript: the file list and each patch |
 | `renderer/src/components/chat/turn-view.tsx` | `TurnView` | Render one chat turn with the speaking agent's identity and its parts.  * @primitive Renders one chat turn. |
 | `renderer/src/components/common/background-swatches.tsx` | `BackgroundSwatches` | Swatches for transparent, preset, and custom avatar backgrounds. |
+| `renderer/src/components/common/color-picker.tsx` | `ColorPicker` | A controlled colour picker: preset swatches, an optional transparent swatch and a |
 | `renderer/src/components/common/create-dialog.tsx` | `CreateDialog` | Dialog chrome for "name it, then create it" flows. |
 | `renderer/src/components/common/diff-view.tsx` | `DiffView` | A unified diff, read-only.  * @primitive Unified patch text with add/remove tinting. |
 | `renderer/src/components/common/enum-select.tsx` | `EnumSelect` | A compact select over a fixed set of string values. |
@@ -222,7 +223,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/tool-width.ts` | `TOOL_NAV_COLLAPSE_AT` | Past this width the navigation column steps aside to give the tools room. |
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_DEFAULT` | Initial tools width, and the value a double-click restores. |
 
-## Types (316)
+## Types (324)
 
 | File | Export | When to use |
 |---|---|---|
@@ -337,10 +338,10 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-groups.ts` | `visibleTabs` | The terminal tabs currently visible in the strip, in strip order. |
 | `renderer/src/components/tools/terminal-groups.ts` | `selectionRange` | Return an inclusive range in visible strip-child order for shift selection. |
 | `renderer/src/components/tools/terminal-groups.ts` | `selectTabs` | Apply a plain, toggle or range click to the current selection. |
-| `renderer/src/components/tools/terminal-groups.ts` | `nextGroupColor` | Pick the least-used group colour so new groups stay distinguishable. |
+| `renderer/src/components/tools/terminal-groups.ts` | `nextGroupColor` | Pick the least-used palette colour so new groups stay distinguishable. |
 | `renderer/src/components/tools/terminal-groups.ts` | `MAX_GROUP_TABS` | The maximum number of child terminals a group can own. |
-| `renderer/src/components/tools/terminal-groups.ts` | `GROUP_COLORS` | The supported named chart-token colours used by group chips. |
-| `renderer/src/components/tools/terminal-groups.ts` | `GroupColor` *(type)* | A group-chip colour token. |
+| `renderer/src/components/tools/terminal-groups.ts` | `GROUP_COLORS` | The chart-token colours saved by earlier layouts; new groups pick hex colours instead. |
+| `renderer/src/components/tools/terminal-groups.ts` | `GroupColor` *(type)* | A group colour: a canonical `#rrggbb` hex from the picker, or a legacy chart token. |
 | `renderer/src/components/tools/terminal-groups.ts` | `TabGroup` *(type)* | A named collection of terminals displayed together in the pane grid. |
 | `renderer/src/components/tools/terminal-groups.ts` | `PaneState` *(type)* | One pane in the active group: the child tabs and the one it shows. |
 | `renderer/src/components/tools/terminal-groups.ts` | `StripItem` *(type)* | One top-level group chip or standalone terminal in strip order. |
@@ -357,6 +358,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-screen.ts` | `ScreenFlags` *(type)* | Flags the view owns; the screen reads them so late async work can check. |
 | `renderer/src/components/tools/terminal-screen.ts` | `ScreenHooks` *(type)* | State the screen reports back to React. |
 | `renderer/src/components/tools/terminal-screen.ts` | `TerminalScreenApi` *(type)* | The React surface of one xterm screen. |
+| `renderer/src/components/tools/terminal-theme.ts` | `terminalTheme` | The terminal palette, following the app's surface and light/dark mode. |
+| `renderer/src/components/tools/terminal-theme.ts` | `ansiSwatches` | The eight normal ANSI colours for a compact palette preview. |
+| `renderer/src/components/tools/terminal-theme.ts` | `terminalSearchColors` | Search decoration colours, resolved to the hex format the addon requires. |
+| `renderer/src/components/tools/terminal-theme.ts` | `ANSI_PALETTES` | ANSI colours per palette and colour mode, so the preview matches xterm. |
+| `renderer/src/components/tools/terminal-theme.ts` | `AnsiColors` *(type)* | The eight normal ANSI colours, shared by the theme and the settings preview. |
 | `renderer/src/components/tools/use-cwd-hint.ts` | `useCwdHint` | Show the full working directory after the pointer rests on the terminal screen. |
 | `renderer/src/components/tools/use-cwd-hint.ts` | `CwdHintPoint` *(type)* | Where the working-directory hint sits while the pointer rests on the screen. |
 | `renderer/src/components/tools/use-tab-drop.ts` | `useTabDrop` | Track a tab drag over one tab and report the dropped ids and side. |
@@ -491,6 +497,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/settings.ts` | `setDefaultAvatarBackgroundSchema` | Validate a default avatar-background change. |
 | `shared/settings.ts` | `setAgentDefaultsSchema` | Validate a change to the global model defaults. |
 | `shared/settings.ts` | `setWorkspaceRootSchema` | Validate a change to the workspace parent folder; null restores the default. |
+| `shared/settings.ts` | `setTerminalPaletteSchema` | Validate a terminal palette change. |
+| `shared/settings.ts` | `TerminalPalette` *(type)* | The terminal ANSI palette: the muted default or the vivid alternative. |
 | `shared/settings.ts` | `Settings` *(type)* | Persisted per-user settings; module and agent overrides start empty. |
 | `shared/settings.ts` | `SetModuleInput` *(type)* | Inferred input for toggling a module. |
 | `shared/settings.ts` | `SetOpenCodeAgentsInput` *(type)* | Inferred input for toggling OpenCode-agent visibility. |
@@ -499,6 +507,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/settings.ts` | `SetDefaultAvatarBackgroundInput` *(type)* | Inferred input for choosing the default avatar background. |
 | `shared/settings.ts` | `SetAgentDefaultsInput` *(type)* | Inferred input for changing the global model defaults. |
 | `shared/settings.ts` | `SetWorkspaceRootInput` *(type)* | Inferred input for changing the workspace parent folder. |
+| `shared/settings.ts` | `SetTerminalPaletteInput` *(type)* | Inferred input for changing the terminal palette. |
 | `shared/skills.ts` | `skillByID` | Look up a skill by id. |
 | `shared/skills.ts` | `resolveSkills` | Resolve a list of skill ids, dropping unknown ones. |
 | `shared/skills.ts` | `AGENT_SKILLS` | The skills an agent can add; roles reference the same ids. |
@@ -543,7 +552,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `WorkspaceInfo` *(type)* | Where new workspaces are created, resolved for Settings and New session. |
 | `shared/workspace.ts` | `FileReadResult` *(type)* | One workspace file's contents as the viewer receives them. |
 
-## Modules (134)
+## Modules (139)
 
 | File | Export | When to use |
 |---|---|---|
@@ -614,6 +623,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/roster-edits.ts` | `withModel` | The same roster with one participant's model chosen for this session. |
 | `renderer/src/components/chat/roster-edits.ts` | `withoutParticipant` | The same roster without one participant. |
 | `renderer/src/components/chat/use-composer-commands.ts` | `useComposerCommands` | Wire the composer's slash commands to the app stores. |
+| `renderer/src/components/common/color-value.ts` | `isHexColor` | True when the value is a six-digit `#rrggbb` hex colour. |
+| `renderer/src/components/common/color-value.ts` | `normalizeHexColor` | Lowercase a valid hex colour; anything else, including legacy tokens, is not emitted. |
 | `renderer/src/components/explorer/status-mark.ts` | `statusMark` | The short mark a changed file shows, shared by the tree and the Changed list. |
 | `renderer/src/components/explorer/status-mark.ts` | `statusLabel` | The words that mark stands for, read out after the path. |
 | `renderer/src/components/explorer/status-mark.ts` | `statusTone` | The mark's colour: additions green, deletions red, the rest neutral. |
@@ -628,9 +639,12 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-drag.ts` | `GROUP_DRAG_TYPE` | The MIME type carrying a group-chip drag for strip reordering. |
 | `renderer/src/components/tools/terminal-focus.ts` | `focusRing` | The strip's focus ring: a faint ink outline like the folder tabs. |
 | `renderer/src/components/tools/terminal-focus.ts` | `insetRing` | Inside the scrolling strip an outward ring would be clipped. |
+| `renderer/src/components/tools/terminal-group-colors.ts` | `groupColorValue` | Resolve a saved group colour to the CSS value behind `--group-color`. |
+| `renderer/src/components/tools/terminal-group-colors.ts` | `groupColorStyle` | The tint style for a group's chip, its child tabs and its panes. |
 | `renderer/src/components/tools/terminal-group-colors.ts` | `GROUP_TAB_TINT` | The pale tint behind a group's child tabs; active is stronger than idle. |
 | `renderer/src/components/tools/terminal-group-colors.ts` | `GROUP_CHIP_TINT` | The collapsed chip's pale wash, so groups stay distinguishable at a glance. |
 | `renderer/src/components/tools/terminal-group-colors.ts` | `GROUP_PANE_FRAME` | The pane frame in a group grid; the focused pane takes the brighter edge and glow. |
+| `renderer/src/components/tools/terminal-group-colors.ts` | `GROUP_COLOR_DOT` | The chip's colour dot, showing the group colour without the tint. |
 | `renderer/src/components/tools/terminal-group-moves.ts` | `moveTabsToGroup` | Add selected terminals to a group atomically, rejecting a move beyond the four-child limit. |
 | `renderer/src/components/tools/terminal-group-moves.ts` | `groupSelection` | Gather selected tabs into a new group at the first selected tab's position. |
 | `renderer/src/components/tools/terminal-group-moves.ts` | `createEmptyGroup` | Append an empty group, ready for tabs to be dropped into it. |
@@ -640,7 +654,6 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-group-moves.ts` | `reorderGroupTabs` | Move one child terminal inside its group, keeping the others in order. |
 | `renderer/src/components/tools/terminal-group-moves.ts` | `moveBlockNextTo` | Move a block of top-level items next to another, keeping their own order. |
 | `renderer/src/components/tools/terminal-group-moves.ts` | `moveTabsToItem` | Move child terminals next to a standalone tab, detaching them first. |
-| `renderer/src/components/tools/terminal-theme.ts` | `terminalTheme` | The terminal palette, following the app's surface and light/dark mode. |
 | `renderer/src/components/tools/use-pane-grid.ts` | `paneGridClass` | The grid template for 1–4 panes at a measured width. |
 | `renderer/src/components/tools/use-pane-grid.ts` | `paneSpanClass` | The first pane of a wide three-pane layout owns both left rows. |
 | `renderer/src/components/tools/use-pane-grid.ts` | `usePaneGrid` | Measure the pane container so the grid responds to the tools column, not the window. |
@@ -669,6 +682,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/stores/team-store.ts` | `useTeamStore` | Reusable teams: a named roster plus the brief it works from. |
 | `renderer/src/stores/view-actions.ts` | `createViewActions` | Navigation, panel and selection setters; no IO, no model turns. |
 | `shared/config.ts` | `appConfig` | Build-time configuration: user-facing labels and module defaults. |
+| `shared/links.ts` | `openExternalSchema` | Validate a web link before handing it to the operating system. |
 | `shared/team-merge.ts` | `teamMemberKey` | The roster key for a team member, matching how chat candidates are keyed. |
 | `shared/team-merge.ts` | `teamMemberKeys` | Every member of the given teams as roster keys, de-duplicated. |
 | `shared/team-merge.ts` | `combineTeamBriefs` | Combine several team briefs under their own headings, in the order applied. |

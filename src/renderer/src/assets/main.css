@@ -288,3 +288,40 @@ body {
 [data-slot='column-handle']:focus-within [data-slot='resize-grip'] {
   opacity: 1;
 }
+
+/*
+ * Group colour tints: the chip, each child tab and each pane carry --group-color
+ * (legacy chart tokens resolve to var(--chart-N)), and these rules tint from it
+ * without knowing which colour was picked.
+ */
+.group-tint-tab-idle {
+  border-color: color-mix(in oklab, var(--group-color) 30%, transparent);
+  background-color: color-mix(in oklab, var(--group-color) 10%, transparent);
+}
+
+.group:hover .group-tint-tab-idle {
+  background-color: color-mix(in oklab, var(--group-color) 15%, transparent);
+}
+
+.group-tint-tab-active {
+  border-color: color-mix(in oklab, var(--group-color) 60%, transparent);
+  background-color: color-mix(in oklab, var(--group-color) 20%, transparent);
+}
+
+.group-tint-chip {
+  border-color: color-mix(in oklab, var(--group-color) 40%, transparent);
+  background-color: color-mix(in oklab, var(--group-color) 12%, transparent);
+}
+
+.group:hover .group-tint-chip {
+  background-color: color-mix(in oklab, var(--group-color) 18%, transparent);
+}
+
+.group-tint-pane {
+  border-color: color-mix(in oklab, var(--group-color) 25%, transparent);
+}
+
+.group-tint-pane-focus {
+  border-color: color-mix(in oklab, var(--group-color) 70%, transparent);
+  box-shadow: 0 0 14px -6px var(--group-color);
+}

@@ -3,6 +3,9 @@ import { modelRefSchema } from './contracts'
 import type { ModelRef } from './types'
 import type { SpendMode } from './spend'
 
+/** The terminal ANSI palette: the muted default or the vivid alternative. */
+export type TerminalPalette = 'pastel' | 'vivid'
+
 /** Persisted per-user settings; module and agent overrides start empty. */
 export interface Settings {
   version: number
@@ -16,6 +19,8 @@ export interface Settings {
   defaultSpendMode: SpendMode
   /** Parent folder for new agent and chat workspaces; absent means Documents/<app name>. */
   workspaceRoot?: string
+  /** Terminal ANSI palette; absent means the pastel default. */
+  terminalPalette?: TerminalPalette
 }
 
 /** Validate persisted user settings read from disk. */
@@ -33,7 +38,8 @@ export const settingsSchema = z.object({
   defaultFreeModel: modelRefSchema.optional(),
   defaultPaidModel: modelRefSchema.optional(),
   defaultSpendMode: z.enum(['free', 'paid']).optional(),
-  workspaceRoot: z.string().trim().min(1).max(1024).optional()
+  workspaceRoot: z.string().trim().min(1).max(1024).optional(),
+  terminalPalette: z.enum(['pastel', 'vivid']).optional()
 })
 
 /** Validate a module enablement change. */
@@ -78,6 +84,11 @@ export const setWorkspaceRootSchema = z.object({
   root: z.string().trim().min(1).max(1024).nullable()
 })
 
+/** Validate a terminal palette change. */
+export const setTerminalPaletteSchema = z.object({
+  palette: z.enum(['pastel', 'vivid'])
+})
+
 /** Inferred input for toggling a module. */
 export type SetModuleInput = z.infer<typeof setModuleSchema>
 /** Inferred input for toggling OpenCode-agent visibility. */
@@ -92,3 +103,5 @@ export type SetDefaultAvatarBackgroundInput = z.infer<typeof setDefaultAvatarBac
 export type SetAgentDefaultsInput = z.infer<typeof setAgentDefaultsSchema>
 /** Inferred input for changing the workspace parent folder. */
 export type SetWorkspaceRootInput = z.infer<typeof setWorkspaceRootSchema>
+/** Inferred input for changing the terminal palette. */
+export type SetTerminalPaletteInput = z.infer<typeof setTerminalPaletteSchema>

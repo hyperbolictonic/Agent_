@@ -11,6 +11,7 @@ import type {
   SessionSummary
 } from '../../../shared/types'
 import type { WorkspaceInfo } from '../../../shared/workspace'
+import type { TerminalPalette } from '../../../shared/settings'
 import type { RunState } from './event-reducer'
 
 /** The reply the composer is quoting: which session, who said it, and the text. */
@@ -90,6 +91,8 @@ export interface AppState {
   settingsSection: SettingsTab
   newSessionOpen: boolean
   showOpenCodeAgents: boolean
+  /** Terminal ANSI palette, persisted with settings. */
+  terminalPalette: TerminalPalette
   workspaceInfo: WorkspaceInfo | null
   sessionQuery: string
   sessionFacets: SessionFacets
@@ -132,6 +135,7 @@ export interface AppState {
   setSettingsSection(section: SettingsTab): void
   setNewSessionOpen(open: boolean): void
   setShowOpenCodeAgents(enabled: boolean): Promise<void>
+  setTerminalPalette(palette: TerminalPalette): Promise<void>
   setWorkspaceRoot(root: string | null): Promise<void>
   setSessionQuery(query: string): void
   setSessionFacets(facets: SessionFacets): void

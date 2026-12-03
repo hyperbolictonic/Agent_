@@ -1,11 +1,13 @@
+import { AGENT_BACKGROUND_COLORS } from '../../lib/agent-icons'
+import { normalizeHexColor } from '../common/color-value'
 import type { TerminalTabInfo } from '../../../../shared/terminal'
 
 /** The maximum number of child terminals a group can own. */
 export const MAX_GROUP_TABS = 4
-/** The supported named chart-token colours used by group chips. */
+/** The chart-token colours saved by earlier layouts; new groups pick hex colours instead. */
 export const GROUP_COLORS = ['chart-1', 'chart-2', 'chart-3', 'chart-5'] as const
-/** A group-chip colour token. */
-export type GroupColor = (typeof GROUP_COLORS)[number]
+/** A group colour: a canonical `#rrggbb` hex from the picker, or a legacy chart token. */
+export type GroupColor = string
 
 /** A named collection of terminals displayed together in the pane grid. */
 export interface TabGroup {
@@ -182,12 +184,15 @@ export function selectTabs(
   return { selectedTabIDs: selected.length ? selected : [id], anchorTabID: anchor }
 }
 
-/** Pick the least-used group colour so new groups stay distinguishable. */
+/** Pick the least-used palette colour so new groups stay distinguishable. */
 export function nextGroupColor(groups: TabGroup[]): GroupColor {
-  const counts = new Map<GroupColor, number>()
-  for (const color of GROUP_COLORS) counts.set(color, 0)
-  for (const group of groups) counts.set(group.color, (counts.get(group.color) ?? 0) + 1)
-  return GROUP_COLORS.reduce((best, color) =>
+  const counts = new Map<string, number>()
+  for (const color of AGENT_BACKGROUND_COLORS) counts.set(color, 0)
+  for (const group of groups) {
+    const color = normalizeHexColor(group.color)
+    if (color && counts.has(color)) counts.set(color, (counts.get(color) ?? 0) + 1)
+  }
+  return AGENT_BACKGROUND_COLORS.reduce((best, color) =>
     (counts.get(color) ?? 0) < (counts.get(best) ?? 0) ? color : best
   )
 }

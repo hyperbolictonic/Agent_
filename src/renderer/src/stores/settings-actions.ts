@@ -8,7 +8,11 @@ export function createSettingsActions(
   set: SetState
 ): Pick<
   AppState,
-  'loadSettings' | 'setShowOpenCodeAgents' | 'setModuleEnabled' | 'setWorkspaceRoot'
+  | 'loadSettings'
+  | 'setShowOpenCodeAgents'
+  | 'setTerminalPalette'
+  | 'setModuleEnabled'
+  | 'setWorkspaceRoot'
 > {
   return {
     async loadSettings() {
@@ -20,6 +24,7 @@ export function createSettingsActions(
         set({
           moduleOverrides: settings.modules,
           showOpenCodeAgents: settings.showOpenCodeAgents,
+          terminalPalette: settings.terminalPalette ?? 'pastel',
           workspaceInfo
         })
       } catch (error) {
@@ -31,6 +36,15 @@ export function createSettingsActions(
       try {
         const settings = await window.api.setShowOpenCodeAgents({ enabled })
         set({ showOpenCodeAgents: settings.showOpenCodeAgents })
+      } catch (error) {
+        set({ error: messageOf(error) })
+      }
+    },
+
+    async setTerminalPalette(palette) {
+      try {
+        const settings = await window.api.setTerminalPalette({ palette })
+        set({ terminalPalette: settings.terminalPalette ?? 'pastel' })
       } catch (error) {
         set({ error: messageOf(error) })
       }

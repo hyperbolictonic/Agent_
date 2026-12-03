@@ -18,7 +18,7 @@ import type {
 } from './chat-contracts'
 import type { Chat, CreatedChat } from './chat-types'
 import type { CreateRoleInput, UpdateRoleInput } from './role-contracts'
-import type { Settings, SetAgentDefaultsInput } from './settings'
+import type { Settings, SetAgentDefaultsInput, TerminalPalette } from './settings'
 import type { CreateTeamInput, UpdateTeamInput } from './team-contracts'
 import type { Team } from './team-types'
 import type {
@@ -53,6 +53,8 @@ export interface DesktopApi {
   setDefaultAvatarPack(input: { id: string }): Promise<Settings>
   setDefaultAvatarBackground(input: { color: string | null }): Promise<Settings>
   setAgentDefaults(input: SetAgentDefaultsInput): Promise<Settings>
+  setTerminalPalette(input: { palette: TerminalPalette }): Promise<Settings>
+  openExternal(url: string): Promise<void>
   listRoles(): Promise<AgentRole[]>
   createRole(input: CreateRoleInput): Promise<AgentRole>
   updateRole(input: UpdateRoleInput): Promise<AgentRole>

@@ -1,6 +1,6 @@
 import { settingsSchema } from '../shared/settings'
 import type { SetAgentDefaultsInput } from '../shared/settings'
-import type { Settings } from '../shared/settings'
+import type { Settings, TerminalPalette } from '../shared/settings'
 import { JsonStore } from './storage/json-store'
 
 const defaults = (): Settings => ({
@@ -9,7 +9,8 @@ const defaults = (): Settings => ({
   showOpenCodeAgents: true,
   disabledAvatarPacks: [],
   defaultAvatarBackground: null,
-  defaultSpendMode: 'free'
+  defaultSpendMode: 'free',
+  terminalPalette: 'pastel'
 })
 
 /** Persist per-user settings (module overrides, visibility, avatar packs, models). */
@@ -33,7 +34,8 @@ export class SettingsService {
       defaultFreeModel: parsed.data.defaultFreeModel,
       defaultPaidModel: parsed.data.defaultPaidModel,
       defaultSpendMode: parsed.data.defaultSpendMode ?? 'free',
-      workspaceRoot: parsed.data.workspaceRoot
+      workspaceRoot: parsed.data.workspaceRoot,
+      terminalPalette: parsed.data.terminalPalette ?? 'pastel'
     }
   }
 
@@ -101,6 +103,13 @@ export class SettingsService {
     const trimmed = root?.trim()
     if (trimmed) next.workspaceRoot = trimmed
     else delete next.workspaceRoot
+    await this.store.write(next)
+    return next
+  }
+
+  /** Choose the terminal ANSI palette for new and open shells. */
+  async setTerminalPalette(palette: TerminalPalette): Promise<Settings> {
+    const next: Settings = { ...(await this.read()), terminalPalette: palette }
     await this.store.write(next)
     return next
   }

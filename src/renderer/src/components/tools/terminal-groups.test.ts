@@ -154,10 +154,15 @@ describe('terminal groups', () => {
     ])
   })
 
-  it('reuses a freed colour before repeating a used one', () => {
-    const used = ['chart-2', 'chart-3', 'chart-5'] as const
+  it('reuses a freed palette colour before repeating a used one', () => {
+    const used = ['#fbbf24', '#a3e635', '#34d399'] as const
     const groups = used.map((color, index) => makeGroup(['a'], `g${index}`, color))
-    expect(nextGroupColor(groups)).toBe('chart-1')
+    expect(nextGroupColor(groups)).toBe('#f97316')
+  })
+
+  it('counts legacy chart tokens against no palette colour', () => {
+    const groups = [makeGroup(['a'], 'g0', 'chart-1'), makeGroup(['b'], 'g1', 'chart-2')]
+    expect(nextGroupColor(groups)).toBe('#f97316')
   })
 
   it('lists chips and expanded children in roving order', () => {

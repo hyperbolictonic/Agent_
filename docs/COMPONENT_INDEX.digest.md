@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-298 modules, 646 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+301 modules, 660 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -100,6 +100,8 @@
 | `renderer/src/components/chat/use-mentions.ts` | 3: useMentions, Completion, Mentions |
 | `renderer/src/components/chat/use-reply-diff.ts` | 2: useReplyDiff, ReplyDiffRequest |
 | `renderer/src/components/common/background-swatches.tsx` | 1: BackgroundSwatches |
+| `renderer/src/components/common/color-picker.tsx` | 1: ColorPicker |
+| `renderer/src/components/common/color-value.ts` | 2: isHexColor, normalizeHexColor |
 | `renderer/src/components/common/create-dialog.tsx` | 1: CreateDialog |
 | `renderer/src/components/common/diff-view.tsx` | 1: DiffView |
 | `renderer/src/components/common/enum-select.tsx` | 2: EnumSelect, EnumOption |
@@ -124,11 +126,9 @@
 | `renderer/src/components/explorer/use-workspace-changes.ts` | 2: useWorkspaceChanges, WorkspaceChangesResult |
 | `renderer/src/components/projects/project-group.tsx` | 1: ProjectGroup |
 | `renderer/src/components/projects/project-groups.ts` | 3: groupProjectSessions, ProjectGroupItem, ProjectGroupInput |
-| `renderer/src/components/projects/projects-view.tsx` | 1: ProjectsView |
-| `renderer/src/components/settings/agent-settings.tsx` | 2: AgentSettings, AgentSection |
 
-… and 163 more module(s) — grep the full index.
+… and 166 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 
-> 19 user-facing surface(s) (+16 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).
+> 19 user-facing surface(s) (+17 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).

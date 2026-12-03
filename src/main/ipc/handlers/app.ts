@@ -1,5 +1,6 @@
-import { app, ipcMain } from 'electron'
+import { app, ipcMain, shell } from 'electron'
 import { createBotSchema, updateBotSchema } from '../../../shared/contracts'
+import { openExternalSchema } from '../../../shared/links'
 import { resolveInstructions } from '../../../shared/agent-config'
 import type { Bot, Bootstrap } from '../../../shared/types'
 import type { Services } from '../../composition'
@@ -29,6 +30,10 @@ async function bootstrap(services: Services): Promise<Bootstrap> {
 /** Register bootstrap and bot-creation handlers. */
 export function registerAppHandlers(services: Services): void {
   ipcMain.handle('app:bootstrap', () => bootstrap(services))
+  ipcMain.handle('app:openExternal', async (_event, input: unknown) => {
+    const parsed = openExternalSchema.parse(input)
+    await shell.openExternal(parsed.url)
+  })
   ipcMain.handle('bot:create', async (_event, input: unknown) => {
     const { name, instructions } = createBotSchema.parse(input)
     return services.registry.create(name, instructions)

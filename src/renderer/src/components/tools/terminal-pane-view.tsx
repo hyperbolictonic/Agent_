@@ -1,7 +1,7 @@
 import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
 import type { TerminalTabInfo } from '../../../../shared/terminal'
-import { GROUP_PANE_FRAME } from './terminal-group-colors'
+import { GROUP_PANE_FRAME, groupColorStyle } from './terminal-group-colors'
 import type { GroupColor, PaneState } from './terminal-groups'
 import { TerminalView } from './terminal-view'
 
@@ -37,8 +37,8 @@ export function TerminalPaneView({
   const title = active?.title ?? label('terminal.noTab')
   const frame = groupColor
     ? focused
-      ? GROUP_PANE_FRAME[groupColor].focused
-      : GROUP_PANE_FRAME[groupColor].idle
+      ? GROUP_PANE_FRAME.focused
+      : GROUP_PANE_FRAME.idle
     : focused
       ? 'border-foreground/60'
       : 'border-border/60'
@@ -47,6 +47,7 @@ export function TerminalPaneView({
     <section
       id={`terminal-pane-${pane.id}`}
       aria-label={label('terminal.paneRegion', { number: index + 1, title })}
+      style={groupColor ? groupColorStyle(groupColor) : undefined}
       className={cn(
         'flex min-h-0 flex-col overflow-hidden transition-[border-color,box-shadow] duration-200 motion-reduce:transition-none',
         bordered && 'border',
