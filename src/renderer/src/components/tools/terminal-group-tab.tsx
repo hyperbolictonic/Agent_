@@ -28,27 +28,33 @@ const COLOR_LABEL = {
   'chart-5': 'terminal.colorSand'
 } as const
 
-/** The group chip's actions: rename, colour, new child, close. */
+/** The group chip's actions: rename, colour, move, new child, close. */
 function GroupMenu({
   group,
   full,
+  canMoveLeft,
+  canMoveRight,
   onStartRename,
   onColor,
+  onMove,
   onNewChild,
   onRequestClose
 }: {
   group: TabGroup
   full: boolean
+  canMoveLeft: boolean
+  canMoveRight: boolean
   onStartRename: () => void
   onColor: (id: string, color: GroupColor) => void
+  onMove: (direction: -1 | 1) => void
   onNewChild: () => void
   onRequestClose: () => void
 }): React.JSX.Element {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={label('terminal.groupMenu')}
-        title={label('terminal.groupMenu')}
+        aria-label={label('terminal.groupMenuNamed', { name: group.name })}
+        title={label('terminal.groupMenuNamed', { name: group.name })}
         className={cn(
           'relative z-10 grid size-5 shrink-0 place-items-center rounded-sm text-muted-foreground hover:bg-background/60 hover:text-foreground',
           insetRing
@@ -71,6 +77,13 @@ function GroupMenu({
           ))}
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
+        <DropdownMenuItem disabled={!canMoveLeft} onClick={() => onMove(-1)}>
+          {label('terminal.moveGroupLeft')}
+        </DropdownMenuItem>
+        <DropdownMenuItem disabled={!canMoveRight} onClick={() => onMove(1)}>
+          {label('terminal.moveGroupRight')}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
         <DropdownMenuItem disabled={full} onClick={onNewChild}>
           {full ? label('terminal.groupFull') : label('terminal.newTabInGroup')}
         </DropdownMenuItem>
@@ -89,23 +102,28 @@ export function TerminalGroupTab({
   onStartRename,
   onColor,
   onNewChild,
-  onRequestClose
+  onRequestClose,
+  onMove,
+  canMoveLeft,
+  canMoveRight
 }: {
   group: TabGroup
   expanded: boolean
-  tabRef: (element: HTMLDivElement | null) => void
+  tabRef: (element: HTMLElement | null) => void
   onSelect: (id: string) => void
   onStartRename: (id: string, name: string) => void
   onColor: (id: string, color: GroupColor) => void
   onNewChild: () => void
   onRequestClose: () => void
+  onMove: (direction: -1 | 1) => void
+  canMoveLeft: boolean
+  canMoveRight: boolean
 }): React.JSX.Element {
   const full = group.tabs.length >= MAX_GROUP_TABS
   const name = label('terminal.groupLabel', { name: group.name, count: group.tabs.length })
 
   return (
     <div
-      ref={tabRef}
       role="presentation"
       className={cn(
         'group relative flex h-6 min-w-20 max-w-44 shrink-0 items-center',
@@ -122,9 +140,9 @@ export function TerminalGroupTab({
         )}
       />
       <button
+        ref={tabRef}
         type="button"
         aria-expanded={expanded}
-        aria-controls="terminal-pane-area"
         aria-label={name}
         title={name}
         onClick={() => onSelect(group.id)}
@@ -158,8 +176,11 @@ export function TerminalGroupTab({
       <GroupMenu
         group={group}
         full={full}
+        canMoveLeft={canMoveLeft}
+        canMoveRight={canMoveRight}
         onStartRename={() => onStartRename(group.id, group.name)}
         onColor={onColor}
+        onMove={onMove}
         onNewChild={onNewChild}
         onRequestClose={onRequestClose}
       />

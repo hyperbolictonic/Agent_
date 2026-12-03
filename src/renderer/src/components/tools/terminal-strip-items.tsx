@@ -2,7 +2,13 @@ import { useState } from 'react'
 import type { TerminalTabInfo } from '../../../../shared/terminal'
 import { cn } from 'cn'
 import { GROUP_DRAG_TYPE, dragIDsFor, readGroupDrag, readTabDrag } from './terminal-drag'
-import type { GroupColor, SelectMode, StripItem, TabGroup } from './terminal-groups'
+import {
+  MAX_GROUP_TABS,
+  type GroupColor,
+  type SelectMode,
+  type StripItem,
+  type TabGroup
+} from './terminal-groups'
 import { TerminalGroupTab } from './terminal-group-tab'
 import { TerminalNewTab } from './terminal-new-tab'
 import { TerminalTab } from './terminal-tab'
@@ -19,6 +25,7 @@ interface StripHandlers {
   onClose: (id: string) => void
   onOpenTab: (id: string) => void
   onDetachTab: (id: string) => void
+  onDetachTabs: (ids: string[]) => void
   onAddToGroup: (ids: string[], groupID: string) => void
   onGroupTabs: (ids: string[]) => void
   onDropOnTab: (ids: string[], targetID: string, after: boolean) => void
@@ -48,7 +55,7 @@ function TabItem({
   ownerID: string | null
   groups: TabGroup[]
   handlers: StripHandlers
-  tabRef: (element: HTMLDivElement | null) => void
+  tabRef: (element: HTMLElement | null) => void
   rename: ReturnType<typeof useTabRename>
 }): React.JSX.Element {
   const selected = handlers.selection.includes(tab.id)
@@ -61,7 +68,7 @@ function TabItem({
       onOpen={() => {
         if (!selected) handlers.onOpenTab(tab.id)
       }}
-      onDetach={handlers.onDetachTab}
+      onDetach={handlers.onDetachTabs}
       onAddToGroup={handlers.onAddToGroup}
       onGroupSelection={handlers.onGroupTabs}
       onClose={handlers.onClose}
@@ -87,6 +94,7 @@ function TabItem({
 function GroupEntry({
   group,
   tabs,
+  strip,
   expanded,
   activeID,
   merged,
@@ -97,15 +105,21 @@ function GroupEntry({
 }: {
   group: TabGroup
   tabs: TerminalTabInfo[]
+  strip: StripItem[]
   expanded: boolean
   activeID: string | null
   merged: boolean
   groups: TabGroup[]
   handlers: StripHandlers
-  refFor: (id: string) => (element: HTMLDivElement | null) => void
+  refFor: (id: string) => (element: HTMLElement | null) => void
   rename: ReturnType<typeof useTabRename>
 }): React.JSX.Element {
   const [over, setOver] = useState(false)
+  const index = strip.findIndex((item) => item.kind === 'group' && item.id === group.id)
+  const previous = index > 0 ? strip[index - 1] : null
+  const next = index >= 0 && index < strip.length - 1 ? strip[index + 1] : null
+  const full = group.tabs.length >= MAX_GROUP_TABS
+
   return (
     <>
       <div
@@ -116,8 +130,10 @@ function GroupEntry({
           event.dataTransfer.effectAllowed = 'move'
         }}
         onDragOver={(event) => {
-          if (event.dataTransfer.types.includes(GROUP_DRAG_TYPE)) return
+          const reordering = event.dataTransfer.types.includes(GROUP_DRAG_TYPE)
+          if (!reordering && full) return
           event.preventDefault()
+          event.dataTransfer.dropEffect = 'move'
           setOver(true)
         }}
         onDragLeave={() => setOver(false)}
@@ -140,6 +156,12 @@ function GroupEntry({
           onColor={handlers.onColorGroup}
           onNewChild={() => handlers.onCreateChild(group.id)}
           onRequestClose={() => handlers.onRequestClose(group.id)}
+          onMove={(direction) => {
+            const target = direction < 0 ? previous : next
+            if (target) handlers.onReorderGroup(group.id, target.id, direction > 0)
+          }}
+          canMoveLeft={Boolean(previous)}
+          canMoveRight={Boolean(next)}
         />
       </div>
       {expanded
@@ -174,7 +196,7 @@ interface StripItemsProps {
   activeID: string | null
   merged: boolean
   handlers: StripHandlers
-  refFor: (id: string) => (element: HTMLDivElement | null) => void
+  refFor: (id: string) => (element: HTMLElement | null) => void
   rename: ReturnType<typeof useTabRename>
 }
 
@@ -218,6 +240,7 @@ export function StripItems({
             key={group.id}
             group={group}
             tabs={tabs}
+            strip={strip}
             expanded={expandedGroupID === group.id}
             activeID={activeID}
             merged={merged}

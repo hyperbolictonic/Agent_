@@ -52,7 +52,7 @@ function TabFace({
   selected: boolean
   editing: boolean
   dragIDs: string[]
-  tabRef: (element: HTMLDivElement | null) => void
+  tabRef: (element: HTMLElement | null) => void
   onSelect: (id: string, mode: SelectMode) => void
   onClose: (id: string) => void
   onStartRename: (id: string, title: string) => void
@@ -131,7 +131,7 @@ export function TerminalTab({
   merged: boolean
   /** The ids to carry when this tab starts a drag. */
   dragIDs: string[]
-  tabRef: (element: HTMLDivElement | null) => void
+  tabRef: (element: HTMLElement | null) => void
   onSelect: (id: string, mode: SelectMode) => void
   onClose: (id: string) => void
   onStartRename: (id: string, title: string) => void

@@ -21,7 +21,7 @@ interface TabKeyContext {
   tabs: TerminalTabInfo[]
   activeID: string | null
   onSelect: (id: string, mode: SelectMode) => void
-  tabRefs: RefObject<Map<string, HTMLDivElement>>
+  tabRefs: RefObject<Map<string, HTMLElement>>
 }
 
 /** Roving tab navigation; only events that start on a tab move the selection. */
@@ -78,7 +78,7 @@ function GroupCloseHost({
 interface StripController {
   viewport: RefObject<HTMLDivElement | null>
   content: RefObject<HTMLDivElement | null>
-  tabRefs: RefObject<Map<string, HTMLDivElement>>
+  tabRefs: RefObject<Map<string, HTMLElement>>
   setClosingID: (id: string | null) => void
   activeGroup: TabGroup | undefined
   groupFull: boolean
@@ -88,7 +88,7 @@ interface StripController {
   nudge: (direction: -1 | 1) => void
   activeTab: TerminalTabInfo | null
   closing: TabGroup | null
-  refFor: (id: string) => (element: HTMLDivElement | null) => void
+  refFor: (id: string) => (element: HTMLElement | null) => void
 }
 
 function useStripController(input: {
@@ -104,7 +104,7 @@ function useStripController(input: {
   const { tabs, groups, strip, expandedGroupID, activeID, focusRequest } = input
   const viewport = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
-  const tabRefs = useRef(new Map<string, HTMLDivElement>())
+  const tabRefs = useRef(new Map<string, HTMLElement>())
   const [closingID, setClosingID] = useState<string | null>(null)
   const activeGroup = groups.find((group) => group.tabs.includes(activeID ?? ''))
   const groupFull = Boolean(activeGroup && activeGroup.tabs.length >= MAX_GROUP_TABS)
@@ -118,7 +118,7 @@ function useStripController(input: {
   useTabWheel(viewport)
   const activeTab = tabs.find((tab) => tab.id === activeID) ?? null
   const closing = groups.find((group) => group.id === closingID) ?? null
-  const refFor = (id: string) => (element: HTMLDivElement | null) => {
+  const refFor = (id: string) => (element: HTMLElement | null) => {
     if (element) tabRefs.current.set(id, element)
     else tabRefs.current.delete(id)
   }
@@ -172,6 +172,7 @@ function itemHandlers(input: {
   onSelectGroup: (id: string) => void
   onClose: (id: string) => void
   onDetachTab: (id: string) => void
+  onDetachTabs: (ids: string[]) => void
   onAddToGroup: (ids: string[], groupID: string) => void
   onGroupSelection: (ids: string[]) => void
   onDropTabs: (ids: string[], targetID: string, after: boolean) => void
@@ -186,6 +187,7 @@ function itemHandlers(input: {
     onClose: input.onClose,
     onOpenTab: (id) => input.onSelectTab(id, 'plain'),
     onDetachTab: input.onDetachTab,
+    onDetachTabs: input.onDetachTabs,
     onAddToGroup: input.onAddToGroup,
     onGroupTabs: input.onGroupSelection,
     onDropOnTab: input.onDropTabs,
@@ -280,6 +282,7 @@ function StripView({
                 onSelectGroup,
                 onClose,
                 onDetachTab,
+                onDetachTabs,
                 onAddToGroup,
                 onGroupSelection,
                 onDropTabs,

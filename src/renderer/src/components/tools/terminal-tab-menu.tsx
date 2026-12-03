@@ -33,13 +33,14 @@ export function TerminalTabMenu({
   groups: TabGroup[]
   ownerID: string | null
   onOpen: () => void
-  onDetach: (id: string) => void
+  onDetach: (ids: string[]) => void
   onAddToGroup: (ids: string[], groupID: string) => void
   onGroupSelection: (ids: string[]) => void
   onClose: (id: string) => void
   children: React.ReactNode
 }): React.JSX.Element {
   const many = selection.length > 1
+  const tooMany = selection.length > MAX_GROUP_TABS
   return (
     <ContextMenu onOpenChange={(open) => (open ? onOpen() : undefined)}>
       <ContextMenuTrigger className="contents">{children}</ContextMenuTrigger>
@@ -51,7 +52,7 @@ export function TerminalTabMenu({
         </ContextMenuGroup>
         <ContextMenuSeparator />
         {ownerID ? (
-          <ContextMenuItem disabled={many} onClick={() => onDetach(selection[0])}>
+          <ContextMenuItem onClick={() => onDetach(selection)}>
             {label('terminal.detachTab')}
           </ContextMenuItem>
         ) : null}
@@ -70,7 +71,11 @@ export function TerminalTabMenu({
               </ContextMenuItem>
             ))}
             {groups.length ? <ContextMenuSeparator /> : null}
-            <ContextMenuItem onClick={() => onGroupSelection(selection)}>
+            <ContextMenuItem
+              disabled={tooMany}
+              title={tooMany ? label('terminal.groupFull') : undefined}
+              onClick={() => onGroupSelection(selection)}
+            >
               {label('terminal.newGroup')}
             </ContextMenuItem>
           </ContextMenuSubContent>

@@ -5,7 +5,7 @@ export function useTabFocus(
   activeID: string | null,
   focusRequest: number,
   viewportWidth: number,
-  tabRefs: RefObject<Map<string, HTMLDivElement>>
+  tabRefs: RefObject<Map<string, HTMLElement>>
 ): void {
   const handled = useRef(0)
 

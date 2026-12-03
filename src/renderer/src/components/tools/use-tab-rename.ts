@@ -20,7 +20,7 @@ export interface TabRename {
 
 /** Inline rename state; the editor renders outside the tablist using `box`. */
 export function useTabRename(
-  tabRefs: RefObject<Map<string, HTMLDivElement>>,
+  tabRefs: RefObject<Map<string, HTMLElement>>,
   content: RefObject<HTMLDivElement | null>,
   onRename: (id: string, title: string) => void
 ): TabRename {
