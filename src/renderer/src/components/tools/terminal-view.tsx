@@ -3,6 +3,7 @@ import { useTerminalScreen } from './terminal-screen'
 import { TerminalExitBanner } from './terminal-exit-banner'
 import { TerminalToolbar } from './terminal-toolbar'
 import { TerminalCwdHint } from './terminal-cwd-hint'
+import { useTerminalPath } from './use-terminal-path'
 import { useCwdHint } from './use-cwd-hint'
 
 /**
@@ -36,6 +37,7 @@ export function TerminalView({
   const { container, session, status, exitCode, error, copy, paste, clear, restart } =
     useTerminalScreen({ id, active, focusOnActivate, focusOrigin })
   const cwdHint = useCwdHint(session?.cwd)
+  const [showCwd, setShowCwd] = useTerminalPath(id)
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -43,6 +45,8 @@ export function TerminalView({
         cwd={session?.cwd}
         title={title}
         compactTitle={compactTitle}
+        showCwd={showCwd}
+        onToggleCwd={() => setShowCwd(!showCwd)}
         controls={{ onCopy: copy, onPaste: paste, onClear: clear, onRestart: restart }}
       />
       <div className="relative min-h-0 flex-1" {...cwdHint.handlers}>

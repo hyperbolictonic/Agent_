@@ -1,20 +1,17 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { FolderIcon } from 'lucide-react'
+import { FolderOpenIcon, FolderPlusIcon } from 'lucide-react'
 import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { label } from '../../../../shared/labels'
-import { useLayoutStore } from '@/stores/layout-store'
 import { focusRing } from './terminal-focus'
 
-/** The folder button: reveals the action and the full path in a tooltip. */
+/** The folder button: reveals or hides the working directory. */
 function PathToggle({
   show,
-  cwd,
   onToggle
 }: {
   show: boolean
-  cwd?: string
   onToggle: () => void
 }): React.JSX.Element {
   const action = label(show ? 'terminal.hideWorkingDirectory' : 'terminal.showWorkingDirectory')
@@ -29,21 +26,14 @@ function PathToggle({
             size="icon-xs"
             aria-label={action}
             aria-pressed={show}
-            aria-description={cwd}
             onClick={onToggle}
-            className="aria-pressed:bg-muted aria-pressed:text-foreground aria-pressed:ring-1 aria-pressed:ring-border/70"
+            className="shrink-0 cursor-pointer aria-pressed:bg-muted aria-pressed:text-foreground aria-pressed:ring-1 aria-pressed:ring-border/70"
           >
-            <FolderIcon />
+            {show ? <FolderOpenIcon /> : <FolderPlusIcon />}
           </Button>
         }
       />
-      <TooltipContent
-        side="bottom"
-        className="max-w-[min(20rem,calc(100vw-16px))] flex-col items-start whitespace-normal"
-      >
-        <span className="block">{action}</span>
-        {cwd ? <span className="mt-0.5 block break-all text-background/80">{cwd}</span> : null}
-      </TooltipContent>
+      <TooltipContent side="bottom">{action}</TooltipContent>
     </Tooltip>
   )
 }
@@ -92,13 +82,19 @@ function PathValue({ cwd, compact }: { cwd?: string; compact: boolean }): React.
 }
 
 /**
- * The working-directory toggle and the full-path tooltip. The path hides when
- * the bar leaves less than 32px for it, without changing the saved preference.
+ * The working-directory toggle and the full-path tooltip. The path eases open
+ * and the bar gives it the room; it hides when less than 32px remains.
  * @primitive The path control inside a terminal bar; the panel owns the surface.
  */
-export function TerminalPath({ cwd }: { cwd?: string }): React.JSX.Element {
-  const show = useLayoutStore((state) => state.terminalShowCwd)
-  const setShow = useLayoutStore((state) => state.setTerminalShowCwd)
+export function TerminalPath({
+  cwd,
+  show,
+  onToggle
+}: {
+  cwd?: string
+  show: boolean
+  onToggle: () => void
+}): React.JSX.Element {
   const room = useRef<HTMLDivElement>(null)
   const [compact, setCompact] = useState(false)
 
@@ -114,12 +110,18 @@ export function TerminalPath({ cwd }: { cwd?: string }): React.JSX.Element {
 
   return (
     <>
-      <PathToggle show={show} cwd={cwd} onToggle={() => setShow(!show)} />
-      {show ? (
-        <div ref={room} className="flex min-w-0 flex-1 items-center">
+      <PathToggle show={show} onToggle={onToggle} />
+      <div
+        inert={!show}
+        className={cn(
+          'grid min-w-0 items-center transition-[grid-template-columns,opacity] duration-200 ease-out motion-reduce:transition-none',
+          show ? 'grid-cols-[1fr] opacity-100' : 'grid-cols-[0fr] opacity-0'
+        )}
+      >
+        <div ref={room} className="flex min-w-0 items-center overflow-hidden">
           <PathValue cwd={cwd} compact={compact} />
         </div>
-      ) : null}
+      </div>
     </>
   )
 }

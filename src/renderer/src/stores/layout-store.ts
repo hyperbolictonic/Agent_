@@ -11,7 +11,6 @@ const SIDEBAR_WIDTH_KEY = 'agent.sidebar-width'
 const SIDEBAR_OPEN_KEY = 'agent.sidebar-open'
 const TOOL_WIDTH_KEY = 'agent.tool-width'
 const TOOL_OPEN_KEY = 'agent.tool-open'
-const TERMINAL_CWD_KEY = 'agent.terminal-cwd'
 const EXPLORER_SPLIT_KEY = 'agent.explorer-split'
 /** The share of the stacked explorer given to the tree, in percent. */
 const EXPLORER_SPLIT_DEFAULT = 60
@@ -30,8 +29,6 @@ interface LayoutState {
   columnResizing: boolean
   /** The tree's share of the stacked explorer height, in percent. */
   explorerSplit: number
-  /** Whether terminal bars show the working directory. */
-  terminalShowCwd: boolean
 
   setSidebarWidth(width: number): void
   setSidebarOpen(open: boolean): void
@@ -39,7 +36,6 @@ interface LayoutState {
   setToolOpen(open: boolean): void
   setColumnResizing(resizing: boolean): void
   setExplorerSplit(percent: number): void
-  setTerminalShowCwd(show: boolean): void
 }
 
 function storage(): Storage | null {
@@ -82,7 +78,7 @@ function write(key: string, value: string): void {
  */
 function readInitial(): Pick<
   LayoutState,
-  'sidebarWidth' | 'sidebarOpen' | 'toolWidth' | 'toolOpen' | 'explorerSplit' | 'terminalShowCwd'
+  'sidebarWidth' | 'sidebarOpen' | 'toolWidth' | 'toolOpen' | 'explorerSplit'
 > {
   const sidebar = readNumber(SIDEBAR_WIDTH_KEY)
   const tool = readNumber(TOOL_WIDTH_KEY)
@@ -95,8 +91,7 @@ function readInitial(): Pick<
     // A wide tools column and an open navigation column cannot both stand.
     toolWidth: sidebarOpen ? toolWidthWithNav(toolWidth) : toolWidth,
     toolOpen: readFlag(TOOL_OPEN_KEY),
-    explorerSplit: split ? clampExplorerSplit(split) : EXPLORER_SPLIT_DEFAULT,
-    terminalShowCwd: readFlag(TERMINAL_CWD_KEY, false)
+    explorerSplit: split ? clampExplorerSplit(split) : EXPLORER_SPLIT_DEFAULT
   }
 }
 
@@ -166,11 +161,5 @@ export const useLayoutStore = create<LayoutState>()((set, get) => ({
     if (get().explorerSplit === next) return
     set({ explorerSplit: next })
     scheduleWrite(EXPLORER_SPLIT_KEY, String(next))
-  },
-
-  setTerminalShowCwd(show) {
-    if (get().terminalShowCwd === show) return
-    set({ terminalShowCwd: show })
-    write(TERMINAL_CWD_KEY, String(show))
   }
 }))

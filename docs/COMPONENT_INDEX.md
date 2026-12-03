@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 293 files, 650 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 294 files, 651 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -146,7 +146,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-pane-area.tsx` | `TerminalPaneArea` | The measured pane grid for the active group. |
 | `renderer/src/components/tools/terminal-pane-view.tsx` | `TerminalPaneView` | One pane in the active group: the selected terminal's bar and screen. |
 | `renderer/src/components/tools/terminal-pane.tsx` | `TerminalPane` | The terminal tool: a strip of group chips and terminals over the active |
-| `renderer/src/components/tools/terminal-path.tsx` | `TerminalPath` | The working-directory toggle and the full-path tooltip. The path hides when |
+| `renderer/src/components/tools/terminal-path.tsx` | `TerminalPath` | The working-directory toggle and the full-path tooltip. The path eases open |
 | `renderer/src/components/tools/terminal-rename-input.tsx` | `TerminalRenameInput` | The measured inline editor, rendered beside the tablist, never inside it. |
 | `renderer/src/components/tools/terminal-strip-items.tsx` | `StripItems` | The top-level strip items in order. |
 | `renderer/src/components/tools/terminal-strip-items.tsx` | `StripDock` | The right-hand dock: overflow, the + menu and the active tab remotes. |
@@ -550,7 +550,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `WorkspaceInfo` *(type)* | Where new workspaces are created, resolved for Settings and New session. |
 | `shared/workspace.ts` | `FileReadResult` *(type)* | One workspace file's contents as the viewer receives them. |
 
-## Modules (131)
+## Modules (132)
 
 | File | Export | When to use |
 |---|---|---|
@@ -652,6 +652,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/use-tab-focus.ts` | `useTabFocus` | Keep the selected tab visible; only focus it when a close asked for focus. |
 | `renderer/src/components/tools/use-terminal-commands.ts` | `useTabLifecycle` | Closing, renaming and colouring existing tabs and groups. |
 | `renderer/src/components/tools/use-terminal-commands.ts` | `useGroupMoves` | Moving tabs between groups and reordering the strip. |
+| `renderer/src/components/tools/use-terminal-path.ts` | `useTerminalPath` | Whether one terminal's bar shows its working directory, toggled per terminal. |
 | `renderer/src/hooks/use-active-session.ts` | `useActiveSession` | The session the app is currently showing, if any. |
 | `renderer/src/hooks/use-active-session.ts` | `useActiveTurns` | The active session's chat turns, empty when nothing is open. |
 | `renderer/src/hooks/use-inbox.ts` | `useInbox` | Poll how many messages a session has queued but not delivered yet. |

@@ -25,7 +25,9 @@ export function TerminalToolbar({
   title,
   cwd,
   controls,
-  compactTitle = false
+  compactTitle = false,
+  showCwd,
+  onToggleCwd
 }: {
   /** The session name shown in the bar. */
   title?: string
@@ -33,6 +35,9 @@ export function TerminalToolbar({
   controls?: TerminalScreenActions
   /** True in a split grid, where the title must leave room for the path. */
   compactTitle?: boolean
+  /** Whether this bar shows its working directory. */
+  showCwd: boolean
+  onToggleCwd: () => void
 }): React.JSX.Element {
   const actions = controls
     ? [
@@ -65,8 +70,14 @@ export function TerminalToolbar({
               <span
                 tabIndex={0}
                 className={cn(
-                  'flex min-w-0 items-center rounded-sm text-left text-[10.5px] leading-[14px]',
-                  tight ? 'max-w-16' : 'max-w-40',
+                  'flex min-w-0 items-center overflow-hidden rounded-sm text-left text-[10.5px] leading-[14px] transition-[max-width] duration-200 ease-out motion-reduce:transition-none',
+                  showCwd
+                    ? tight
+                      ? 'max-w-12 shrink-0'
+                      : 'max-w-24 shrink-0'
+                    : tight
+                      ? 'max-w-32'
+                      : 'max-w-[28rem]',
                   focusRing
                 )}
               >
@@ -82,7 +93,7 @@ export function TerminalToolbar({
           </TooltipContent>
         </Tooltip>
       ) : null}
-      {controls ? <TerminalPath cwd={cwd} /> : null}
+      {controls ? <TerminalPath cwd={cwd} show={showCwd} onToggle={onToggleCwd} /> : null}
       <div
         role="group"
         aria-label={label('terminal.controls')}
