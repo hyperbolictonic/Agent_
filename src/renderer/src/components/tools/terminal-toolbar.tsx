@@ -15,6 +15,12 @@ export interface TerminalScreenActions {
   onRestart: () => void
 }
 
+/** Split a numbered terminal name so the number survives truncation. */
+function titleParts(title: string): { base: string; suffix: string } {
+  const match = /^(.*?)(\s+\d+)$/.exec(title)
+  return match ? { base: match[1], suffix: match[2] } : { base: title, suffix: '' }
+}
+
 /** One terminal bar: session name, working directory, and screen controls. */
 export function TerminalToolbar({
   title,
@@ -47,6 +53,8 @@ export function TerminalToolbar({
         }
       ]
     : []
+  const name = titleParts(title ?? '')
+  const tight = Boolean(paneActions)
 
   return (
     <div className="flex h-7 shrink-0 items-center gap-1 border-b border-border/60 bg-background px-2">
@@ -56,18 +64,21 @@ export function TerminalToolbar({
             delay={500}
             render={
               <span
-                dir="rtl"
                 tabIndex={0}
                 className={cn(
-                  'min-w-0 max-w-16 truncate rounded-sm text-left text-[10.5px] leading-[14px]',
+                  'flex min-w-0 items-center rounded-sm text-left text-[10.5px] leading-[14px]',
+                  tight ? 'max-w-16' : 'max-w-40',
                   focusRing
                 )}
               >
-                <bdi dir="ltr">{title}</bdi>
+                <span className="min-w-0 truncate">{name.base}</span>
+                {name.suffix ? (
+                  <span className="shrink-0 whitespace-pre">{name.suffix}</span>
+                ) : null}
               </span>
             }
           />
-          <TooltipContent className="max-w-[min(20rem,calc(100vw-16px))] break-words">
+          <TooltipContent side="bottom" className="max-w-[min(20rem,calc(100vw-16px))] break-words">
             {title}
           </TooltipContent>
         </Tooltip>

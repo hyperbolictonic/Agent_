@@ -11,7 +11,7 @@ const SIDEBAR_WIDTH_KEY = 'agent.sidebar-width'
 const SIDEBAR_OPEN_KEY = 'agent.sidebar-open'
 const TOOL_WIDTH_KEY = 'agent.tool-width'
 const TOOL_OPEN_KEY = 'agent.tool-open'
-const TERMINAL_CWD_KEY = 'agent.terminal-show-cwd'
+const TERMINAL_CWD_KEY = 'agent.terminal-cwd'
 const EXPLORER_SPLIT_KEY = 'agent.explorer-split'
 /** The share of the stacked explorer given to the tree, in percent. */
 const EXPLORER_SPLIT_DEFAULT = 60
@@ -59,11 +59,12 @@ function readNumber(key: string): number | null {
   }
 }
 
-function readFlag(key: string): boolean {
+function readFlag(key: string, fallback = true): boolean {
   try {
-    return storage()?.getItem(key) !== 'false'
+    const stored = storage()?.getItem(key)
+    return stored === null || stored === undefined ? fallback : stored !== 'false'
   } catch {
-    return true
+    return fallback
   }
 }
 
@@ -95,7 +96,7 @@ function readInitial(): Pick<
     toolWidth: sidebarOpen ? toolWidthWithNav(toolWidth) : toolWidth,
     toolOpen: readFlag(TOOL_OPEN_KEY),
     explorerSplit: split ? clampExplorerSplit(split) : EXPLORER_SPLIT_DEFAULT,
-    terminalShowCwd: readFlag(TERMINAL_CWD_KEY)
+    terminalShowCwd: readFlag(TERMINAL_CWD_KEY, false)
   }
 }
 

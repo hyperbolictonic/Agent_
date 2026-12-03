@@ -267,6 +267,7 @@
     "terminal.tabList": "Terminals",
     "terminal.controls": "Terminal controls",
     "terminal.showWorkingDirectory": "Show working directory",
+    "terminal.hideWorkingDirectory": "Hide working directory",
     "terminal.tabExited": "{title}, exited",
     "terminal.scrollLeft": "Scroll tabs left",
     "terminal.scrollRight": "Scroll tabs right",

@@ -27,7 +27,7 @@ export function TerminalView({
   focusOnActivate?: boolean
   /** Who had focus when this screen was requested; null captures at mount. */
   focusOrigin?: HTMLElement | null
-  /** The pane's session name; omitted when the shared tab already names it. */
+  /** The session name shown in the bar. */
   title?: string
   /** Split and pane-menu controls for this pane, when split. */
   paneActions?: ReactNode

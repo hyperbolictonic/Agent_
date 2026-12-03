@@ -121,7 +121,7 @@ export function TerminalPaneView({
               active={focused && tab.id === pane.activeID}
               focusOnActivate={tab.id === focusID}
               focusOrigin={tab.id === focusID ? focusOrigin : null}
-              title={split ? title : undefined}
+              title={title}
               paneActions={paneActions}
             />
           </div>
