@@ -1,5 +1,8 @@
+import { useState } from 'react'
 import { label } from '../../../../shared/labels'
-import { Title, ToggleSwitch } from '@/components/common'
+import type { TerminalPalette } from '../../../../shared/settings'
+import { EnumSelect, Title, ToggleSwitch, useColourModeTick } from '@/components/common'
+import { ansiSwatches } from '@/components/tools/terminal-theme'
 import { Button } from '@/components/ui/button'
 import { ModelSlot } from '@/components/agents/model-slot'
 import { modelSelectOptions } from '@/lib/model-options'
@@ -73,6 +76,76 @@ function WorkspaceSettings(): React.JSX.Element {
   )
 }
 
+/** The eight ANSI colours of one palette, labelled so colour is not the only cue. */
+function PalettePreview({ palette }: { palette: TerminalPalette }): React.JSX.Element {
+  void useColourModeTick()
+  const name =
+    palette === 'vivid'
+      ? label('settings.general.terminalPaletteVivid')
+      : label('settings.general.terminalPalettePastel')
+  const previewLabel = label('settings.general.terminalPalettePreview', { palette: name })
+  return (
+    <div className="flex items-center gap-2">
+      <span id="terminal-palette-preview" className="text-xs text-muted-foreground">
+        {previewLabel}
+      </span>
+      <div
+        role="group"
+        aria-labelledby="terminal-palette-preview"
+        className="flex flex-wrap gap-1 bg-background"
+      >
+        {ansiSwatches(palette).map((color) => (
+          <span
+            key={color}
+            className="size-4 rounded-sm border border-border"
+            style={{ backgroundColor: color }}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** Choose the terminal palette and preview it; a failed write is visible. */
+function TerminalSettings(): React.JSX.Element {
+  const palette = useAppStore((state) => state.terminalPalette)
+  const setTerminalPalette = useAppStore((state) => state.setTerminalPalette)
+  const [saveError, setSaveError] = useState(false)
+
+  const change = async (next: TerminalPalette): Promise<void> => {
+    setSaveError(false)
+    await setTerminalPalette(next)
+    if (useAppStore.getState().terminalPalette !== next) setSaveError(true)
+  }
+
+  return (
+    <Section title={label('settings.general.terminal')}>
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <div className="font-medium">{label('settings.general.terminalColours')}</div>
+          <Note>{label('settings.general.terminalColoursDetail')}</Note>
+        </div>
+        <EnumSelect
+          value={palette}
+          size="sm"
+          ariaLabel={label('settings.general.terminalColours')}
+          options={[
+            { value: 'pastel', label: label('settings.general.terminalPalettePastel') },
+            { value: 'vivid', label: label('settings.general.terminalPaletteVivid') }
+          ]}
+          onChange={(next) => void change(next)}
+        />
+      </div>
+      <PalettePreview palette={palette} />
+      {saveError ? (
+        <p role="alert" className="text-xs text-destructive">
+          {label('settings.general.terminalPaletteError')}
+        </p>
+      ) : null}
+    </Section>
+  )
+}
+
 /** Read-only app and connection details. */
 export function GeneralSettings(): React.JSX.Element {
   const status = useAppStore((state) => state.status)
@@ -125,6 +198,7 @@ export function GeneralSettings(): React.JSX.Element {
           </div>
         </div>
       </Section>
+      <TerminalSettings />
       <Section title={label('settings.general.connection')}>
         <Field name={label('settings.general.status')} value={status.status} />
         {status.url ? <Field name={label('settings.general.url')} value={status.url} /> : null}

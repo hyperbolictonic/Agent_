@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-301 modules, 660 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+305 modules, 669 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -112,6 +112,7 @@
 | `renderer/src/components/common/search-field.tsx` | 1: SearchField |
 | `renderer/src/components/common/selection-quote.tsx` | 1: SelectionQuote |
 | `renderer/src/components/common/toggle-switch.tsx` | 1: ToggleSwitch |
+| `renderer/src/components/common/use-colour-mode.ts` | 1: useColourModeTick |
 | `renderer/src/components/explorer/change-list.tsx` | 1: ChangeList |
 | `renderer/src/components/explorer/explorer-view.tsx` | 1: ExplorerView |
 | `renderer/src/components/explorer/file-actions.tsx` | 1: FileActions |
@@ -125,10 +126,9 @@
 | `renderer/src/components/explorer/use-tree-dirs.ts` | 2: useTreeDirs, TreeState |
 | `renderer/src/components/explorer/use-workspace-changes.ts` | 2: useWorkspaceChanges, WorkspaceChangesResult |
 | `renderer/src/components/projects/project-group.tsx` | 1: ProjectGroup |
-| `renderer/src/components/projects/project-groups.ts` | 3: groupProjectSessions, ProjectGroupItem, ProjectGroupInput |
 
-… and 166 more module(s) — grep the full index.
+… and 170 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 
-> 19 user-facing surface(s) (+17 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).
+> 19 user-facing surface(s) (+20 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).

@@ -1,9 +1,19 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { FitAddon } from '@xterm/addon-fit'
+import { WebLinksAddon } from '@xterm/addon-web-links'
 import { Terminal } from '@xterm/xterm'
 import '@xterm/xterm/css/xterm.css'
+import type { TerminalPalette } from '../../../../shared/settings'
 import type { TerminalDataEvent, TerminalOpened } from '../../../../shared/terminal'
+import { useColourModeTick } from '@/components/common'
+import { useAppStore } from '@/stores/app-store'
 import { terminalTheme } from './terminal-theme'
+import {
+  EMPTY_FIND_RESULT,
+  ScreenSearch,
+  type FindDirection,
+  type TerminalFindResult
+} from './terminal-screen-find'
 
 /** The screen lifecycle shown for one tab. */
 export type ScreenStatus = 'opening' | 'ready' | 'exited' | 'error'
@@ -20,6 +30,10 @@ export interface ScreenHooks {
   status: (value: ScreenStatus) => void
   exitCode: (value: number | null) => void
   error: (value: string | null) => void
+  /** The find counts this screen's search addon reports. */
+  findResults: (value: TerminalFindResult) => void
+  /** The user pressed Ctrl/Cmd+F inside this terminal. */
+  openFind: () => void
 }
 
 /**
@@ -31,6 +45,12 @@ function ownsFocus(element: HTMLElement): boolean {
   if (!active || active === document.body) return true
   const root = element.closest('#tool-panel') ?? element.closest('.panel-column')
   return Boolean(root?.contains(active))
+}
+
+/** True when the terminal find input owns focus; shell focus must not steal it. */
+function findInputFocused(): boolean {
+  const active = document.activeElement
+  return active instanceof HTMLElement && active.closest('[data-terminal-find]') !== null
 }
 
 /** Copy the xterm selection to the clipboard. */
@@ -49,9 +69,25 @@ function pasteTerm(term: Terminal): void {
     .catch(() => undefined)
 }
 
+/** True for parsed http(s) URLs; every other string never navigates. */
+function isWebLink(uri: string): boolean {
+  try {
+    return /^https?:$/.test(new URL(uri).protocol)
+  } catch {
+    return false
+  }
+}
+
+/** Apply a palette to one running terminal without restarting it. */
+function paintTheme(term: Terminal, palette: TerminalPalette): void {
+  term.options.theme = terminalTheme(palette)
+}
+
 /** One tab's xterm, its IPC wiring, and the focus rules for that screen. */
 export class TerminalScreen {
   readonly term: Terminal
+  /** This screen's find: one search addon, disposed with the screen. */
+  readonly search = new ScreenSearch()
   private readonly fit = new FitAddon()
   private readonly attachID = crypto.randomUUID()
   private readonly cleanups: (() => void)[] = []
@@ -67,23 +103,35 @@ export class TerminalScreen {
     private readonly id: string,
     origin: HTMLElement | null,
     private readonly flags: ScreenFlags,
-    private readonly hooks: ScreenHooks
+    private readonly hooks: ScreenHooks,
+    palette: TerminalPalette
   ) {
     this.expected = origin ?? document.activeElement
     this.term = new Terminal({
-      theme: terminalTheme(),
+      theme: terminalTheme(palette),
       fontFamily: '"Cascadia Code", "JetBrains Mono", Consolas, monospace',
       fontSize: 12,
       lineHeight: 1.25,
       cursorBlink: true,
       scrollback: 5000,
-      macOptionIsMeta: true
+      macOptionIsMeta: true,
+      // The search addon highlights matches through xterm's decoration API.
+      allowProposedApi: true
     })
     this.term.loadAddon(this.fit)
     this.term.open(element)
     element.querySelector('.xterm-viewport')?.classList.add('thin-scrollbar')
     this.bindClipboard()
     this.subscribe()
+    const links = new WebLinksAddon((_event, uri) => {
+      if (isWebLink(uri)) void window.api.openExternal(uri)
+    })
+    this.term.loadAddon(links)
+    this.cleanups.push(
+      () => links.dispose(),
+      this.search.bind(this.term, (value) => this.hooks.findResults(value)),
+      () => this.search.dispose()
+    )
     const observer = new ResizeObserver(() => {
       if (element.clientWidth === 0) return
       this.fit.fit()
@@ -101,12 +149,14 @@ export class TerminalScreen {
       if (!opened || this.disposed) return
       this.lastSeq = opened.seq
       this.term.reset()
+      this.search.clear()
+      this.hooks.findResults(EMPTY_FIND_RESULT)
       if (opened.buffer) this.term.write(opened.buffer)
       this.hooks.session(opened)
       this.hooks.exitCode(opened.exitCode)
       this.hooks.status(opened.exited ? 'exited' : 'ready')
       this.focusFrame = requestAnimationFrame(() => {
-        if (this.disposed || !this.flags.active) return
+        if (this.disposed || !this.flags.active || findInputFocused()) return
         if (document.activeElement !== expected || !ownsFocus(this.element)) return
         this.term.focus()
       })
@@ -117,7 +167,8 @@ export class TerminalScreen {
     if (this.disposed) return
     cancelAnimationFrame(this.focusFrame)
     this.focusFrame = requestAnimationFrame(() => {
-      if (this.disposed || !this.holdsFocus()) return
+      if (this.disposed || findInputFocused()) return
+      if (!this.holdsFocus()) return
       if (!this.flags.active || !this.flags.focusOnActivate) return
       if (!ownsFocus(this.element)) return
       this.term.focus()
@@ -147,13 +198,27 @@ export class TerminalScreen {
 
   private bindClipboard(): void {
     this.term.attachCustomKeyEventHandler((event) => {
-      if (event.type !== 'keydown' || !event.ctrlKey || !event.shiftKey) return true
-      if (event.key.toLowerCase() === 'c') {
-        copyTerm(this.term)
-        return false
+      if (event.type !== 'keydown') return true
+      if (event.ctrlKey && event.shiftKey) {
+        const key = event.key.toLowerCase()
+        if (key === 'c') {
+          copyTerm(this.term)
+          return false
+        }
+        if (key === 'v') {
+          pasteTerm(this.term)
+          return false
+        }
       }
-      if (event.key.toLowerCase() === 'v') {
-        pasteTerm(this.term)
+      // Ctrl/Cmd+F inside this terminal opens its own find bar.
+      if (
+        (event.ctrlKey || event.metaKey) &&
+        !event.shiftKey &&
+        !event.altKey &&
+        event.key.toLowerCase() === 'f'
+      ) {
+        if (!this.flags.active) return true
+        this.hooks.openFind()
         return false
       }
       return true
@@ -234,6 +299,57 @@ export interface TerminalScreenApi {
   paste: () => void
   clear: () => void
   restart: () => void
+  /** The find counts reported by this screen's search addon. */
+  findResult: TerminalFindResult
+  /** Bumped each time the user presses Ctrl/Cmd+F inside this terminal. */
+  findRequest: number
+  search: (query: string, direction: FindDirection) => void
+  clearFind: () => void
+  /** Focus the shell after the find bar closes, only while the pane is active. */
+  focusShell: () => void
+}
+
+/** The find side of one screen: counts, the open request and shell focus. */
+interface TerminalScreenFind {
+  result: TerminalFindResult
+  request: number
+  report: (value: TerminalFindResult) => void
+  openFind: () => void
+  search: (query: string, direction: FindDirection) => void
+  clear: () => void
+  focusShell: () => void
+}
+
+/** The React state of one screen's find, wired to its search addon. */
+function useTerminalScreenFind(
+  screen: RefObject<TerminalScreen | null>,
+  flags: RefObject<ScreenFlags>
+): TerminalScreenFind {
+  const [result, setFindResult] = useState<TerminalFindResult>(EMPTY_FIND_RESULT)
+  const [request, setFindRequest] = useState(0)
+  const report = useCallback((value: TerminalFindResult) => setFindResult(value), [])
+  const openFind = useCallback(() => setFindRequest((value) => value + 1), [])
+  const search = useCallback(
+    (query: string, direction: FindDirection) => screen.current?.search.run(query, direction),
+    [screen]
+  )
+  const clear = useCallback(() => screen.current?.search.clear(), [screen])
+  const focusShell = useCallback(() => {
+    const instance = screen.current
+    if (!instance || !flags.current.active) return
+    instance.term.focus()
+  }, [screen, flags])
+  return { result, request, report, openFind, search, clear, focusShell }
+}
+
+/** Repaint one screen's theme when the palette setting or colour mode changes. */
+function useTerminalThemeEffect(screen: RefObject<TerminalScreen | null>): void {
+  const palette = useAppStore((state) => state.terminalPalette)
+  const modeTick = useColourModeTick()
+  useEffect(() => {
+    const instance = screen.current
+    if (instance) paintTheme(instance.term, palette)
+  }, [screen, palette, modeTick])
 }
 
 /** Mount one tab's xterm and expose its controls to React. */
@@ -254,22 +370,34 @@ export function useTerminalScreen(input: {
   const [status, setStatus] = useState<ScreenStatus>('opening')
   const [exitCode, setExitCode] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
+  useTerminalThemeEffect(screen)
+  const find = useTerminalScreenFind(screen, flags)
 
   useEffect(() => {
     const element = container.current
     if (!element) return
-    const instance = new TerminalScreen(element, input.id, origin.current, flags.current, {
-      session: setSession,
-      status: setStatus,
-      exitCode: setExitCode,
-      error: setError
-    })
+    const instance = new TerminalScreen(
+      element,
+      input.id,
+      origin.current,
+      flags.current,
+      {
+        session: setSession,
+        status: setStatus,
+        exitCode: setExitCode,
+        error: setError,
+        findResults: find.report,
+        openFind: find.openFind
+      },
+      // New terminals start with the palette as it is right now.
+      useAppStore.getState().terminalPalette
+    )
     screen.current = instance
     return () => {
       instance.dispose()
       screen.current = null
     }
-  }, [input.id])
+  }, [input.id, find.report, find.openFind])
 
   useEffect(() => {
     flags.current.active = input.active
@@ -288,5 +416,20 @@ export function useTerminalScreen(input: {
   const clear = useCallback(() => screen.current?.term.clear(), [])
   const restart = useCallback(() => screen.current?.restart(), [])
 
-  return { container, session, status, exitCode, error, copy, paste, clear, restart }
+  return {
+    container,
+    session,
+    status,
+    exitCode,
+    error,
+    copy,
+    paste,
+    clear,
+    restart,
+    findResult: find.result,
+    findRequest: find.request,
+    search: find.search,
+    clearFind: find.clear,
+    focusShell: find.focusShell
+  }
 }

@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 301 files, 660 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 305 files, 669 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -20,7 +20,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-layout-store.ts` | `rememberLayout` | Persist a workspace's groups for a reload or crash, if storage allows. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (144)
+## Components (146)
 
 | File | Export | When to use |
 |---|---|---|
@@ -141,6 +141,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/mcp-pane.tsx` | `McpPane` | The MCP servers the active workspace's OpenCode config provides, with the |
 | `renderer/src/components/tools/terminal-cwd-hint.tsx` | `TerminalCwdHint` | The floating path hint; portalled so the terminal cannot clip it. |
 | `renderer/src/components/tools/terminal-exit-banner.tsx` | `TerminalExitBanner` | The quiet strip shown when the shell has ended, with a way to restart. |
+| `renderer/src/components/tools/terminal-find-bar.tsx` | `TerminalFindBar` | The find row inside a terminal's toolbar: query, count, navigation. |
 | `renderer/src/components/tools/terminal-group-close-dialog.tsx` | `TerminalGroupCloseDialog` | The three-way choice when closing a group with running shells. |
 | `renderer/src/components/tools/terminal-group-tab.tsx` | `TerminalGroupTab` | One named, coloured group chip with its actions. |
 | `renderer/src/components/tools/terminal-new-tab.tsx` | `TerminalNewTab` | The black, left-slanted plus chip; opens the terminal creation menu. |
@@ -160,6 +161,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-tabs.tsx` | `TerminalTabs` | The shared strip of group chips, child tabs and standalone tabs. |
 | `renderer/src/components/tools/terminal-toolbar.tsx` | `TerminalToolbar` | One terminal bar: session name, working directory, and screen controls. |
 | `renderer/src/components/tools/terminal-toolbar.tsx` | `TerminalScreenActions` *(type)* | The screen controls one tab's bar can offer. |
+| `renderer/src/components/tools/terminal-toolbar.tsx` | `TerminalToolbarFind` *(type)* | The optional find toggle and its second row, owned by the terminal view. |
 | `renderer/src/components/tools/terminal-view.tsx` | `TerminalView` | One tab's shell: the xterm screen, its bar, and the exit banner. It attaches |
 | `renderer/src/components/tools/terminal-workspace-content.tsx` | `TerminalEmpty` | The empty state with its start button. |
 | `renderer/src/components/tools/terminal-workspace-content.tsx` | `TerminalWorkspaceContent` | The alert and the empty state or active pane grid under the strip. |
@@ -223,7 +225,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/tool-width.ts` | `TOOL_NAV_COLLAPSE_AT` | Past this width the navigation column steps aside to give the tools room. |
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_DEFAULT` | Initial tools width, and the value a double-click restores. |
 
-## Types (324)
+## Types (330)
 
 | File | Export | When to use |
 |---|---|---|
@@ -352,6 +354,10 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-reducer.ts` | `EMPTY_TABS` | The state before a workspace's terminals have loaded. |
 | `renderer/src/components/tools/terminal-reducer.ts` | `TabState` *(type)* | One workspace's terminals, groups, strip and focus state. |
 | `renderer/src/components/tools/terminal-reducer.ts` | `TabAction` *(type)* | Every change a terminal workspace can make. |
+| `renderer/src/components/tools/terminal-screen-find.ts` | `EMPTY_FIND_RESULT` | The result state before any search ran. |
+| `renderer/src/components/tools/terminal-screen-find.ts` | `ScreenSearch` | One screen's search addon: one per terminal, disposed with the screen. |
+| `renderer/src/components/tools/terminal-screen-find.ts` | `TerminalFindResult` *(type)* | The find counts one screen reports to React. |
+| `renderer/src/components/tools/terminal-screen-find.ts` | `FindDirection` *(type)* | Which way a find bar searches. |
 | `renderer/src/components/tools/terminal-screen.ts` | `useTerminalScreen` | Mount one tab's xterm and expose its controls to React. |
 | `renderer/src/components/tools/terminal-screen.ts` | `TerminalScreen` | One tab's xterm, its IPC wiring, and the focus rules for that screen. |
 | `renderer/src/components/tools/terminal-screen.ts` | `ScreenStatus` *(type)* | The screen lifecycle shown for one tab. |
@@ -374,6 +380,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/use-tab-rename.ts` | `useTabRename` | Inline rename state; the editor renders outside the tablist using `box`. |
 | `renderer/src/components/tools/use-tab-rename.ts` | `RenameBox` *(type)* | Where the inline editor sits over its tab, in strip coordinates. |
 | `renderer/src/components/tools/use-tab-rename.ts` | `TabRename` *(type)* | The inline rename state handed to the editor component. |
+| `renderer/src/components/tools/use-terminal-find.ts` | `useTerminalFind` | The React side of one terminal's find bar: open state, query and counts. |
+| `renderer/src/components/tools/use-terminal-find.ts` | `TerminalFind` *(type)* | The find bar's state and actions for one terminal screen. |
 | `renderer/src/components/tools/use-terminal-preview.ts` | `useTerminalPreview` | Show a short scrollback preview while the pointer rests on a tab or group chip. |
 | `renderer/src/components/tools/use-terminal-preview.ts` | `PreviewAnchor` *(type)* | Where a preview should sit: the hovered strip item. |
 | `renderer/src/components/tools/use-terminal-preview.ts` | `TerminalPreviewData` *(type)* | The hovered strip item and its preview text. |
@@ -552,7 +560,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `WorkspaceInfo` *(type)* | Where new workspaces are created, resolved for Settings and New session. |
 | `shared/workspace.ts` | `FileReadResult` *(type)* | One workspace file's contents as the viewer receives them. |
 
-## Modules (139)
+## Modules (140)
 
 | File | Export | When to use |
 |---|---|---|
@@ -625,6 +633,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/use-composer-commands.ts` | `useComposerCommands` | Wire the composer's slash commands to the app stores. |
 | `renderer/src/components/common/color-value.ts` | `isHexColor` | True when the value is a six-digit `#rrggbb` hex colour. |
 | `renderer/src/components/common/color-value.ts` | `normalizeHexColor` | Lowercase a valid hex colour; anything else, including legacy tokens, is not emitted. |
+| `renderer/src/components/common/use-colour-mode.ts` | `useColourModeTick` | Re-render when the app's colour mode class toggles on `<html>`, so colours |
 | `renderer/src/components/explorer/status-mark.ts` | `statusMark` | The short mark a changed file shows, shared by the tree and the Changed list. |
 | `renderer/src/components/explorer/status-mark.ts` | `statusLabel` | The words that mark stands for, read out after the path. |
 | `renderer/src/components/explorer/status-mark.ts` | `statusTone` | The mark's colour: additions green, deletions red, the rest neutral. |

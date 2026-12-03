@@ -45,7 +45,14 @@ function shellClass(
 ): string {
   if (groupColor) {
     const tint = active ? GROUP_TAB_TINT.active : GROUP_TAB_TINT.idle
-    return cn(tint, active && merged && 'border-b-0')
+    return cn(
+      tint,
+      active && merged && 'border-b-0',
+      // Selection stays visible on a grouped tab without fighting the group tint.
+      selected &&
+        !active &&
+        'shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_45%,transparent)]'
+    )
   }
   if (active) return cn('border-border/70 bg-background', merged && 'border-b-0')
   if (selected) return 'border-foreground/30 bg-accent/60'

@@ -16,16 +16,24 @@ describe('group colours', () => {
     expect(groupColorValue('chart-5')).toBe('var(--chart-5)')
   })
 
-  it('resolves new six-digit hex picks, normalising their case', () => {
+  it('resolves new hex picks, normalising their case', () => {
     expect(groupColorValue('#ff8800')).toBe('#ff8800')
     expect(groupColorValue('#FF8800')).toBe('#ff8800')
+    expect(groupColorValue('#fff')).toBe('#fff')
+    expect(groupColorValue('#11223344')).toBe('#11223344')
+  })
+
+  it('keeps other valid CSS colours so saved values still render', () => {
+    expect(groupColorValue('rgb(255, 136, 0)')).toBe('rgb(255, 136, 0)')
+    expect(groupColorValue('oklch(0.7 0.1 200)')).toBe('oklch(0.7 0.1 200)')
   })
 
   it('falls back neutrally on empty or unknown saved values', () => {
     expect(groupColorValue('')).toBe('var(--border)')
     expect(groupColorValue('not-a-color')).toBe('var(--border)')
     expect(groupColorValue('var(--evil)')).toBe('var(--border)')
-    expect(groupColorValue('#123')).toBe('var(--border)')
+    expect(groupColorValue('#12')).toBe('var(--border)')
+    expect(groupColorValue('url(https://evil.test/x)')).toBe('var(--border)')
   })
 
   it('tints chip, tabs and panes from --group-color with static classes', () => {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useId, useState } from 'react'
 import { CheckIcon, PaletteIcon } from 'lucide-react'
 import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
@@ -13,7 +13,7 @@ const NONE_BACKGROUND = {
 /** Selected swatches ring outward; focus keeps its own outline so both stay readable. */
 const SELECTED_RING = 'ring-2 ring-ring ring-offset-2 ring-offset-background'
 const FOCUS_RING =
-  'focus-visible:[outline:2px_solid_color-mix(in_oklab,var(--foreground)_45%,transparent)] focus-visible:[outline-offset:2px]'
+  'focus-visible:[outline:2px_solid_color-mix(in_oklab,var(--foreground)_45%,transparent)] focus-visible:[outline-offset:4px]'
 const SWATCH =
   'grid size-7 shrink-0 cursor-pointer place-items-center rounded-full border border-border isolate'
 
@@ -86,7 +86,15 @@ function PresetSwatches({
           onClick={() => onChange(null)}
           style={NONE_BACKGROUND}
           className={cn(SWATCH, FOCUS_RING, value === null && SELECTED_RING)}
-        />
+        >
+          {value === null ? (
+            <CheckIcon
+              aria-hidden="true"
+              className="size-3.5 text-foreground mix-blend-difference"
+              strokeWidth={3}
+            />
+          ) : null}
+        </button>
       ) : null}
       {presets.map((color) => {
         const selected = value !== null && color.toLowerCase() === value.toLowerCase()
@@ -159,40 +167,36 @@ function HexField({
   onChange: (value: string) => void
   disabled: boolean
 }): React.JSX.Element {
-  const [draft, setDraft] = useState('')
-  const [editing, setEditing] = useState(false)
+  const [edit, setEdit] = useState<{ text: string; forValue: string | null } | null>(null)
+  const errorID = useId()
   const display = displayHex(value)
-  const shown = editing ? draft : display
-  const invalid = editing && shown.trim() !== '' && !isHexColor(shown.trim())
-
-  // A colour picked elsewhere (swatch or native control) replaces a stale draft.
-  useEffect(() => {
-    setEditing(false)
-  }, [value])
+  const current = edit !== null && edit.forValue === value
+  const shown = current ? edit.text : display
+  const invalid = current && shown.trim() !== '' && !isHexColor(shown.trim())
 
   const commit = (): void => {
-    if (draft.trim() === '') {
-      setEditing(false)
+    if (!edit || edit.forValue !== value) {
+      setEdit(null)
       return
     }
-    const next = normalizeHexColor(draft.trim())
-    if (!next) {
-      // Keep the invalid draft editable and flagged rather than dropping it.
-      setEditing(true)
+    if (edit.text.trim() === '') {
+      setEdit(null)
       return
     }
+    const next = normalizeHexColor(edit.text.trim())
+    if (!next) return // keep the invalid draft editable and flagged
     onChange(next)
-    setEditing(false)
+    setEdit(null)
   }
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>): void => {
     if (event.key === 'Tab') return // the picker bridges Tab while the menu stays open
     if (event.key === 'Escape') {
-      if (editing && draft !== display) {
+      if (current && edit.text !== display) {
         // Revert the draft first; the next Escape closes the host menu or dialog.
         event.preventDefault()
         keepHostKeystrokes(event)
-        setEditing(false)
+        setEdit(null)
       }
       return
     }
@@ -212,13 +216,13 @@ function HexField({
         disabled={disabled}
         value={shown}
         onChange={(event) => {
-          setDraft(event.target.value)
-          setEditing(true)
+          setEdit({ text: event.target.value, forValue: value })
         }}
         onBlur={commit}
         onKeyDown={handleKeyDown}
         aria-label={label('colorPicker.hex')}
         aria-invalid={invalid || undefined}
+        aria-describedby={invalid ? errorID : undefined}
         spellCheck={false}
         className={cn(
           'h-7 min-w-0 w-24 rounded-sm border border-input bg-background px-2 text-xs outline-none',
@@ -227,7 +231,9 @@ function HexField({
         )}
       />
       {invalid ? (
-        <p className="text-xs text-destructive">{label('colorPicker.invalidHex')}</p>
+        <p id={errorID} className="text-xs text-destructive">
+          {label('colorPicker.invalidHex')}
+        </p>
       ) : null}
     </div>
   )

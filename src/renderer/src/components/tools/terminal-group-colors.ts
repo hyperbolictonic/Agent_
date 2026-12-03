@@ -1,5 +1,4 @@
 import type { CSSProperties } from 'react'
-import { normalizeHexColor } from '../common/color-value'
 
 /** The chart-token values saved by earlier layouts, still rendering without migration. */
 const LEGACY_GROUP_COLORS: Record<string, string> = {
@@ -12,11 +11,24 @@ const LEGACY_GROUP_COLORS: Record<string, string> = {
 /** The neutral fallback for an empty or invalid stored colour. */
 const FALLBACK_COLOR = 'var(--border)'
 
+/** Hex and functional colour syntaxes CSS can resolve for a custom property. */
+const HEX_COLOR = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i
+const FUNCTION_COLOR = /^(?:rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\([0-9a-z.%,\s/+-]+\)$/i
+
+/** Keep a valid CSS colour, rejecting anything that could escape the property. */
+function safeColor(value: string): string | null {
+  const trimmed = value.trim()
+  if (!trimmed) return null
+  if (HEX_COLOR.test(trimmed)) return trimmed.toLowerCase()
+  if (typeof CSS !== 'undefined' && CSS.supports('color', trimmed)) return trimmed
+  return FUNCTION_COLOR.test(trimmed) ? trimmed : null
+}
+
 /** Resolve a saved group colour to the CSS value behind `--group-color`. */
 export function groupColorValue(color: string): string {
   const legacy = LEGACY_GROUP_COLORS[color]
   if (legacy) return legacy
-  return normalizeHexColor(color) ?? FALLBACK_COLOR
+  return safeColor(color) ?? FALLBACK_COLOR
 }
 
 /** The tint style for a group's chip, its child tabs and its panes. */
