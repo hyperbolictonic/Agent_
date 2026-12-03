@@ -3,6 +3,7 @@ import { label } from '../../../../shared/labels'
 import type { TerminalTabInfo } from '../../../../shared/terminal'
 import {
   MAX_GROUP_TABS,
+  visibleItems,
   visibleTabs,
   type GroupColor,
   type SelectMode,
@@ -20,16 +21,17 @@ import { useTabRename } from './use-tab-rename'
 import { useTerminalPreview } from './use-terminal-preview'
 
 interface TabKeyContext {
-  tabs: TerminalTabInfo[]
+  ids: string[]
+  groupIDs: Set<string>
   activeID: string | null
-  onSelect: (id: string, mode: SelectMode) => void
+  onSelectTab: (id: string, mode: SelectMode) => void
   tabRefs: RefObject<Map<string, HTMLElement>>
 }
 
 /** Roving tab navigation; only events that start on a tab move the selection. */
 function handleTabKeys(event: React.KeyboardEvent<HTMLDivElement>, context: TabKeyContext): void {
   if (!(event.target as HTMLElement).closest('[role="tab"]')) return
-  const ids = context.tabs.map((tab) => tab.id)
+  const ids = context.ids
   if (ids.length === 0) return
   const index = context.activeID ? ids.indexOf(context.activeID) : -1
   let next: string | undefined
@@ -40,8 +42,11 @@ function handleTabKeys(event: React.KeyboardEvent<HTMLDivElement>, context: TabK
   else return
   event.preventDefault()
   if (!next) return
-  const mode: SelectMode = event.shiftKey ? 'range' : 'plain'
-  if (next !== context.activeID || mode === 'range') context.onSelect(next, mode)
+  if (context.groupIDs.has(next)) {
+    // Moving onto a chip only focuses it; Enter still expands or collapses it.
+  } else if (next !== context.activeID || event.shiftKey) {
+    context.onSelectTab(next, event.shiftKey ? 'range' : 'plain')
+  }
   requestAnimationFrame(() => {
     const element = context.tabRefs.current.get(next)
     element?.focus({ preventScroll: true })
@@ -231,7 +236,9 @@ function StripScroller({
   pointer: ReturnType<typeof useTerminalPreview>['handlers']
   onSelectTab: (id: string, mode: SelectMode) => void
 }): React.JSX.Element {
-  const { viewport, content, tabRefs, rename, visible, activeID } = controller
+  const { viewport, content, tabRefs, rename, activeID } = controller
+  const ids = visibleItems(items.strip, items.groups, items.expandedGroupID)
+  const groupIDs = new Set(items.strip.flatMap((item) => (item.kind === 'group' ? [item.id] : [])))
   return (
     <div
       ref={viewport}
@@ -240,14 +247,16 @@ function StripScroller({
     >
       <div ref={content} className="relative w-max min-w-full">
         <div
-          role="toolbar"
+          role="tablist"
+          aria-orientation="horizontal"
           aria-label={label('terminal.views')}
           className="flex items-center gap-0.5"
           onKeyDown={(event) =>
             handleTabKeys(event, {
-              tabs: visible,
+              ids,
+              groupIDs,
               activeID,
-              onSelect: onSelectTab,
+              onSelectTab,
               tabRefs
             })
           }

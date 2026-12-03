@@ -8,11 +8,11 @@ import {
   MAX_GROUP_TABS,
   reconcileGroups,
   type GroupLayout,
+  type PaneState,
   type SelectMode,
   type StripItem,
   type TabGroup
 } from './terminal-groups'
-import type { PaneState } from './terminal-panes'
 
 /** Each workspace remembers its groups and strip across panel unmounts. */
 const layouts = new Map<string, GroupLayout>()
@@ -65,8 +65,9 @@ function useTerminalLoad(
     let disposed = false
     const origin = currentOrigin()
     const load = async (): Promise<void> => {
+      const saved = layouts.get(scopeKey(target)) ?? storedLayout(scopeKey(target))
       let list = await window.api.listTerminals(target)
-      if (list.length === 0) {
+      if (list.length === 0 && !saved?.groups.some((group) => group.tabs.length === 0)) {
         await ensureTabs(target)
         list = await window.api.listTerminals(target)
       }
@@ -265,8 +266,12 @@ function useTerminalActions(input: {
     dispatch({ type: 'selectGroup', id })
     setTabFocus((current) => current + 1)
   }
+  /** Clicking a pane selects its tab but leaves keyboard focus in the shell. */
+  const focusPane = (id: string): void => {
+    dispatch({ type: 'selectTab', id, mode: 'plain' })
+  }
 
-  return { selectTab, selectGroup, ...creation, ...lifecycle, ...moves }
+  return { selectTab, selectGroup, focusPane, ...creation, ...lifecycle, ...moves }
 }
 
 /** Everything the terminal pane needs for one workspace. */
@@ -286,7 +291,6 @@ export interface TerminalWorkspaceState extends TerminalActions {
   activeGroup: TabGroup | undefined
   focusID: string | null
   focusOrigin: HTMLElement | null
-  canAddChild: boolean
   ready: boolean
   error: string | null
   tabFocus: number
@@ -350,7 +354,6 @@ export function useTerminalWorkspace(target: TerminalTarget): TerminalWorkspaceS
     activeGroup,
     focusID,
     focusOrigin,
-    canAddChild: Boolean(activeGroup && activeGroup.tabs.length < MAX_GROUP_TABS),
     ready,
     error,
     tabFocus,

@@ -282,6 +282,8 @@
     "terminal.closeAll": "Close all tabs",
     "terminal.cancel": "Cancel",
     "terminal.groupLabel": "{name}, {count} of 4 tabs",
+    "terminal.groupExpanded": "{name}, {count} of 4 tabs, expanded",
+    "terminal.groupCollapsed": "{name}, {count} of 4 tabs, collapsed",
     "terminal.groupMenu": "Group actions",
     "terminal.groupMenuNamed": "Actions for {name}",
     "terminal.moveGroupLeft": "Move group left",

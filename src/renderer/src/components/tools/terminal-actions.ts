@@ -4,6 +4,8 @@ import type { GroupColor, SelectMode } from './terminal-groups'
 export interface TerminalActions {
   selectTab: (id: string, mode?: SelectMode) => void
   selectGroup: (id: string) => void
+  /** Activate a pane's tab without pulling focus back to the strip. */
+  focusPane: (id: string) => void
   createStandalone: () => void
   createChild: (groupID?: string) => void
   createGroup: () => void

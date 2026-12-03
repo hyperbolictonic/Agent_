@@ -12,6 +12,7 @@ import {
 import {
   createEmptyGroup,
   detachTab,
+  detachTabs,
   groupSelection,
   moveTabsToGroup,
   moveTabsToItem,
@@ -231,6 +232,9 @@ function layoutOf(state: TabState): GroupLayout {
 
 /** Apply a pure layout change and keep focus on the strip. */
 function applyLayout(state: TabState, layout: GroupLayout): TabState {
+  const shown = new Set<string>(layout.activeTabID ? [layout.activeTabID] : [])
+  const expanded = layout.groups.find((group) => group.id === layout.expandedGroupID)
+  for (const id of expanded?.tabs ?? []) shown.add(id)
   return {
     ...state,
     groups: layout.groups,
@@ -239,6 +243,7 @@ function applyLayout(state: TabState, layout: GroupLayout): TabState {
     activeID: layout.activeTabID,
     selectedTabIDs: layout.selectedTabIDs,
     anchorTabID: layout.anchorTabID,
+    unreadIDs: state.unreadIDs.filter((id) => !shown.has(id)),
     focusID: null,
     focusOrigin: null,
     error: null
@@ -311,8 +316,10 @@ function closed(state: TabState, id: string): TabState {
     const index = strip.findIndex((item) => item.kind === 'tab' && item.id === id)
     strip = strip.filter((item) => !(item.kind === 'tab' && item.id === id))
     if (activeID === id) {
-      expandedGroupID = null
-      activeID = nearestActive(groups, strip, index)
+      const next = nearestActive(groups, strip, index)
+      const owner = groups.find((group) => next && group.tabs.includes(next))
+      expandedGroupID = owner?.id ?? null
+      activeID = next
     }
   }
 
@@ -429,10 +436,7 @@ export function reduceTabs(state: TabState, action: TabAction): TabState {
     case 'detachedTab':
       return applyLayout(state, detachTab(layoutOf(state), action.id))
     case 'detachedTabs':
-      return applyLayout(
-        state,
-        action.ids.reduce((next, id) => detachTab(next, id), layoutOf(state))
-      )
+      return applyLayout(state, detachTabs(layoutOf(state), action.ids))
     case 'movedToGroup':
       return applyLayout(state, moveTabsToGroup(layoutOf(state), action.ids, action.groupID))
     case 'grouped':

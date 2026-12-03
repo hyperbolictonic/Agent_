@@ -1,18 +1,23 @@
 import { describe, expect, it } from 'vitest'
 import type { TerminalTabInfo } from '../../../../shared/terminal'
-import { createGroup, reconcileGroups, selectTabs, selectionRange } from './terminal-groups'
 import {
-  closeGroup,
+  nextGroupColor,
+  reconcileGroups,
+  selectTabs,
+  selectionRange,
+  visibleItems
+} from './terminal-groups'
+import {
   createEmptyGroup,
-  detachGroup,
   detachTab,
+  detachTabs,
   groupSelection,
   moveTabsToGroup,
   moveTabsToItem,
   reorderGroupTabs,
   reorderStrip
 } from './terminal-group-moves'
-import type { GroupLayout } from './terminal-groups'
+import type { GroupColor, GroupLayout, TabGroup } from './terminal-groups'
 
 const tab = (id: string): TerminalTabInfo => ({
   id,
@@ -21,7 +26,14 @@ const tab = (id: string): TerminalTabInfo => ({
   exited: false,
   exitCode: null
 })
-const group = createGroup(['a', 'b'], 'g')!
+const makeGroup = (tabs: string[], id: string, color: GroupColor = 'chart-1'): TabGroup => ({
+  id,
+  name: 'Group',
+  color,
+  tabs,
+  activeTabID: tabs[0] ?? null
+})
+const group = makeGroup(['a', 'b'], 'g')
 const layout: GroupLayout = {
   groups: [group],
   strip: [
@@ -35,11 +47,6 @@ const layout: GroupLayout = {
 }
 
 describe('terminal groups', () => {
-  it('creates groups only with one to four members', () => {
-    expect(createGroup(['a'], 'g')?.activeTabID).toBe('a')
-    expect(createGroup([], 'g')).toBeNull()
-    expect(createGroup(['a', 'b', 'c', 'd', 'e'], 'g')).toBeNull()
-  })
   it('appends an empty group ready for tabs to be dropped in', () => {
     const next = createEmptyGroup(layout, 'new')
     expect(next.expandedGroupID).toBe('new')
@@ -67,13 +74,6 @@ describe('terminal groups', () => {
     const full = { ...layout, groups: [{ ...group, tabs: ['a', 'b', 'c', 'd'] }] }
     expect(moveTabsToGroup(full, ['e'], 'g')).toEqual(full)
     expect(moveTabsToGroup(layout, ['c'], 'g').groups[0].tabs).toEqual(['a', 'b', 'c'])
-  })
-  it('detaches without losing children and closes only group members', () => {
-    expect(detachGroup(layout, 'g').strip.slice(0, 2)).toEqual([
-      { kind: 'tab', id: 'a' },
-      { kind: 'tab', id: 'b' }
-    ])
-    expect(closeGroup(layout, 'g').closedIDs).toEqual(['a', 'b'])
   })
   it('computes an inclusive visible selection range', () => {
     expect(selectionRange(['a', 'b', 'c'], 'a', 'c')).toEqual(['a', 'b', 'c'])
@@ -135,5 +135,33 @@ describe('terminal groups', () => {
       { kind: 'tab', id: 'b' },
       { kind: 'tab', id: 'c' }
     ])
+  })
+
+  it('detaches several children without reversing their order', () => {
+    const three: GroupLayout = {
+      ...layout,
+      groups: [makeGroup(['a', 'b', 'c'], 'g')],
+      strip: [
+        { kind: 'group', id: 'g' },
+        { kind: 'tab', id: 'd' }
+      ]
+    }
+    expect(detachTabs(three, ['a', 'b', 'c']).strip).toEqual([
+      { kind: 'tab', id: 'a' },
+      { kind: 'tab', id: 'b' },
+      { kind: 'tab', id: 'c' },
+      { kind: 'tab', id: 'd' }
+    ])
+  })
+
+  it('reuses a freed colour before repeating a used one', () => {
+    const used = ['chart-2', 'chart-3', 'chart-5'] as const
+    const groups = used.map((color, index) => makeGroup(['a'], `g${index}`, color))
+    expect(nextGroupColor(groups)).toBe('chart-1')
+  })
+
+  it('lists chips and expanded children in roving order', () => {
+    expect(visibleItems(layout.strip, layout.groups, 'g')).toEqual(['g', 'a', 'b', 'c'])
+    expect(visibleItems(layout.strip, layout.groups, null)).toEqual(['g', 'c'])
   })
 })

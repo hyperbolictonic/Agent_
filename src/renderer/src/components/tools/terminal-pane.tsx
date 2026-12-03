@@ -81,7 +81,7 @@ function TerminalWorkspaceBody({
         groupColor={terminal.activeGroup?.color ?? null}
         onStart={terminal.createStandalone}
         onAddToGroup={() => terminal.createChild(terminal.activeGroup?.id)}
-        onFocusPane={terminal.selectTab}
+        onFocusPane={terminal.focusPane}
       />
     </div>
   )

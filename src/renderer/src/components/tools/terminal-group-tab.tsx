@@ -124,7 +124,10 @@ export function TerminalGroupTab({
   unread: boolean
 }): React.JSX.Element {
   const full = group.tabs.length >= MAX_GROUP_TABS
-  const name = label('terminal.groupLabel', { name: group.name, count: group.tabs.length })
+  const name = label(expanded ? 'terminal.groupExpanded' : 'terminal.groupCollapsed', {
+    name: group.name,
+    count: group.tabs.length
+  })
 
   return (
     <div
@@ -146,7 +149,9 @@ export function TerminalGroupTab({
       <button
         ref={tabRef}
         type="button"
-        aria-expanded={expanded}
+        role="tab"
+        aria-selected={expanded}
+        tabIndex={expanded ? -1 : 0}
         aria-label={name}
         title={name}
         onClick={() => onSelect(group.id)}

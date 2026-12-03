@@ -147,9 +147,11 @@ function GroupEntry({
           event.preventDefault()
           event.stopPropagation()
           setOver(false)
+          const box = event.currentTarget.getBoundingClientRect()
+          const after = event.clientX >= box.left + box.width / 2
           const groupID = readGroupDrag(event.dataTransfer)
           const ids = readTabDrag(event.dataTransfer)
-          if (groupID) handlers.onReorderGroup(groupID, group.id, true)
+          if (groupID) handlers.onReorderGroup(groupID, group.id, after)
           else if (ids.length) handlers.onDropOnGroup(ids, group.id)
         }}
       >

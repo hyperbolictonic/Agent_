@@ -16,6 +16,13 @@ export interface TabGroup {
   activeTabID: string | null
 }
 
+/** One pane in the active group: the child tabs and the one it shows. */
+export interface PaneState {
+  id: string
+  tabs: string[]
+  activeID: string | null
+}
+
 /** One top-level group chip or standalone terminal in strip order. */
 export type StripItem = { kind: 'group'; id: string } | { kind: 'tab'; id: string }
 
@@ -27,12 +34,6 @@ export interface GroupLayout {
   activeTabID: string | null
   selectedTabIDs: string[]
   anchorTabID: string | null
-}
-
-/** Create a valid group with a stable first-child active terminal. */
-export function createGroup(tabs: string[], id: string, name = 'Group'): TabGroup | null {
-  if (tabs.length < 1 || tabs.length > MAX_GROUP_TABS) return null
-  return { id, name, color: 'chart-1', tabs: [...tabs], activeTabID: tabs[0] }
 }
 
 /** Restore saved membership against live shells, migrating unassigned shells to standalone items. */
@@ -104,6 +105,20 @@ export function reconcileGroups(saved: GroupLayout | null, tabs: TerminalTabInfo
   }
 }
 
+/** Every top-level tab or chip in the strip, plus an expanded group's children. */
+export function visibleItems(
+  strip: StripItem[],
+  groups: TabGroup[],
+  expandedGroupID: string | null
+): string[] {
+  return strip.flatMap((item) => {
+    if (item.kind === 'tab') return [item.id]
+    if (item.id !== expandedGroupID) return [item.id]
+    const group = groups.find(({ id }) => id === item.id)
+    return [item.id, ...(group?.tabs ?? [])]
+  })
+}
+
 /** The terminal tabs currently visible in the strip, in strip order. */
 export function visibleTabs(
   strip: StripItem[],
@@ -169,5 +184,10 @@ export function selectTabs(
 
 /** Pick the least-used group colour so new groups stay distinguishable. */
 export function nextGroupColor(groups: TabGroup[]): GroupColor {
-  return GROUP_COLORS[groups.length % GROUP_COLORS.length]
+  const counts = new Map<GroupColor, number>()
+  for (const color of GROUP_COLORS) counts.set(color, 0)
+  for (const group of groups) counts.set(group.color, (counts.get(group.color) ?? 0) + 1)
+  return GROUP_COLORS.reduce((best, color) =>
+    (counts.get(color) ?? 0) < (counts.get(best) ?? 0) ? color : best
+  )
 }

@@ -1,8 +1,7 @@
 import { cn } from 'cn'
 import type { TerminalTabInfo } from '../../../../shared/terminal'
-import type { GroupColor } from './terminal-groups'
+import type { GroupColor, PaneState } from './terminal-groups'
 import { TerminalPaneView } from './terminal-pane-view'
-import type { PaneState } from './terminal-panes'
 import { paneSpanClass, usePaneGrid } from './use-pane-grid'
 
 /** The measured pane grid for the active group. */

@@ -2,8 +2,7 @@ import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
 import type { TerminalTabInfo } from '../../../../shared/terminal'
 import { GROUP_PANE_FRAME } from './terminal-group-colors'
-import type { GroupColor } from './terminal-groups'
-import type { PaneState } from './terminal-panes'
+import type { GroupColor, PaneState } from './terminal-groups'
 import { TerminalView } from './terminal-view'
 
 /**

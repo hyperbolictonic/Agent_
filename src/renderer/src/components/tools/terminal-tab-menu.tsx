@@ -59,17 +59,18 @@ export function TerminalTabMenu({
         <ContextMenuSub>
           <ContextMenuSubTrigger>{label('terminal.addToGroup')}</ContextMenuSubTrigger>
           <ContextMenuSubContent>
-            {groups.map((group) => (
-              <ContextMenuItem
-                key={group.id}
-                disabled={
-                  group.id === ownerID || group.tabs.length + selection.length > MAX_GROUP_TABS
-                }
-                onClick={() => onAddToGroup(selection, group.id)}
-              >
-                {group.name}
-              </ContextMenuItem>
-            ))}
+            {groups.map((group) => {
+              const additions = selection.filter((id) => !group.tabs.includes(id)).length
+              return (
+                <ContextMenuItem
+                  key={group.id}
+                  disabled={group.id === ownerID || group.tabs.length + additions > MAX_GROUP_TABS}
+                  onClick={() => onAddToGroup(selection, group.id)}
+                >
+                  {group.name}
+                </ContextMenuItem>
+              )
+            })}
             {groups.length ? <ContextMenuSeparator /> : null}
             <ContextMenuItem
               disabled={tooMany}

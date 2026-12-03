@@ -107,4 +107,65 @@ describe('terminal unread activity', () => {
     })
     expect(reduceTabs(before, { type: 'closed', id: 'b' }).unreadIDs).toEqual([])
   })
+
+  it('expands the group that owns the tab picked after a close', () => {
+    const before = state({
+      tabs: [tab('a'), tab('b'), tab('c')],
+      groups: [group('g', ['a', 'b'])],
+      strip: [
+        { kind: 'group', id: 'g' },
+        { kind: 'tab', id: 'c' }
+      ],
+      expandedGroupID: null,
+      activeID: 'c',
+      selectedTabIDs: ['c'],
+      anchorTabID: 'c'
+    })
+    const after = reduceTabs(before, { type: 'closed', id: 'c' })
+    expect(after.activeID).toBe('a')
+    expect(after.expandedGroupID).toBe('g')
+  })
+
+  it('clears the mark when a move brings the tab on screen', () => {
+    const before = state({
+      tabs: [tab('a'), tab('b')],
+      groups: [group('g', ['a'])],
+      strip: [
+        { kind: 'group', id: 'g' },
+        { kind: 'tab', id: 'b' }
+      ],
+      expandedGroupID: 'g',
+      activeID: 'a',
+      selectedTabIDs: ['a'],
+      anchorTabID: 'a',
+      unreadIDs: ['b']
+    })
+    const after = reduceTabs(before, { type: 'movedToGroup', ids: ['b'], groupID: 'g' })
+    expect(after.expandedGroupID).toBe('g')
+    expect(after.activeID).toBe('b')
+    expect(after.unreadIDs).toEqual([])
+  })
+
+  it('detaches a whole group into standalone tabs in order', () => {
+    const before = state({
+      tabs: [tab('a'), tab('b'), tab('c')],
+      groups: [group('g', ['a', 'b'])],
+      strip: [
+        { kind: 'group', id: 'g' },
+        { kind: 'tab', id: 'c' }
+      ],
+      expandedGroupID: 'g',
+      activeID: 'a',
+      selectedTabIDs: ['a'],
+      anchorTabID: 'a'
+    })
+    const after = reduceTabs(before, { type: 'detachedGroup', id: 'g' })
+    expect(after.groups).toEqual([])
+    expect(after.strip).toEqual([
+      { kind: 'tab', id: 'a' },
+      { kind: 'tab', id: 'b' },
+      { kind: 'tab', id: 'c' }
+    ])
+    expect(after.activeID).toBe('a')
+  })
 })

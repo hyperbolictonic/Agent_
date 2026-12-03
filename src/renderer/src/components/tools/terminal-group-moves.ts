@@ -155,41 +155,6 @@ export function createEmptyGroup(
   }
 }
 
-/** Replace a group chip with its children as standalone tabs without closing shells. */
-export function detachGroup(layout: GroupLayout, groupID: string): GroupLayout {
-  const group = layout.groups.find(({ id }) => id === groupID)
-  if (!group) return layout
-  const index = layout.strip.findIndex((item) => item.kind === 'group' && item.id === groupID)
-  const strip = layout.strip.filter((item) => !(item.kind === 'group' && item.id === groupID))
-  strip.splice(Math.max(index, 0), 0, ...group.tabs.map((id) => ({ kind: 'tab' as const, id })))
-  return {
-    ...layout,
-    groups: layout.groups.filter(({ id }) => id !== groupID),
-    strip,
-    expandedGroupID: null,
-    activeTabID: group.activeTabID ?? group.tabs[0] ?? null
-  }
-}
-
-/** Remove a group and return its child IDs for the caller to close in the main process. */
-export function closeGroup(
-  layout: GroupLayout,
-  groupID: string
-): { layout: GroupLayout; closedIDs: string[] } {
-  const group = layout.groups.find(({ id }) => id === groupID)
-  if (!group) return { layout, closedIDs: [] }
-  const result = detachGroup(layout, groupID)
-  return {
-    layout: {
-      ...result,
-      strip: result.strip.filter((item) => item.kind !== 'tab' || !group.tabs.includes(item.id)),
-      activeTabID: null,
-      selectedTabIDs: result.selectedTabIDs.filter((id) => !group.tabs.includes(id))
-    },
-    closedIDs: group.tabs
-  }
-}
-
 /** Pull one terminal out of its group as a standalone tab after the chip. */
 export function detachTab(layout: GroupLayout, tabID: string): GroupLayout {
   const group = layout.groups.find(({ tabs }) => tabs.includes(tabID))
@@ -211,6 +176,32 @@ export function detachTab(layout: GroupLayout, tabID: string): GroupLayout {
     selectedTabIDs: [tabID],
     anchorTabID: tabID
   }
+}
+
+/** Pull several terminals out at once, keeping the order they had in the strip. */
+export function detachTabs(layout: GroupLayout, tabIDs: string[]): GroupLayout {
+  const order = stripOrder(layout)
+  const descending = [...tabIDs].sort(
+    (left, right) => (order.get(right) ?? -1) - (order.get(left) ?? -1)
+  )
+  return descending.reduce((next, id) => detachTab(next, id), layout)
+}
+
+/** Where each strip item and group child sits, for order-preserving moves. */
+function stripOrder(layout: GroupLayout): Map<string, number> {
+  const order = new Map<string, number>()
+  let index = 0
+  for (const item of layout.strip) {
+    order.set(item.id, index)
+    index += 1
+    if (item.kind !== 'group') continue
+    const group = layout.groups.find(({ id }) => id === item.id)
+    for (const id of group?.tabs ?? []) {
+      order.set(id, index)
+      index += 1
+    }
+  }
+  return order
 }
 
 /** Move one top-level strip item next to another, keeping group and tab order. */

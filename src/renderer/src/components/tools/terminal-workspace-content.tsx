@@ -5,8 +5,7 @@ import { Button } from '@/components/ui/button'
 import { label } from '../../../../shared/labels'
 import type { TerminalTabInfo } from '../../../../shared/terminal'
 import { EmptyPane } from './empty-pane'
-import type { GroupColor } from './terminal-groups'
-import type { PaneState } from './terminal-panes'
+import type { GroupColor, PaneState } from './terminal-groups'
 import { TerminalPaneArea } from './terminal-pane-area'
 
 /** The inline failure bar above the panes. */
