@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { label } from '../../../../shared/labels'
 import { GROUP_COLORS, MAX_GROUP_TABS, type GroupColor, type TabGroup } from './terminal-groups'
+import { GROUP_CHIP_TINT } from './terminal-group-colors'
 import { insetRing } from './terminal-focus'
 
 const COLOR_CLASS: Record<GroupColor, string> = {
@@ -136,7 +137,7 @@ export function TerminalGroupTab({
           'absolute inset-0 -skew-x-[9deg] rounded-t-[4px] border transition-colors duration-150 motion-reduce:transition-none',
           expanded
             ? cn('border-border/70 bg-background', 'border-b-0')
-            : 'border-border/40 bg-muted/70 group-hover:bg-muted'
+            : GROUP_CHIP_TINT[group.color]
         )}
       />
       <button

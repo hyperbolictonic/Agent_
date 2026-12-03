@@ -3,7 +3,8 @@ import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
 import type { TerminalTabInfo } from '../../../../shared/terminal'
 import { TAB_DRAG_TYPE } from './terminal-drag'
-import type { SelectMode } from './terminal-groups'
+import { GROUP_TAB_TINT } from './terminal-group-colors'
+import type { GroupColor, SelectMode } from './terminal-groups'
 import { insetRing } from './terminal-focus'
 import { useTabDrop } from './use-tab-drop'
 
@@ -33,6 +34,22 @@ function TabClose({
       <XIcon className="size-3" />
     </span>
   )
+}
+
+/** The tab shell: the active tab, the group tint, the selection tint or the resting tab. */
+function shellClass(
+  active: boolean,
+  selected: boolean,
+  merged: boolean,
+  groupColor: GroupColor | null
+): string {
+  if (groupColor) {
+    const tint = active ? GROUP_TAB_TINT[groupColor].active : GROUP_TAB_TINT[groupColor].idle
+    return cn(tint, active && merged && 'border-b-0')
+  }
+  if (active) return cn('border-border/70 bg-background', merged && 'border-b-0')
+  if (selected) return 'border-foreground/30 bg-accent/60'
+  return 'border-border/40 bg-muted/70 group-hover:bg-muted'
 }
 
 /** The tab's label, exited marker and click/keyboard behaviour. */
@@ -117,6 +134,7 @@ export function TerminalTab({
   editing,
   merged,
   dragIDs,
+  groupColor,
   tabRef,
   onSelect,
   onClose,
@@ -131,6 +149,8 @@ export function TerminalTab({
   merged: boolean
   /** The ids to carry when this tab starts a drag. */
   dragIDs: string[]
+  /** The owning group's colour, tinting the tab shell; null for standalone tabs. */
+  groupColor: GroupColor | null
   tabRef: (element: HTMLElement | null) => void
   onSelect: (id: string, mode: SelectMode) => void
   onClose: (id: string) => void
@@ -152,11 +172,7 @@ export function TerminalTab({
         aria-hidden="true"
         className={cn(
           'absolute inset-0 -skew-x-[9deg] rounded-t-[4px] border transition-colors duration-150 motion-reduce:transition-none',
-          active
-            ? cn('border-border/70 bg-background', merged && 'border-b-0')
-            : selected
-              ? 'border-foreground/30 bg-accent/60'
-              : 'border-border/40 bg-muted/70 group-hover:bg-muted'
+          shellClass(active, selected, merged, groupColor)
         )}
       />
       {drop.side ? (

@@ -2,6 +2,8 @@ import { HintText } from '@/components/common'
 import { useTerminalScreen } from './terminal-screen'
 import { TerminalExitBanner } from './terminal-exit-banner'
 import { TerminalToolbar } from './terminal-toolbar'
+import { TerminalCwdHint } from './terminal-cwd-hint'
+import { useCwdHint } from './use-cwd-hint'
 
 /**
  * One tab's shell: the xterm screen, its bar, and the exit banner. It attaches
@@ -33,6 +35,7 @@ export function TerminalView({
 }): React.JSX.Element {
   const { container, session, status, exitCode, error, copy, paste, clear, restart } =
     useTerminalScreen({ id, active, focusOnActivate, focusOrigin })
+  const cwdHint = useCwdHint(session?.cwd)
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -42,8 +45,9 @@ export function TerminalView({
         compactTitle={compactTitle}
         controls={{ onCopy: copy, onPaste: paste, onClear: clear, onRestart: restart }}
       />
-      <div className="relative min-h-0 flex-1">
+      <div className="relative min-h-0 flex-1" {...cwdHint.handlers}>
         <div ref={container} className="absolute inset-0 p-2" />
+        <TerminalCwdHint cwd={session?.cwd} point={cwdHint.point} />
         {status === 'error' && error ? (
           <div className="absolute inset-0 flex items-center justify-center bg-background p-6">
             <HintText tone="danger">{error}</HintText>

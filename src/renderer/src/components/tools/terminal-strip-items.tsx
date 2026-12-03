@@ -59,6 +59,7 @@ function TabItem({
   rename: ReturnType<typeof useTabRename>
 }): React.JSX.Element {
   const selected = handlers.selection.includes(tab.id)
+  const owner = ownerID ? groups.find((group) => group.id === ownerID) : undefined
   return (
     <TerminalTabMenu
       title={tab.title}
@@ -80,6 +81,7 @@ function TabItem({
         editing={editing}
         merged={merged}
         dragIDs={dragIDsFor(tab.id, handlers.selection)}
+        groupColor={owner?.color ?? null}
         tabRef={tabRef}
         onSelect={handlers.onSelectTab}
         onClose={handlers.onClose}

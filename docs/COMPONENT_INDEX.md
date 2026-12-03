@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 290 files, 645 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 293 files, 650 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -20,7 +20,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-layout-store.ts` | `rememberLayout` | Persist a workspace's groups for a reload or crash, if storage allows. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (141)
+## Components (142)
 
 | File | Export | When to use |
 |---|---|---|
@@ -138,6 +138,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/browser-pane.tsx` | `BrowserPane` | Placeholder until the browser provider is connected.  * @surface panel.browser - In-app browser tool panel. |
 | `renderer/src/components/tools/empty-pane.tsx` | `EmptyPane` | Centered empty state shared by the tool panels: what this panel shows when it |
 | `renderer/src/components/tools/mcp-pane.tsx` | `McpPane` | The MCP servers the active workspace's OpenCode config provides, with the |
+| `renderer/src/components/tools/terminal-cwd-hint.tsx` | `TerminalCwdHint` | The floating path hint; portalled so the terminal cannot clip it. |
 | `renderer/src/components/tools/terminal-exit-banner.tsx` | `TerminalExitBanner` | The quiet strip shown when the shell has ended, with a way to restart. |
 | `renderer/src/components/tools/terminal-group-close-dialog.tsx` | `TerminalGroupCloseDialog` | The three-way choice when closing a group with running shells. |
 | `renderer/src/components/tools/terminal-group-tab.tsx` | `TerminalGroupTab` | One named, coloured group chip with its actions. |
@@ -220,7 +221,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/tool-width.ts` | `TOOL_NAV_COLLAPSE_AT` | Past this width the navigation column steps aside to give the tools room. |
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_DEFAULT` | Initial tools width, and the value a double-click restores. |
 
-## Types (322)
+## Types (324)
 
 | File | Export | When to use |
 |---|---|---|
@@ -366,6 +367,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-screen.ts` | `ScreenFlags` *(type)* | Flags the view owns; the screen reads them so late async work can check. |
 | `renderer/src/components/tools/terminal-screen.ts` | `ScreenHooks` *(type)* | State the screen reports back to React. |
 | `renderer/src/components/tools/terminal-screen.ts` | `TerminalScreenApi` *(type)* | The React surface of one xterm screen. |
+| `renderer/src/components/tools/use-cwd-hint.ts` | `useCwdHint` | Show the full working directory after the pointer rests on the terminal screen. |
+| `renderer/src/components/tools/use-cwd-hint.ts` | `CwdHintPoint` *(type)* | Where the working-directory hint sits while the pointer rests on the screen. |
 | `renderer/src/components/tools/use-tab-drop.ts` | `useTabDrop` | Track a tab drag over one tab and report the dropped ids and side. |
 | `renderer/src/components/tools/use-tab-drop.ts` | `DropSide` *(type)* | Where a tab drag hovers: before or after the target's midpoint. |
 | `renderer/src/components/tools/use-tab-drop.ts` | `TabDrop` *(type)* | The drag-over state and drop handlers for one tab. |
@@ -547,7 +550,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `WorkspaceInfo` *(type)* | Where new workspaces are created, resolved for Settings and New session. |
 | `shared/workspace.ts` | `FileReadResult` *(type)* | One workspace file's contents as the viewer receives them. |
 
-## Modules (129)
+## Modules (131)
 
 | File | Export | When to use |
 |---|---|---|
@@ -630,6 +633,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-drag.ts` | `GROUP_DRAG_TYPE` | The MIME type carrying a group-chip drag for strip reordering. |
 | `renderer/src/components/tools/terminal-focus.ts` | `focusRing` | The strip's focus ring: a faint ink outline like the folder tabs. |
 | `renderer/src/components/tools/terminal-focus.ts` | `insetRing` | Inside the scrolling strip an outward ring would be clipped. |
+| `renderer/src/components/tools/terminal-group-colors.ts` | `GROUP_TAB_TINT` | The pale tint behind a group's child tabs; active is stronger than idle. |
+| `renderer/src/components/tools/terminal-group-colors.ts` | `GROUP_CHIP_TINT` | The collapsed chip's pale wash, so groups stay distinguishable at a glance. |
 | `renderer/src/components/tools/terminal-group-moves.ts` | `moveTabsToGroup` | Add selected terminals to a group atomically, rejecting a move beyond the four-child limit. |
 | `renderer/src/components/tools/terminal-group-moves.ts` | `groupSelection` | Gather selected tabs into a new group at the first selected tab's position. |
 | `renderer/src/components/tools/terminal-group-moves.ts` | `createEmptyGroup` | Append an empty group, ready for tabs to be dropped into it. |
