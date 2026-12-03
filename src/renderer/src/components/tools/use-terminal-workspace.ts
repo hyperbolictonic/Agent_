@@ -3,10 +3,10 @@ import type { TerminalTabInfo, TerminalTarget } from '../../../../shared/termina
 import { EMPTY_TABS, reduceTabs, type TabAction } from './terminal-reducer'
 import { rememberLayout, storedLayout } from './terminal-layout-store'
 import { useGroupMoves, useTabLifecycle } from './use-terminal-commands'
+import type { TerminalActions } from './terminal-actions'
 import {
   MAX_GROUP_TABS,
   reconcileGroups,
-  type GroupColor,
   type GroupLayout,
   type SelectMode,
   type StripItem,
@@ -158,27 +158,6 @@ function useEmptyFocus(
     })
     return () => cancelAnimationFrame(frame)
   }, [ready, count, focusEmptyRef, button])
-}
-
-/** The group and terminal commands the panel can issue. */
-export interface TerminalActions {
-  selectTab: (id: string, mode?: SelectMode) => void
-  selectGroup: (id: string) => void
-  createStandalone: () => void
-  createChild: (groupID?: string) => void
-  createGroup: () => void
-  close: (id: string) => void
-  rename: (id: string, title: string) => void
-  renameGroup: (id: string, name: string) => void
-  colorGroup: (id: string, color: GroupColor) => void
-  detachGroup: (id: string) => void
-  closeGroup: (id: string) => void
-  detachTab: (id: string) => void
-  detachTabs: (ids: string[]) => void
-  addToGroup: (ids: string[], groupID: string) => void
-  groupTabs: (ids: string[]) => void
-  dropTabs: (ids: string[], targetID: string, after: boolean) => void
-  reorder: (draggedID: string, targetID: string, after: boolean) => void
 }
 
 function groupOf(groups: TabGroup[], id: string | null): TabGroup | undefined {

@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 298 files, 659 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 299 files, 659 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -331,6 +331,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/session-list.ts` | `SessionListResult` *(type)* | The ordered rows and whether any facet is narrowing the list. |
 | `renderer/src/components/shell/session-projects.ts` | `sessionProjectIndex` | Map sessions to their project through the chat record that owns them. |
 | `renderer/src/components/shell/session-projects.ts` | `SessionProjectIndex` *(type)* | Resolve a session's project ID and name without repeating chat lookups. |
+| `renderer/src/components/tools/terminal-actions.ts` | `TerminalActions` *(type)* | Every command the terminal strip can run against a workspace. |
 | `renderer/src/components/tools/terminal-groups.ts` | `createGroup` | Create a valid group with a stable first-child active terminal. |
 | `renderer/src/components/tools/terminal-groups.ts` | `reconcileGroups` | Restore saved membership against live shells, migrating unassigned shells to standalone items. |
 | `renderer/src/components/tools/terminal-groups.ts` | `visibleTabs` | The terminal tabs currently visible in the strip, in strip order. |
@@ -384,7 +385,6 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/use-terminal-preview.ts` | `TerminalPreviewData` *(type)* | The hovered strip item and its preview text. |
 | `renderer/src/components/tools/use-terminal-workspace.ts` | `scopeKey` | The stable key for a workspace's terminal tabs. |
 | `renderer/src/components/tools/use-terminal-workspace.ts` | `useTerminalWorkspace` | Load and operate one workspace's terminal groups. |
-| `renderer/src/components/tools/use-terminal-workspace.ts` | `TerminalActions` *(type)* | The group and terminal commands the panel can issue. |
 | `renderer/src/components/tools/use-terminal-workspace.ts` | `TerminalWorkspaceState` *(type)* | Everything the terminal pane needs for one workspace. |
 | `renderer/src/plugins/types.ts` | `PluginDefinition` *(type)* | A bundled code unit that registers modules. |
 | `renderer/src/plugins/types.ts` | `ModuleDefinition` *(type)* | A user-facing feature with metadata and optional contributions. |

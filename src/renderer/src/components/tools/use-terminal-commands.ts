@@ -2,7 +2,7 @@ import type { RefObject } from 'react'
 import type { TerminalTabInfo } from '../../../../shared/terminal'
 import type { TabAction } from './terminal-reducer'
 import type { GroupColor, TabGroup } from './terminal-groups'
-import type { TerminalActions } from './use-terminal-workspace'
+import type { TerminalActions } from './terminal-actions'
 
 function messageOf(cause: unknown): string {
   return cause instanceof Error ? cause.message : String(cause)
