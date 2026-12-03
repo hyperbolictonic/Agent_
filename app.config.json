@@ -265,6 +265,8 @@
     "terminal.renameTab": "Rename tab",
     "terminal.tabTitle": "Tab name",
     "terminal.tabList": "Terminals",
+    "terminal.controls": "Terminal controls",
+    "terminal.showWorkingDirectory": "Show working directory",
     "terminal.tabExited": "{title}, exited",
     "terminal.scrollLeft": "Scroll tabs left",
     "terminal.scrollRight": "Scroll tabs right",

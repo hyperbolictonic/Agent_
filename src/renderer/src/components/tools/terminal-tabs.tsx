@@ -117,7 +117,7 @@ export function TerminalTabs({
         </div>
       </div>
       <TerminalTabOverflow left={overflow.left} right={overflow.right} onNudge={nudge} />
-      <TerminalSplitButton canSplit={canSplit} onSplit={onSplit} />
+      <TerminalSplitButton canSplit={canSplit} onSplit={onSplit} className="ml-1" />
       <TerminalNewTab onCreate={onCreate} />
       <TerminalTabRemotes activeTab={activeTab} onRename={rename.start} onClose={onClose} />
     </div>

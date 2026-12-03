@@ -47,7 +47,7 @@ export function TerminalPaneMenu({
           focusRing
         )}
       >
-        <EllipsisIcon className="size-3.5" />
+        <EllipsisIcon className="size-3" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem

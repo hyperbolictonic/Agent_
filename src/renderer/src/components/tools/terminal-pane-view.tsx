@@ -2,12 +2,42 @@ import { useState } from 'react'
 import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
 import type { TerminalTabInfo } from '../../../../shared/terminal'
-import { TerminalPaneHeader } from './terminal-pane-header'
+import { TerminalPaneMenu } from './terminal-pane-menu'
 import type { PaneState } from './terminal-panes'
+import { TerminalSplitButton } from './terminal-split-button'
+import { TerminalToolbar } from './terminal-toolbar'
 import { TerminalView } from './terminal-view'
 
+/** Drag a tab onto a pane: highlight it while over, then move on drop. */
+function dropProps(
+  paneID: string,
+  setOver: (over: boolean) => void,
+  onMoveTab: (id: string, paneID: string) => void
+): {
+  onDragOver: React.DragEventHandler<HTMLElement>
+  onDragLeave: React.DragEventHandler<HTMLElement>
+  onDrop: React.DragEventHandler<HTMLElement>
+} {
+  return {
+    onDragOver: (event) => {
+      event.preventDefault()
+      event.dataTransfer.dropEffect = 'move'
+      setOver(true)
+    },
+    onDragLeave: (event) => {
+      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOver(false)
+    },
+    onDrop: (event) => {
+      event.preventDefault()
+      setOver(false)
+      const id = event.dataTransfer.getData('text/plain')
+      if (id) onMoveTab(id, paneID)
+    }
+  }
+}
+
 /**
- * One split pane: its header, drop target, and the screens of its tabs.
+ * One split pane: its bar, drop target, and the screens of its tabs.
  * @primitive One pane inside the terminal panel; the panel owns the surface.
  */
 export function TerminalPaneView({
@@ -43,6 +73,20 @@ export function TerminalPaneView({
   const active = tabs.find((tab) => tab.id === pane.activeID) ?? null
   const title = active?.title ?? label('terminal.noTab')
   const split = panes.length > 1
+  const paneActions = split ? (
+    <>
+      <TerminalSplitButton canSplit={canSplit} onSplit={onSplit} />
+      <TerminalPaneMenu
+        pane={pane}
+        panes={panes}
+        tabs={tabs}
+        canSplit={canSplit}
+        onSplit={onSplit}
+        onMoveTab={onMoveTab}
+        onClosePane={onClosePane}
+      />
+    </>
+  ) : undefined
 
   return (
     <section
@@ -57,32 +101,8 @@ export function TerminalPaneView({
       )}
       onPointerDown={() => onFocusPane(pane.id)}
       onFocusCapture={() => onFocusPane(pane.id)}
-      onDragOver={(event) => {
-        event.preventDefault()
-        event.dataTransfer.dropEffect = 'move'
-        setOver(true)
-      }}
-      onDragLeave={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOver(false)
-      }}
-      onDrop={(event) => {
-        event.preventDefault()
-        setOver(false)
-        const id = event.dataTransfer.getData('text/plain')
-        if (id) onMoveTab(id, pane.id)
-      }}
+      {...dropProps(pane.id, setOver, onMoveTab)}
     >
-      {split ? (
-        <TerminalPaneHeader
-          pane={pane}
-          panes={panes}
-          tabs={tabs}
-          canSplit={canSplit}
-          onSplit={onSplit}
-          onMoveTab={onMoveTab}
-          onClosePane={onClosePane}
-        />
-      ) : null}
       {pane.tabs.map((tabID) => {
         const tab = tabs.find((item) => item.id === tabID)
         if (!tab) return null
@@ -101,14 +121,19 @@ export function TerminalPaneView({
               active={focused && tab.id === pane.activeID}
               focusOnActivate={tab.id === focusID}
               focusOrigin={tab.id === focusID ? focusOrigin : null}
+              title={split ? title : undefined}
+              paneActions={paneActions}
             />
           </div>
         )
       })}
       {active ? null : (
-        <div className="flex min-h-0 flex-1 items-center justify-center p-3 text-[11px] text-muted-foreground">
-          {label('terminal.noTab')}
-        </div>
+        <>
+          {split ? <TerminalToolbar title={title} paneActions={paneActions} /> : null}
+          <div className="flex min-h-0 flex-1 items-center justify-center p-3 text-[11px] text-muted-foreground">
+            {label('terminal.noTab')}
+          </div>
+        </>
       )}
     </section>
   )

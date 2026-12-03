@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 280 files, 602 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 280 files, 603 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -18,7 +18,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/layout.tsx` | `Row` | Inline group whose children sit side by side, vertically centred. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (134)
+## Components (135)
 
 | File | Export | When to use |
 |---|---|---|
@@ -139,18 +139,19 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-exit-banner.tsx` | `TerminalExitBanner` | The quiet strip shown when the shell has ended, with a way to restart. |
 | `renderer/src/components/tools/terminal-new-tab.tsx` | `TerminalNewTab` | The black, left-slanted chip docked at the strip's end. |
 | `renderer/src/components/tools/terminal-pane-area.tsx` | `TerminalPaneArea` | The measured pane grid; it owns the ResizeObserver for the layout breakpoint. |
-| `renderer/src/components/tools/terminal-pane-header.tsx` | `TerminalPaneHeader` | The compact title row that only appears once a workspace is split. |
 | `renderer/src/components/tools/terminal-pane-menu.tsx` | `TerminalPaneMenu` | Split, move, and close actions for one pane; the non-drag path. |
-| `renderer/src/components/tools/terminal-pane-view.tsx` | `TerminalPaneView` | One split pane: its header, drop target, and the screens of its tabs. |
+| `renderer/src/components/tools/terminal-pane-view.tsx` | `TerminalPaneView` | One split pane: its bar, drop target, and the screens of its tabs. |
 | `renderer/src/components/tools/terminal-pane.tsx` | `TerminalPane` | The terminal tool: a tab strip over every shell of the active workspace and |
+| `renderer/src/components/tools/terminal-path.tsx` | `TerminalPath` | The working-directory toggle and the full-path tooltip. The path hides when |
 | `renderer/src/components/tools/terminal-rename-input.tsx` | `TerminalRenameInput` | The measured inline editor, rendered beside the tablist, never inside it. |
 | `renderer/src/components/tools/terminal-split-button.tsx` | `TerminalSplitButton` | Add another pane; disabled once the workspace has four. |
 | `renderer/src/components/tools/terminal-tab-overflow.tsx` | `TerminalTabOverflow` | Pointer affordance for a strip that scrolls without a visible scrollbar. |
 | `renderer/src/components/tools/terminal-tab-remotes.tsx` | `TerminalTabRemotes` | Actions for the selected tab, exposed outside the tablist. They stay out of |
 | `renderer/src/components/tools/terminal-tab.tsx` | `TerminalTab` | One closed or open terminal tab; the editor is a sibling of the tablist. |
 | `renderer/src/components/tools/terminal-tabs.tsx` | `TerminalTabs` | The row of terminal tabs for the active workspace: pick a shell, start one |
-| `renderer/src/components/tools/terminal-toolbar.tsx` | `TerminalToolbar` | The active shell's cwd and the four quiet screen controls. |
-| `renderer/src/components/tools/terminal-view.tsx` | `TerminalView` | One tab's shell: the xterm screen, its toolbar, and the exit banner. It |
+| `renderer/src/components/tools/terminal-toolbar.tsx` | `TerminalToolbar` | One terminal bar: session name, working directory, and screen controls. |
+| `renderer/src/components/tools/terminal-toolbar.tsx` | `TerminalScreenActions` *(type)* | The screen controls one tab's bar can offer. |
+| `renderer/src/components/tools/terminal-view.tsx` | `TerminalView` | One tab's shell: the xterm screen, its bar, and the exit banner. It attaches |
 | `renderer/src/components/tools/tool-panel.tsx` | `ToolPanel` | Resizable right-hand surface driven by the enabled tool panel modules. |
 | `renderer/src/components/viewer/image-view.tsx` | `ImageView` | An image served from a workspace URL. The overlay and toolbar slots are the |
 | `renderer/src/components/viewer/media-view.tsx` | `VideoView` | A video from a workspace URL, with the same overlay seam as images. |
