@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 280 files, 603 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 281 files, 615 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -212,7 +212,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/tool-width.ts` | `TOOL_NAV_COLLAPSE_AT` | Past this width the navigation column steps aside to give the tools room. |
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_DEFAULT` | Initial tools width, and the value a double-click restores. |
 
-## Types (305)
+## Types (317)
 
 | File | Export | When to use |
 |---|---|---|
@@ -321,6 +321,18 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/session-list.ts` | `SessionListResult` *(type)* | The ordered rows and whether any facet is narrowing the list. |
 | `renderer/src/components/shell/session-projects.ts` | `sessionProjectIndex` | Map sessions to their project through the chat record that owns them. |
 | `renderer/src/components/shell/session-projects.ts` | `SessionProjectIndex` *(type)* | Resolve a session's project ID and name without repeating chat lookups. |
+| `renderer/src/components/tools/terminal-groups.ts` | `createGroup` | Create a valid group with a stable first-child active terminal. |
+| `renderer/src/components/tools/terminal-groups.ts` | `reconcileGroups` | Restore saved membership against live shells, migrating unassigned shells to standalone items. |
+| `renderer/src/components/tools/terminal-groups.ts` | `moveTabsToGroup` | Add selected terminals to a group atomically, rejecting a move beyond the four-child limit. |
+| `renderer/src/components/tools/terminal-groups.ts` | `detachGroup` | Replace a group chip with its children as standalone tabs without closing shells. |
+| `renderer/src/components/tools/terminal-groups.ts` | `closeGroup` | Remove a group and return its child IDs for the caller to close in the main process. |
+| `renderer/src/components/tools/terminal-groups.ts` | `selectionRange` | Return an inclusive range in visible strip-child order for shift selection. |
+| `renderer/src/components/tools/terminal-groups.ts` | `MAX_GROUP_TABS` | The maximum number of child terminals a group can own. |
+| `renderer/src/components/tools/terminal-groups.ts` | `GROUP_COLORS` | The supported named chart-token colours used by group chips. |
+| `renderer/src/components/tools/terminal-groups.ts` | `GroupColor` *(type)* | A group-chip colour token. |
+| `renderer/src/components/tools/terminal-groups.ts` | `TabGroup` *(type)* | A named collection of terminals displayed together in the pane grid. |
+| `renderer/src/components/tools/terminal-groups.ts` | `StripItem` *(type)* | One top-level group chip or standalone terminal in strip order. |
+| `renderer/src/components/tools/terminal-groups.ts` | `GroupLayout` *(type)* | Persisted display, active and selection state for one terminal workspace. |
 | `renderer/src/components/tools/terminal-panes.ts` | `newPaneID` | A fresh identifier for a new pane. |
 | `renderer/src/components/tools/terminal-panes.ts` | `paneOf` | The pane that owns a tab, if any. |
 | `renderer/src/components/tools/terminal-panes.ts` | `focusedPane` | The focused pane, falling back to the first one. |
