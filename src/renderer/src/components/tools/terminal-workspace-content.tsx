@@ -39,6 +39,28 @@ export function TerminalEmpty({
   )
 }
 
+/** The empty state shown when a group owns no terminals yet. */
+function TerminalEmptyGroup({
+  groupName,
+  onAdd
+}: {
+  groupName: string
+  onAdd: () => void
+}): React.JSX.Element {
+  return (
+    <EmptyPane
+      icon={<TerminalIcon />}
+      title={label('terminal.emptyGroupTitle', { name: groupName })}
+      description={label('terminal.emptyGroupDetail')}
+      action={
+        <Button size="sm" onClick={onAdd} title={label('terminal.newTabInGroup')}>
+          {label('terminal.newTabInGroup')}
+        </Button>
+      }
+    />
+  )
+}
+
 /** The alert and the empty state or active pane grid under the strip. */
 export function TerminalWorkspaceContent({
   tabs,
@@ -48,7 +70,9 @@ export function TerminalWorkspaceContent({
   focusOrigin,
   error,
   buttonRef,
+  emptyGroupName,
   onStart,
+  onAddToGroup,
   onFocusPane
 }: {
   tabs: TerminalTabInfo[]
@@ -58,7 +82,10 @@ export function TerminalWorkspaceContent({
   focusOrigin: HTMLElement | null
   error: string | null
   buttonRef: RefObject<HTMLButtonElement | null>
+  /** Set when the active group exists but owns no terminals. */
+  emptyGroupName: string | null
   onStart: () => void
+  onAddToGroup: () => void
   onFocusPane: (id: string) => void
 }): React.JSX.Element {
   return (
@@ -66,6 +93,8 @@ export function TerminalWorkspaceContent({
       {error ? <TerminalAlert error={error} /> : null}
       {tabs.length === 0 ? (
         <TerminalEmpty buttonRef={buttonRef} onStart={onStart} />
+      ) : emptyGroupName ? (
+        <TerminalEmptyGroup groupName={emptyGroupName} onAdd={onAddToGroup} />
       ) : (
         <TerminalPaneArea
           panes={panes}

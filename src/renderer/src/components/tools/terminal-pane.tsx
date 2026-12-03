@@ -65,7 +65,11 @@ function TerminalWorkspaceBody({
         focusOrigin={terminal.focusOrigin}
         error={terminal.error}
         buttonRef={terminal.newTerminal}
+        emptyGroupName={
+          terminal.activeGroup && panes.length === 0 ? terminal.activeGroup.name : null
+        }
         onStart={terminal.createStandalone}
+        onAddToGroup={() => terminal.createChild(terminal.activeGroup?.id)}
         onFocusPane={terminal.selectTab}
       />
     </div>

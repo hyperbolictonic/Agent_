@@ -3,6 +3,7 @@ import type { TerminalTabInfo } from '../../../../shared/terminal'
 import { createGroup, reconcileGroups, selectTabs, selectionRange } from './terminal-groups'
 import {
   closeGroup,
+  createEmptyGroup,
   detachGroup,
   detachTab,
   groupSelection,
@@ -38,6 +39,20 @@ describe('terminal groups', () => {
     expect(createGroup(['a'], 'g')?.activeTabID).toBe('a')
     expect(createGroup([], 'g')).toBeNull()
     expect(createGroup(['a', 'b', 'c', 'd', 'e'], 'g')).toBeNull()
+  })
+  it('appends an empty group ready for tabs to be dropped in', () => {
+    const next = createEmptyGroup(layout, 'new')
+    expect(next.expandedGroupID).toBe('new')
+    expect(next.activeTabID).toBeNull()
+    expect(next.strip.at(-1)).toEqual({ kind: 'group', id: 'new' })
+    expect(next.groups.at(-1)).toMatchObject({ id: 'new', tabs: [] })
+    expect(moveTabsToGroup(next, ['c'], 'new').groups.at(-1)?.tabs).toEqual(['c'])
+  })
+  it('keeps intentional empty groups but drops groups whose shells all vanished', () => {
+    const empty = createEmptyGroup(layout, 'new')
+    expect(reconcileGroups(empty, [tab('a'), tab('c')]).groups.map(({ id }) => id)).toContain('new')
+    const lost = reconcileGroups(layout, [tab('c')])
+    expect(lost.groups.map(({ id }) => id)).not.toContain('g')
   })
   it('reconciles saved groups and migrates unsaved shells to standalone tabs', () => {
     expect(reconcileGroups(null, [tab('a'), tab('b')]).strip).toEqual([

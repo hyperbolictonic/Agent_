@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 290 files, 644 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 290 files, 645 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -547,7 +547,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `WorkspaceInfo` *(type)* | Where new workspaces are created, resolved for Settings and New session. |
 | `shared/workspace.ts` | `FileReadResult` *(type)* | One workspace file's contents as the viewer receives them. |
 
-## Modules (128)
+## Modules (129)
 
 | File | Export | When to use |
 |---|---|---|
@@ -632,6 +632,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-focus.ts` | `insetRing` | Inside the scrolling strip an outward ring would be clipped. |
 | `renderer/src/components/tools/terminal-group-moves.ts` | `moveTabsToGroup` | Add selected terminals to a group atomically, rejecting a move beyond the four-child limit. |
 | `renderer/src/components/tools/terminal-group-moves.ts` | `groupSelection` | Gather selected tabs into a new group at the first selected tab's position. |
+| `renderer/src/components/tools/terminal-group-moves.ts` | `createEmptyGroup` | Append an empty group, ready for tabs to be dropped into it. |
 | `renderer/src/components/tools/terminal-group-moves.ts` | `detachGroup` | Replace a group chip with its children as standalone tabs without closing shells. |
 | `renderer/src/components/tools/terminal-group-moves.ts` | `closeGroup` | Remove a group and return its child IDs for the caller to close in the main process. |
 | `renderer/src/components/tools/terminal-group-moves.ts` | `detachTab` | Pull one terminal out of its group as a standalone tab after the chip. |

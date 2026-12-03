@@ -50,6 +50,8 @@ export function reconcileGroups(saved: GroupLayout | null, tabs: TerminalTabInfo
     }
   }
   const groups = saved.groups.flatMap((group) => {
+    // A group saved with no members was created empty on purpose; keep it.
+    if (!group.tabs.length) return [{ ...group, tabs: [], activeTabID: null }]
     const members = [...new Set(group.tabs.filter((id) => known.has(id)))].slice(0, MAX_GROUP_TABS)
     return members.length
       ? [

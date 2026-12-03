@@ -81,8 +81,7 @@ export function moveTabsToGroup(
   }
 }
 
-/** Gather selected tabs into a new group at the first selected tab's position. */
-export function groupSelection(
+/** Gather selected tabs into a new group at the first selected tab's position. */ export function groupSelection(
   layout: GroupLayout,
   selected: string[],
   groupID: string,
@@ -132,6 +131,30 @@ export function groupSelection(
   }
 }
 
+/** Append an empty group, ready for tabs to be dropped into it. */
+export function createEmptyGroup(
+  layout: GroupLayout,
+  groupID: string,
+  name = 'Group'
+): GroupLayout {
+  const group: TabGroup = {
+    id: groupID,
+    name,
+    color: nextGroupColor(layout.groups),
+    tabs: [],
+    activeTabID: null
+  }
+  return {
+    ...layout,
+    groups: [...layout.groups, group],
+    strip: [...layout.strip, { kind: 'group', id: groupID }],
+    expandedGroupID: groupID,
+    activeTabID: null,
+    selectedTabIDs: [],
+    anchorTabID: null
+  }
+}
+
 /** Replace a group chip with its children as standalone tabs without closing shells. */
 export function detachGroup(layout: GroupLayout, groupID: string): GroupLayout {
   const group = layout.groups.find(({ id }) => id === groupID)
@@ -144,7 +167,7 @@ export function detachGroup(layout: GroupLayout, groupID: string): GroupLayout {
     groups: layout.groups.filter(({ id }) => id !== groupID),
     strip,
     expandedGroupID: null,
-    activeTabID: group.activeTabID ?? group.tabs[0]
+    activeTabID: group.activeTabID ?? group.tabs[0] ?? null
   }
 }
 

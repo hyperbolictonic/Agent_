@@ -189,17 +189,23 @@ function useTabCreation(input: {
   target: TerminalTarget
   groups: TabGroup[]
   activeID: string | null
+  expandedGroupID: string | null
+  selectedTabIDs: string[]
   dispatch: (action: TabAction) => void
+  setTabFocus: (next: (current: number) => number) => void
 }): Pick<TerminalActions, 'createStandalone' | 'createChild' | 'createGroup'> {
-  const { target, groups, activeID, dispatch } = input
+  const { target, groups, activeID, expandedGroupID, selectedTabIDs, dispatch } = input
 
-  const create = (mode: 'standalone' | 'child' | 'group', groupID?: string): void => {
-    const targetGroup = groupID
+  /** The group a new child belongs to: explicit, active, or the expanded empty one. */
+  const childGroup = (groupID?: string): TabGroup | undefined =>
+    groupID
       ? groups.find((group) => group.id === groupID)
-      : groupOf(groups, activeID)
+      : (groupOf(groups, activeID) ?? groups.find((group) => group.id === expandedGroupID))
+
+  const create = (mode: 'standalone' | 'child', groupID?: string): void => {
+    const targetGroup = mode === 'child' ? childGroup(groupID) : undefined
     if (mode === 'child' && (!targetGroup || targetGroup.tabs.length >= MAX_GROUP_TABS)) return
     const origin = currentOrigin()
-    const targetID = mode === 'group' ? crypto.randomUUID() : targetGroup?.id
     void window.api
       .createTerminal({
         target,
@@ -207,14 +213,24 @@ function useTabCreation(input: {
         rows: INITIAL_ROWS,
         attachID: crypto.randomUUID()
       })
-      .then((opened) => dispatch({ type: 'created', tab: opened, mode, groupID: targetID, origin }))
+      .then((opened) =>
+        dispatch({ type: 'created', tab: opened, mode, groupID: targetGroup?.id, origin })
+      )
       .catch((cause: unknown) => dispatch({ type: 'failed', message: messageOf(cause) }))
+  }
+
+  // A new group never starts a shell: it takes a multi-selection, or starts empty.
+  const createGroup = (): void => {
+    const groupID = crypto.randomUUID()
+    if (selectedTabIDs.length > 1) dispatch({ type: 'grouped', ids: selectedTabIDs, groupID })
+    else dispatch({ type: 'emptyGroup', groupID })
+    input.setTabFocus((current) => current + 1)
   }
 
   return {
     createStandalone: () => create('standalone'),
     createChild: (groupID?: string) => create('child', groupID),
-    createGroup: () => create('group')
+    createGroup
   }
 }
 
@@ -223,13 +239,34 @@ function useTerminalActions(input: {
   tabs: TerminalTabInfo[]
   groups: TabGroup[]
   activeID: string | null
+  expandedGroupID: string | null
+  selectedTabIDs: string[]
   dispatch: (action: TabAction) => void
   exits: RefObject<Map<string, number>>
   focusEmptyRef: RefObject<boolean>
   setTabFocus: (next: (current: number) => number) => void
 }): TerminalActions {
-  const { target, tabs, groups, activeID, dispatch, exits, focusEmptyRef, setTabFocus } = input
-  const creation = useTabCreation({ target, groups, activeID, dispatch })
+  const {
+    target,
+    tabs,
+    groups,
+    activeID,
+    expandedGroupID,
+    selectedTabIDs,
+    dispatch,
+    exits,
+    focusEmptyRef,
+    setTabFocus
+  } = input
+  const creation = useTabCreation({
+    target,
+    groups,
+    activeID,
+    expandedGroupID,
+    selectedTabIDs,
+    dispatch,
+    setTabFocus
+  })
   const lifecycle = useTabLifecycle({ tabs, groups, dispatch, exits, focusEmptyRef, setTabFocus })
   const moves = useGroupMoves({ groups, dispatch, setTabFocus })
 
@@ -256,6 +293,8 @@ export interface TerminalWorkspaceState extends TerminalActions {
   activeID: string | null
   selectedTabIDs: string[]
   anchorTabID: string | null
+  /** The group that owns the active tab, or the expanded empty group. */
+  activeGroup: TabGroup | undefined
   focusID: string | null
   focusOrigin: HTMLElement | null
   canAddChild: boolean
@@ -277,7 +316,8 @@ export function useTerminalWorkspace(target: TerminalTarget): TerminalWorkspaceS
   const newTerminal = useRef<HTMLButtonElement>(null)
   const exits = useRef(new Map<string, number>())
   const panes = panesFor(groups, activeID)
-  const activeGroup = groupOf(groups, activeID)
+  const activeGroup =
+    groupOf(groups, activeID) ?? groups.find((group) => group.id === expandedGroupID)
 
   useTerminalLoad(target, dispatch, exits)
   useGroupMemory(
@@ -297,6 +337,8 @@ export function useTerminalWorkspace(target: TerminalTarget): TerminalWorkspaceS
     tabs,
     groups,
     activeID,
+    expandedGroupID,
+    selectedTabIDs,
     dispatch,
     exits,
     focusEmptyRef,
@@ -313,6 +355,7 @@ export function useTerminalWorkspace(target: TerminalTarget): TerminalWorkspaceS
     activeID,
     selectedTabIDs,
     anchorTabID,
+    activeGroup,
     focusID,
     focusOrigin,
     canAddChild: Boolean(activeGroup && activeGroup.tabs.length < MAX_GROUP_TABS),

@@ -106,7 +106,9 @@ function useStripController(input: {
   const content = useRef<HTMLDivElement>(null)
   const tabRefs = useRef(new Map<string, HTMLElement>())
   const [closingID, setClosingID] = useState<string | null>(null)
-  const activeGroup = groups.find((group) => group.tabs.includes(activeID ?? ''))
+  const activeGroup =
+    groups.find((group) => group.tabs.includes(activeID ?? '')) ??
+    groups.find((group) => group.id === expandedGroupID)
   const groupFull = Boolean(activeGroup && activeGroup.tabs.length >= MAX_GROUP_TABS)
   const visible = visibleTabs(strip, groups, tabs, expandedGroupID)
   const rename = useTabRename(tabRefs, content, (id, title) => {
@@ -162,12 +164,12 @@ interface StripViewProps {
   onGroupSelection: (ids: string[]) => void
   onDropTabs: (ids: string[], targetID: string, after: boolean) => void
   onReorderGroup: (groupID: string, targetID: string, after: boolean) => void
+  onRequestCloseGroup: (id: string) => void
 }
 
 /** Wire the strip's callbacks into the shape its items expect. */
 function itemHandlers(input: {
   selection: string[]
-  setClosingID: (id: string | null) => void
   onSelectTab: (id: string, mode: SelectMode) => void
   onSelectGroup: (id: string) => void
   onClose: (id: string) => void
@@ -179,6 +181,7 @@ function itemHandlers(input: {
   onReorderGroup: (groupID: string, targetID: string, after: boolean) => void
   onColorGroup: (id: string, color: GroupColor) => void
   onCreateChild: (groupID?: string) => void
+  onRequestClose: (id: string) => void
 }): React.ComponentProps<typeof StripItems>['handlers'] {
   return {
     selection: input.selection,
@@ -195,7 +198,7 @@ function itemHandlers(input: {
     onReorderGroup: input.onReorderGroup,
     onColorGroup: input.onColorGroup,
     onCreateChild: input.onCreateChild,
-    onRequestClose: input.setClosingID
+    onRequestClose: input.onRequestClose
   }
 }
 
@@ -231,13 +234,13 @@ function StripView({
   onAddToGroup,
   onGroupSelection,
   onDropTabs,
-  onReorderGroup
+  onReorderGroup,
+  onRequestCloseGroup
 }: StripViewProps): React.JSX.Element {
   const {
     viewport,
     content,
     tabRefs,
-    setClosingID,
     activeGroup,
     groupFull,
     visible,
@@ -277,7 +280,6 @@ function StripView({
               rename={rename}
               handlers={itemHandlers({
                 selection: selectedTabIDs,
-                setClosingID,
                 onSelectTab,
                 onSelectGroup,
                 onClose,
@@ -288,7 +290,8 @@ function StripView({
                 onDropTabs,
                 onReorderGroup,
                 onColorGroup,
-                onCreateChild
+                onCreateChild,
+                onRequestClose: onRequestCloseGroup
               })}
             />
           </div>
@@ -401,6 +404,11 @@ export function TerminalTabs({
         onGroupSelection={onGroupSelection}
         onDropTabs={onDropTabs}
         onReorderGroup={onReorderGroup}
+        onRequestCloseGroup={(id) => {
+          const group = groups.find((candidate) => candidate.id === id)
+          if (group && group.tabs.length === 0) onCloseGroup(id)
+          else controller.setClosingID(id)
+        }}
       />
       <GroupCloseHost
         group={controller.closing}

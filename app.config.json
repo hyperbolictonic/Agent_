@@ -312,6 +312,8 @@
     "terminal.noTab": "No terminal",
     "terminal.emptyTitle": "No terminals open",
     "terminal.emptyDetail": "Start a shell in this workspace. It keeps running when you switch tools.",
+    "terminal.emptyGroupTitle": "\u2018{name}\u2019 is empty",
+    "terminal.emptyGroupDetail": "Drag a terminal onto the group chip, or start a new tab inside it.",
     "terminal.start": "New terminal",
     "module.browser.name": "Browser",
     "module.browser.summary": "Drive a local Chromium through the Hypagon Gateway.",

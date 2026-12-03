@@ -1,7 +1,6 @@
 import type { TerminalTabInfo } from '../../../../shared/terminal'
 import {
   MAX_GROUP_TABS,
-  nextGroupColor,
   selectTabs,
   visibleTabs,
   type GroupColor,
@@ -11,6 +10,7 @@ import {
   type TabGroup
 } from './terminal-groups'
 import {
+  createEmptyGroup,
   detachTab,
   groupSelection,
   moveTabsToGroup,
@@ -47,10 +47,11 @@ export type TabAction =
   | {
       type: 'created'
       tab: TerminalTabInfo
-      mode: 'standalone' | 'child' | 'group'
+      mode: 'standalone' | 'child'
       groupID?: string
       origin: HTMLElement | null
     }
+  | { type: 'emptyGroup'; groupID: string }
   | { type: 'closed'; id: string }
   | { type: 'closedGroup'; id: string }
   | { type: 'detachedGroup'; id: string }
@@ -107,7 +108,8 @@ function nearestActive(
     const item = strip[index]
     if (item.kind === 'group') {
       const group = groups.find((candidate) => candidate.id === item.id)
-      if (group) return groupActive(group)
+      const active = group ? groupActive(group) : null
+      if (active) return active
     } else {
       return item.id
     }
@@ -116,7 +118,8 @@ function nearestActive(
     const item = strip[index]
     if (item.kind === 'group') {
       const group = groups.find((candidate) => candidate.id === item.id)
-      if (group) return groupActive(group)
+      const active = group ? groupActive(group) : null
+      if (active) return active
     } else {
       return item.id
     }
@@ -129,12 +132,13 @@ function loaded(state: TabState, action: Extract<TabAction, { type: 'loaded' }>)
   const owner = groupOf(groups, activeTabID)
   const active =
     activeTabID ?? groups[0]?.activeTabID ?? strip.find((item) => item.kind === 'tab')?.id ?? null
+  const expandedGroupID = active ? (owner?.id ?? null) : (action.layout.expandedGroupID ?? null)
   return {
     ...state,
     tabs: action.tabs,
     groups,
     strip,
-    expandedGroupID: owner?.id ?? null,
+    expandedGroupID,
     activeID: active,
     selectedTabIDs: selectedTabIDs.length ? selectedTabIDs : active ? [active] : [],
     anchorTabID: anchorTabID ?? active,
@@ -238,29 +242,6 @@ function added(state: TabState, action: Extract<TabAction, { type: 'created' }>)
   if (state.tabs.some((item) => item.id === tab.id)) return state
   const tabs = [...state.tabs, tab]
 
-  if (mode === 'group') {
-    const group: TabGroup = {
-      id: action.groupID ?? crypto.randomUUID(),
-      name: 'Group',
-      color: nextGroupColor(state.groups),
-      tabs: [tab.id],
-      activeTabID: tab.id
-    }
-    return {
-      ...state,
-      tabs,
-      groups: [...state.groups, group],
-      strip: [...state.strip, { kind: 'group', id: group.id }],
-      expandedGroupID: group.id,
-      activeID: tab.id,
-      selectedTabIDs: [tab.id],
-      anchorTabID: tab.id,
-      focusID: tab.id,
-      focusOrigin: origin,
-      error: null
-    }
-  }
-
   const group = mode === 'child' ? state.groups.find((item) => item.id === action.groupID) : null
   if (group && group.tabs.length < MAX_GROUP_TABS) {
     return {
@@ -356,7 +337,11 @@ function closedGroup(state: TabState, id: string): TabState {
     tabs: state.tabs.filter((tab) => !closed.has(tab.id)),
     groups,
     strip,
-    expandedGroupID: wasActive ? (owner?.id ?? null) : state.expandedGroupID,
+    expandedGroupID: wasActive
+      ? (owner?.id ?? null)
+      : state.expandedGroupID === id
+        ? null
+        : state.expandedGroupID,
     activeID: next,
     selectedTabIDs: state.selectedTabIDs.filter((tabID) => !closed.has(tabID)),
     anchorTabID: closed.has(state.anchorTabID ?? '') ? next : state.anchorTabID,
@@ -409,6 +394,8 @@ export function reduceTabs(state: TabState, action: TabAction): TabState {
       return loaded(state, action)
     case 'created':
       return added(state, action)
+    case 'emptyGroup':
+      return applyLayout(state, createEmptyGroup(layoutOf(state), action.groupID))
     case 'selectTab':
       return selectTab(state, action.id, action.mode)
     case 'selectGroup':
