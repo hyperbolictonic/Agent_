@@ -20,6 +20,8 @@ interface SessionInput {
   rows: number
   sender: WebContents | null
   attachID: string
+  /** Called at most every few hundred ms while the shell produces output. */
+  onOutput?: (id: string) => void
 }
 
 /**
@@ -39,8 +41,10 @@ export class TerminalSession {
   rows: number
   private readonly term: pty.IPty
   private readonly disposed: pty.IDisposable[] = []
+  private readonly onOutput: ((id: string) => void) | undefined
   private buffer = ''
   private seq = 0
+  private lastActivity = 0
   private exited = false
   private exitCode: number | null = null
 
@@ -55,6 +59,7 @@ export class TerminalSession {
     this.attachID = input.attachID
     this.cols = clamp(input.cols, 2, 500)
     this.rows = clamp(input.rows, 2, 300)
+    this.onOutput = input.onOutput
     this.term = pty.spawn(input.shell.file, input.shell.args, {
       name: 'xterm-256color',
       cols: this.cols,
@@ -67,6 +72,11 @@ export class TerminalSession {
         this.buffer = appendBuffer(this.buffer, data)
         this.seq += 1
         this.emitData({ id: this.id, data, seq: this.seq })
+        const now = Date.now()
+        if (this.onOutput && now - this.lastActivity > 400) {
+          this.lastActivity = now
+          this.onOutput(this.id)
+        }
       })
     )
     this.disposed.push(

@@ -1,4 +1,4 @@
-import { XIcon } from 'lucide-react'
+import { TerminalIcon, XIcon } from 'lucide-react'
 import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
 import type { TerminalTabInfo } from '../../../../shared/terminal'
@@ -57,6 +57,7 @@ function TabFace({
   tab,
   active,
   selected,
+  unread,
   editing,
   dragIDs,
   tabRef,
@@ -67,6 +68,7 @@ function TabFace({
   tab: TerminalTabInfo
   active: boolean
   selected: boolean
+  unread: boolean
   editing: boolean
   dragIDs: string[]
   tabRef: (element: HTMLElement | null) => void
@@ -119,6 +121,12 @@ function TabFace({
       >
         {tab.title}
       </span>
+      {unread && !editing ? (
+        <TerminalIcon
+          aria-hidden="true"
+          className="size-3 shrink-0 animate-pulse text-primary motion-reduce:animate-none"
+        />
+      ) : null}
       {tab.exited && !editing ? (
         <span aria-hidden="true" className="size-[5px] shrink-0 rounded-full bg-muted-foreground" />
       ) : null}
@@ -131,6 +139,7 @@ export function TerminalTab({
   tab,
   active,
   selected,
+  unread,
   editing,
   merged,
   dragIDs,
@@ -145,6 +154,8 @@ export function TerminalTab({
   active: boolean
   /** Picked for a group action; shown with a tinted shell. */
   selected: boolean
+  /** Produced output while another group was on screen. */
+  unread: boolean
   editing: boolean
   merged: boolean
   /** The ids to carry when this tab starts a drag. */
@@ -162,6 +173,8 @@ export function TerminalTab({
   return (
     <div
       role="presentation"
+      data-preview-id={tab.id}
+      data-preview-title={tab.title}
       className={cn(
         'group relative flex h-6 min-w-20 max-w-40 shrink-0 items-center',
         active || selected ? 'text-foreground' : 'text-muted-foreground'
@@ -188,6 +201,7 @@ export function TerminalTab({
         tab={tab}
         active={active}
         selected={selected}
+        unread={unread}
         editing={editing}
         dragIDs={dragIDs}
         tabRef={tabRef}

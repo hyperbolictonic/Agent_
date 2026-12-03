@@ -20,6 +20,7 @@ import { useTabRename } from './use-tab-rename'
 /** Everything a strip item needs to pick, drag, drop and act on tabs. */
 interface StripHandlers {
   selection: string[]
+  unread: string[]
   onSelectTab: (id: string, mode: SelectMode) => void
   onSelectGroup: (id: string) => void
   onClose: (id: string) => void
@@ -82,6 +83,7 @@ function TabItem({
         merged={merged}
         dragIDs={dragIDsFor(tab.id, handlers.selection)}
         groupColor={owner?.color ?? null}
+        unread={handlers.unread.includes(tab.id)}
         tabRef={tabRef}
         onSelect={handlers.onSelectTab}
         onClose={handlers.onClose}
@@ -125,6 +127,8 @@ function GroupEntry({
   return (
     <>
       <div
+        data-preview-id={group.activeTabID ?? undefined}
+        data-preview-title={group.name}
         className={cn('relative flex shrink-0 items-center', over && 'ring-1 ring-foreground/40')}
         draggable
         onDragStart={(event) => {
@@ -164,6 +168,7 @@ function GroupEntry({
           }}
           canMoveLeft={Boolean(previous)}
           canMoveRight={Boolean(next)}
+          unread={group.tabs.some((id) => handlers.unread.includes(id))}
         />
       </div>
       {expanded

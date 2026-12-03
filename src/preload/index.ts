@@ -3,6 +3,7 @@ import type { DesktopApi } from '../shared/api'
 import type { AppEvent } from '../shared/events'
 import type {
   TerminalAttachInput,
+  TerminalActivityEvent,
   TerminalCreateInput,
   TerminalDataEvent,
   TerminalExitEvent
@@ -66,6 +67,7 @@ const api: DesktopApi = {
   createTerminal: (input: TerminalCreateInput) => ipcRenderer.invoke('terminal:create', input),
   attachTerminal: (input: TerminalAttachInput) => ipcRenderer.invoke('terminal:attach', input),
   renameTerminal: (input) => ipcRenderer.invoke('terminal:rename', input),
+  previewTerminal: (id) => ipcRenderer.invoke('terminal:preview', { id }),
   closeTerminal: (id) => ipcRenderer.send('terminal:close', { id }),
   writeTerminal: (input) => ipcRenderer.send('terminal:input', input),
   resizeTerminal: (input) => ipcRenderer.send('terminal:resize', input),
@@ -85,6 +87,13 @@ const api: DesktopApi = {
     ipcRenderer.on('terminal:exit', handler)
     return () => {
       ipcRenderer.removeListener('terminal:exit', handler)
+    }
+  },
+  onTerminalActivity: (listener) => {
+    const handler = (_event: unknown, event: TerminalActivityEvent): void => listener(event)
+    ipcRenderer.on('terminal:activity', handler)
+    return () => {
+      ipcRenderer.removeListener('terminal:activity', handler)
     }
   },
   onEvent: (listener) => {

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { label } from '../../../../shared/labels'
 import type { TerminalTabInfo } from '../../../../shared/terminal'
 import { EmptyPane } from './empty-pane'
+import type { GroupColor } from './terminal-groups'
 import type { PaneState } from './terminal-panes'
 import { TerminalPaneArea } from './terminal-pane-area'
 
@@ -71,6 +72,7 @@ export function TerminalWorkspaceContent({
   error,
   buttonRef,
   emptyGroupName,
+  groupColor,
   onStart,
   onAddToGroup,
   onFocusPane
@@ -84,6 +86,8 @@ export function TerminalWorkspaceContent({
   buttonRef: RefObject<HTMLButtonElement | null>
   /** Set when the active group exists but owns no terminals. */
   emptyGroupName: string | null
+  /** The active group's colour, framing the pane grid. */
+  groupColor: GroupColor | null
   onStart: () => void
   onAddToGroup: () => void
   onFocusPane: (id: string) => void
@@ -102,6 +106,7 @@ export function TerminalWorkspaceContent({
           focusedPaneID={focusedPaneID}
           focusID={focusID}
           focusOrigin={focusOrigin}
+          groupColor={groupColor}
           onFocusPane={onFocusPane}
         />
       )}

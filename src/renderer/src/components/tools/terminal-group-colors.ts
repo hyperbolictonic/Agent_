@@ -27,3 +27,23 @@ export const GROUP_CHIP_TINT: Record<GroupColor, string> = {
   'chart-3': 'border-[var(--chart-3)]/40 bg-[var(--chart-3)]/12 group-hover:bg-[var(--chart-3)]/18',
   'chart-5': 'border-[var(--chart-5)]/40 bg-[var(--chart-5)]/12 group-hover:bg-[var(--chart-5)]/18'
 }
+
+/** The pane frame in a group grid; the focused pane takes the brighter edge and glow. */
+export const GROUP_PANE_FRAME: Record<GroupColor, { idle: string; focused: string }> = {
+  'chart-1': {
+    idle: 'border-[var(--chart-1)]/25',
+    focused: 'border-[var(--chart-1)]/70 shadow-[0_0_14px_-6px_var(--chart-1)]'
+  },
+  'chart-2': {
+    idle: 'border-[var(--chart-2)]/25',
+    focused: 'border-[var(--chart-2)]/70 shadow-[0_0_14px_-6px_var(--chart-2)]'
+  },
+  'chart-3': {
+    idle: 'border-[var(--chart-3)]/25',
+    focused: 'border-[var(--chart-3)]/70 shadow-[0_0_14px_-6px_var(--chart-3)]'
+  },
+  'chart-5': {
+    idle: 'border-[var(--chart-5)]/25',
+    focused: 'border-[var(--chart-5)]/70 shadow-[0_0_14px_-6px_var(--chart-5)]'
+  }
+}

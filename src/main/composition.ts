@@ -16,6 +16,7 @@ import { SettingsService } from './settings'
 import { TeamRegistry } from './teams/registry'
 import { WorkspaceLocations } from './workspaces/locations'
 import { createTerminal, type TerminalRuntime } from './terminal/runtime'
+import { broadcastTerminalActivity } from './terminal/activity'
 
 /** The wired services that IPC and the supervisor depend on. */
 export interface Services {
@@ -66,7 +67,11 @@ export function createServices(): Services {
     teams
   )
   const supervisor = new OpenCodeSupervisor(port)
-  const terminal = createTerminal({ registry, chats })
+  const terminal = createTerminal({
+    registry,
+    chats,
+    notifyActivity: broadcastTerminalActivity
+  })
   return {
     registry,
     roles,

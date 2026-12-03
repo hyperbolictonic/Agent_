@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-294 modules, 651 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+298 modules, 659 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -57,7 +57,9 @@
 | `main/settings.ts` | 1: SettingsService |
 | `main/storage/json-store.ts` | 1: JsonStore |
 | `main/teams/registry.ts` | 2: TeamRegistry, TeamPatch |
+| `main/terminal/activity.ts` | 1: broadcastTerminalActivity |
 | `main/terminal/io.ts` | 1: TerminalIO |
+| `main/terminal/preview.ts` | 1: previewTail |
 | `main/terminal/runtime.ts` | 2: createTerminal, TerminalRuntime |
 | `main/terminal/session.ts` | 1: TerminalSession |
 | `main/terminal/shell.ts` | 6: clamp, defaultShell, shellTitle, nextTitle, shellEnv, appendBuffer |
@@ -124,10 +126,8 @@
 | `renderer/src/components/projects/project-groups.ts` | 3: groupProjectSessions, ProjectGroupItem, ProjectGroupInput |
 | `renderer/src/components/projects/projects-view.tsx` | 1: ProjectsView |
 | `renderer/src/components/settings/agent-settings.tsx` | 2: AgentSettings, AgentSection |
-| `renderer/src/components/settings/avatar-packs-settings.tsx` | 1: AvatarPacksSettings |
-| `renderer/src/components/settings/confirm-dialog.tsx` | 1: ConfirmDialog |
 
-… and 159 more module(s) — grep the full index.
+… and 163 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

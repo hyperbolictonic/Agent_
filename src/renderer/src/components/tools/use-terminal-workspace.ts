@@ -135,6 +135,14 @@ function useTerminalExit(
   )
 }
 
+/** Background output marks the tab unread until you look at it. */
+function useTerminalActivity(dispatch: (action: TabAction) => void): void {
+  useEffect(
+    () => window.api.onTerminalActivity((event) => dispatch({ type: 'activity', id: event.id })),
+    [dispatch]
+  )
+}
+
 /** Closing the last tab leaves the empty state, so land on its start button. */
 function useEmptyFocus(
   ready: boolean,
@@ -293,6 +301,8 @@ export interface TerminalWorkspaceState extends TerminalActions {
   activeID: string | null
   selectedTabIDs: string[]
   anchorTabID: string | null
+  /** Tabs that produced output while another group was on screen. */
+  unreadIDs: string[]
   /** The group that owns the active tab, or the expanded empty group. */
   activeGroup: TabGroup | undefined
   focusID: string | null
@@ -311,6 +321,7 @@ export function useTerminalWorkspace(target: TerminalTarget): TerminalWorkspaceS
   const { tabs, groups, strip, expandedGroupID, activeID, focusID, focusOrigin, ready, error } =
     state
   const { selectedTabIDs, anchorTabID } = state
+  const { unreadIDs } = state
   const [tabFocus, setTabFocus] = useState(0)
   const focusEmptyRef = useRef(false)
   const newTerminal = useRef<HTMLButtonElement>(null)
@@ -331,6 +342,7 @@ export function useTerminalWorkspace(target: TerminalTarget): TerminalWorkspaceS
     ready
   )
   useTerminalExit(dispatch, exits)
+  useTerminalActivity(dispatch)
   useEmptyFocus(ready, tabs.length, focusEmptyRef, newTerminal)
   const actions = useTerminalActions({
     target,
@@ -355,6 +367,7 @@ export function useTerminalWorkspace(target: TerminalTarget): TerminalWorkspaceS
     activeID,
     selectedTabIDs,
     anchorTabID,
+    unreadIDs,
     activeGroup,
     focusID,
     focusOrigin,

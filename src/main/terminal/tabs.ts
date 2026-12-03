@@ -148,7 +148,8 @@ export class TerminalTabs {
       cols,
       rows,
       sender,
-      attachID
+      attachID,
+      onOutput: this.services.notifyActivity
     })
     this.sessions.set(id, next)
     return next.snapshot()
@@ -186,7 +187,8 @@ export class TerminalTabs {
       cols,
       rows,
       sender,
-      attachID
+      attachID,
+      onOutput: this.services.notifyActivity
     })
     this.sessions.set(session.id, session)
     insertTab(this.tabs, session, -1)

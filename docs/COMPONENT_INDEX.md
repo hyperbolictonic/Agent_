@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 294 files, 651 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 298 files, 659 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -20,7 +20,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-layout-store.ts` | `rememberLayout` | Persist a workspace's groups for a reload or crash, if storage allows. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (142)
+## Components (143)
 
 | File | Export | When to use |
 |---|---|---|
@@ -153,6 +153,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-strip-surface.tsx` | `TerminalStripSurface` | The strip's outer frame; dropping a tab here detaches it from its group. |
 | `renderer/src/components/tools/terminal-tab-menu.tsx` | `TerminalTabMenu` | The menu items a tab or a selection of tabs can act on. |
 | `renderer/src/components/tools/terminal-tab-overflow.tsx` | `TerminalTabOverflow` | Pointer affordance for a strip that scrolls without a visible scrollbar. |
+| `renderer/src/components/tools/terminal-tab-preview.tsx` | `TerminalTabPreview` | The floating scrollback peek under a hovered tab or group chip. |
 | `renderer/src/components/tools/terminal-tab-remotes.tsx` | `TerminalTabRemotes` | Actions for the selected tab, exposed outside the tablist. They stay out of |
 | `renderer/src/components/tools/terminal-tab.tsx` | `TerminalTab` | One closed or open terminal tab; the editor is a sibling of the tablist. |
 | `renderer/src/components/tools/terminal-tabs.tsx` | `TerminalTabs` | The shared strip of group chips, child tabs and standalone tabs. |
@@ -221,7 +222,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/tool-width.ts` | `TOOL_NAV_COLLAPSE_AT` | Past this width the navigation column steps aside to give the tools room. |
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_DEFAULT` | Initial tools width, and the value a double-click restores. |
 
-## Types (324)
+## Types (328)
 
 | File | Export | When to use |
 |---|---|---|
@@ -378,6 +379,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/use-tab-rename.ts` | `useTabRename` | Inline rename state; the editor renders outside the tablist using `box`. |
 | `renderer/src/components/tools/use-tab-rename.ts` | `RenameBox` *(type)* | Where the inline editor sits over its tab, in strip coordinates. |
 | `renderer/src/components/tools/use-tab-rename.ts` | `TabRename` *(type)* | The inline rename state handed to the editor component. |
+| `renderer/src/components/tools/use-terminal-preview.ts` | `useTerminalPreview` | Show a short scrollback preview while the pointer rests on a tab or group chip. |
+| `renderer/src/components/tools/use-terminal-preview.ts` | `PreviewAnchor` *(type)* | Where a preview should sit: the hovered strip item. |
+| `renderer/src/components/tools/use-terminal-preview.ts` | `TerminalPreviewData` *(type)* | The hovered strip item and its preview text. |
 | `renderer/src/components/tools/use-terminal-workspace.ts` | `scopeKey` | The stable key for a workspace's terminal tabs. |
 | `renderer/src/components/tools/use-terminal-workspace.ts` | `useTerminalWorkspace` | Load and operate one workspace's terminal groups. |
 | `renderer/src/components/tools/use-terminal-workspace.ts` | `TerminalActions` *(type)* | The group and terminal commands the panel can issue. |
@@ -527,6 +531,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/terminal.ts` | `TerminalOpened` *(type)* | The tab's current state, replayed when the pane mounts again. |
 | `shared/terminal.ts` | `TerminalDataEvent` *(type)* | One chunk of terminal output. |
 | `shared/terminal.ts` | `TerminalExitEvent` *(type)* | The shell ended; the pane offers a restart. |
+| `shared/terminal.ts` | `TerminalActivityEvent` *(type)* | A background shell produced output; the strip marks it unread. |
 | `shared/types.ts` | `ConnectionStatus` *(type)* | Lifecycle of the OpenCode connection shown in the UI. |
 | `shared/types.ts` | `ServerStatus` *(type)* | Connection state plus the server identity when known. |
 | `shared/types.ts` | `ModelRef` *(type)* | A provider/model pair used by sessions and prompts. |
@@ -550,7 +555,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `WorkspaceInfo` *(type)* | Where new workspaces are created, resolved for Settings and New session. |
 | `shared/workspace.ts` | `FileReadResult` *(type)* | One workspace file's contents as the viewer receives them. |
 
-## Modules (132)
+## Modules (135)
 
 | File | Export | When to use |
 |---|---|---|
@@ -598,7 +603,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/projects/handoff.ts` | `writeHandoffBrief` | Write HANDOFF.md into a project folder, touching nothing else. |
 | `main/settings.ts` | `SettingsService` | Persist per-user settings (module overrides, visibility, avatar packs, models). |
 | `main/storage/json-store.ts` | `JsonStore` | Small atomic JSON persistence for bots and settings. |
+| `main/terminal/activity.ts` | `broadcastTerminalActivity` | Tell every window that a shell produced output, so background tabs can mark it. |
 | `main/terminal/io.ts` | `TerminalIO` | Input and resize calls from a screen; they never create or close tabs. |
+| `main/terminal/preview.ts` | `previewTail` | The last `lines` visible lines of a shell's scrollback, for a strip preview. |
 | `main/terminal/session.ts` | `TerminalSession` | One shell: its PTY, scrollback, and the screen currently receiving output. |
 | `main/terminal/shell.ts` | `clamp` | Round and clamp a terminal dimension to the PTY's safe range. |
 | `main/terminal/shell.ts` | `defaultShell` | PowerShell when it is installed, then the platform shell. |
@@ -635,6 +642,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-focus.ts` | `insetRing` | Inside the scrolling strip an outward ring would be clipped. |
 | `renderer/src/components/tools/terminal-group-colors.ts` | `GROUP_TAB_TINT` | The pale tint behind a group's child tabs; active is stronger than idle. |
 | `renderer/src/components/tools/terminal-group-colors.ts` | `GROUP_CHIP_TINT` | The collapsed chip's pale wash, so groups stay distinguishable at a glance. |
+| `renderer/src/components/tools/terminal-group-colors.ts` | `GROUP_PANE_FRAME` | The pane frame in a group grid; the focused pane takes the brighter edge and glow. |
 | `renderer/src/components/tools/terminal-group-moves.ts` | `moveTabsToGroup` | Add selected terminals to a group atomically, rejecting a move beyond the four-child limit. |
 | `renderer/src/components/tools/terminal-group-moves.ts` | `groupSelection` | Gather selected tabs into a new group at the first selected tab's position. |
 | `renderer/src/components/tools/terminal-group-moves.ts` | `createEmptyGroup` | Append an empty group, ready for tabs to be dropped into it. |

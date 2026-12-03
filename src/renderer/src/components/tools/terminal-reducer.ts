@@ -30,6 +30,8 @@ export interface TabState {
   selectedTabIDs: string[]
   /** Where a shift-click range starts. */
   anchorTabID: string | null
+  /** Tabs that produced output while you were looking at another group. */
+  unreadIDs: string[]
   /** The tab whose shell may take focus; cleared once another tab is picked. */
   focusID: string | null
   /** Who had focus when that tab was requested; null means "capture at mount". */
@@ -66,6 +68,7 @@ export type TabAction =
   | { type: 'coloredGroup'; id: string; color: GroupColor }
   | { type: 'renameFailed'; id: string; title: string; previous: string; message: string }
   | { type: 'exited'; id: string; exitCode: number }
+  | { type: 'activity'; id: string }
 
 /** The state before a workspace's terminals have loaded. */
 export const EMPTY_TABS: TabState = {
@@ -76,6 +79,7 @@ export const EMPTY_TABS: TabState = {
   activeID: null,
   selectedTabIDs: [],
   anchorTabID: null,
+  unreadIDs: [],
   focusID: null,
   focusOrigin: null,
   ready: false,
@@ -142,6 +146,7 @@ function loaded(state: TabState, action: Extract<TabAction, { type: 'loaded' }>)
     activeID: active,
     selectedTabIDs: selectedTabIDs.length ? selectedTabIDs : active ? [active] : [],
     anchorTabID: anchorTabID ?? active,
+    unreadIDs: [],
     focusID: active,
     focusOrigin: action.origin,
     ready: true,
@@ -169,6 +174,7 @@ function selectTab(state: TabState, id: string, mode: SelectMode = 'plain'): Tab
       activeID: id,
       selectedTabIDs: [id],
       anchorTabID: id,
+      unreadIDs: state.unreadIDs.filter((tabID) => tabID !== id),
       focusID: null,
       focusOrigin: null,
       error: null
@@ -183,6 +189,7 @@ function selectTab(state: TabState, id: string, mode: SelectMode = 'plain'): Tab
     activeID: id,
     selectedTabIDs: [id],
     anchorTabID: id,
+    unreadIDs: state.unreadIDs.filter((tabID) => tabID !== id),
     focusID: null,
     focusOrigin: null,
     error: null
@@ -203,6 +210,7 @@ function selectGroup(state: TabState, id: string): TabState {
     activeID: active,
     selectedTabIDs: active ? [active] : [],
     anchorTabID: active,
+    unreadIDs: state.unreadIDs.filter((tabID) => !group.tabs.includes(tabID)),
     focusID: null,
     focusOrigin: null,
     error: null
@@ -317,6 +325,7 @@ function closed(state: TabState, id: string): TabState {
     activeID,
     selectedTabIDs: (activeID ? [activeID] : []).filter((tabID) => tabID !== id),
     anchorTabID: state.anchorTabID === id ? activeID : state.anchorTabID,
+    unreadIDs: state.unreadIDs.filter((tabID) => tabID !== id),
     focusID: null,
     focusOrigin: null
   }
@@ -345,6 +354,7 @@ function closedGroup(state: TabState, id: string): TabState {
     activeID: next,
     selectedTabIDs: state.selectedTabIDs.filter((tabID) => !closed.has(tabID)),
     anchorTabID: closed.has(state.anchorTabID ?? '') ? next : state.anchorTabID,
+    unreadIDs: state.unreadIDs.filter((tabID) => !closed.has(tabID)),
     focusID: null,
     focusOrigin: null
   }
@@ -385,6 +395,16 @@ function renameFailed(
       tab.id === action.id && tab.title === action.title ? { ...tab, title: action.previous } : tab
     )
   }
+}
+
+/** Mark a hidden tab unread; tabs in the visible group are already on screen. */
+function activity(state: TabState, id: string): TabState {
+  if (!state.tabs.some((tab) => tab.id === id)) return state
+  if (id === state.activeID) return state
+  const owner = groupOf(state.groups, id)
+  if (owner && state.activeID && owner.tabs.includes(state.activeID)) return state
+  if (state.unreadIDs.includes(id)) return state
+  return { ...state, unreadIDs: [...state.unreadIDs, id] }
 }
 
 /** Sequential updates: two closes in one tick must not resurrect each other. */
@@ -460,5 +480,7 @@ export function reduceTabs(state: TabState, action: TabAction): TabState {
           tab.id === action.id ? { ...tab, exited: true, exitCode: action.exitCode } : tab
         )
       }
+    case 'activity':
+      return activity(state, action.id)
   }
 }

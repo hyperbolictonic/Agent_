@@ -11,6 +11,7 @@ import {
   terminalTargetSchema
 } from '../../../shared/terminal-contracts'
 import type { Services } from '../../composition'
+import { previewTail } from '../../terminal/preview'
 
 /** Register the PTY surface behind the terminal panel. */
 export function registerTerminalHandlers(services: Services): void {
@@ -44,6 +45,12 @@ export function registerTerminalHandlers(services: Services): void {
   ipcMain.handle('terminal:rename', (_event, input: unknown) => {
     const parsed = terminalRenameSchema.parse(input)
     tabs.rename(parsed.id, parsed.title)
+  })
+
+  ipcMain.handle('terminal:preview', (_event, input: unknown) => {
+    const parsed = terminalIDSchema.parse(input)
+    const session = tabs.sessions.get(parsed.id)
+    return session ? previewTail(session.snapshot().buffer) : ''
   })
 
   ipcMain.on('terminal:close', (_event, input: unknown) => {

@@ -50,3 +50,8 @@ export interface TerminalExitEvent {
   id: string
   exitCode: number
 }
+
+/** A background shell produced output; the strip marks it unread. */
+export interface TerminalActivityEvent {
+  id: string
+}

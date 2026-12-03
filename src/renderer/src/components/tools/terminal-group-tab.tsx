@@ -1,4 +1,4 @@
-import { ChevronDownIcon, ChevronRightIcon, EllipsisIcon } from 'lucide-react'
+import { ChevronDownIcon, ChevronRightIcon, EllipsisIcon, TerminalIcon } from 'lucide-react'
 import { cn } from 'cn'
 import {
   DropdownMenu,
@@ -106,7 +106,8 @@ export function TerminalGroupTab({
   onRequestClose,
   onMove,
   canMoveLeft,
-  canMoveRight
+  canMoveRight,
+  unread
 }: {
   group: TabGroup
   expanded: boolean
@@ -119,6 +120,8 @@ export function TerminalGroupTab({
   onMove: (direction: -1 | 1) => void
   canMoveLeft: boolean
   canMoveRight: boolean
+  /** A child produced output while another group was on screen. */
+  unread: boolean
 }): React.JSX.Element {
   const full = group.tabs.length >= MAX_GROUP_TABS
   const name = label('terminal.groupLabel', { name: group.name, count: group.tabs.length })
@@ -165,7 +168,12 @@ export function TerminalGroupTab({
           className={cn('size-1.5 shrink-0 rounded-full', COLOR_CLASS[group.color])}
         />
         <span className="min-w-0 truncate">{group.name}</span>
-        <span className="ml-1 shrink-0 rounded-full bg-foreground/15 px-1 text-[9px] leading-3 tabular-nums text-muted-foreground">
+        <span aria-hidden="true" className="grid size-3 shrink-0 place-items-center">
+          {unread ? (
+            <TerminalIcon className="size-3 animate-pulse text-primary motion-reduce:animate-none" />
+          ) : null}
+        </span>
+        <span className="shrink-0 rounded-full bg-foreground/15 px-1 text-[9px] leading-3 tabular-nums text-muted-foreground">
           {group.tabs.length}
         </span>
         {expanded ? (

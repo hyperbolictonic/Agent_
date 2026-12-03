@@ -2,6 +2,7 @@ import type { AppEvent } from './events'
 import type {
   TerminalAttachInput,
   TerminalCreateInput,
+  TerminalActivityEvent,
   TerminalDataEvent,
   TerminalExitEvent,
   TerminalOpened,
@@ -117,6 +118,7 @@ export interface DesktopApi {
   createTerminal(input: TerminalCreateInput): Promise<TerminalOpened>
   attachTerminal(input: TerminalAttachInput): Promise<TerminalOpened>
   renameTerminal(input: { id: string; title: string }): Promise<void>
+  previewTerminal(id: string): Promise<string>
   closeTerminal(id: string): void
   writeTerminal(input: { id: string; data: string }): void
   resizeTerminal(input: { id: string; cols: number; rows: number }): void
@@ -124,5 +126,6 @@ export interface DesktopApi {
   restartTerminal(input: { id: string; attachID: string }): Promise<TerminalOpened | null>
   onTerminalData(listener: (event: TerminalDataEvent) => void): () => void
   onTerminalExit(listener: (event: TerminalExitEvent) => void): () => void
+  onTerminalActivity(listener: (event: TerminalActivityEvent) => void): () => void
   onEvent(listener: (event: AppEvent) => void): () => void
 }

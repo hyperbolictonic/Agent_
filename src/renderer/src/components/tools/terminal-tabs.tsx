@@ -13,9 +13,11 @@ import { TerminalGroupCloseDialog } from './terminal-group-close-dialog'
 import { TerminalRenameInput } from './terminal-rename-input'
 import { StripDock, StripItems } from './terminal-strip-items'
 import { TerminalStripSurface } from './terminal-strip-surface'
+import { TerminalTabPreview } from './terminal-tab-preview'
 import { useTabFocus } from './use-tab-focus'
 import { useTabOverflow, useTabWheel } from './use-tab-overflow'
 import { useTabRename } from './use-tab-rename'
+import { useTerminalPreview } from './use-terminal-preview'
 
 interface TabKeyContext {
   tabs: TerminalTabInfo[]
@@ -83,6 +85,7 @@ interface StripController {
   activeGroup: TabGroup | undefined
   groupFull: boolean
   visible: TerminalTabInfo[]
+  activeID: string | null
   rename: ReturnType<typeof useTabRename>
   overflow: { left: boolean; right: boolean }
   nudge: (direction: -1 | 1) => void
@@ -133,6 +136,7 @@ function useStripController(input: {
     activeGroup,
     groupFull,
     visible,
+    activeID,
     rename,
     overflow,
     nudge,
@@ -150,6 +154,7 @@ interface StripViewProps {
   expandedGroupID: string | null
   activeID: string | null
   selectedTabIDs: string[]
+  unreadIDs: string[]
   merged: boolean
   onSelectTab: (id: string, mode: SelectMode) => void
   onSelectGroup: (id: string) => void
@@ -170,6 +175,7 @@ interface StripViewProps {
 /** Wire the strip's callbacks into the shape its items expect. */
 function itemHandlers(input: {
   selection: string[]
+  unread: string[]
   onSelectTab: (id: string, mode: SelectMode) => void
   onSelectGroup: (id: string) => void
   onClose: (id: string) => void
@@ -185,6 +191,7 @@ function itemHandlers(input: {
 }): React.ComponentProps<typeof StripItems>['handlers'] {
   return {
     selection: input.selection,
+    unread: input.unread,
     onSelectTab: input.onSelectTab,
     onSelectGroup: input.onSelectGroup,
     onClose: input.onClose,
@@ -212,6 +219,47 @@ function SelectionStatus({ count }: { count: number }): React.JSX.Element | null
   )
 }
 
+/** The scrolling tab area inside the strip frame. */
+function StripScroller({
+  controller,
+  items,
+  pointer,
+  onSelectTab
+}: {
+  controller: StripController
+  items: React.ComponentProps<typeof StripItems>
+  pointer: ReturnType<typeof useTerminalPreview>['handlers']
+  onSelectTab: (id: string, mode: SelectMode) => void
+}): React.JSX.Element {
+  const { viewport, content, tabRefs, rename, visible, activeID } = controller
+  return (
+    <div
+      ref={viewport}
+      className="scrollbar-none min-w-0 flex-1 overflow-x-auto px-0.5"
+      {...pointer}
+    >
+      <div ref={content} className="relative w-max min-w-full">
+        <div
+          role="toolbar"
+          aria-label={label('terminal.views')}
+          className="flex items-center gap-0.5"
+          onKeyDown={(event) =>
+            handleTabKeys(event, {
+              tabs: visible,
+              activeID,
+              onSelect: onSelectTab,
+              tabRefs
+            })
+          }
+        >
+          <StripItems {...items} />
+        </div>
+        <TerminalRenameInput rename={rename} />
+      </div>
+    </div>
+  )
+}
+
 /** The strip markup, separated from its controller for size. */
 function StripView({
   controller,
@@ -221,6 +269,7 @@ function StripView({
   expandedGroupID,
   activeID,
   selectedTabIDs,
+  unreadIDs,
   merged,
   onSelectTab,
   onSelectGroup,
@@ -237,81 +286,60 @@ function StripView({
   onReorderGroup,
   onRequestCloseGroup
 }: StripViewProps): React.JSX.Element {
-  const {
-    viewport,
-    content,
-    tabRefs,
-    activeGroup,
-    groupFull,
-    visible,
-    rename,
-    overflow,
-    nudge,
-    activeTab,
-    refFor
-  } = controller
+  const { activeGroup, groupFull, rename, overflow, nudge, activeTab, refFor } = controller
+  const preview = useTerminalPreview()
 
   return (
-    <TerminalStripSurface merged={merged} onDetachTabs={onDetachTabs}>
-      <SelectionStatus count={selectedTabIDs.length} />
-      <div ref={viewport} className="scrollbar-none min-w-0 flex-1 overflow-x-auto px-0.5">
-        <div ref={content} className="relative w-max min-w-full">
-          <div
-            role="toolbar"
-            aria-label={label('terminal.views')}
-            className="flex items-center gap-0.5"
-            onKeyDown={(event) =>
-              handleTabKeys(event, {
-                tabs: visible,
-                activeID,
-                onSelect: onSelectTab,
-                tabRefs
-              })
-            }
-          >
-            <StripItems
-              strip={strip}
-              groups={groups}
-              tabs={tabs}
-              expandedGroupID={expandedGroupID}
-              activeID={activeID}
-              merged={merged}
-              refFor={refFor}
-              rename={rename}
-              handlers={itemHandlers({
-                selection: selectedTabIDs,
-                onSelectTab,
-                onSelectGroup,
-                onClose,
-                onDetachTab,
-                onDetachTabs,
-                onAddToGroup,
-                onGroupSelection,
-                onDropTabs,
-                onReorderGroup,
-                onColorGroup,
-                onCreateChild,
-                onRequestClose: onRequestCloseGroup
-              })}
-            />
-          </div>
-          <TerminalRenameInput rename={rename} />
-        </div>
-      </div>
-      <StripDock
-        left={overflow.left}
-        right={overflow.right}
-        onNudge={nudge}
-        hasGroup={Boolean(activeGroup)}
-        groupFull={groupFull}
-        activeTab={activeTab}
-        onRename={rename.start}
-        onClose={onClose}
-        onCreateStandalone={onCreateStandalone}
-        onCreateChild={() => onCreateChild()}
-        onCreateGroup={onCreateGroup}
-      />
-    </TerminalStripSurface>
+    <>
+      <TerminalStripSurface merged={merged} onDetachTabs={onDetachTabs}>
+        <SelectionStatus count={selectedTabIDs.length} />
+        <StripScroller
+          controller={controller}
+          pointer={preview.handlers}
+          onSelectTab={onSelectTab}
+          items={{
+            strip,
+            groups,
+            tabs,
+            expandedGroupID,
+            activeID,
+            merged,
+            refFor,
+            rename,
+            handlers: itemHandlers({
+              selection: selectedTabIDs,
+              unread: unreadIDs,
+              onSelectTab,
+              onSelectGroup,
+              onClose,
+              onDetachTab,
+              onDetachTabs,
+              onAddToGroup,
+              onGroupSelection,
+              onDropTabs,
+              onReorderGroup,
+              onColorGroup,
+              onCreateChild,
+              onRequestClose: onRequestCloseGroup
+            })
+          }}
+        />
+        <StripDock
+          left={overflow.left}
+          right={overflow.right}
+          onNudge={nudge}
+          hasGroup={Boolean(activeGroup)}
+          groupFull={groupFull}
+          activeTab={activeTab}
+          onRename={rename.start}
+          onClose={onClose}
+          onCreateStandalone={onCreateStandalone}
+          onCreateChild={() => onCreateChild()}
+          onCreateGroup={onCreateGroup}
+        />
+      </TerminalStripSurface>
+      <TerminalTabPreview preview={preview.preview} />
+    </>
   )
 }
 
@@ -323,6 +351,7 @@ export function TerminalTabs({
   expandedGroupID,
   activeID,
   selectedTabIDs,
+  unreadIDs,
   focusRequest,
   merged,
   onSelectTab,
@@ -349,6 +378,7 @@ export function TerminalTabs({
   expandedGroupID: string | null
   activeID: string | null
   selectedTabIDs: string[]
+  unreadIDs: string[]
   focusRequest: number
   merged: boolean
   onSelectTab: (id: string, mode: SelectMode) => void
@@ -390,6 +420,7 @@ export function TerminalTabs({
         expandedGroupID={expandedGroupID}
         activeID={activeID}
         selectedTabIDs={selectedTabIDs}
+        unreadIDs={unreadIDs}
         merged={merged}
         onSelectTab={onSelectTab}
         onSelectGroup={onSelectGroup}

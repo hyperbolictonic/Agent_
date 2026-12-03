@@ -7,6 +7,8 @@ import type { TerminalTarget } from '../../shared/terminal'
 export interface TerminalServices {
   registry: BotRegistry
   chats: ChatRegistry
+  /** Announce background output so the strip can mark a tab unread. */
+  notifyActivity?: (id: string) => void
 }
 
 /** The folder a workspace's shells run in. */

@@ -25,8 +25,17 @@ function TerminalWorkspaceBody({
 }: {
   terminal: TerminalWorkspaceState
 }): React.JSX.Element {
-  const { tabs, groups, strip, expandedGroupID, activeID, selectedTabIDs, tabFocus, panes } =
-    terminal
+  const {
+    tabs,
+    groups,
+    strip,
+    expandedGroupID,
+    activeID,
+    selectedTabIDs,
+    unreadIDs,
+    tabFocus,
+    panes
+  } = terminal
 
   return (
     <div className="panel-column">
@@ -37,6 +46,7 @@ function TerminalWorkspaceBody({
         expandedGroupID={expandedGroupID}
         activeID={activeID}
         selectedTabIDs={selectedTabIDs}
+        unreadIDs={unreadIDs}
         focusRequest={tabFocus}
         merged={panes.length === 1}
         onSelectTab={terminal.selectTab}
@@ -68,6 +78,7 @@ function TerminalWorkspaceBody({
         emptyGroupName={
           terminal.activeGroup && panes.length === 0 ? terminal.activeGroup.name : null
         }
+        groupColor={terminal.activeGroup?.color ?? null}
         onStart={terminal.createStandalone}
         onAddToGroup={() => terminal.createChild(terminal.activeGroup?.id)}
         onFocusPane={terminal.selectTab}
