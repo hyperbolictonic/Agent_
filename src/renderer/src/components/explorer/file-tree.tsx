@@ -109,12 +109,19 @@ export function FileTree({
     changes.refresh()
   }
 
+  // Opening Changed should show the workspace as it is now, not a stale error
+  // from an earlier failed scan.
+  const selectMode = (next: ExplorerMode): void => {
+    onMode(next)
+    if (next === 'changed') changes.refresh()
+  }
+
   return (
     <div className="panel-column">
       <TreeHeader
         mode={mode}
         changes={changes}
-        onMode={onMode}
+        onMode={selectMode}
         onRefresh={onRefresh}
         onCollapse={onCollapse}
       />
