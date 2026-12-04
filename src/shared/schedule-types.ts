@@ -1,5 +1,6 @@
 /** How the last scheduled run ended: it was started, failed to start, or skipped. */
-export type ScheduleStatus = 'started' | 'failed' | 'skipped'
+/** How the last run ended, or that it is still under way. */
+export type ScheduleStatus = 'started' | 'succeeded' | 'failed' | 'interrupted' | 'skipped'
 
 /** How a finished run reaches the chosen report session. */
 export type ReportMode = 'notify' | 'message' | 'none'
@@ -28,6 +29,9 @@ export interface ScheduleRecord {
   reportSessionID: string | null
   /** Notify quietly, post a message, or do nothing. */
   reportMode: ReportMode
+  /** Whether the last report reached its target. */
+  lastReportStatus: 'sent' | 'failed' | null
+  lastReportError: string | null
   /** Bounded run notifications, oldest first. */
   notifications: ScheduleNotification[]
   /** Start a fresh session after this many days; null means never rotate. */

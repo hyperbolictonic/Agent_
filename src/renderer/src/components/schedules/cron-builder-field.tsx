@@ -1,8 +1,9 @@
 import { label } from '../../../../shared/labels'
 import type { LabelKey } from '../../../../shared/labels'
 import { EnumSelect, HintText, LabeledField, MetaText, Row } from '@/components/common'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import type { CronKind, CronShape } from './cron-builder'
+import { summarizeCron, type CronKind, type CronShape } from './cron-builder'
 import type { CronPreviewState } from './use-schedules'
 import { RelativeTime } from './schedule-row'
 
@@ -11,6 +12,7 @@ const ERROR_ID = 'schedule-cron-error'
 
 const KIND_OPTIONS: { value: CronKind; labelKey: LabelKey }[] = [
   { value: 'minutes', labelKey: 'schedules.repeat.minutes' },
+  { value: 'hours', labelKey: 'schedules.repeat.hours' },
   { value: 'hourly', labelKey: 'schedules.repeat.hourly' },
   { value: 'daily', labelKey: 'schedules.repeat.daily' },
   { value: 'weekdays', labelKey: 'schedules.repeat.weekdays' },
@@ -89,6 +91,85 @@ function TimeField({
   )
 }
 
+function ToggleChips({
+  name,
+  options,
+  selected,
+  onToggle
+}: {
+  name: string
+  options: { value: number; label: string }[]
+  selected: number[]
+  onToggle: (value: number) => void
+}): React.JSX.Element {
+  return (
+    <div role="group" aria-label={name} className="flex flex-wrap gap-1">
+      {options.map((option) => {
+        const active = selected.includes(option.value)
+        return (
+          <Button
+            key={option.value}
+            type="button"
+            size="sm"
+            variant={active ? 'secondary' : 'outline'}
+            aria-pressed={active}
+            onClick={() => onToggle(option.value)}
+          >
+            {option.label}
+          </Button>
+        )
+      })}
+    </div>
+  )
+}
+
+function WeeklyDays({
+  selected,
+  onChange
+}: {
+  selected: number[]
+  onChange: (weekdays: number[]) => void
+}): React.JSX.Element {
+  return (
+    <ToggleChips
+      name={label('schedules.builder.weekdays')}
+      options={WEEKDAYS.map((key, index) => ({ value: index, label: label(key) }))}
+      selected={selected}
+      onToggle={(weekday) =>
+        onChange(
+          selected.includes(weekday)
+            ? selected.filter((day) => day !== weekday)
+            : [...selected, weekday]
+        )
+      }
+    />
+  )
+}
+
+function MonthlyDays({
+  selected,
+  onChange
+}: {
+  selected: number[]
+  onChange: (days: number[]) => void
+}): React.JSX.Element {
+  return (
+    <ToggleChips
+      name={label('schedules.builder.days')}
+      options={Array.from({ length: 28 }, (_, index) => ({
+        value: index + 1,
+        label: String(index + 1)
+      }))}
+      selected={selected}
+      onToggle={(day) =>
+        onChange(
+          selected.includes(day) ? selected.filter((item) => item !== day) : [...selected, day]
+        )
+      }
+    />
+  )
+}
+
 /** The fields for one repeat shape, or the raw expression for custom. */
 function BuilderInputs({
   kind,
@@ -118,6 +199,24 @@ function BuilderInputs({
           onChange={(every) => onChange({ ...shape, every })}
         />
       ) : null}
+      {kind === 'hours' ? (
+        <>
+          <NumberField
+            name={label('schedules.builder.everyHours')}
+            value={shape.every}
+            min={1}
+            max={23}
+            onChange={(every) => onChange({ ...shape, every })}
+          />
+          <NumberField
+            name={label('schedules.builder.atMinute')}
+            value={shape.minute}
+            min={0}
+            max={59}
+            onChange={(minute) => onChange({ ...shape, minute })}
+          />
+        </>
+      ) : null}
       {kind === 'hourly' ? (
         <NumberField
           name={label('schedules.builder.atMinute')}
@@ -134,27 +233,13 @@ function BuilderInputs({
         />
       ) : null}
       {kind === 'weekly' ? (
-        <Row className="justify-between">
-          <span className="text-sm">{label('schedules.builder.weekday')}</span>
-          <EnumSelect
-            value={String(shape.weekday)}
-            options={WEEKDAYS.map((key, index) => ({
-              value: String(index),
-              label: label(key)
-            }))}
-            ariaLabel={label('schedules.builder.weekday')}
-            onChange={(value) => onChange({ ...shape, weekday: Number(value) })}
-          />
-        </Row>
+        <WeeklyDays
+          selected={shape.weekdays}
+          onChange={(weekdays) => onChange({ ...shape, weekdays })}
+        />
       ) : null}
       {kind === 'monthly' ? (
-        <NumberField
-          name={label('schedules.builder.day')}
-          value={shape.day}
-          min={1}
-          max={28}
-          onChange={(day) => onChange({ ...shape, day })}
-        />
+        <MonthlyDays selected={shape.days} onChange={(days) => onChange({ ...shape, days })} />
       ) : null}
       {kind === 'custom' ? (
         <Input
@@ -166,7 +251,10 @@ function BuilderInputs({
           onChange={(event) => onRaw(event.target.value)}
         />
       ) : (
-        <p className="font-mono text-xs text-muted-foreground">{cron}</p>
+        <div className="flex flex-col gap-0.5">
+          <span className="text-sm">{summarizeCron(cron)}</span>
+          <span className="font-mono text-xs text-muted-foreground">{cron}</span>
+        </div>
       )}
     </>
   )

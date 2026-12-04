@@ -149,10 +149,11 @@ Acceptance:
 - [x] Tray-resident scheduling (opt-in).
 - [x] Phase 1: pruning and retention.
 - [x] Phase 2: notify mode.
-- [~] Phase 3: mode UI and message path shipped; delivery-failure status still to surface.
+- [x] Phase 3: message mode and explicit mode UI, plus visible report-delivery failure.
 - [ ] Phase 4: SQLite run log.
 - [ ] Phase 5: agent-authored schedules, with confirmation.
 
 Also shipped outside the phase list: a human-friendly repeat builder
-(minutes / hourly / daily / weekdays / weekly / monthly) with raw cron as the
-last option.
+(minutes / every-N-hours / hourly / daily / weekdays / weekly with several days
+/ monthly with several days), with raw cron as the last option. The list and
+the form both show a plain-language summary of the cadence.

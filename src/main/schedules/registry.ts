@@ -17,6 +17,8 @@ export type SchedulePatch = Partial<
     | 'projectID'
     | 'reportSessionID'
     | 'reportMode'
+    | 'lastReportStatus'
+    | 'lastReportError'
     | 'notifications'
     | 'sessionRotationDays'
     | 'sessionStartedAt'
@@ -50,6 +52,8 @@ function normalize(record: ScheduleRecord): ScheduleRecord {
     projectID: record.projectID ?? null,
     reportSessionID: record.reportSessionID ?? null,
     reportMode: record.reportMode ?? (record.reportSessionID ? 'message' : 'none'),
+    lastReportStatus: record.lastReportStatus ?? null,
+    lastReportError: record.lastReportError ?? null,
     notifications: record.notifications ?? [],
     sessionRotationDays:
       record.sessionRotationDays && record.sessionRotationDays > 0
@@ -99,6 +103,8 @@ export class ScheduleRegistry implements ScheduleStore {
         projectID: input.projectID ?? null,
         reportSessionID: input.reportSessionID ?? null,
         reportMode: input.reportMode ?? (input.reportSessionID ? 'notify' : 'none'),
+        lastReportStatus: null,
+        lastReportError: null,
         notifications: [],
         sessionRotationDays: input.sessionRotationDays ?? null,
         sessionStartedAt: null,

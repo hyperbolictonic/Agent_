@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 342 files, 775 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 342 files, 771 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -259,7 +259,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/view-options.ts` | `Mode` *(type)* | Which body the viewer shows for the selected file. |
 | `renderer/src/lib/view-options.ts` | `ViewOption` *(type)* | When to use: one switch chip in the file viewer header (Rendered, Source, Diff). |
 
-## Types (381)
+## Types (376)
 
 | File | Export | When to use |
 |---|---|---|
@@ -367,14 +367,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/schedules/cron-builder.ts` | `parseCron` | Read an exact builder shape from a cron expression, or mark it custom. |
 | `renderer/src/components/schedules/cron-builder.ts` | `buildCron` | Write the cron expression for a structured shape. |
 | `renderer/src/components/schedules/cron-builder.ts` | `shapeForKind` | A sensible value for a newly selected repeat shape, keeping the time. |
+| `renderer/src/components/schedules/cron-builder.ts` | `summarizeCron` | A plain-language summary of a cron, or the raw expression for custom. |
 | `renderer/src/components/schedules/cron-builder.ts` | `CronKind` *(type)* | The shapes the human-friendly cron builder can produce. |
 | `renderer/src/components/schedules/cron-builder.ts` | `CronShape` *(type)* | A structured cron expression; only the fields for `kind` are meaningful. |
-| `renderer/src/components/schedules/schedule-presets.ts` | `presetForCron` | The preset whose expression is exactly this one, else Custom. |
-| `renderer/src/components/schedules/schedule-presets.ts` | `presetLabelFor` | The preset label when the expression is an exact preset, else null. |
-| `renderer/src/components/schedules/schedule-presets.ts` | `SCHEDULE_PRESETS` | The preset table in menu order; Custom is last and matches nothing. |
-| `renderer/src/components/schedules/schedule-presets.ts` | `DEFAULT_CRON` | The cron a fresh schedule starts from: Hourly. |
-| `renderer/src/components/schedules/schedule-presets.ts` | `SchedulePresetID` *(type)* | The cadence shortcuts the form offers; Custom keeps whatever was typed. |
-| `renderer/src/components/schedules/schedule-presets.ts` | `SchedulePreset` *(type)* | One preset: its form value, exact cron expression, and label key. |
 | `renderer/src/components/schedules/use-schedules.ts` | `useCronPreview` | Validate a cron expression through the scheduler's own parser, debounced so |
 | `renderer/src/components/schedules/use-schedules.ts` | `CronPreviewState` *(type)* | How the cron preview resolved for the dialog. |
 | `renderer/src/components/schedules/use-schedules.ts` | `CronPreview` *(type)* | The preview plus the exact expression it describes. |
@@ -572,7 +567,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/roles.ts` | `AGENT_ROLES` | The canonical icon role slugs, in display order. |
 | `shared/roles.ts` | `DEFAULT_ROLE_ID` | The role used when an agent has no explicit role. |
 | `shared/roles.ts` | `RoleTool` *(type)* | A capability that a role can expose to its agents by default. |
-| `shared/schedule-types.ts` | `ScheduleStatus` *(type)* | How the last scheduled run ended: it was started, failed to start, or skipped. |
+| `shared/schedule-types.ts` | `ScheduleStatus` *(type)* | How the last run ended, or that it is still under way. |
 | `shared/schedule-types.ts` | `ReportMode` *(type)* | How a finished run reaches the chosen report session. |
 | `shared/schedule-types.ts` | `ScheduleNotification` *(type)* | One finished-run notification attached to a schedule and a target session. |
 | `shared/schedule-types.ts` | `ScheduleRecord` *(type)* | One persisted schedule: an agent prompt on a five-field cron cadence. |
@@ -645,7 +640,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `FileInfo` *(type)* | Metadata about one workspace file, without its contents. |
 | `shared/workspace.ts` | `WorkspaceFileRef` *(type)* | One workspace-relative path scoped to an agent or a chat. |
 
-## Modules (161)
+## Modules (162)
 
 | File | Export | When to use |
 |---|---|---|
@@ -731,6 +726,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/explorer/status-mark.ts` | `statusTone` | The mark's colour: additions green, deletions red, the rest neutral. |
 | `renderer/src/components/explorer/use-file-diff.ts` | `useFileDiff` | The working-tree diff for one file, loaded only while the Diff view asks. |
 | `renderer/src/components/explorer/use-file-info.ts` | `useFileInfo` | When to use: the viewer header needs a file's size without decoding it, |
+| `renderer/src/components/schedules/schedule-presets.ts` | `DEFAULT_CRON` | The cron a fresh schedule starts from: every hour on the hour. |
 | `renderer/src/components/schedules/schedule-time.ts` | `relativeTime` | "in 5 minutes" / "2 hours ago" in the user's locale, from platform APIs only. |
 | `renderer/src/components/schedules/schedule-time.ts` | `absoluteTime` | Absolute local time for tooltips. |
 | `renderer/src/components/schedules/schedule-time.ts` | `scheduleStatusText` | One compact status line for a schedule, as text: run state over next run. |

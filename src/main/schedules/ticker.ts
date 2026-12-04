@@ -1,11 +1,54 @@
 import type { AppEvent } from '../../shared/events'
-import type { Schedule, ScheduleRecord } from '../../shared/schedule-types'
+import type { Schedule, ScheduleNotification, ScheduleRecord } from '../../shared/schedule-types'
 import { nextRunAfter } from './cron'
 import type { ScheduleStore } from './registry'
 import type { ScheduleRunnerPort } from './runner'
+import type { RunWaitResult } from './watcher'
 
 /** How often enabled schedules are checked; cron has minute precision. */
 const TICK_MS = 20_000
+
+/** Store sinks for a report: append a notification, then record delivery. */
+function reportSinks(
+  store: ScheduleStore,
+  scheduleID: string,
+  notify: () => void
+): {
+  record: (notification: ScheduleNotification) => Promise<void>
+  status: (outcome: 'sent' | 'failed', error?: string) => Promise<void>
+} {
+  return {
+    async record(notification) {
+      const latest = await store.get(scheduleID)
+      if (!latest) return
+      await store.update(scheduleID, {
+        notifications: [...latest.notifications, notification].slice(-100)
+      })
+      notify()
+    },
+    async status(outcome, error) {
+      const latest = await store.get(scheduleID)
+      if (!latest) return
+      await store.update(scheduleID, {
+        lastReportStatus: outcome,
+        lastReportError: error ?? null
+      })
+      notify()
+    }
+  }
+}
+
+/** Record how a run ended once its session settles; never throw at the caller. */
+async function finishRun(store: ScheduleStore, id: string, outcome: RunWaitResult): Promise<void> {
+  await store
+    .update(id, {
+      lastStatus: outcome === 'timeout' ? 'failed' : outcome,
+      ...(outcome === 'timeout'
+        ? { lastError: 'The run did not finish before it timed out.' }
+        : { lastError: null })
+    })
+    .catch(() => undefined)
+}
 
 /**
  * The clock and run loop behind the scheduler: a light tick that starts due
@@ -132,23 +175,19 @@ export class SchedulerTicker {
         void this.runner.prune?.(toPrune)
       }
       if (sameTarget) {
-        this.runner.report?.(current ?? record, result, async (notification) => {
-          const latest = await this.store.get(record.id)
-          if (!latest) return
-          await this.store.update(record.id, {
-            notifications: [...latest.notifications, notification].slice(-100)
-          })
-          this.onChanged?.()
-        })
+        const sinks = reportSinks(this.store, record.id, () => this.onChanged?.())
+        this.runner.report?.(current ?? record, result, sinks.record, sinks.status)
         // Keep the overlap guard until the run actually finishes, so two runs
         // never share one session and a report cannot read the wrong reply.
         const settled = this.runner.whenSettled?.(result.sessionID)
         if (settled) {
           held = true
-          void settled.finally(() => {
-            this.running.delete(record.id)
-            this.onChanged?.()
-          })
+          void settled
+            .then((outcome) => finishRun(this.store, record.id, outcome))
+            .finally(() => {
+              this.running.delete(record.id)
+              this.onChanged?.()
+            })
         }
       }
     } catch (error) {

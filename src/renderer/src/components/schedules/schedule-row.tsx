@@ -2,7 +2,7 @@ import { MoreHorizontalIcon } from 'lucide-react'
 import { label } from '../../../../shared/labels'
 import type { Schedule } from '../../../../shared/schedule-types'
 import type { Bot } from '../../../../shared/types'
-import { Grow, MetaText, Title } from '@/components/common'
+import { Grow, HintText, MetaText, Title } from '@/components/common'
 import { ToggleSwitch } from '@/components/common/toggle-switch'
 import { AgentAvatar } from '@/components/shell/agent-avatar'
 import { agentIconFor } from '@/lib/agent-icons'
@@ -14,7 +14,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { presetLabelFor } from './schedule-presets'
+import { summarizeCron } from './cron-builder'
 import { absoluteTime, relativeTime } from './schedule-time'
 import type { ScheduleRowState } from '../../stores/schedule-store'
 
@@ -93,15 +93,16 @@ function RowDetails({
   announceError: boolean
   onOpenLog: () => void
 }): React.JSX.Element {
-  const presetLabel = presetLabelFor(schedule.cron)
+  const summary = summarizeCron(schedule.cron)
+  const custom = summary === schedule.cron.trim()
   return (
     <>
       <MetaText as="div" className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="min-w-0 break-words">{projectName ?? label('schedules.standalone')}</span>
-        {presetLabel ? (
-          <span>{presetLabel}</span>
-        ) : (
+        {custom ? (
           <span className="break-all font-mono">{schedule.cron}</span>
+        ) : (
+          <span>{summary}</span>
         )}
         {nextLine(schedule, now)}
         {lastLine(schedule, now)}
@@ -130,6 +131,14 @@ function RowDetails({
         </Tooltip>
       ) : null}
 
+      {schedule.lastReportStatus === 'failed' ? (
+        <div role="alert" className="mt-1">
+          <HintText tone="danger" className="p-0">
+            {label('schedules.reportFailed')}
+            {schedule.lastReportError ? `: ${schedule.lastReportError}` : ''}
+          </HintText>
+        </div>
+      ) : null}
       {state.runRequested ? (
         <MetaText as="div" className="mt-1">
           {label('schedules.runRequested')}

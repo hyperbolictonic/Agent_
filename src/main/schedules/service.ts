@@ -62,9 +62,19 @@ export class SchedulerService {
     if (input.projectID !== undefined) patch.projectID = input.projectID
     if (input.reportSessionID !== undefined) {
       patch.reportSessionID = input.reportSessionID
-      if (input.reportSessionID === null) patch.reportMode = 'none'
+      if (input.reportSessionID === null) {
+        patch.reportMode = 'none'
+        patch.lastReportStatus = null
+        patch.lastReportError = null
+      }
     }
-    if (input.reportMode !== undefined) patch.reportMode = input.reportMode
+    if (input.reportMode !== undefined) {
+      patch.reportMode = input.reportMode
+      if (input.reportMode === 'none') {
+        patch.lastReportStatus = null
+        patch.lastReportError = null
+      }
+    }
     if (input.sessionRotationDays !== undefined) {
       patch.sessionRotationDays = input.sessionRotationDays
     }
