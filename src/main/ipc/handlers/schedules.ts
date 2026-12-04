@@ -1,0 +1,44 @@
+import { ipcMain } from 'electron'
+import {
+  createScheduleSchema,
+  scheduleIDSchema,
+  scheduleNextSchema,
+  updateScheduleSchema
+} from '../../../shared/schedule-contracts'
+import type { Services } from '../../composition'
+
+/** Refuse a project the schedule cannot belong to. */
+async function assertProject(
+  services: Services,
+  projectID: string | null | undefined
+): Promise<void> {
+  if (!projectID) return
+  if (!(await services.projects.get(projectID))) throw new Error('Project not found')
+}
+
+/** Register schedule listing, editing, manual runs and cron previews. */
+export function registerScheduleHandlers(services: Services): void {
+  ipcMain.handle('schedule:list', () => services.scheduler.list())
+  ipcMain.handle('schedule:create', async (_event, input: unknown) => {
+    const parsed = createScheduleSchema.parse(input)
+    await assertProject(services, parsed.projectID)
+    return services.scheduler.create(parsed)
+  })
+  ipcMain.handle('schedule:update', async (_event, input: unknown) => {
+    const parsed = updateScheduleSchema.parse(input)
+    await assertProject(services, parsed.projectID)
+    return services.scheduler.update(parsed)
+  })
+  ipcMain.handle('schedule:remove', async (_event, input: unknown) => {
+    const parsed = scheduleIDSchema.parse(input)
+    await services.scheduler.remove(parsed.id)
+  })
+  ipcMain.handle('schedule:run', async (_event, input: unknown) => {
+    const parsed = scheduleIDSchema.parse(input)
+    return services.scheduler.runNow(parsed.id)
+  })
+  ipcMain.handle('schedule:next', (_event, input: unknown) => {
+    const parsed = scheduleNextSchema.parse(input)
+    return services.scheduler.next(parsed.cron)
+  })
+}

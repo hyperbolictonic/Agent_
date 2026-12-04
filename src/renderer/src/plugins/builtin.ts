@@ -1,5 +1,6 @@
 import {
   ActivityIcon,
+  CalendarClockIcon,
   FolderIcon,
   FolderTreeIcon,
   GlobeIcon,
@@ -11,6 +12,7 @@ import {
 import { ActivityList } from '@/components/activity'
 import { ExplorerView } from '@/components/explorer'
 import { ProjectsView } from '@/components/projects'
+import { SchedulesView } from '@/components/schedules'
 import { AgentsView } from '@/components/shell/agents-view'
 import { SessionsView } from '@/components/shell/sessions-view'
 import { BrowserPane, McpPane, TerminalPane } from '@/components/tools'
@@ -42,6 +44,17 @@ export const corePlugin: PluginDefinition = {
       required: true,
       defaultEnabled: true,
       contributes: { views: [{ id: 'projects', order: 15, component: ProjectsView }] }
+    },
+    {
+      id: 'schedules',
+      version: '0.1.0',
+      icon: CalendarClockIcon,
+      nameKey: 'module.schedules.name',
+      summaryKey: 'module.schedules.summary',
+      detailKey: 'module.schedules.detail',
+      required: true,
+      defaultEnabled: true,
+      contributes: { views: [{ id: 'schedules', order: 20, component: SchedulesView }] }
     },
     {
       id: 'explorer',

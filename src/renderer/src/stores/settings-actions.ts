@@ -11,6 +11,7 @@ export function createSettingsActions(
   | 'loadSettings'
   | 'setShowOpenCodeAgents'
   | 'setTerminalPalette'
+  | 'setKeepRunningInTray'
   | 'setModuleEnabled'
   | 'setWorkspaceRoot'
 > {
@@ -25,6 +26,7 @@ export function createSettingsActions(
           moduleOverrides: settings.modules,
           showOpenCodeAgents: settings.showOpenCodeAgents,
           terminalPalette: settings.terminalPalette ?? 'pastel',
+          keepRunningInTray: settings.keepRunningInTray ?? false,
           workspaceInfo
         })
       } catch (error) {
@@ -45,6 +47,15 @@ export function createSettingsActions(
       try {
         const settings = await window.api.setTerminalPalette({ palette })
         set({ terminalPalette: settings.terminalPalette ?? 'pastel' })
+      } catch (error) {
+        set({ error: messageOf(error) })
+      }
+    },
+
+    async setKeepRunningInTray(enabled) {
+      try {
+        const settings = await window.api.setKeepRunningInTray({ enabled })
+        set({ keepRunningInTray: settings.keepRunningInTray ?? false })
       } catch (error) {
         set({ error: messageOf(error) })
       }

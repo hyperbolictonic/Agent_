@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { AgentManager } from '@/components/agents'
+import { SchedulesManager } from '@/components/schedules'
 import { SettingsPane } from '@/components/settings'
 import { AppSidebar, ChatWorkspace, SidebarColumnHandle, SidebarNav } from '@/components/shell'
 import { NewSessionDialog } from '@/components/shell/new-session-dialog'
@@ -60,6 +61,8 @@ export default function App(): React.JSX.Element {
               <SettingsPane />
             ) : sidebarView === 'agents' ? (
               <AgentManager />
+            ) : sidebarView === 'schedules' ? (
+              <SchedulesManager />
             ) : (
               <ChatWorkspace />
             )}

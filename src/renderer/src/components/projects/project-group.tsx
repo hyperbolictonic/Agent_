@@ -22,6 +22,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { SessionRow } from '@/components/shell/session-row'
 import { ReviewAction } from '@/components/shell/review-action'
 import { StatusMark, type SessionAttention } from '@/components/shell/status-mark'
+import { ProjectSchedules } from './project-schedules'
 
 function ProjectActions({
   project,
@@ -160,6 +161,7 @@ export function ProjectGroup({
           <HintText className="ms-8 p-1 text-[11px]">{label('projects.sessions.empty')}</HintText>
         )
       ) : null}
+      {open ? <ProjectSchedules projectID={project.id} /> : null}
     </div>
   )
 }

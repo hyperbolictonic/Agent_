@@ -23,7 +23,21 @@ const api: DesktopApi = {
     ipcRenderer.invoke('settings:setDefaultAvatarBackground', input),
   setAgentDefaults: (input) => ipcRenderer.invoke('settings:setAgentDefaults', input),
   setTerminalPalette: (input) => ipcRenderer.invoke('settings:setTerminalPalette', input),
+  setKeepRunningInTray: (input) => ipcRenderer.invoke('settings:setKeepRunningInTray', input),
   openExternal: (url) => ipcRenderer.invoke('app:openExternal', { url }),
+  listSchedules: () => ipcRenderer.invoke('schedule:list'),
+  createSchedule: (input) => ipcRenderer.invoke('schedule:create', input),
+  updateSchedule: (input) => ipcRenderer.invoke('schedule:update', input),
+  deleteSchedule: (id) => ipcRenderer.invoke('schedule:remove', { id }),
+  runScheduleNow: (id) => ipcRenderer.invoke('schedule:run', { id }),
+  nextScheduleRun: (cron) => ipcRenderer.invoke('schedule:next', { cron }),
+  onSchedulesChanged: (listener) => {
+    const handler = (): void => listener()
+    ipcRenderer.on('schedules:changed', handler)
+    return () => {
+      ipcRenderer.removeListener('schedules:changed', handler)
+    }
+  },
   listRoles: () => ipcRenderer.invoke('role:list'),
   createRole: (input) => ipcRenderer.invoke('role:create', input),
   updateRole: (input) => ipcRenderer.invoke('role:update', input),
@@ -36,7 +50,7 @@ const api: DesktopApi = {
   writeHandoff: (input) => ipcRenderer.invoke('handoff:write', input),
   createProject: (input) => ipcRenderer.invoke('project:create', input),
   updateProject: (input) => ipcRenderer.invoke('project:update', input),
-  removeProject: (id) => ipcRenderer.invoke('project:remove', { id }),
+  removeProject: (input) => ipcRenderer.invoke('project:remove', input),
   listChats: () => ipcRenderer.invoke('chat:list'),
   createChat: (input) => ipcRenderer.invoke('chat:create', input),
   convertSession: (input) => ipcRenderer.invoke('chat:convert', input),

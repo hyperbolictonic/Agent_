@@ -93,6 +93,8 @@ export interface AppState {
   showOpenCodeAgents: boolean
   /** Terminal ANSI palette, persisted with settings. */
   terminalPalette: TerminalPalette
+  /** Keep the app and scheduler alive in the tray when the window closes. */
+  keepRunningInTray: boolean
   workspaceInfo: WorkspaceInfo | null
   sessionQuery: string
   sessionFacets: SessionFacets
@@ -136,6 +138,7 @@ export interface AppState {
   setNewSessionOpen(open: boolean): void
   setShowOpenCodeAgents(enabled: boolean): Promise<void>
   setTerminalPalette(palette: TerminalPalette): Promise<void>
+  setKeepRunningInTray(enabled: boolean): Promise<void>
   setWorkspaceRoot(root: string | null): Promise<void>
   setSessionQuery(query: string): void
   setSessionFacets(facets: SessionFacets): void

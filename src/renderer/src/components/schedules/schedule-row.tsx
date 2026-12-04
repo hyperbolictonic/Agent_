@@ -1,0 +1,239 @@
+import { MoreHorizontalIcon } from 'lucide-react'
+import { label } from '../../../../shared/labels'
+import type { Schedule } from '../../../../shared/schedule-types'
+import type { Bot } from '../../../../shared/types'
+import { Grow, MetaText, Title } from '@/components/common'
+import { ToggleSwitch } from '@/components/common/toggle-switch'
+import { AgentAvatar } from '@/components/shell/agent-avatar'
+import { agentIconFor } from '@/lib/agent-icons'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { presetLabelFor } from './schedule-presets'
+import { absoluteTime, relativeTime } from './schedule-time'
+import type { ScheduleRowState } from '../../stores/schedule-store'
+
+/**
+ * A relative time whose tooltip carries the absolute local time; the trigger
+ * is focusable so keyboard users can read the absolute value too.
+ */
+export function RelativeTime({
+  timestamp,
+  now,
+  children
+}: {
+  timestamp: number
+  now: number
+  children: (relative: string) => React.ReactNode
+}): React.JSX.Element {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <span tabIndex={0} className="underline-offset-2 outline-none focus-visible:underline" />
+        }
+      >
+        {children(relativeTime(timestamp, now))}
+      </TooltipTrigger>
+      <TooltipContent>
+        {label('schedules.absoluteLocal', { time: absoluteTime(timestamp) })}
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+
+/** How the cadence line reads while the schedule is in a special state. */
+function nextLine(schedule: Schedule, now: number): React.ReactNode {
+  if (schedule.running) return <span>{label('schedules.status.starting')}</span>
+  if (!schedule.enabled) return <span>{label('schedules.paused')}</span>
+  if (schedule.nextRunAt == null) return <span>{label('schedules.nextUnavailable')}</span>
+  return (
+    <RelativeTime timestamp={schedule.nextRunAt} now={now}>
+      {(relative) => label('schedules.next', { time: relative })}
+    </RelativeTime>
+  )
+}
+
+/** "Last: {status} · {time}", "Last: {status}", or "Never run". */
+function lastLine(schedule: Schedule, now: number): React.ReactNode {
+  if (!schedule.lastStatus) return <span>{label('schedules.neverRun')}</span>
+  const status = label(`schedules.status.${schedule.lastStatus}`)
+  if (schedule.lastRunAt == null) {
+    return <span>{label('schedules.lastWithoutTime', { status })}</span>
+  }
+  return (
+    <RelativeTime timestamp={schedule.lastRunAt} now={now}>
+      {(relative) => label('schedules.last', { status, time: relative })}
+    </RelativeTime>
+  )
+}
+
+/** Cadence, project, run status, and any action feedback under the row head. */
+function RowDetails({
+  schedule,
+  projectName,
+  reportTitle,
+  now,
+  state,
+  announceError
+}: {
+  schedule: Schedule
+  projectName: string | null
+  reportTitle: string | null
+  now: number
+  state: ScheduleRowState
+  announceError: boolean
+}): React.JSX.Element {
+  const presetLabel = presetLabelFor(schedule.cron)
+  return (
+    <>
+      <MetaText as="div" className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="min-w-0 break-words">{projectName ?? label('schedules.standalone')}</span>
+        {presetLabel ? (
+          <span>{presetLabel}</span>
+        ) : (
+          <span className="break-all font-mono">{schedule.cron}</span>
+        )}
+        {nextLine(schedule, now)}
+        {lastLine(schedule, now)}
+        {reportTitle ? <span>{label('schedules.reportsTo', { name: reportTitle })}</span> : null}
+      </MetaText>
+
+      {schedule.lastError ? (
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <span
+                tabIndex={0}
+                role={announceError ? 'alert' : undefined}
+                className="mt-1 block max-w-full truncate text-destructive underline-offset-2 outline-none focus-visible:underline"
+              />
+            }
+          >
+            {schedule.lastError}
+          </TooltipTrigger>
+          <TooltipContent>{schedule.lastError}</TooltipContent>
+        </Tooltip>
+      ) : null}
+
+      {state.runRequested ? (
+        <MetaText as="div" className="mt-1">
+          {label('schedules.runRequested')}
+        </MetaText>
+      ) : null}
+      {state.error ? (
+        <p role="alert" className="mt-1 text-xs leading-4 text-destructive">
+          {state.error}
+        </p>
+      ) : null}
+    </>
+  )
+}
+
+/** One schedule: name, enable switch, agent, cadence, run status, and actions. */
+export function ScheduleRow({
+  schedule,
+  bot,
+  projectName,
+  reportTitle,
+  now,
+  state,
+  announceError,
+  actionRef,
+  onToggle,
+  onRun,
+  onEdit,
+  onDelete
+}: {
+  schedule: Schedule
+  bot: Bot | undefined
+  projectName: string | null
+  reportTitle: string | null
+  now: number
+  state: ScheduleRowState
+  announceError: boolean
+  actionRef: (element: HTMLButtonElement | null) => void
+  onToggle: () => void
+  onRun: () => void
+  onEdit: () => void
+  onDelete: () => void
+}): React.JSX.Element {
+  const runDisabled = state.runPending || schedule.running || !bot
+
+  return (
+    <li className="rounded-lg border border-border p-3 text-sm">
+      <div className="flex flex-wrap items-center gap-2">
+        <Grow as="div" className="min-w-36">
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <span
+                  tabIndex={0}
+                  className="block max-w-full truncate rounded-sm outline-none focus-visible:underline"
+                />
+              }
+            >
+              <Title className="block">{schedule.name}</Title>
+            </TooltipTrigger>
+            <TooltipContent>{schedule.name}</TooltipContent>
+          </Tooltip>
+        </Grow>
+        <ToggleSwitch
+          checked={schedule.enabled}
+          disabled={state.togglePending}
+          labelText={label('schedules.enableFor', { name: schedule.name })}
+          onChange={onToggle}
+        />
+        {bot ? (
+          <span className="flex min-w-0 items-center gap-2">
+            <AgentAvatar
+              name={bot.name}
+              color={bot.color}
+              src={agentIconFor(bot.avatar)}
+              background={bot.avatarBackground}
+            />
+            <span className="max-w-32 truncate text-muted-foreground">{bot.name}</span>
+          </span>
+        ) : (
+          <MetaText className="text-destructive">{label('schedules.agentUnavailable')}</MetaText>
+        )}
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={label('schedules.actionsFor', { name: schedule.name })}
+                ref={actionRef}
+              >
+                <MoreHorizontalIcon />
+              </Button>
+            }
+          />
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem disabled={runDisabled} onClick={onRun}>
+              {label('schedules.runNow')}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={onEdit}>{label('schedules.edit')}</DropdownMenuItem>
+            <DropdownMenuItem variant="destructive" onClick={onDelete}>
+              {label('schedules.delete')}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      <RowDetails
+        schedule={schedule}
+        projectName={projectName}
+        reportTitle={reportTitle}
+        now={now}
+        state={state}
+        announceError={announceError}
+      />
+    </li>
+  )
+}

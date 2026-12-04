@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button'
+import { HintText } from '@/components/common'
 import {
   Dialog,
   DialogContent,
@@ -17,6 +18,8 @@ export function ConfirmDialog({
   confirmLabel,
   cancelLabel,
   destructive = false,
+  pending = false,
+  error = null,
   onConfirm,
   onOpenChange
 }: {
@@ -26,6 +29,10 @@ export function ConfirmDialog({
   confirmLabel: string
   cancelLabel: string
   destructive?: boolean
+  /** While a confirm request is in flight neither button can submit again. */
+  pending?: boolean
+  /** A named failure shown inside the dialog; it stays open on failure. */
+  error?: string | null
   onConfirm: () => void
   onOpenChange: (open: boolean) => void
 }): React.JSX.Element {
@@ -36,11 +43,22 @@ export function ConfirmDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
+        {error ? (
+          <div role="alert">
+            <HintText tone="danger" className="p-0">
+              {error}
+            </HintText>
+          </div>
+        ) : null}
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button variant="outline" disabled={pending} onClick={() => onOpenChange(false)}>
             {cancelLabel}
           </Button>
-          <Button variant={destructive ? 'destructive' : 'default'} onClick={onConfirm}>
+          <Button
+            variant={destructive ? 'destructive' : 'default'}
+            disabled={pending}
+            onClick={onConfirm}
+          >
             {confirmLabel}
           </Button>
         </DialogFooter>

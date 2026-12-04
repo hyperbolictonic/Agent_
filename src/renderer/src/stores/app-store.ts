@@ -39,6 +39,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
   newSessionOpen: false,
   showOpenCodeAgents: true,
   terminalPalette: 'pastel',
+  keepRunningInTray: false,
   workspaceInfo: null,
   sessionQuery: '',
   sessionFacets: EMPTY_SESSION_FACETS,
@@ -421,6 +422,9 @@ export const useAppStore = create<AppState>()((set, get) => ({
       if (sessionRefreshTimer) clearTimeout(sessionRefreshTimer)
       sessionRefreshTimer = setTimeout(() => {
         void get().refreshSessions()
+        // A scheduled or project run links a new chat record; reload chats so
+        // the project grouping and subtitles see the session that just started.
+        void useChatStore.getState().load()
       }, 250)
       return
     }

@@ -6,6 +6,7 @@ import { registerMcpHandlers } from './handlers/mcp'
 import { registerPermissionHandlers } from './handlers/permissions'
 import { registerProjectHandlers } from './handlers/projects'
 import { registerRoleHandlers } from './handlers/roles'
+import { registerScheduleHandlers } from './handlers/schedules'
 import { registerSessionHandlers } from './handlers/sessions'
 import { registerSettingsHandlers } from './handlers/settings'
 import { registerTeamHandlers } from './handlers/teams'
@@ -17,6 +18,7 @@ export function registerIpc(services: Services): void {
   registerAppHandlers(services)
   registerChatHandlers(services)
   registerRoleHandlers(services)
+  registerScheduleHandlers(services)
   registerTeamHandlers(services)
   registerProjectHandlers(services)
   registerSessionHandlers(services)

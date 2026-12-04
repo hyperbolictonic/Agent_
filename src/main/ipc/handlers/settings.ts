@@ -5,6 +5,7 @@ import {
   setAvatarPackSchema,
   setDefaultAvatarBackgroundSchema,
   setDefaultAvatarPackSchema,
+  setKeepRunningInTraySchema,
   setModuleSchema,
   setOpenCodeAgentsSchema,
   setTerminalPaletteSchema,
@@ -48,6 +49,10 @@ export function registerSettingsHandlers(services: Services): void {
   })
   ipcMain.handle('settings:setTerminalPalette', async (_event, input: unknown) => {
     const parsed = setTerminalPaletteSchema.parse(input)
-    return services.settings.setTerminalPalette(parsed.palette)
+    return services.settings.setPreference({ terminalPalette: parsed.palette })
+  })
+  ipcMain.handle('settings:setKeepRunningInTray', async (_event, input: unknown) => {
+    const parsed = setKeepRunningInTraySchema.parse(input)
+    return services.settings.setPreference({ keepRunningInTray: parsed.enabled })
   })
 }

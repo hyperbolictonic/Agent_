@@ -4,6 +4,7 @@ import { electronApp, is, optimizer } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import type { AppEvent } from '../shared/events'
 import { createServices, type Services } from './composition'
+import { BackgroundService } from './background'
 import { installContextMenu } from './context-menu'
 import { registerIpc } from './ipc/router'
 import { backfillWorkspaceRepos } from './workspaces/repos'
@@ -17,6 +18,7 @@ registerWorkspaceScheme()
 
 const services = createServices()
 let mainWindow: BrowserWindow | null = null
+let background: BackgroundService | null = null
 
 if (is.dev) {
   app.commandLine.appendSwitch('remote-debugging-port', '9222')
@@ -60,6 +62,12 @@ function createWindow(): void {
     mainWindow = null
   })
 
+  mainWindow.on('close', (event) => {
+    if (!background?.shouldHideOnClose()) return
+    event.preventDefault()
+    mainWindow?.hide()
+  })
+
   mainWindow.webContents.setWindowOpenHandler((details) => {
     void shell.openExternal(details.url)
     return { action: 'deny' }
@@ -70,6 +78,17 @@ function createWindow(): void {
   } else {
     void mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
   }
+}
+
+/** Bring the main window forward, creating it if the tray outlived it. */
+function showWindow(): void {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    createWindow()
+    return
+  }
+  if (mainWindow.isMinimized()) mainWindow.restore()
+  mainWindow.show()
+  mainWindow.focus()
 }
 
 /** Legacy workspaces predate the git requirement; give them a repo at startup. */
@@ -90,7 +109,21 @@ app.whenReady().then(() => {
   })
 
   services.supervisor.onEvent(broadcast)
+  services.supervisor.onEvent((event) => services.scheduler.ticker.observe(event))
   services.supervisor.onStatus((status) => broadcast({ type: 'server.status', status }))
+
+  // A run started in the background still needs the session list to refresh,
+  // so schedule changes broadcast both the schedule event and the session one.
+  services.scheduler.ticker.onChanged = () => {
+    broadcast({ type: 'sessions.changed' })
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('schedules:changed')
+    }
+  }
+
+  background = new BackgroundService({ icon, settings: services.settings, showWindow })
+  services.settings.onKeepRunningInTray = (enabled) => void background?.setKeepRunning(enabled)
+  void background.init()
 
   registerIpc(services)
   registerWorkspaceProtocol(services)
@@ -100,21 +133,25 @@ app.whenReady().then(() => {
     .ensureDefault()
     .then(() => backfillWorkspaces(services))
     .then(() => services.supervisor.start())
+    .then(() => services.scheduler.ticker.start())
     .catch((error: unknown) => {
       broadcast({ type: 'error', message: error instanceof Error ? error.message : String(error) })
     })
 
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
-  })
+  app.on('activate', showWindow)
 })
 
 app.on('before-quit', () => {
+  background?.markQuitting()
+  services.scheduler.ticker.stop()
   services.terminal.tabs.disposeAll()
   void services.supervisor.stop()
 })
 
 app.on('window-all-closed', () => {
+  // With the tray preference on, the window closes into the tray so due
+  // schedules keep running; Quit from the tray menu is the real exit.
+  if (background?.keepRunning) return
   if (process.platform !== 'darwin') {
     app.quit()
   }

@@ -1,7 +1,7 @@
 import { ipcMain } from 'electron'
 import {
   createProjectSchema,
-  projectIDSchema,
+  removeProjectSchema,
   updateProjectSchema,
   type CreateProjectInput
 } from '../../../shared/project-contracts'
@@ -34,15 +34,27 @@ export function registerProjectHandlers(services: Services): void {
     return services.chatRunner.syncProject(project)
   })
   ipcMain.handle('project:remove', async (_event, input: unknown) => {
-    const { id } = projectIDSchema.parse(input)
+    const parsed = removeProjectSchema.parse(input)
+    const { id } = parsed
     const linked = (await services.chats.list()).filter((chat) => chat.projectID === id)
-    if (linked.length > 0) {
-      throw new Error('Move or delete the project’s chats before removing it')
+
+    if (parsed.deleteSessions) {
+      for (const chat of linked) {
+        if (chat.sessionID) await services.port.removeSession(chat.sessionID)
+        await services.chats.remove(chat.id)
+      }
+    } else {
+      // Keeping the sessions means unlinking them from the project; their
+      // folders and transcripts stay, and they appear as standalone sessions.
+      for (const chat of linked) await services.chats.remove(chat.id)
     }
+
     const project = await services.projects.get(id)
     if (project) {
       await removeProjectConfig(project).catch(() => {})
     }
+    if (parsed.deleteSchedules) await services.scheduler.removeForProject(id)
+    else await services.scheduler.detachProject(id)
     return services.projects.remove(id)
   })
 

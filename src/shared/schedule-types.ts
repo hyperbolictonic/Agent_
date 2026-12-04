@@ -1,0 +1,68 @@
+/** How the last scheduled run ended: it was started, failed to start, or skipped. */
+export type ScheduleStatus = 'started' | 'failed' | 'skipped'
+
+/** One persisted schedule: an agent prompt on a five-field cron cadence. */
+export interface ScheduleRecord {
+  id: string
+  name: string
+  botID: string
+  /** The project this schedule belongs to, or null for a standalone schedule. */
+  projectID: string | null
+  /** A session that receives the run's reply, or null to stay silent. */
+  reportSessionID: string | null
+  /** Start a fresh session after this many days; null means never rotate. */
+  sessionRotationDays: number | null
+  /** When the current schedule session was created, for rotation. */
+  sessionStartedAt: number | null
+  prompt: string
+  /** Standard five-field cron in the machine's local timezone. */
+  cron: string
+  enabled: boolean
+  createdAt: number
+  updatedAt: number
+  lastRunAt: number | null
+  lastStatus: ScheduleStatus | null
+  /** A short, user-facing reason when the last run could not start. */
+  lastError: string | null
+  /** The session created by the last run, when there was one. */
+  lastSessionID: string | null
+}
+
+/** A schedule as the renderer sees it: persisted fields plus live timing. */
+export interface Schedule extends ScheduleRecord {
+  /** The next run after now, or null when the cron is invalid. */
+  nextRunAt: number | null
+  /** True while a run is being started; the next tick is skipped. */
+  running: boolean
+}
+
+/** Create a schedule; enabled defaults to true. */
+export interface CreateScheduleInput {
+  name: string
+  botID: string
+  /** A project to group this schedule under, or null/omitted for standalone. */
+  projectID?: string | null
+  /** A session that receives the run's reply, or null/omitted for no report. */
+  reportSessionID?: string | null
+  /** Rotate to a fresh session after this many days; null/omitted means never. */
+  sessionRotationDays?: number | null
+  prompt: string
+  cron: string
+  enabled?: boolean
+}
+
+/** Change one schedule; omitted fields keep their value. */
+export interface UpdateScheduleInput {
+  id: string
+  name?: string
+  botID?: string
+  /** A project ID, or null to detach the schedule from its project. */
+  projectID?: string | null
+  /** A session ID to send run reports to, or null to stop reporting. */
+  reportSessionID?: string | null
+  /** Rotate to a fresh session after this many days; null stops rotation. */
+  sessionRotationDays?: number | null
+  prompt?: string
+  cron?: string
+  enabled?: boolean
+}

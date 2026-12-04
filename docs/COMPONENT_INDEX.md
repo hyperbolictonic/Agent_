@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 317 files, 706 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 339 files, 762 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -20,7 +20,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-layout-store.ts` | `rememberLayout` | Persist a workspace's groups for a reload or crash, if storage allows. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (152)
+## Components (162)
 
 | File | Export | When to use |
 |---|---|---|
@@ -70,8 +70,18 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/explorer/tree-rows.tsx` | `TreeRows` | Render the loaded part of the tree: rows, inline loading and inline errors. |
 | `renderer/src/components/explorer/tree-rows.tsx` | `TreeDirs` *(type)* | The children loaded for one workspace folder. |
 | `renderer/src/components/explorer/viewer-header.tsx` | `ViewerHeader` | The viewer's header: the path, one-click file work, and the view switch. |
+| `renderer/src/components/projects/project-delete-dialog.tsx` | `ProjectDeleteDialog` | Delete a project and choose, in one place, what happens to its sessions and |
+| `renderer/src/components/projects/project-delete-dialog.tsx` | `ProjectDeleteChoice` *(type)* | What to do with a project's sessions and schedules when it is deleted. |
 | `renderer/src/components/projects/project-group.tsx` | `ProjectGroup` | A project folder with its sessions nested underneath and management actions. |
+| `renderer/src/components/projects/project-schedules.tsx` | `ProjectSchedules` | The schedules attached to one project, shown beneath its sessions. Rows are |
 | `renderer/src/components/projects/projects-view.tsx` | `ProjectsView` | Project folders with their sessions nested, plus project management.  * @surface view.projects - Project folders, nested sessions, and management actions. |
+| `renderer/src/components/schedules/schedule-dialog.tsx` | `ScheduleDialog` | Create or edit a recurring schedule.  @surface dialog.schedule - Create or edit a recurring agent schedule. |
+| `renderer/src/components/schedules/schedule-fields.tsx` | `ScheduleFields` | The dialog's field stack, driven entirely by the form hook. |
+| `renderer/src/components/schedules/schedule-fields.tsx` | `ScheduleForm` *(type)* | What the dialog renders from the form hook. |
+| `renderer/src/components/schedules/schedule-row.tsx` | `RelativeTime` | A relative time whose tooltip carries the absolute local time; the trigger |
+| `renderer/src/components/schedules/schedule-row.tsx` | `ScheduleRow` | One schedule: name, enable switch, agent, cadence, run status, and actions. |
+| `renderer/src/components/schedules/schedules-manager.tsx` | `SchedulesManager` | The full schedules page: header, list, row actions, and dialogs. |
+| `renderer/src/components/schedules/schedules-view.tsx` | `SchedulesView` | Schedules nav entry: a create action and a hint when there are no agents. |
 | `renderer/src/components/settings/agent-settings.tsx` | `AgentSettings` | Roles, avatar styles, teams, and projects for the agent system. |
 | `renderer/src/components/settings/agent-settings.tsx` | `AgentSection` *(type)* | The agent-system settings sections. |
 | `renderer/src/components/settings/avatar-packs-settings.tsx` | `AvatarPacksSettings` | Enable or disable avatar styles, and choose the default style and background. |
@@ -247,10 +257,12 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/view-options.ts` | `Mode` *(type)* | Which body the viewer shows for the selected file. |
 | `renderer/src/lib/view-options.ts` | `ViewOption` *(type)* | When to use: one switch chip in the file viewer header (Rendered, Source, Diff). |
 
-## Types (341)
+## Types (372)
 
 | File | Export | When to use |
 |---|---|---|
+| `main/background.ts` | `BackgroundService` | The opt-in background shell: while the tray preference is on, closing the |
+| `main/background.ts` | `BackgroundHooks` *(type)* | What the tray needs from the app shell. |
 | `main/bots/registry.ts` | `BotRegistry` | Store and create bots, and keep every bot workspace scaffolded. |
 | `main/bots/registry.ts` | `BotPatch` *(type)* | A partial update to an agent profile. |
 | `main/chats/convert.ts` | `convertSession` | Give a one-agent session a roster: create its own workspace, move the live |
@@ -280,6 +292,15 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/projects/registry.ts` | `ProjectPatch` *(type)* | A partial update to a project. |
 | `main/roles/registry.ts` | `RoleRegistry` | Store the role library, seeding the shipped roles on first read. |
 | `main/roles/registry.ts` | `RolePatch` *(type)* | A partial update to a role. |
+| `main/schedules/registry.ts` | `ScheduleRegistry` | Persist schedules atomically and serialize overlapping writes. |
+| `main/schedules/registry.ts` | `SchedulePatch` *(type)* | A change to a persisted schedule; the service validates cron and ids. |
+| `main/schedules/registry.ts` | `ScheduleStore` *(type)* | The schedule storage the scheduler service depends on. |
+| `main/schedules/runner.ts` | `ScheduleRunner` | Start one session for a schedule and send its prompt. A schedule keeps one |
+| `main/schedules/runner.ts` | `ScheduleRunResult` *(type)* | The session a run used; `fresh` tells the service to record its start. |
+| `main/schedules/runner.ts` | `ScheduleRunnerPort` *(type)* | What the scheduler service needs from a run. |
+| `main/schedules/watcher.ts` | `RunWatcher` | Tracks run completion events so a schedule can wait for its own session to |
+| `main/schedules/watcher.ts` | `RunOutcome` *(type)* | How a scheduled session's run ended. |
+| `main/schedules/watcher.ts` | `RunWaitResult` *(type)* | What a waiting report learned: an outcome, or that the wait expired. |
 | `main/teams/registry.ts` | `TeamRegistry` | Store reusable teams: a named roster plus the brief it works from. |
 | `main/teams/registry.ts` | `TeamPatch` *(type)* | A partial update to a team. |
 | `main/terminal/runtime.ts` | `createTerminal` | Build the tab registry and its input surface. |
@@ -341,6 +362,15 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/projects/project-groups.ts` | `groupProjectSessions` | Group sessions under their project, filtered by project name or session title. |
 | `renderer/src/components/projects/project-groups.ts` | `ProjectGroupItem` *(type)* | One project folder and the sessions that run inside it. |
 | `renderer/src/components/projects/project-groups.ts` | `ProjectGroupInput` *(type)* | The projects, sessions, and lookup data needed to build the folder tree. |
+| `renderer/src/components/schedules/schedule-presets.ts` | `presetForCron` | The preset whose expression is exactly this one, else Custom. |
+| `renderer/src/components/schedules/schedule-presets.ts` | `presetLabelFor` | The preset label when the expression is an exact preset, else null. |
+| `renderer/src/components/schedules/schedule-presets.ts` | `SCHEDULE_PRESETS` | The preset table in menu order; Custom is last and matches nothing. |
+| `renderer/src/components/schedules/schedule-presets.ts` | `DEFAULT_CRON` | The cron a fresh schedule starts from: Hourly. |
+| `renderer/src/components/schedules/schedule-presets.ts` | `SchedulePresetID` *(type)* | The cadence shortcuts the form offers; Custom keeps whatever was typed. |
+| `renderer/src/components/schedules/schedule-presets.ts` | `SchedulePreset` *(type)* | One preset: its form value, exact cron expression, and label key. |
+| `renderer/src/components/schedules/use-schedules.ts` | `useCronPreview` | Validate a cron expression through the scheduler's own parser, debounced so |
+| `renderer/src/components/schedules/use-schedules.ts` | `CronPreviewState` *(type)* | How the cron preview resolved for the dialog. |
+| `renderer/src/components/schedules/use-schedules.ts` | `CronPreview` *(type)* | The preview plus the exact expression it describes. |
 | `renderer/src/components/settings/role-filter.ts` | `filterRoles` | Filter roles by a case-insensitive name/summary query and built-in/custom origin. |
 | `renderer/src/components/settings/role-filter.ts` | `RoleKind` *(type)* | Which role origins a filter keeps. |
 | `renderer/src/components/shell/chat-candidates.ts` | `chatCandidates` | Build picker candidates from app agents and OpenCode agents. |
@@ -450,6 +480,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/stores/link-store.ts` | `useLinkStore` | Session links, keyed by the session you are chatting in. |
 | `renderer/src/stores/link-store.ts` | `LinkDelivery` *(type)* | How a relayed message reaches a working session. |
 | `renderer/src/stores/link-store.ts` | `SessionLink` *(type)* | One session linked to the chat you are working in. |
+| `renderer/src/stores/schedule-store.ts` | `EMPTY_ROW` | The neutral row state used before any action and for unknown rows. |
+| `renderer/src/stores/schedule-store.ts` | `useScheduleStore` | The one home for schedule data; every schedule surface reads this store. |
+| `renderer/src/stores/schedule-store.ts` | `ScheduleRowState` *(type)* | Per-row feedback the list needs; every other field comes from the schedule. |
 | `renderer/src/stores/session-relay.ts` | `withOrigin` | Prefix a relayed message so the target can answer the session that sent it. |
 | `renderer/src/stores/session-relay.ts` | `relayToSession` | Send a prompt to another session and track its run state here. |
 | `renderer/src/stores/session-relay.ts` | `RelayOrigin` *(type)* | The session a relayed message came from. |
@@ -509,8 +542,10 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/project-contracts.ts` | `updateProjectSchema` | Validate a project edit; absent fields are unchanged. |
 | `shared/project-contracts.ts` | `moveSessionToProjectSchema` | Validate moving a session into a project. |
 | `shared/project-contracts.ts` | `projectIDSchema` | Validate a project-scoped request. |
+| `shared/project-contracts.ts` | `removeProjectSchema` | Validate deleting a project and choosing what happens to its contents. |
 | `shared/project-contracts.ts` | `CreateProjectInput` *(type)* | Inferred input for creating a project. |
 | `shared/project-contracts.ts` | `UpdateProjectInput` *(type)* | Inferred input for editing a project. |
+| `shared/project-contracts.ts` | `RemoveProjectInput` *(type)* | Inferred input for deleting a project and its contents. |
 | `shared/project-contracts.ts` | `MoveSessionToProjectInput` *(type)* | Inferred input for moving a session into a project. |
 | `shared/project-types.ts` | `ProjectTeamRef` *(type)* | A team attached to a project, snapshotted so a later rename or delete still shows. |
 | `shared/project-types.ts` | `Project` *(type)* | A user project: a real folder with its own repo, teams, and shared agent pool. |
@@ -528,6 +563,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/roles.ts` | `AGENT_ROLES` | The canonical icon role slugs, in display order. |
 | `shared/roles.ts` | `DEFAULT_ROLE_ID` | The role used when an agent has no explicit role. |
 | `shared/roles.ts` | `RoleTool` *(type)* | A capability that a role can expose to its agents by default. |
+| `shared/schedule-types.ts` | `ScheduleStatus` *(type)* | How the last scheduled run ended: it was started, failed to start, or skipped. |
+| `shared/schedule-types.ts` | `ScheduleRecord` *(type)* | One persisted schedule: an agent prompt on a five-field cron cadence. |
+| `shared/schedule-types.ts` | `Schedule` *(type)* | A schedule as the renderer sees it: persisted fields plus live timing. |
+| `shared/schedule-types.ts` | `CreateScheduleInput` *(type)* | Create a schedule; enabled defaults to true. |
+| `shared/schedule-types.ts` | `UpdateScheduleInput` *(type)* | Change one schedule; omitted fields keep their value. |
 | `shared/settings.ts` | `settingsSchema` | Validate persisted user settings read from disk. |
 | `shared/settings.ts` | `setModuleSchema` | Validate a module enablement change. |
 | `shared/settings.ts` | `setOpenCodeAgentsSchema` | Validate the OpenCode-agent visibility change. |
@@ -537,6 +577,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/settings.ts` | `setAgentDefaultsSchema` | Validate a change to the global model defaults. |
 | `shared/settings.ts` | `setWorkspaceRootSchema` | Validate a change to the workspace parent folder; null restores the default. |
 | `shared/settings.ts` | `setTerminalPaletteSchema` | Validate a terminal palette change. |
+| `shared/settings.ts` | `setKeepRunningInTraySchema` | Validate the tray-persistence preference. |
 | `shared/settings.ts` | `TerminalPalette` *(type)* | The terminal ANSI palette: the muted default or the vivid alternative. |
 | `shared/settings.ts` | `Settings` *(type)* | Persisted per-user settings; module and agent overrides start empty. |
 | `shared/settings.ts` | `SetModuleInput` *(type)* | Inferred input for toggling a module. |
@@ -593,7 +634,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `FileInfo` *(type)* | Metadata about one workspace file, without its contents. |
 | `shared/workspace.ts` | `WorkspaceFileRef` *(type)* | One workspace-relative path scoped to an agent or a chat. |
 
-## Modules (144)
+## Modules (159)
 
 | File | Export | When to use |
 |---|---|---|
@@ -618,6 +659,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/ipc/handlers/permissions.ts` | `registerPermissionHandlers` | Register permission listing and approval handlers. |
 | `main/ipc/handlers/projects.ts` | `registerProjectHandlers` | Register project list, create, update, and remove handlers. |
 | `main/ipc/handlers/roles.ts` | `registerRoleHandlers` | Register role library reads and mutations. |
+| `main/ipc/handlers/schedules.ts` | `registerScheduleHandlers` | Register schedule listing, editing, manual runs and cron previews. |
 | `main/ipc/handlers/sessions.ts` | `registerSessionHandlers` | Register session lifecycle and prompt handlers. |
 | `main/ipc/handlers/settings.ts` | `registerSettingsHandlers` | Register settings reads, module toggles, visibility, avatars, models, and workspace folders. |
 | `main/ipc/handlers/teams.ts` | `registerTeamHandlers` | Register team list, create, update, and delete handlers. |
@@ -640,6 +682,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/projects/config.ts` | `writeProjectConfig` | Write the project's AGENTS.md block and managed subagent files in place. |
 | `main/projects/config.ts` | `writeManagedAgents` | Write the subagent files for a roster without deleting anything: a project |
 | `main/projects/handoff.ts` | `writeHandoffBrief` | Write HANDOFF.md into a project folder, touching nothing else. |
+| `main/schedules/cron.ts` | `assertCron` | Refuse an invalid cron before it is saved. |
+| `main/schedules/cron.ts` | `nextRunAfter` | The next occurrence strictly after `from`, or null when there is none. |
+| `main/schedules/cron.ts` | `nextRunFromNow` | The next run from now, for form previews and list rows. |
+| `main/schedules/service.ts` | `SchedulerService` | The schedule CRUD surface. The run loop lives in `SchedulerTicker`; the |
+| `main/schedules/ticker.ts` | `SchedulerTicker` | The clock and run loop behind the scheduler: a light tick that starts due |
 | `main/settings.ts` | `SettingsService` | Persist per-user settings (module overrides, visibility, avatar packs, models). |
 | `main/storage/json-store.ts` | `JsonStore` | Small atomic JSON persistence for bots and settings. |
 | `main/terminal/activity.ts` | `broadcastTerminalActivity` | Tell every window that a shell produced output, so background tabs can mark it. |
@@ -673,6 +720,10 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/explorer/status-mark.ts` | `statusTone` | The mark's colour: additions green, deletions red, the rest neutral. |
 | `renderer/src/components/explorer/use-file-diff.ts` | `useFileDiff` | The working-tree diff for one file, loaded only while the Diff view asks. |
 | `renderer/src/components/explorer/use-file-info.ts` | `useFileInfo` | When to use: the viewer header needs a file's size without decoding it, |
+| `renderer/src/components/schedules/schedule-time.ts` | `relativeTime` | "in 5 minutes" / "2 hours ago" in the user's locale, from platform APIs only. |
+| `renderer/src/components/schedules/schedule-time.ts` | `absoluteTime` | Absolute local time for tooltips. |
+| `renderer/src/components/schedules/schedule-time.ts` | `scheduleStatusText` | One compact status line for a schedule, as text: run state over next run. |
+| `renderer/src/components/schedules/schedule-time.ts` | `useNow` | The current wall clock, refreshed on an interval so relative times stay |
 | `renderer/src/components/settings/role-icon.ts` | `roleIcon` | Resolve a role's icon role to the default pack asset and colour. |
 | `renderer/src/components/settings/use-panel-flow.ts` | `usePanelFlow` | Track which item in a collection is open in a detail panel, and hand focus |
 | `renderer/src/components/shell/use-new-conversation.ts` | `useNewConversation` | The conversation roster: pick one or many, and one of your agents hosts it. |
@@ -727,6 +778,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/stores/view-actions.ts` | `createViewActions` | Navigation, panel and selection setters; no IO, no model turns. |
 | `shared/config.ts` | `appConfig` | Build-time configuration: user-facing labels and module defaults. |
 | `shared/links.ts` | `openExternalSchema` | Validate a web link before handing it to the operating system. |
+| `shared/schedule-contracts.ts` | `scheduleCronSchema` | A five-field cron expression; the main scheduler validates it further. |
+| `shared/schedule-contracts.ts` | `createScheduleSchema` | Validate a new schedule before it reaches the registry. |
+| `shared/schedule-contracts.ts` | `updateScheduleSchema` | Validate a schedule change; at least one field should differ. |
+| `shared/schedule-contracts.ts` | `scheduleIDSchema` | Validate a schedule identifier. |
+| `shared/schedule-contracts.ts` | `scheduleNextSchema` | Validate a cron-preview request. |
 | `shared/team-merge.ts` | `teamMemberKey` | The roster key for a team member, matching how chat candidates are keyed. |
 | `shared/team-merge.ts` | `teamMemberKeys` | Every member of the given teams as roster keys, de-duplicated. |
 | `shared/team-merge.ts` | `combineTeamBriefs` | Combine several team briefs under their own headings, in the order applied. |

@@ -2,10 +2,11 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-317 modules, 706 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+339 modules, 762 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
+| `main/background.ts` | 2: BackgroundService, BackgroundHooks |
 | `main/bots/registry.ts` | 2: BotRegistry, BotPatch |
 | `main/bots/workspace.ts` | 3: buildAgentsDocument, scaffoldWorkspace, writeAgentsDocument |
 | `main/chats/convert.ts` | 2: convertSession, ConvertDeps |
@@ -27,6 +28,7 @@
 | `main/ipc/handlers/permissions.ts` | 1: registerPermissionHandlers |
 | `main/ipc/handlers/projects.ts` | 1: registerProjectHandlers |
 | `main/ipc/handlers/roles.ts` | 1: registerRoleHandlers |
+| `main/ipc/handlers/schedules.ts` | 1: registerScheduleHandlers |
 | `main/ipc/handlers/sessions.ts` | 1: registerSessionHandlers |
 | `main/ipc/handlers/settings.ts` | 1: registerSettingsHandlers |
 | `main/ipc/handlers/teams.ts` | 1: registerTeamHandlers |
@@ -55,6 +57,12 @@
 | `main/projects/handoff.ts` | 1: writeHandoffBrief |
 | `main/projects/registry.ts` | 3: requireProjectFolder, ProjectRegistry, ProjectPatch |
 | `main/roles/registry.ts` | 2: RoleRegistry, RolePatch |
+| `main/schedules/cron.ts` | 3: assertCron, nextRunAfter, nextRunFromNow |
+| `main/schedules/registry.ts` | 3: ScheduleRegistry, SchedulePatch, ScheduleStore |
+| `main/schedules/runner.ts` | 3: ScheduleRunner, ScheduleRunResult, ScheduleRunnerPort |
+| `main/schedules/service.ts` | 1: SchedulerService |
+| `main/schedules/ticker.ts` | 1: SchedulerTicker |
+| `main/schedules/watcher.ts` | 3: RunWatcher, RunOutcome, RunWaitResult |
 | `main/settings.ts` | 1: SettingsService |
 | `main/storage/json-store.ts` | 1: JsonStore |
 | `main/teams/registry.ts` | 2: TeamRegistry, TeamPatch |
@@ -118,17 +126,9 @@
 | `renderer/src/components/explorer/explorer-view.tsx` | 1: ExplorerView |
 | `renderer/src/components/explorer/file-actions.tsx` | 1: FileActions |
 | `renderer/src/components/explorer/file-open-actions.tsx` | 2: FileOpenActions, OsErrorLine |
-| `renderer/src/components/explorer/file-tree.tsx` | 2: FileTree, ExplorerMode |
-| `renderer/src/components/explorer/file-viewer.tsx` | 1: FileViewer |
-| `renderer/src/components/explorer/pdf-pane.tsx` | 1: PdfPane |
-| `renderer/src/components/explorer/row-menu.tsx` | 1: RowMenu |
-| `renderer/src/components/explorer/status-mark.ts` | 3: statusMark, statusLabel, statusTone |
-| `renderer/src/components/explorer/target.ts` | 1: TreeTarget |
-| `renderer/src/components/explorer/tree-rows.tsx` | 2: TreeRows, TreeDirs |
-| `renderer/src/components/explorer/use-file-diff.ts` | 1: useFileDiff |
 
-… and 182 more module(s) — grep the full index.
+… and 203 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 
-> 19 user-facing surface(s) (+22 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).
+> 22 user-facing surface(s) (+22 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).

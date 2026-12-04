@@ -21,6 +21,8 @@ export interface Settings {
   workspaceRoot?: string
   /** Terminal ANSI palette; absent means the pastel default. */
   terminalPalette?: TerminalPalette
+  /** Keep the app and its scheduler alive in the tray when the window closes. */
+  keepRunningInTray?: boolean
 }
 
 /** Validate persisted user settings read from disk. */
@@ -39,7 +41,8 @@ export const settingsSchema = z.object({
   defaultPaidModel: modelRefSchema.optional(),
   defaultSpendMode: z.enum(['free', 'paid']).optional(),
   workspaceRoot: z.string().trim().min(1).max(1024).optional(),
-  terminalPalette: z.enum(['pastel', 'vivid']).optional()
+  terminalPalette: z.enum(['pastel', 'vivid']).optional(),
+  keepRunningInTray: z.boolean().optional()
 })
 
 /** Validate a module enablement change. */
@@ -87,6 +90,11 @@ export const setWorkspaceRootSchema = z.object({
 /** Validate a terminal palette change. */
 export const setTerminalPaletteSchema = z.object({
   palette: z.enum(['pastel', 'vivid'])
+})
+
+/** Validate the tray-persistence preference. */
+export const setKeepRunningInTraySchema = z.object({
+  enabled: z.boolean()
 })
 
 /** Inferred input for toggling a module. */

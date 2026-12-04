@@ -146,6 +146,40 @@ function TerminalSettings(): React.JSX.Element {
   )
 }
 
+/** Opt in to keeping the app and its scheduler alive in the tray. */
+function BackgroundSettings(): React.JSX.Element {
+  const keepRunning = useAppStore((state) => state.keepRunningInTray)
+  const setKeepRunning = useAppStore((state) => state.setKeepRunningInTray)
+  const [saveError, setSaveError] = useState(false)
+
+  const change = async (next: boolean): Promise<void> => {
+    setSaveError(false)
+    await setKeepRunning(next)
+    if (useAppStore.getState().keepRunningInTray !== next) setSaveError(true)
+  }
+
+  return (
+    <Section title={label('settings.general.background')}>
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <div className="font-medium">{label('settings.general.keepRunning')}</div>
+          <Note>{label('settings.general.keepRunningDetail')}</Note>
+        </div>
+        <ToggleSwitch
+          checked={keepRunning}
+          labelText={label('settings.general.keepRunning')}
+          onChange={() => void change(!keepRunning)}
+        />
+      </div>
+      {saveError ? (
+        <p role="alert" className="text-xs text-destructive">
+          {label('settings.general.keepRunningError')}
+        </p>
+      ) : null}
+    </Section>
+  )
+}
+
 /** Read-only app and connection details. */
 export function GeneralSettings(): React.JSX.Element {
   const status = useAppStore((state) => state.status)
@@ -199,6 +233,7 @@ export function GeneralSettings(): React.JSX.Element {
         </div>
       </Section>
       <TerminalSettings />
+      <BackgroundSettings />
       <Section title={label('settings.general.connection')}>
         <Field name={label('settings.general.status')} value={status.status} />
         {status.url ? <Field name={label('settings.general.url')} value={status.url} /> : null}

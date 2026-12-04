@@ -9,6 +9,7 @@ One row per user-facing entry point. A capability owns exactly one surface.
 | `agent.avatar` | `AgentAvatarDialog` | Choose an agent icon style, role, and background. |
 | `agent.create` | `CreateAgentDialog` | Create a new agent with its own workspace. |
 | `conversation.start` | `NewSessionDialog` | Choose one or many agents; one of yours hosts, extras make it a chat. |
+| `dialog.schedule` | `ScheduleDialog` | Create or edit a recurring agent schedule. |
 | `module.details` | `ModuleDialog` | Show one module summary and its toggle. |
 | `panel.browser` | `BrowserPane` | In-app browser tool panel. |
 | `panel.explorer` | `ExplorerView` | Browse the active agent or chat workspace files. |
@@ -23,6 +24,7 @@ One row per user-facing entry point. A capability owns exactly one surface.
 | `team.create` | `TeamCreateDialog` | Name a new team before choosing its roster and brief. |
 | `view.agents` | `AgentsView` | Roster of app agents and OpenCode agents. |
 | `view.projects` | `ProjectsView` | Project folders, nested sessions, and management actions. |
+| `view.schedules` | `SchedulesView` | Manage recurring agent prompts and their run status. |
 | `view.sessions` | `SessionsView` | Sessions with project subtitles, sorting, and filters. |
 | `view.settings` | `SettingsPane` | Settings surface with General, Agents, and Modules. |
 

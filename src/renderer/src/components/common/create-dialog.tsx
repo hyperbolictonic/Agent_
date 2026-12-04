@@ -50,7 +50,7 @@ export function CreateDialog({
             <DialogDescription>{description}</DialogDescription>
           </DialogHeader>
           {children}
-          <DialogFooter>
+          <DialogFooter className="sticky bottom-0 z-10 bg-muted">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               {label('common.cancel')}
             </Button>

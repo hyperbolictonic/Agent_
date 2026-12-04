@@ -1,6 +1,6 @@
 import { settingsSchema } from '../shared/settings'
 import type { SetAgentDefaultsInput } from '../shared/settings'
-import type { Settings, TerminalPalette } from '../shared/settings'
+import type { Settings } from '../shared/settings'
 import { JsonStore } from './storage/json-store'
 
 const defaults = (): Settings => ({
@@ -10,12 +10,15 @@ const defaults = (): Settings => ({
   disabledAvatarPacks: [],
   defaultAvatarBackground: null,
   defaultSpendMode: 'free',
-  terminalPalette: 'pastel'
+  terminalPalette: 'pastel',
+  keepRunningInTray: false
 })
 
 /** Persist per-user settings (module overrides, visibility, avatar packs, models). */
 export class SettingsService {
   private readonly store: JsonStore<Settings>
+  /** Main uses this to add or remove the tray after the preference changes. */
+  onKeepRunningInTray: ((enabled: boolean) => void) | undefined
 
   constructor(file: string) {
     this.store = new JsonStore(file, defaults)
@@ -35,7 +38,8 @@ export class SettingsService {
       defaultPaidModel: parsed.data.defaultPaidModel,
       defaultSpendMode: parsed.data.defaultSpendMode ?? 'free',
       workspaceRoot: parsed.data.workspaceRoot,
-      terminalPalette: parsed.data.terminalPalette ?? 'pastel'
+      terminalPalette: parsed.data.terminalPalette ?? 'pastel',
+      keepRunningInTray: parsed.data.keepRunningInTray ?? false
     }
   }
 
@@ -107,10 +111,15 @@ export class SettingsService {
     return next
   }
 
-  /** Choose the terminal ANSI palette for new and open shells. */
-  async setTerminalPalette(palette: TerminalPalette): Promise<Settings> {
-    const next: Settings = { ...(await this.read()), terminalPalette: palette }
+  /** Persist one or two small preferences and notify listeners. */
+  async setPreference(
+    patch: Pick<Settings, 'terminalPalette' | 'keepRunningInTray'>
+  ): Promise<Settings> {
+    const next: Settings = { ...(await this.read()), ...patch }
     await this.store.write(next)
+    if (patch.keepRunningInTray !== undefined) {
+      this.onKeepRunningInTray?.(patch.keepRunningInTray)
+    }
     return next
   }
 }

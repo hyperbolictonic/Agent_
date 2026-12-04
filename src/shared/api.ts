@@ -24,10 +24,16 @@ import type { Team } from './team-types'
 import type {
   CreateProjectInput,
   MoveSessionToProjectInput,
+  RemoveProjectInput,
   UpdateProjectInput
 } from './project-contracts'
 import type { Project } from './project-types'
 import type { FileInfo, FileReadResult, WorkspaceFileRef, WorkspaceInfo } from './workspace'
+import type {
+  CreateScheduleInput,
+  Schedule,
+  UpdateScheduleInput
+} from './schedule-types'
 import type {
   AgentIconRef,
   AgentRole,
@@ -54,7 +60,15 @@ export interface DesktopApi {
   setDefaultAvatarBackground(input: { color: string | null }): Promise<Settings>
   setAgentDefaults(input: SetAgentDefaultsInput): Promise<Settings>
   setTerminalPalette(input: { palette: TerminalPalette }): Promise<Settings>
+  setKeepRunningInTray(input: { enabled: boolean }): Promise<Settings>
   openExternal(url: string): Promise<void>
+  listSchedules(): Promise<Schedule[]>
+  createSchedule(input: CreateScheduleInput): Promise<Schedule>
+  updateSchedule(input: UpdateScheduleInput): Promise<Schedule>
+  deleteSchedule(id: string): Promise<void>
+  runScheduleNow(id: string): Promise<Schedule>
+  nextScheduleRun(cron: string): Promise<number | null>
+  onSchedulesChanged(listener: () => void): () => void
   listRoles(): Promise<AgentRole[]>
   createRole(input: CreateRoleInput): Promise<AgentRole>
   updateRole(input: UpdateRoleInput): Promise<AgentRole>
@@ -67,7 +81,7 @@ export interface DesktopApi {
   writeHandoff(input: { directory: string; content: string }): Promise<void>
   createProject(input: CreateProjectInput): Promise<Project>
   updateProject(input: UpdateProjectInput): Promise<Project>
-  removeProject(id: string): Promise<Project[]>
+  removeProject(input: RemoveProjectInput): Promise<Project[]>
   listChats(): Promise<Chat[]>
   createChat(input: CreateChatInput): Promise<CreatedChat>
   convertSession(input: ConvertSessionInput): Promise<Chat>

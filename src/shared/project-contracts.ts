@@ -39,9 +39,20 @@ export const moveSessionToProjectSchema = z.object({
 /** Validate a project-scoped request. */
 export const projectIDSchema = z.object({ id: z.string().min(1) })
 
+/** Validate deleting a project and choosing what happens to its contents. */
+export const removeProjectSchema = z.object({
+  id: z.string().min(1),
+  /** Delete the project's sessions instead of leaving them standalone. */
+  deleteSessions: z.boolean().optional(),
+  /** Delete the project's schedules instead of leaving them standalone. */
+  deleteSchedules: z.boolean().optional()
+})
+
 /** Inferred input for creating a project. */
 export type CreateProjectInput = z.infer<typeof createProjectSchema>
 /** Inferred input for editing a project. */
 export type UpdateProjectInput = z.infer<typeof updateProjectSchema>
+/** Inferred input for deleting a project and its contents. */
+export type RemoveProjectInput = z.infer<typeof removeProjectSchema>
 /** Inferred input for moving a session into a project. */
 export type MoveSessionToProjectInput = z.infer<typeof moveSessionToProjectSchema>
