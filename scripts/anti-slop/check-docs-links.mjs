@@ -66,6 +66,10 @@ export function headingSlugs(src) {
     if (inFence) continue;
     const m = /^(#{1,6})\s+(.*)$/.exec(line);
     if (m) slugs.add(githubSlug(m[2]));
+    // Explicit anchors resolve on GitHub and are used for stable section ids.
+    for (const anchor of line.matchAll(/<a\s+[^>]*(?:id|name)=["']([^"']+)["']/gi)) {
+      slugs.add(anchor[1]);
+    }
   }
   return slugs;
 }
@@ -99,7 +103,13 @@ export function checkMarkdown(file, root) {
   const src = readFileSync(file, 'utf8');
   const ownSlugs = headingSlugs(src);
   for (const link of extractLinks(src)) {
-    const decoded = decodeURIComponent(link);
+    let decoded;
+    try {
+      decoded = decodeURIComponent(link);
+    } catch {
+      problems.push({ link, reason: 'malformed-link' });
+      continue;
+    }
     if (/^(https?:|mailto:)/.test(decoded)) continue;
 
     if (LOCAL_DISK_RE.test(decoded)) {
@@ -125,6 +135,17 @@ export function checkMarkdown(file, root) {
       continue;
     }
     if (!existsSync(resolved)) {
+      // A site build can map source .md to generated .html URLs; accept the
+      // markdown sibling when the generated page is not checked in.
+      const sibling = resolved.endsWith('.html')
+        ? resolved.replace(/\.html$/, '.md')
+        : null;
+      if (sibling && existsSync(sibling)) {
+        if (anchor && !headingSlugs(readFileSync(sibling, 'utf8')).has(anchor)) {
+          problems.push({ link, reason: 'missing-anchor' });
+        }
+        continue;
+      }
       problems.push({ link, reason: 'missing-target' });
       continue;
     }
@@ -159,7 +180,8 @@ function main() {
     `\n[x] Docs link check FAILED (${broken} problem(s)).\n` +
     '    local-disk: links must be repo-relative (they must work on GitHub and on any machine).\n' +
     '    escapes-root: a relative link climbed out of the repository - fix the ../ level.\n' +
-    '    missing-anchor: GitHub slugs are lowercase, punctuation-stripped, spaces -> hyphens.'
+    '    missing-anchor: GitHub slugs are lowercase, punctuation-stripped, spaces -> hyphens.\n' +
+    '    malformed-link: percent-encoding is invalid; encode the literal % as %25.'
   );
   process.exit(1);
 }

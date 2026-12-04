@@ -67,26 +67,23 @@ exit 0
 
 const PRE_PUSH = `#!/bin/sh
 # anti-slop pre-push gate (installed by scripts/anti-slop/install-hooks.mjs)
-echo "[anti-slop] duplicate-code gate..."
-node scripts/anti-slop/check-duplicates.mjs || exit 1
-
-echo "[anti-slop] import-boundary gate..."
-node scripts/anti-slop/check-imports.mjs || exit 1
-
-echo "[anti-slop] encoding gate (mojibake / BOM / corrupt markers)..."
-node scripts/anti-slop/check-encoding.mjs || exit 1
-
-echo "[anti-slop] docs link gate (broken links, anchors, local-disk references)..."
-node scripts/anti-slop/check-docs-links.mjs || exit 1
-
-echo "[anti-slop] class-literal drift gate (re-spelled layout skeletons)..."
-node scripts/anti-slop/check-class-literals.mjs || exit 1
-
-echo "[anti-slop] surface gate (two entry points doing one job)..."
-node scripts/anti-slop/check-surfaces.mjs || exit 1
+# One command, one turn: same gates the agent runs, and an unchanged tree
+# since the last pass is a no-op.
+echo "[anti-slop] gates (batched)..."
+node scripts/anti-slop/run-gates.mjs --hook || exit 1
 
 echo "[anti-slop] project checks (lint/typecheck/test; skips are printed, not hidden)..."
 node scripts/anti-slop/run-project-checks.mjs || exit 1
+
+# Advisory only: print a review nudge when review-scope says this change is big
+# or touches a risk path, and stay silent otherwise. Never blocks the push.
+review_note=$(node scripts/anti-slop/review-scope.mjs 2>/dev/null || true)
+case "$review_note" in
+  *"[review] needed"*)
+    printf '%s\n' "$review_note"
+    echo "[anti-slop] nudge: run /review (read-only) before pushing - it costs tokens, so it is your call."
+    ;;
+esac
 
 exit 0
 `;
