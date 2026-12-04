@@ -1,0 +1,12 @@
+{
+  "_comment": "Ratchet baseline: gates fail only on violations newer than this snapshot. Shrink it after cleanup with <gate> --update-baseline; do not grow it to absorb new debt.",
+  "classLiterals": {
+    "files": {
+      "flex gap-0.5 items-center shrink-0": 4,
+      "flex gap-2 items-center": 4,
+      "shrink-0 size-3": 5,
+      "text-destructive text-xs": 4,
+      "text-muted-foreground text-xs": 8
+    }
+  }
+}

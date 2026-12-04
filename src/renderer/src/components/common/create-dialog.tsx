@@ -1,3 +1,4 @@
+import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
 import { Button } from '@/components/ui/button'
 import {
@@ -40,20 +41,25 @@ export function CreateDialog({
 }): React.JSX.Element {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={contentClassName}>
+      <DialogContent
+        className={cn(
+          'flex max-h-[calc(100vh-2rem)] flex-col overflow-hidden p-0',
+          contentClassName
+        )}
+      >
         <form
-          className="grid gap-4"
+          className="flex min-h-0 flex-1 flex-col"
           onSubmit={(event) => {
             event.preventDefault()
             if (!submitDisabled) void onSubmit()
           }}
         >
-          <DialogHeader>
+          <DialogHeader className="shrink-0 px-4 pt-4 pb-2 pe-10">
             <DialogTitle>{title}</DialogTitle>
             <DialogDescription>{description}</DialogDescription>
           </DialogHeader>
-          {children}
-          <DialogFooter className="sticky -bottom-4 z-10 bg-muted">
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">{children}</div>
+          <DialogFooter className="mx-0 mb-0 shrink-0 rounded-none border-t bg-muted px-4 py-3">
             {submitHint ? (
               <p className="me-auto self-center text-xs text-muted-foreground">{submitHint}</p>
             ) : null}

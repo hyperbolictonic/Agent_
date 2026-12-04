@@ -111,7 +111,7 @@ function ScheduleList({
   onDelete: (schedule: Schedule) => void
 }): React.JSX.Element {
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="flex flex-col space-y-2">
       {schedules.map((schedule) => (
         <ScheduleRow
           key={schedule.id}

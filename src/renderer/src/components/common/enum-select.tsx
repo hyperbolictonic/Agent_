@@ -34,6 +34,7 @@ export function EnumSelect<T extends string>({
   size?: 'sm' | 'default'
   className?: string
 }): React.JSX.Element {
+  const selected = options.find((option) => option.value === value)?.label
   return (
     <Select
       value={value}
@@ -49,6 +50,7 @@ export function EnumSelect<T extends string>({
         className={className}
         aria-label={ariaLabel}
         aria-describedby={describedBy}
+        title={selected}
       >
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>

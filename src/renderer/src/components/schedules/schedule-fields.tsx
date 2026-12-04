@@ -1,7 +1,15 @@
 import { label } from '../../../../shared/labels'
 import type { Project } from '../../../../shared/project-types'
 import type { Bot } from '../../../../shared/types'
-import { EnumSelect, LabeledField, MetaText, Stack, ToggleSwitch } from '@/components/common'
+import {
+  EnumSelect,
+  HintText,
+  LabeledField,
+  MetaText,
+  Row,
+  Stack,
+  ToggleSwitch
+} from '@/components/common'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { SCHEDULE_PRESETS, type SchedulePresetID } from './schedule-presets'
@@ -119,9 +127,9 @@ function ReportField({
         onChange={onChange}
         className="w-full"
       />
-      <p id="schedule-report-hint" className="text-xs text-muted-foreground">
-        {label('schedules.form.reportHint')}
-      </p>
+      <div id="schedule-report-hint">
+        <HintText className="p-0">{label('schedules.form.reportHint')}</HintText>
+      </div>
     </LabeledField>
   )
 }
@@ -149,9 +157,9 @@ function RotationField({
         onChange={onChange}
         className="w-full"
       />
-      <p id="schedule-rotation-hint" className="text-xs text-muted-foreground">
-        {label('schedules.form.rotationHint')}
-      </p>
+      <div id="schedule-rotation-hint">
+        <HintText className="p-0">{label('schedules.form.rotationHint')}</HintText>
+      </div>
     </LabeledField>
   )
 }
@@ -228,12 +236,16 @@ function CronField({
       </p>
       <div aria-live="polite">
         {preview.kind === 'invalid' ? (
-          <p id={CRON_ERROR_ID} className="text-xs text-destructive">
-            {label('schedules.preview.invalid')}
-          </p>
+          <div id={CRON_ERROR_ID}>
+            <HintText tone="danger" className="p-0">
+              {label('schedules.preview.invalid')}
+            </HintText>
+          </div>
         ) : null}
         {preview.kind === 'error' ? (
-          <p className="text-xs text-destructive">{label('schedules.preview.error')}</p>
+          <HintText tone="danger" className="p-0">
+            {label('schedules.preview.error')}
+          </HintText>
         ) : null}
         {preview.kind === 'pending' ? (
           <MetaText>{label('schedules.preview.checking')}</MetaText>
@@ -257,14 +269,14 @@ function EnabledRow({
   onToggle: () => void
 }): React.JSX.Element {
   return (
-    <div className="flex items-center gap-2">
+    <Row>
       <span className="text-sm">{label('schedules.form.enabled')}</span>
       <ToggleSwitch
         checked={enabled}
         labelText={label('schedules.form.enabled')}
         onChange={onToggle}
       />
-    </div>
+    </Row>
   )
 }
 
@@ -332,9 +344,11 @@ export function ScheduleFields({
       />
       <EnabledRow enabled={form.enabled} onToggle={() => form.setEnabled((value) => !value)} />
       {form.saveError ? (
-        <p role="alert" className="text-xs text-destructive">
-          {form.saveError}
-        </p>
+        <div role="alert">
+          <HintText tone="danger" className="p-0">
+            {form.saveError}
+          </HintText>
+        </div>
       ) : null}
     </Stack>
   )

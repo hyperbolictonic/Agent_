@@ -34,7 +34,7 @@ export function ProjectSchedules({ projectID }: { projectID: string }): React.JS
               }}
               className="flex h-8 w-full min-w-0 items-center gap-2 rounded-md px-2 text-left text-sm outline-none hover:bg-muted/50 focus-visible:bg-muted/50"
             >
-              <CalendarClockIcon className="size-3.5 shrink-0 text-muted-foreground" />
+              <CalendarClockIcon className="size-3.5 shrink-0 text-muted-foreground/80" />
               <span className="min-w-0 flex-1 truncate">{schedule.name}</span>
               <MetaText className="max-w-full truncate">
                 {scheduleStatusText(schedule, now)}

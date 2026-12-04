@@ -282,7 +282,7 @@ export function ScheduleDialog({
       submitLabel={form.saving ? label('schedules.form.saving') : label('common.save')}
       submitHint={form.saveHint}
       onSubmit={() => void form.save()}
-      contentClassName="max-h-[calc(100vh-2rem)] overflow-y-auto sm:max-w-lg"
+      contentClassName="sm:max-w-lg"
     >
       <ScheduleFields form={form} bots={bots} />
     </CreateDialog>

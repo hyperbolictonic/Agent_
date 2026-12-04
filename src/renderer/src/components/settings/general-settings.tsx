@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { label } from '../../../../shared/labels'
 import type { TerminalPalette } from '../../../../shared/settings'
-import { EnumSelect, Title, ToggleSwitch, useColourModeTick } from '@/components/common'
+import { EnumSelect, HintText, Title, ToggleSwitch, useColourModeTick } from '@/components/common'
 import { ansiSwatches } from '@/components/tools/terminal-theme'
 import { Button } from '@/components/ui/button'
 import { ModelSlot } from '@/components/agents/model-slot'
@@ -172,9 +172,11 @@ function BackgroundSettings(): React.JSX.Element {
         />
       </div>
       {saveError ? (
-        <p role="alert" className="text-xs text-destructive">
-          {label('settings.general.keepRunningError')}
-        </p>
+        <div role="alert">
+          <HintText tone="danger" className="p-0">
+            {label('settings.general.keepRunningError')}
+          </HintText>
+        </div>
       ) : null}
     </Section>
   )
