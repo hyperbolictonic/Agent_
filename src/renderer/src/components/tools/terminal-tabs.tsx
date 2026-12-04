@@ -352,7 +352,10 @@ function StripView({
   )
 }
 
-/** The shared strip of group chips, child tabs and standalone tabs. */
+/**
+ * The shared strip of group chips, child tabs and standalone tabs.
+ * @affordance terminal.tabs - Switch, reorder and group the terminal's tabs.
+ */
 export function TerminalTabs({
   tabs,
   groups,

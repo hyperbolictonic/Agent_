@@ -1,4 +1,4 @@
-﻿import { describe, expect, beforeEach, it, vi } from 'vitest'
+import { describe, expect, beforeEach, it, vi } from 'vitest'
 import type { WebContents } from 'electron'
 import { createTerminal, type TerminalServices } from './runtime'
 import type { TerminalIO } from './io'

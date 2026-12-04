@@ -245,6 +245,7 @@ function HexField({
  * rings and checks the chosen swatch. Embedded in menus and dialogs it keeps the
  * host's typeahead and item navigation off its keystrokes, and Escape reverts an
  * edited draft before closing the host.
+ * @affordance color.picker - Choose a colour from preset swatches or a hex value.
  * @primitive Shared colour control embedded in the group menu and avatar picker; those parts own the surfaces.
  */
 export function ColorPicker({
