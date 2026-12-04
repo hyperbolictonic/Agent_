@@ -19,6 +19,7 @@ import { WorkspaceLocations } from './workspaces/locations'
 import { createTerminal, type TerminalRuntime } from './terminal/runtime'
 import { broadcastTerminalActivity } from './terminal/activity'
 import { ScheduleRegistry } from './schedules/registry'
+import { ScheduleLog } from './schedules/log'
 import { ScheduleRunner } from './schedules/runner'
 import { SchedulerService } from './schedules/service'
 import { RunWatcher } from './schedules/watcher'
@@ -37,6 +38,7 @@ export interface Services {
   locations: WorkspaceLocations
   terminal: TerminalRuntime
   scheduler: SchedulerService
+  scheduleLog: ScheduleLog
   workspaceFor(bot: Bot): WorkspaceProvider
   /** Chat workspaces expose `.opencode` so generated subagents can be inspected. */
   workspaceForChat(chat: Chat): WorkspaceProvider
@@ -86,9 +88,13 @@ export function createServices(): Services {
     chats,
     notifyActivity: broadcastTerminalActivity
   })
+  const schedulesFile = join(app.getPath('userData'), 'schedules.json')
+  const scheduleLog = new ScheduleLog(join(app.getPath('userData'), 'schedules.db'), schedulesFile)
   const scheduler = new SchedulerService(
-    new ScheduleRegistry(join(app.getPath('userData'), 'schedules.json')),
-    new ScheduleRunner(registry, settings, port, chats, projects, roles, teams, new RunWatcher())
+    new ScheduleRegistry(schedulesFile),
+    new ScheduleRunner(registry, settings, port, chats, projects, roles, teams, new RunWatcher()),
+    () => Date.now(),
+    scheduleLog
   )
   return {
     registry,
@@ -103,6 +109,7 @@ export function createServices(): Services {
     locations,
     terminal,
     scheduler,
+    scheduleLog,
     workspaceFor: (bot) => new WorkspaceProvider(bot.workspace, osFiles),
     workspaceForChat: (chat) => new WorkspaceProvider(chat.workspace, osFiles)
   }

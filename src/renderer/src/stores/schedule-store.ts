@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { label } from '../../../shared/labels'
-import type { Schedule } from '../../../shared/schedule-types'
+import type { Schedule, ScheduleRun } from '../../../shared/schedule-types'
 
 /** Per-row feedback the list needs; every other field comes from the schedule. */
 export interface ScheduleRowState {
@@ -37,6 +37,7 @@ let requestID = 0
 let unsubscribe: (() => void) | null = null
 let loadedOnce = false
 const seenErrors = new Map<string, string>()
+const runRequestIDs = new Map<string, number>()
 
 interface ScheduleStoreState {
   /** The authoritative list sorted by name, or null before the first load. */
@@ -59,9 +60,17 @@ interface ScheduleStoreState {
   openEditID: string | null
   /** The schedule whose log dialog should be open, when one is. */
   openLogID: string | null
+  /** Database-backed run history per schedule, newest first. */
+  runs: Record<string, ScheduleRun[]>
+  /** Schedule IDs whose run history is loading. */
+  runsLoading: Record<string, boolean>
+  /** Schedule IDs whose last run-history fetch failed. */
+  runsError: Record<string, boolean>
   setCreateOpen(open: boolean): void
   openEdit(id: string | null): void
   openLog(id: string | null): void
+  /** Fetch one schedule's run history from the database log. */
+  loadRuns(id: string): void
   clearDeleteError(): void
   /** Forget which failures were announced so a remount does not re-announce them. */
   clearAnnouncements(): void
@@ -131,6 +140,29 @@ function apply(set: ScheduleSet, get: ScheduleGet, list: Schedule[]): void {
   })
 }
 
+function fetchRuns(set: ScheduleSet, get: ScheduleGet, id: string): void {
+  const token = (runRequestIDs.get(id) ?? 0) + 1
+  runRequestIDs.set(id, token)
+  set({
+    runsLoading: { ...get().runsLoading, [id]: true },
+    runsError: { ...get().runsError, [id]: false }
+  })
+  window.api
+    .listScheduleRuns(id)
+    .then((list) => {
+      if (runRequestIDs.get(id) !== token) return
+      set({ runs: { ...get().runs, [id]: list } })
+    })
+    .catch(() => {
+      if (runRequestIDs.get(id) !== token) return
+      set({ runsError: { ...get().runsError, [id]: true } })
+    })
+    .finally(() => {
+      if (runRequestIDs.get(id) !== token) return
+      set({ runsLoading: { ...get().runsLoading, [id]: false } })
+    })
+}
+
 function fetchList(set: ScheduleSet, get: ScheduleGet): void {
   const token = ++requestID
   window.api
@@ -138,6 +170,8 @@ function fetchList(set: ScheduleSet, get: ScheduleGet): void {
     .then((list) => {
       if (token !== requestID) return
       apply(set, get, list)
+      const open = get().openLogID
+      if (open) fetchRuns(set, get, open)
     })
     .catch(() => {
       if (token !== requestID) return
@@ -233,18 +267,22 @@ export const useScheduleStore = create<ScheduleStoreState>()((set, get) => ({
   createOpen: false,
   openEditID: null,
   openLogID: null,
+  runs: {},
+  runsLoading: {},
+  runsError: {},
 
   setCreateOpen: (createOpen) => set({ createOpen }),
   openEdit: (openEditID) => set({ openEditID }),
   openLog: (openLogID) => {
     set({ openLogID })
-    if (openLogID) {
-      void window.api
-        .markScheduleNotificationsRead(openLogID)
-        .then(() => useScheduleStore.getState().refresh())
-        .catch(() => undefined)
-    }
+    if (!openLogID) return
+    fetchRuns(set, get, openLogID)
+    void window.api
+      .markScheduleNotificationsRead(openLogID)
+      .then(() => useScheduleStore.getState().refresh())
+      .catch(() => undefined)
   },
+  loadRuns: (id) => fetchRuns(set, get, id),
   clearDeleteError: () => set({ deleteError: null }),
   clearAnnouncements: () => set({ announcedErrorIDs: new Set<string>() }),
 

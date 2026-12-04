@@ -1,12 +1,26 @@
 import type {
   CreateScheduleInput,
   Schedule,
+  ScheduleRecord,
   UpdateScheduleInput
 } from '../../shared/schedule-types'
 import { assertCron, nextRunAfter } from './cron'
+import type { ScheduleLog } from './log'
 import type { SchedulePatch, ScheduleStore } from './registry'
 import type { ScheduleRunnerPort } from './runner'
 import { SchedulerTicker } from './ticker'
+
+/** Fill the renderer view with notifications from the run log. */
+function hydrateViews(
+  records: ScheduleRecord[],
+  log: ScheduleLog | undefined,
+  view: (record: ScheduleRecord) => Schedule
+): Schedule[] {
+  const notifications = log?.recentNotifications(records.map((record) => record.id))
+  return records.map((record) =>
+    view(notifications ? { ...record, notifications: notifications.get(record.id) ?? [] } : record)
+  )
+}
 
 /**
  * The schedule CRUD surface. The run loop lives in `SchedulerTicker`; the
@@ -20,14 +34,15 @@ export class SchedulerService {
     private readonly store: ScheduleStore,
     runner: ScheduleRunnerPort,
     now: () => number = () => Date.now(),
+    private readonly log?: ScheduleLog,
     tickMs?: number
   ) {
     this.now = now
-    this.ticker = new SchedulerTicker(store, runner, now, tickMs)
+    this.ticker = new SchedulerTicker(store, runner, now, tickMs, log)
   }
 
   async list(): Promise<Schedule[]> {
-    return (await this.store.list()).map((record) => this.ticker.view(record))
+    return hydrateViews(await this.store.list(), this.log, (record) => this.ticker.view(record))
   }
 
   async create(input: CreateScheduleInput): Promise<Schedule> {
@@ -42,7 +57,7 @@ export class SchedulerService {
       cron: input.cron.trim()
     })
     this.ticker.onChanged?.()
-    return this.ticker.view(record)
+    return hydrateViews([record], this.log, (item) => this.ticker.view(item))[0]
   }
 
   async update(input: UpdateScheduleInput): Promise<Schedule> {
@@ -99,7 +114,7 @@ export class SchedulerService {
     if (input.enabled !== undefined) patch.enabled = input.enabled
     const record = await this.store.update(input.id, patch)
     this.ticker.onChanged?.()
-    return this.ticker.view(record)
+    return hydrateViews([record], this.log, (item) => this.ticker.view(item))[0]
   }
 
   async remove(id: string, deleteSessions = false): Promise<void> {
@@ -110,10 +125,14 @@ export class SchedulerService {
           ...record.retiredSessionIDs,
           ...(record.lastSessionID ? [record.lastSessionID] : [])
         ].filter((sessionID) => sessionID !== record.reportSessionID)
-        if (sessions.length > 0) await this.ticker.prune(sessions)
+        if (sessions.length > 0) {
+          await this.ticker.prune(sessions)
+          this.log?.markSessions(id, sessions, 'pruned', Date.now())
+        }
       }
     }
     await this.store.remove(id)
+    this.log?.removeSchedule(id)
     this.ticker.onChanged?.()
   }
 
@@ -144,6 +163,7 @@ export class SchedulerService {
     const linked = (await this.store.list()).filter((record) => record.projectID === projectID)
     if (linked.length === 0) return
     await Promise.all(linked.map((record) => this.store.remove(record.id)))
+    for (const record of linked) this.log?.removeSchedule(record.id)
     this.ticker.onChanged?.()
   }
 
@@ -153,20 +173,25 @@ export class SchedulerService {
     if (!record) throw new Error('Schedule not found')
     await this.ticker.run(record)
     const next = await this.store.get(id)
-    return this.ticker.view(next ?? record)
+    return hydrateViews([next ?? record], this.log, (item) => this.ticker.view(item))[0]
   }
 
   /** Mark every notification on one schedule as read and return the view. */
   async markNotificationsRead(id: string): Promise<Schedule> {
     const record = await this.store.get(id)
     if (!record) throw new Error('Schedule not found')
-    const readAt = this.now()
-    const notifications = record.notifications.map((entry) =>
-      entry.readAt === null ? { ...entry, readAt } : entry
-    )
-    const updated = await this.store.update(id, { notifications })
+    if (this.log) {
+      this.log.markNotificationsRead(id, this.now())
+    } else {
+      const readAt = this.now()
+      const notifications = record.notifications.map((entry) =>
+        entry.readAt === null ? { ...entry, readAt } : entry
+      )
+      await this.store.update(id, { notifications })
+    }
+    const updated = await this.store.get(id)
     this.ticker.onChanged?.()
-    return this.ticker.view(updated)
+    return hydrateViews([updated ?? record], this.log, (item) => this.ticker.view(item))[0]
   }
 
   /** The next occurrence for a cron expression, used by the form preview. */

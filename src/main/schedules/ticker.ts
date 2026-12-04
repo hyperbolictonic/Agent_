@@ -1,8 +1,9 @@
 import type { AppEvent } from '../../shared/events'
 import type { Schedule, ScheduleNotification, ScheduleRecord } from '../../shared/schedule-types'
 import { nextRunAfter } from './cron'
+import type { ScheduleLog } from './log'
 import type { ScheduleStore } from './registry'
-import type { ScheduleRunnerPort } from './runner'
+import type { ScheduleRunnerPort, ScheduleRunResult } from './runner'
 import type { RunWaitResult } from './watcher'
 
 /** How often enabled schedules are checked; cron has minute precision. */
@@ -12,6 +13,8 @@ const TICK_MS = 20_000
 function reportSinks(
   store: ScheduleStore,
   scheduleID: string,
+  log: ScheduleLog | undefined,
+  runID: string | undefined,
   notify: () => void
 ): {
   record: (notification: ScheduleNotification) => Promise<void>
@@ -19,35 +22,102 @@ function reportSinks(
 } {
   return {
     async record(notification) {
-      const latest = await store.get(scheduleID)
-      if (!latest) return
-      await store.update(scheduleID, {
-        notifications: [...latest.notifications, notification].slice(-100)
-      })
+      if (log && runID) log.addNotification(scheduleID, runID, notification)
+      else {
+        const latest = await store.get(scheduleID)
+        if (!latest) return
+        await store.update(scheduleID, {
+          notifications: [...latest.notifications, notification].slice(-100)
+        })
+      }
       notify()
     },
     async status(outcome, error) {
       const latest = await store.get(scheduleID)
-      if (!latest) return
-      await store.update(scheduleID, {
-        lastReportStatus: outcome,
-        lastReportError: error ?? null
-      })
+      if (latest) {
+        await store.update(scheduleID, {
+          lastReportStatus: outcome,
+          lastReportError: error ?? null
+        })
+      }
+      if (log && runID) log.setReportStatus(runID, outcome, error ?? null)
       notify()
     }
   }
 }
 
+/** The last reply from this run, flattened to one bounded line. */
+async function readSummary(runner: ScheduleRunnerPort, result: ScheduleRunResult): Promise<string> {
+  const reply = (await runner.readReply?.(result.sessionID, result.startedAt).catch(() => '')) ?? ''
+  return reply.replace(/\s+/g, ' ').trim().slice(0, 240)
+}
+
 /** Record how a run ended once its session settles; never throw at the caller. */
-async function finishRun(store: ScheduleStore, id: string, outcome: RunWaitResult): Promise<void> {
+async function finishRun(
+  store: ScheduleStore,
+  id: string,
+  outcome: RunWaitResult,
+  log?: ScheduleLog,
+  runID?: string,
+  summary = ''
+): Promise<void> {
+  const error = outcome === 'timeout' ? 'The run did not finish before it timed out.' : null
   await store
     .update(id, {
       lastStatus: outcome === 'timeout' ? 'failed' : outcome,
-      ...(outcome === 'timeout'
-        ? { lastError: 'The run did not finish before it timed out.' }
-        : { lastError: null })
+      lastError: error
     })
     .catch(() => undefined)
+  if (log && runID) log.finishRun(runID, outcome, summary, error)
+}
+
+/** What adopting a started run learned about the schedule's sessions. */
+interface Adoption {
+  current: ScheduleRecord | null
+  sameTarget: boolean
+  toPrune: string[]
+}
+
+/**
+ * Adopt the session a run used: keep rotation history, protect a report
+ * target, and persist the new pointers before the run is reported.
+ */
+async function adoptRun(
+  store: ScheduleStore,
+  log: ScheduleLog | undefined,
+  record: ScheduleRecord,
+  result: ScheduleRunResult,
+  startedAt: number
+): Promise<Adoption> {
+  const current = await store.get(record.id)
+  const sameTarget =
+    current !== null && current.botID === record.botID && current.projectID === record.projectID
+  const retention = current?.sessionRetention ?? record.sessionRetention
+  const history = sameTarget ? [...record.retiredSessionIDs] : []
+  if (
+    sameTarget &&
+    result.fresh &&
+    record.lastSessionID &&
+    record.lastSessionID !== result.sessionID
+  ) {
+    history.push(record.lastSessionID)
+    log?.markSessions(record.id, [record.lastSessionID], 'retired', startedAt)
+  }
+  // A session that is also a report target is user-facing; never prune it.
+  const protectedID = current?.reportSessionID
+  const prunable = history.filter((sessionID) => sessionID !== protectedID)
+  const excess = Math.max(0, prunable.length - retention)
+  const toPrune = prunable.slice(0, excess)
+  const kept = prunable.slice(excess)
+  await store.update(record.id, {
+    lastRunAt: startedAt,
+    lastStatus: 'started',
+    lastSessionID: sameTarget ? result.sessionID : null,
+    sessionStartedAt: sameTarget ? result.sessionStartedAt : null,
+    ...(sameTarget ? { retiredSessionIDs: kept } : {}),
+    lastError: null
+  })
+  return { current, sameTarget, toPrune }
 }
 
 /**
@@ -65,7 +135,8 @@ export class SchedulerTicker {
     private readonly store: ScheduleStore,
     private readonly runner: ScheduleRunnerPort,
     private readonly now: () => number = () => Date.now(),
-    private readonly tickMs = TICK_MS
+    private readonly tickMs = TICK_MS,
+    private readonly log?: ScheduleLog
   ) {}
 
   /** Begin the tick; safe to call twice. */
@@ -142,48 +213,36 @@ export class SchedulerTicker {
     let held = false
     try {
       const result = await this.runner.run(record)
-      // If the agent or project changed while the run was starting, the
-      // session belongs to the old target and must not be adopted.
-      const current = await this.store.get(record.id)
-      const sameTarget =
-        current !== null && current.botID === record.botID && current.projectID === record.projectID
-      const retention = current?.sessionRetention ?? record.sessionRetention
-      const history = sameTarget ? [...record.retiredSessionIDs] : []
-      if (
-        sameTarget &&
-        result.fresh &&
-        record.lastSessionID &&
-        record.lastSessionID !== result.sessionID
-      ) {
-        history.push(record.lastSessionID)
-      }
-      // A session that is also a report target is user-facing; never prune it.
-      const protectedID = current?.reportSessionID
-      const prunable = history.filter((sessionID) => sessionID !== protectedID)
-      const excess = Math.max(0, prunable.length - retention)
-      const toPrune = prunable.slice(0, excess)
-      const kept = prunable.slice(excess)
-      await this.store.update(record.id, {
-        lastRunAt: startedAt,
-        lastStatus: 'started',
-        lastSessionID: sameTarget ? result.sessionID : null,
-        sessionStartedAt: sameTarget ? result.sessionStartedAt : null,
-        ...(sameTarget ? { retiredSessionIDs: kept } : {}),
-        lastError: null
+      const runID = this.log?.startRun({
+        scheduleID: record.id,
+        sessionID: result.sessionID,
+        startedAt,
+        sessionStartedAt: result.sessionStartedAt,
+        reportMode: record.reportMode,
+        reportTargetID: record.reportSessionID
       })
-      if (toPrune.length > 0) {
-        void this.runner.prune?.(toPrune)
+      const adoption = await adoptRun(this.store, this.log, record, result, startedAt)
+      if (adoption.toPrune.length > 0) {
+        const pruned = this.runner.prune?.(adoption.toPrune)
+        if (pruned) {
+          void pruned
+            .then(() => this.log?.markSessions(record.id, adoption.toPrune, 'pruned', Date.now()))
+            .catch(() => undefined)
+        }
       }
-      if (sameTarget) {
-        const sinks = reportSinks(this.store, record.id, () => this.onChanged?.())
-        this.runner.report?.(current ?? record, result, sinks.record, sinks.status)
+      if (adoption.sameTarget) {
+        const sinks = reportSinks(this.store, record.id, this.log, runID, () => this.onChanged?.())
+        this.runner.report?.(adoption.current ?? record, result, sinks.record, sinks.status)
         // Keep the overlap guard until the run actually finishes, so two runs
         // never share one session and a report cannot read the wrong reply.
         const settled = this.runner.whenSettled?.(result.sessionID)
         if (settled) {
           held = true
           void settled
-            .then((outcome) => finishRun(this.store, record.id, outcome))
+            .then(async (outcome) => {
+              const summary = outcome === 'timeout' ? '' : await readSummary(this.runner, result)
+              await finishRun(this.store, record.id, outcome, this.log, runID, summary)
+            })
             .finally(() => {
               this.running.delete(record.id)
               this.onChanged?.()

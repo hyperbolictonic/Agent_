@@ -43,6 +43,10 @@ export function registerScheduleHandlers(services: Services): void {
     const parsed = scheduleNextSchema.parse(input)
     return services.scheduler.next(parsed.cron)
   })
+  ipcMain.handle('schedule:runs', (_event, input: unknown) => {
+    const parsed = scheduleIDSchema.parse(input)
+    return services.scheduleLog.runs(parsed.id)
+  })
   ipcMain.handle('schedule:readNotifications', async (_event, input: unknown) => {
     const parsed = scheduleReadSchema.parse(input)
     return services.scheduler.markNotificationsRead(parsed.id)

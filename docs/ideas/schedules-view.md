@@ -187,8 +187,15 @@ unavailable”** and require an existing agent; never silently substitute.
   - **Off**: no report; the reply stays in the schedule's own session.
 - Notifications are bounded to the latest 100 per schedule and show as unread
   markers on the schedule and target session. Opening the log marks them read.
-- The log dialog lists finished runs with status, relative time, summary, and an
-  **Open session** link to the schedule's log session.
+- The log dialog reads the SQLite run log (not the schedule JSON): every run,
+  newest first, with status, relative start, duration, reply summary, report
+  outcome, and an **Open session** link to the schedule's log session. Runs
+  with no report target still appear, so history does not depend on reporting.
+- Only the database code lives in main; the renderer calls
+  `listScheduleRuns(id)` and never sees schema or SQL.
+- History is bounded to the latest 100 runs and 100 notifications per schedule.
+  Pruning transcripts keeps the run rows, and each session row records when it
+  was retired or pruned.
 
 ## Timing, execution, mutations
 

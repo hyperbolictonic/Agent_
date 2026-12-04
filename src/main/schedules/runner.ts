@@ -39,6 +39,8 @@ export interface ScheduleRunnerPort {
   observe?(event: AppEvent): void
   /** Resolve when this run's session finishes. */
   whenSettled?(sessionID: string): Promise<RunWaitResult>
+  /** The last assistant text from this run, for the history summary. */
+  readReply?(sessionID: string, startedAt: number): Promise<string>
   /** Forward a finished run to its report target, according to its mode. */
   report?(
     schedule: ScheduleRecord,
@@ -164,6 +166,12 @@ export class ScheduleRunner implements ScheduleRunnerPort {
 
   whenSettled(sessionID: string): Promise<RunWaitResult> {
     return this.runs.wait(sessionID, REPORT_TIMEOUT_MS)
+  }
+
+  /** Read only the turns produced by this run, so reuse cannot leak an old reply. */
+  async readReply(sessionID: string, startedAt: number): Promise<string> {
+    const turns = await this.port.messages(sessionID)
+    return lastReply(turns.filter((turn) => turn.createdAt >= startedAt))
   }
 
   /** Remove pruned transcripts and their chat links; never throw at the caller. */

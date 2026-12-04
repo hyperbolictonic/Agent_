@@ -1,6 +1,6 @@
 # Schedules roadmap — report modes, pruning, and a run log
 
-Status: goal set, phase 1 next. Last updated: 2026-12-04.
+Status: phases 1–4 shipped; phase 5 next. Last updated: 2026-12-04.
 
 ## Goal
 
@@ -26,8 +26,8 @@ or a notification centre with email/push. The in-app log and badges only.
 | Message delivery  | Wrapped prompt into the chosen session, current behaviour     | The target agent can respond; explicitly opt-in and labelled as such.                                  |
 | Log ownership     | The schedule owns its current session and its rotated history | Report targets are normal user sessions and are never pruned.                                          |
 | Retention         | Active session + configurable number of rotated sessions      | Bounded storage with a simple, predictable rule.                                                       |
-| Log storage now   | `schedules.json` run metadata; transcripts stay in sessions   | No database work until phase 4.                                                                        |
-| Log storage later | SQLite tables for runs, sessions, and notification state      | Queryable history without relying on transcripts.                                                      |
+| Log storage       | SQLite (`schedules.db`) via `node:sqlite` in main              | Transcript-free history stays queryable and survives pruning.                                         |
+| Schedule storage  | `schedules.json` definitions; run log in SQLite                | Definitions stay small and hand-editable; history gets the database.                                  |
 
 ## Phase 1 — pruning and retention
 
@@ -150,7 +150,8 @@ Acceptance:
 - [x] Phase 1: pruning and retention.
 - [x] Phase 2: notify mode.
 - [x] Phase 3: message mode and explicit mode UI, plus visible report-delivery failure.
-- [ ] Phase 4: SQLite run log.
+- [x] Phase 4: SQLite run log (`node:sqlite`), imported legacy history, and a
+      database-backed log dialog. Schedule definitions stay in JSON.
 - [ ] Phase 5: agent-authored schedules, with confirmation.
 
 Also shipped outside the phase list: a human-friendly repeat builder

@@ -1,9 +1,31 @@
-/** How the last scheduled run ended: it was started, failed to start, or skipped. */
 /** How the last run ended, or that it is still under way. */
 export type ScheduleStatus = 'started' | 'succeeded' | 'failed' | 'interrupted' | 'skipped'
 
+/** How one recorded run ended; running covers a run that has not settled. */
+export type ScheduleRunStatus = 'running' | 'succeeded' | 'failed' | 'interrupted' | 'timeout'
+
 /** How a finished run reaches the chosen report session. */
 export type ReportMode = 'notify' | 'message' | 'none'
+
+/** One database-backed run, independent of the session transcript. */
+export interface ScheduleRun {
+  id: string
+  scheduleID: string
+  /** The schedule session that ran, when one was created. */
+  sessionID: string | null
+  startedAt: number
+  /** When the run settled, or null while it is still running. */
+  finishedAt: number | null
+  status: ScheduleRunStatus
+  /** A short reply summary, bounded to one line. */
+  summary: string
+  reportMode: ReportMode
+  reportTargetID: string | null
+  reportStatus: 'sent' | 'failed' | null
+  /** Why report delivery failed, kept apart from the run error. */
+  reportError: string | null
+  error: string | null
+}
 
 /** One finished-run notification attached to a schedule and a target session. */
 export interface ScheduleNotification {
@@ -32,7 +54,7 @@ export interface ScheduleRecord {
   /** Whether the last report reached its target. */
   lastReportStatus: 'sent' | 'failed' | null
   lastReportError: string | null
-  /** Bounded run notifications, oldest first. */
+  /** Recent run notifications, oldest first; the database is the source of truth. */
   notifications: ScheduleNotification[]
   /** Start a fresh session after this many days; null means never rotate. */
   sessionRotationDays: number | null

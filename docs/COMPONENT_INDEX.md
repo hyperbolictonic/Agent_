@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 342 files, 771 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 343 files, 775 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -79,7 +79,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/schedules/schedule-dialog.tsx` | `ScheduleDialog` | Create or edit a recurring schedule.  @surface dialog.schedule - Create or edit a recurring agent schedule. |
 | `renderer/src/components/schedules/schedule-fields.tsx` | `ScheduleFields` | The dialog's field stack, driven entirely by the form hook. |
 | `renderer/src/components/schedules/schedule-fields.tsx` | `ScheduleForm` *(type)* | What the dialog renders from the form hook. |
-| `renderer/src/components/schedules/schedule-log-dialog.tsx` | `ScheduleLogDialog` | The bounded run log for one schedule: status, summary, and a session link. |
+| `renderer/src/components/schedules/schedule-log-dialog.tsx` | `ScheduleLogDialog` | The database-backed run log for one schedule: every run, its status, |
 | `renderer/src/components/schedules/schedule-row.tsx` | `RelativeTime` | A relative time whose tooltip carries the absolute local time; the trigger |
 | `renderer/src/components/schedules/schedule-row.tsx` | `ScheduleRow` | One schedule: name, enable switch, agent, cadence, run status, and actions. |
 | `renderer/src/components/schedules/schedules-manager.tsx` | `SchedulesManager` | The full schedules page: header, list, row actions, and dialogs. |
@@ -259,7 +259,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/view-options.ts` | `Mode` *(type)* | Which body the viewer shows for the selected file. |
 | `renderer/src/lib/view-options.ts` | `ViewOption` *(type)* | When to use: one switch chip in the file viewer header (Rendered, Source, Diff). |
 
-## Types (376)
+## Types (380)
 
 | File | Export | When to use |
 |---|---|---|
@@ -294,6 +294,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/projects/registry.ts` | `ProjectPatch` *(type)* | A partial update to a project. |
 | `main/roles/registry.ts` | `RoleRegistry` | Store the role library, seeding the shipped roles on first read. |
 | `main/roles/registry.ts` | `RolePatch` *(type)* | A partial update to a role. |
+| `main/schedules/log.ts` | `ScheduleLog` | The persisted run log the scheduler writes and the log dialog reads. |
+| `main/schedules/log.ts` | `RunStart` *(type)* | What a started run needs written before it settles. |
 | `main/schedules/registry.ts` | `ScheduleRegistry` | Persist schedules atomically and serialize overlapping writes. |
 | `main/schedules/registry.ts` | `SchedulePatch` *(type)* | A change to a persisted schedule; the service validates cron and ids. |
 | `main/schedules/registry.ts` | `ScheduleStore` *(type)* | The schedule storage the scheduler service depends on. |
@@ -568,7 +570,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/roles.ts` | `DEFAULT_ROLE_ID` | The role used when an agent has no explicit role. |
 | `shared/roles.ts` | `RoleTool` *(type)* | A capability that a role can expose to its agents by default. |
 | `shared/schedule-types.ts` | `ScheduleStatus` *(type)* | How the last run ended, or that it is still under way. |
+| `shared/schedule-types.ts` | `ScheduleRunStatus` *(type)* | How one recorded run ended; running covers a run that has not settled. |
 | `shared/schedule-types.ts` | `ReportMode` *(type)* | How a finished run reaches the chosen report session. |
+| `shared/schedule-types.ts` | `ScheduleRun` *(type)* | One database-backed run, independent of the session transcript. |
 | `shared/schedule-types.ts` | `ScheduleNotification` *(type)* | One finished-run notification attached to a schedule and a target session. |
 | `shared/schedule-types.ts` | `ScheduleRecord` *(type)* | One persisted schedule: an agent prompt on a five-field cron cadence. |
 | `shared/schedule-types.ts` | `Schedule` *(type)* | A schedule as the renderer sees it: persisted fields plus live timing. |

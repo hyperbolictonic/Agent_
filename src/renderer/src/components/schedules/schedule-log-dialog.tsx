@@ -1,5 +1,6 @@
+import { useEffect } from 'react'
 import { label } from '../../../../shared/labels'
-import type { Schedule } from '../../../../shared/schedule-types'
+import type { Schedule, ScheduleRun } from '../../../../shared/schedule-types'
 import { HintText, MetaText, Row } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import {
@@ -11,10 +12,85 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import { useAppStore } from '@/stores/app-store'
-import { relativeTime, useNow } from './schedule-time'
+import { useScheduleStore } from '@/stores/schedule-store'
+import { RelativeTime } from './schedule-row'
+import { useNow } from './schedule-time'
+
+/** A compact duration for a finished run, rounded to the nearest unit. */
+function durationText(ms: number): string {
+  const seconds = Math.max(1, Math.round(ms / 1000))
+  if (seconds < 60) return label('schedules.log.seconds', { count: seconds })
+  const minutes = Math.round(seconds / 60)
+  return label('schedules.log.minutes', { count: minutes })
+}
+
+/** What the report line says for one run. */
+function reportText(run: ScheduleRun, targetName: string | null): string {
+  if (run.reportMode === 'none' || !run.reportTargetID) return label('schedules.log.reportNone')
+  const name = targetName ?? label('schedules.reportUnavailable')
+  if (run.reportStatus === 'sent') return label('schedules.log.reportSent', { name })
+  if (run.reportStatus === 'failed') return label('schedules.log.reportFailed', { name })
+  return label('schedules.log.reportPending', { name })
+}
+
+/** One recorded run: status, summary, timing, report outcome, and its session. */
+function RunEntry({
+  run,
+  now,
+  targetName,
+  onOpenSession
+}: {
+  run: ScheduleRun
+  now: number
+  targetName: string | null
+  onOpenSession: (sessionID: string) => void
+}): React.JSX.Element {
+  return (
+    <div className="rounded-lg border border-border p-3 text-sm">
+      <Row className="justify-between gap-2">
+        <span className="font-medium">{label(`schedules.status.${run.status}`)}</span>
+        <RelativeTime timestamp={run.startedAt} now={now}>
+          {(relative) => <MetaText>{relative}</MetaText>}
+        </RelativeTime>
+      </Row>
+      <p className="mt-1 break-words">{run.summary || label('schedules.log.noSummary')}</p>
+      <MetaText as="div" className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+        {run.finishedAt ? (
+          <span>
+            {label('schedules.log.duration', {
+              duration: durationText(run.finishedAt - run.startedAt)
+            })}
+          </span>
+        ) : null}
+        <span>{reportText(run, targetName)}</span>
+      </MetaText>
+      {run.error ? (
+        <HintText tone="danger" className="mt-1 p-0">
+          {run.error}
+        </HintText>
+      ) : null}
+      {run.reportError ? (
+        <HintText tone="danger" className="mt-1 p-0">
+          {run.reportError}
+        </HintText>
+      ) : null}
+      <div className="mt-2">
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={!run.sessionID}
+          onClick={() => (run.sessionID ? onOpenSession(run.sessionID) : undefined)}
+        >
+          {run.sessionID ? label('schedules.log.openSession') : label('schedules.log.otherSession')}
+        </Button>
+      </div>
+    </div>
+  )
+}
 
 /**
- * The bounded run log for one schedule: status, summary, and a session link.
+ * The database-backed run log for one schedule: every run, its status,
+ * summary, report outcome, and a link to the session.
  * @surface schedule.log - Read a schedule's finished-run log and open its session.
  */
 export function ScheduleLogDialog({
@@ -25,17 +101,33 @@ export function ScheduleLogDialog({
   onClose: () => void
 }): React.JSX.Element {
   const selectSession = useAppStore((state) => state.selectSession)
+  const sessions = useAppStore((state) => state.sessions)
   const setSidebarView = useAppStore((state) => state.setSidebarView)
+  const runsBySchedule = useScheduleStore((state) => state.runs)
+  const loadingBySchedule = useScheduleStore((state) => state.runsLoading)
+  const errorBySchedule = useScheduleStore((state) => state.runsError)
+  const loadRuns = useScheduleStore((state) => state.loadRuns)
   const now = useNow()
 
-  const openSession = (sessionID: string | null): void => {
-    if (!sessionID) return
+  const scheduleID = schedule?.id
+  const lastRunAt = schedule?.lastRunAt
+  const lastStatus = schedule?.lastStatus
+  useEffect(() => {
+    if (scheduleID) loadRuns(scheduleID)
+  }, [scheduleID, lastRunAt, lastStatus, loadRuns])
+
+  const openSession = (sessionID: string): void => {
     setSidebarView('sessions')
     void selectSession(sessionID)
     onClose()
   }
 
-  const entries = schedule ? [...schedule.notifications].reverse() : []
+  const entries = scheduleID ? (runsBySchedule[scheduleID] ?? []) : []
+  const loading = scheduleID ? loadingBySchedule[scheduleID] : false
+  const failed = scheduleID ? errorBySchedule[scheduleID] : false
+  const targetName = schedule?.reportSessionID
+    ? (sessions.find((session) => session.id === schedule.reportSessionID)?.title ?? null)
+    : null
 
   return (
     <Dialog open={Boolean(schedule)} onOpenChange={(open) => (open ? undefined : onClose())}>
@@ -48,29 +140,23 @@ export function ScheduleLogDialog({
         </DialogHeader>
 
         {entries.length === 0 ? (
-          <HintText>{label('schedules.log.empty')}</HintText>
+          <HintText tone={failed ? 'danger' : undefined}>
+            {loading
+              ? label('schedules.log.loading')
+              : failed
+                ? label('schedules.log.loadError')
+                : label('schedules.log.empty')}
+          </HintText>
         ) : (
           <div className="flex max-h-96 flex-col gap-2 overflow-y-auto">
-            {entries.map((entry) => (
-              <div key={entry.id} className="rounded-lg border border-border p-3 text-sm">
-                <Row className="justify-between">
-                  <span className="font-medium">{label(`schedules.status.${entry.outcome}`)}</span>
-                  <MetaText>{relativeTime(entry.runAt, now)}</MetaText>
-                </Row>
-                <p className="mt-1 break-words text-sm">{entry.summary}</p>
-                <div className="mt-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={!entry.sessionID}
-                    onClick={() => openSession(entry.sessionID)}
-                  >
-                    {entry.sessionID
-                      ? label('schedules.log.openSession')
-                      : label('schedules.log.otherSession')}
-                  </Button>
-                </div>
-              </div>
+            {entries.map((run) => (
+              <RunEntry
+                key={run.id}
+                run={run}
+                now={now}
+                targetName={targetName}
+                onOpenSession={openSession}
+              />
             ))}
           </div>
         )}
