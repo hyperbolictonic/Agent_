@@ -29,11 +29,7 @@ import type {
 } from './project-contracts'
 import type { Project } from './project-types'
 import type { FileInfo, FileReadResult, WorkspaceFileRef, WorkspaceInfo } from './workspace'
-import type {
-  CreateScheduleInput,
-  Schedule,
-  UpdateScheduleInput
-} from './schedule-types'
+import type { CreateScheduleInput, Schedule, UpdateScheduleInput } from './schedule-types'
 import type {
   AgentIconRef,
   AgentRole,
@@ -67,6 +63,7 @@ export interface DesktopApi {
   updateSchedule(input: UpdateScheduleInput): Promise<Schedule>
   deleteSchedule(id: string, deleteSessions?: boolean): Promise<void>
   runScheduleNow(id: string): Promise<Schedule>
+  markScheduleNotificationsRead(id: string): Promise<Schedule>
   nextScheduleRun(cron: string): Promise<number | null>
   onSchedulesChanged(listener: () => void): () => void
   listRoles(): Promise<AgentRole[]>

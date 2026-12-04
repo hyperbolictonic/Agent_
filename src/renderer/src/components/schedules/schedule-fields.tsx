@@ -1,5 +1,6 @@
 import { label } from '../../../../shared/labels'
 import type { Project } from '../../../../shared/project-types'
+import type { ReportMode } from '../../../../shared/schedule-types'
 import type { Bot } from '../../../../shared/types'
 import {
   EnumSelect,
@@ -12,12 +13,9 @@ import {
 } from '@/components/common'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { SCHEDULE_PRESETS, type SchedulePresetID } from './schedule-presets'
-import { RelativeTime } from './schedule-row'
+import { CronBuilderField } from './cron-builder-field'
+import type { CronKind, CronShape } from './cron-builder'
 import type { CronPreviewState } from './use-schedules'
-
-const CRON_HINT_ID = 'schedule-cron-hint'
-const CRON_ERROR_ID = 'schedule-cron-error'
 
 function NameField({
   name,
@@ -102,12 +100,16 @@ function ProjectField({
 /** Where a finished run reports back. */
 function ReportField({
   reportSessionID,
+  reportMode,
   sessions,
-  onChange
+  onChange,
+  onMode
 }: {
   reportSessionID: string
+  reportMode: ReportMode
   sessions: { id: string; title: string }[]
   onChange: (value: string) => void
+  onMode: (value: ReportMode) => void
 }): React.JSX.Element {
   const unavailable =
     reportSessionID !== '' && !sessions.some((session) => session.id === reportSessionID)
@@ -130,6 +132,25 @@ function ReportField({
       <div id="schedule-report-hint">
         <HintText className="p-0">{label('schedules.form.reportHint')}</HintText>
       </div>
+      {reportSessionID !== '' ? (
+        <>
+          <EnumSelect
+            value={reportMode}
+            options={[
+              { value: 'notify', label: label('schedules.reportMode.notify') },
+              { value: 'message', label: label('schedules.reportMode.message') },
+              { value: 'none', label: label('schedules.reportMode.none') }
+            ]}
+            ariaLabel={label('schedules.form.reportMode')}
+            describedBy="schedule-report-mode-hint"
+            onChange={onMode}
+            className="w-full"
+          />
+          <div id="schedule-report-mode-hint">
+            <HintText className="p-0">{label('schedules.form.reportModeHint')}</HintText>
+          </div>
+        </>
+      ) : null}
     </LabeledField>
   )
 }
@@ -214,84 +235,6 @@ function RetentionField({
   )
 }
 
-/** A preset writes its exact expression; raw editing re-syncs the preset. */
-function PresetField({
-  presetID,
-  onChange
-}: {
-  presetID: SchedulePresetID
-  onChange: (value: SchedulePresetID) => void
-}): React.JSX.Element {
-  return (
-    <LabeledField label={label('schedules.form.preset')}>
-      <EnumSelect
-        value={presetID}
-        options={SCHEDULE_PRESETS.map((preset) => ({
-          value: preset.id,
-          label: label(preset.labelKey)
-        }))}
-        ariaLabel={label('schedules.form.preset')}
-        onChange={onChange}
-        className="w-full"
-      />
-    </LabeledField>
-  )
-}
-
-/** Raw five-field cron with live validation through the scheduler. */
-function CronField({
-  cron,
-  preview,
-  now,
-  onChange
-}: {
-  cron: string
-  preview: CronPreviewState
-  now: number
-  onChange: (value: string) => void
-}): React.JSX.Element {
-  return (
-    <LabeledField label={label('schedules.form.cron')}>
-      <Input
-        value={cron}
-        className="font-mono"
-        aria-label={label('schedules.form.cron')}
-        aria-invalid={preview.kind === 'invalid'}
-        aria-describedby={
-          preview.kind === 'invalid' ? `${CRON_HINT_ID} ${CRON_ERROR_ID}` : CRON_HINT_ID
-        }
-        onChange={(event) => onChange(event.target.value)}
-      />
-      <p id={CRON_HINT_ID} className="text-xs text-muted-foreground">
-        {label('schedules.form.cronHint')}
-      </p>
-      <div aria-live="polite">
-        {preview.kind === 'invalid' ? (
-          <div id={CRON_ERROR_ID}>
-            <HintText tone="danger" className="p-0">
-              {label('schedules.preview.invalid')}
-            </HintText>
-          </div>
-        ) : null}
-        {preview.kind === 'error' ? (
-          <HintText tone="danger" className="p-0">
-            {label('schedules.preview.error')}
-          </HintText>
-        ) : null}
-        {preview.kind === 'pending' ? (
-          <MetaText>{label('schedules.preview.checking')}</MetaText>
-        ) : preview.kind === 'valid' ? (
-          <MetaText as="div">
-            <RelativeTime timestamp={preview.nextAt} now={now}>
-              {(relative) => label('schedules.preview.next', { time: relative })}
-            </RelativeTime>
-          </MetaText>
-        ) : null}
-      </div>
-    </LabeledField>
-  )
-}
-
 function EnabledRow({
   enabled,
   onToggle
@@ -322,6 +265,8 @@ export interface ScheduleForm {
   setProjectID: (value: string) => void
   reportSessionID: string
   setReportSessionID: (value: string) => void
+  reportMode: ReportMode
+  setReportMode: (value: ReportMode) => void
   sessions: { id: string; title: string }[]
   rotation: string
   setRotation: (value: string) => void
@@ -330,9 +275,11 @@ export interface ScheduleForm {
   prompt: string
   setPrompt: (value: string) => void
   cron: string
-  changeCron: (value: string) => void
-  presetID: SchedulePresetID
-  selectPreset: (value: SchedulePresetID) => void
+  kind: CronKind
+  shape: CronShape
+  setKind: (kind: CronKind) => void
+  changeShape: (shape: CronShape) => void
+  changeRaw: (cron: string) => void
   enabled: boolean
   setEnabled: (update: (value: boolean) => boolean) => void
   saving: boolean
@@ -362,20 +309,25 @@ export function ScheduleFields({
         onChange={(value) => form.setProjectID(value)}
       />
       <PromptField prompt={form.prompt} onChange={form.setPrompt} />
-      <ReportField
-        reportSessionID={form.reportSessionID}
-        sessions={form.sessions}
-        onChange={form.setReportSessionID}
-      />
-      <RotationField value={form.rotation} onChange={form.setRotation} />
-      <RetentionField value={form.retention} onChange={form.setRetention} />
-      <PresetField presetID={form.presetID} onChange={form.selectPreset} />
-      <CronField
+      <CronBuilderField
+        kind={form.kind}
+        shape={form.shape}
         cron={form.cron}
         preview={form.preview}
         now={form.now}
-        onChange={form.changeCron}
+        onKind={form.setKind}
+        onChange={form.changeShape}
+        onRaw={form.changeRaw}
       />
+      <ReportField
+        reportSessionID={form.reportSessionID}
+        reportMode={form.reportMode}
+        sessions={form.sessions}
+        onChange={form.setReportSessionID}
+        onMode={form.setReportMode}
+      />
+      <RotationField value={form.rotation} onChange={form.setRotation} />
+      <RetentionField value={form.retention} onChange={form.setRetention} />
       <EnabledRow enabled={form.enabled} onToggle={() => form.setEnabled((value) => !value)} />
       {form.saveError ? (
         <div role="alert">

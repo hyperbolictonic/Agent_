@@ -78,16 +78,20 @@ function RowDetails({
   schedule,
   projectName,
   reportTitle,
+  unread,
   now,
   state,
-  announceError
+  announceError,
+  onOpenLog
 }: {
   schedule: Schedule
   projectName: string | null
   reportTitle: string | null
+  unread: number
   now: number
   state: ScheduleRowState
   announceError: boolean
+  onOpenLog: () => void
 }): React.JSX.Element {
   const presetLabel = presetLabelFor(schedule.cron)
   return (
@@ -103,6 +107,11 @@ function RowDetails({
         {lastLine(schedule, now)}
         {reportTitle ? <span>{label('schedules.reportsTo', { name: reportTitle })}</span> : null}
       </MetaText>
+      {unread > 0 ? (
+        <Button variant="ghost" size="sm" className="mt-1 h-6 px-2" onClick={onOpenLog}>
+          {label('schedules.unread', { count: unread })}
+        </Button>
+      ) : null}
 
       {schedule.lastError ? (
         <Tooltip>
@@ -141,6 +150,7 @@ export function ScheduleRow({
   bot,
   projectName,
   reportTitle,
+  unread,
   now,
   state,
   announceError,
@@ -148,12 +158,14 @@ export function ScheduleRow({
   onToggle,
   onRun,
   onEdit,
+  onOpenLog,
   onDelete
 }: {
   schedule: Schedule
   bot: Bot | undefined
   projectName: string | null
   reportTitle: string | null
+  unread: number
   now: number
   state: ScheduleRowState
   announceError: boolean
@@ -161,6 +173,7 @@ export function ScheduleRow({
   onToggle: () => void
   onRun: () => void
   onEdit: () => void
+  onOpenLog: () => void
   onDelete: () => void
 }): React.JSX.Element {
   const runDisabled = state.runPending || schedule.running || !bot
@@ -220,6 +233,9 @@ export function ScheduleRow({
               {label('schedules.runNow')}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={onEdit}>{label('schedules.edit')}</DropdownMenuItem>
+            <DropdownMenuItem onClick={onOpenLog}>
+              {label('schedules.actions.viewLog')}
+            </DropdownMenuItem>
             <DropdownMenuItem variant="destructive" onClick={onDelete}>
               {label('schedules.delete')}
             </DropdownMenuItem>
@@ -230,9 +246,11 @@ export function ScheduleRow({
         schedule={schedule}
         projectName={projectName}
         reportTitle={reportTitle}
+        unread={unread}
         now={now}
         state={state}
         announceError={announceError}
+        onOpenLog={onOpenLog}
       />
     </li>
   )

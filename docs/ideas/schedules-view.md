@@ -160,6 +160,9 @@ unavailable”** and require an existing agent; never silently substitute.
 
 ### Validation and preview
 
+- Use the human-friendly repeat builder first: every N minutes, hourly, daily,
+  weekdays, weekly (weekday + time), monthly (day + time), or **Custom cron** for
+  a raw five-field expression. The generated cron is shown under the controls.
 - Validate through `nextScheduleRun(cron)` after a short debounce; no second
   cron parser in the renderer.
 - `null` → **invalid expression**; rejected call → **preview unavailable**;
@@ -175,6 +178,17 @@ unavailable”** and require an existing agent; never silently substitute.
 - Enter submits from single-line inputs; Enter in the textarea inserts newline.
 - Paused schedules may show a theoretical form preview; the list shows
   **Paused**.
+
+### Reporting
+
+- **Report to session** picks a target; **Report style** chooses:
+  - **Notify only** (default): a silent, token-free log event on the target.
+  - **Send as a message**: the wrapped report opens a turn in the target.
+  - **Off**: no report; the reply stays in the schedule's own session.
+- Notifications are bounded to the latest 100 per schedule and show as unread
+  markers on the schedule and target session. Opening the log marks them read.
+- The log dialog lists finished runs with status, relative time, summary, and an
+  **Open session** link to the schedule's log session.
 
 ## Timing, execution, mutations
 

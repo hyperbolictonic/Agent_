@@ -4,6 +4,7 @@ import {
   removeScheduleSchema,
   scheduleIDSchema,
   scheduleNextSchema,
+  scheduleReadSchema,
   updateScheduleSchema
 } from '../../../shared/schedule-contracts'
 import type { Services } from '../../composition'
@@ -41,5 +42,9 @@ export function registerScheduleHandlers(services: Services): void {
   ipcMain.handle('schedule:next', (_event, input: unknown) => {
     const parsed = scheduleNextSchema.parse(input)
     return services.scheduler.next(parsed.cron)
+  })
+  ipcMain.handle('schedule:readNotifications', async (_event, input: unknown) => {
+    const parsed = scheduleReadSchema.parse(input)
+    return services.scheduler.markNotificationsRead(parsed.id)
   })
 }

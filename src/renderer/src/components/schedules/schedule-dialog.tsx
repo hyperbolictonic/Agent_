@@ -1,16 +1,12 @@
 import { useState } from 'react'
 import { label } from '../../../../shared/labels'
-import type { Schedule } from '../../../../shared/schedule-types'
+import type { Schedule, ReportMode } from '../../../../shared/schedule-types'
 import { CreateDialog } from '@/components/common'
 import { useAppStore } from '@/stores/app-store'
 import { useProjectStore } from '@/stores/project-store'
 import { ScheduleFields, type ScheduleForm } from './schedule-fields'
-import {
-  DEFAULT_CRON,
-  SCHEDULE_PRESETS,
-  presetForCron,
-  type SchedulePresetID
-} from './schedule-presets'
+import { DEFAULT_CRON } from './schedule-presets'
+import { buildCron, parseCron, shapeForKind, type CronKind, type CronShape } from './cron-builder'
 import { useNow } from './schedule-time'
 import { useCronPreview, type CronPreviewState } from './use-schedules'
 import type { Bot } from '../../../../shared/types'
@@ -21,6 +17,7 @@ interface SchedulePayload {
   botID: string
   projectID: string | null
   reportSessionID: string | null
+  reportMode: ReportMode
   sessionRotationDays: number | null
   sessionRetention: number
   prompt: string
@@ -135,6 +132,7 @@ function payloadOf(input: {
   botID: string
   projectID: string
   reportSessionID: string
+  reportMode: ReportMode
   rotation: string
   retention: string
   prompt: string
@@ -146,32 +144,13 @@ function payloadOf(input: {
     botID: input.botID,
     projectID: input.projectID === '' ? null : input.projectID,
     reportSessionID: input.reportSessionID === '' ? null : input.reportSessionID,
+    reportMode: input.reportMode,
     sessionRotationDays: input.rotation === '' ? null : Number(input.rotation),
     sessionRetention: input.retention === '' ? 3 : Number(input.retention),
     prompt: input.prompt.trim(),
     cron: input.cron.trim(),
     enabled: input.enabled
   }
-}
-
-/** A preset writes its exact expression; raw editing re-syncs the preset. */
-function applyCron(
-  value: string,
-  setCron: (value: string) => void,
-  setPreset: (value: SchedulePresetID) => void
-): void {
-  setCron(value)
-  setPreset(presetForCron(value.trim()).id)
-}
-
-function applyPreset(
-  next: SchedulePresetID,
-  setCron: (value: string) => void,
-  setPreset: (value: SchedulePresetID) => void
-): void {
-  setPreset(next)
-  const preset = SCHEDULE_PRESETS.find((item) => item.id === next)
-  if (preset?.cron) setCron(preset.cron)
 }
 
 /** The editable field state, kept separate from preview and save state. */
@@ -184,6 +163,8 @@ interface ScheduleValues {
   setProjectID: (value: string) => void
   reportSessionID: string
   setReportSessionID: (value: string) => void
+  reportMode: ReportMode
+  setReportMode: (value: ReportMode) => void
   rotation: string
   setRotation: (value: string) => void
   retention: string
@@ -191,9 +172,11 @@ interface ScheduleValues {
   prompt: string
   setPrompt: (value: string) => void
   cron: string
-  changeCron: (value: string) => void
-  presetID: SchedulePresetID
-  selectPreset: (value: SchedulePresetID) => void
+  kind: CronKind
+  shape: CronShape
+  setKind: (kind: CronKind) => void
+  changeShape: (shape: CronShape) => void
+  changeRaw: (cron: string) => void
   enabled: boolean
   setEnabled: (update: (value: boolean) => boolean) => void
 }
@@ -202,19 +185,41 @@ function useScheduleValues(schedule: Schedule | null, bots: Bot[]): ScheduleValu
   const [name, setName] = useState(() => schedule?.name ?? '')
   const [botID, setBotID] = useState(() => schedule?.botID ?? (bots.length === 1 ? bots[0].id : ''))
   const [projectID, setProjectID] = useState(() => schedule?.projectID ?? '')
-  const [reportSessionID, setReportSessionID] = useState(() =>
+  const [reportSessionID, setReportTarget] = useState(() =>
     schedule?.reportSessionID && schedule.reportSessionID !== schedule.lastSessionID
       ? schedule.reportSessionID
       : ''
   )
+  const [reportMode, setReportMode] = useState<ReportMode>(
+    () => schedule?.reportMode ?? (schedule?.reportSessionID ? 'message' : 'none')
+  )
+  const setReportSessionID = (value: string): void => {
+    setReportTarget(value)
+    setReportMode((current) => (value === '' ? 'none' : current === 'none' ? 'notify' : current))
+  }
   const [rotation, setRotation] = useState(() =>
     schedule?.sessionRotationDays ? String(schedule.sessionRotationDays) : ''
   )
   const [retention, setRetention] = useState(() => String(schedule?.sessionRetention ?? 3))
   const [prompt, setPrompt] = useState(() => schedule?.prompt ?? '')
   const [cron, setCron] = useState(() => schedule?.cron ?? DEFAULT_CRON)
-  const [presetID, setPresetID] = useState(() => presetForCron(schedule?.cron ?? DEFAULT_CRON).id)
+  const [kind, setKindState] = useState<CronKind>(
+    () => parseCron(schedule?.cron ?? DEFAULT_CRON).kind
+  )
   const [enabled, setEnabled] = useState(() => schedule?.enabled ?? true)
+  const shape = parseCron(cron)
+  const setKind = (next: CronKind): void => {
+    setKindState(next)
+    setCron(buildCron(shapeForKind(next, shape)))
+  }
+  const changeShape = (next: CronShape): void => {
+    setKindState(next.kind)
+    setCron(buildCron(next))
+  }
+  const changeRaw = (value: string): void => {
+    setKindState('custom')
+    setCron(value)
+  }
   return {
     name,
     setName,
@@ -224,6 +229,8 @@ function useScheduleValues(schedule: Schedule | null, bots: Bot[]): ScheduleValu
     setProjectID,
     reportSessionID,
     setReportSessionID,
+    reportMode,
+    setReportMode,
     rotation,
     setRotation,
     retention,
@@ -231,9 +238,11 @@ function useScheduleValues(schedule: Schedule | null, bots: Bot[]): ScheduleValu
     prompt,
     setPrompt,
     cron,
-    changeCron: (value) => applyCron(value, setCron, setPresetID),
-    presetID,
-    selectPreset: (next) => applyPreset(next, setCron, setPresetID),
+    kind,
+    shape,
+    setKind,
+    changeShape,
+    changeRaw,
     enabled,
     setEnabled
   }

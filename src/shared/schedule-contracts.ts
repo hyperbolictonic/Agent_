@@ -9,6 +9,7 @@ export const createScheduleSchema = z.object({
   botID: z.string().min(1),
   projectID: z.string().min(1).nullable().optional(),
   reportSessionID: z.string().min(1).nullable().optional(),
+  reportMode: z.enum(['notify', 'message', 'none']).optional(),
   sessionRotationDays: z.number().int().min(1).max(365).nullable().optional(),
   sessionRetention: z.number().int().min(0).max(20).optional(),
   prompt: z.string().trim().min(1).max(20_000),
@@ -23,6 +24,7 @@ export const updateScheduleSchema = z.object({
   botID: z.string().min(1).optional(),
   projectID: z.string().min(1).nullable().optional(),
   reportSessionID: z.string().min(1).nullable().optional(),
+  reportMode: z.enum(['notify', 'message', 'none']).optional(),
   sessionRotationDays: z.number().int().min(1).max(365).nullable().optional(),
   sessionRetention: z.number().int().min(0).max(20).optional(),
   prompt: z.string().trim().min(1).max(20_000).optional(),
@@ -38,6 +40,9 @@ export const removeScheduleSchema = z.object({
   id: z.string().min(1),
   deleteSessions: z.boolean().optional()
 })
+
+/** Validate a request to mark a schedule's notifications read. */
+export const scheduleReadSchema = z.object({ id: z.string().min(1) })
 
 /** Validate a cron-preview request. */
 export const scheduleNextSchema = z.object({ cron: scheduleCronSchema })

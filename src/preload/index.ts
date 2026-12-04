@@ -31,6 +31,8 @@ const api: DesktopApi = {
   deleteSchedule: (id, deleteSessions) =>
     ipcRenderer.invoke('schedule:remove', { id, deleteSessions }),
   runScheduleNow: (id) => ipcRenderer.invoke('schedule:run', { id }),
+  markScheduleNotificationsRead: (id) =>
+    ipcRenderer.invoke('schedule:readNotifications', { id }),
   nextScheduleRun: (cron) => ipcRenderer.invoke('schedule:next', { cron }),
   onSchedulesChanged: (listener) => {
     const handler = (): void => listener()

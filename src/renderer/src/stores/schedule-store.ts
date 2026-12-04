@@ -57,8 +57,11 @@ interface ScheduleStoreState {
   createOpen: boolean
   /** The schedule whose edit dialog should be open, when one is. */
   openEditID: string | null
+  /** The schedule whose log dialog should be open, when one is. */
+  openLogID: string | null
   setCreateOpen(open: boolean): void
   openEdit(id: string | null): void
+  openLog(id: string | null): void
   clearDeleteError(): void
   /** Forget which failures were announced so a remount does not re-announce them. */
   clearAnnouncements(): void
@@ -204,6 +207,20 @@ async function remove(
   }
 }
 
+/** Unread run notifications on one schedule. */
+export function unreadCount(schedule: Schedule): number {
+  return schedule.notifications.filter((entry) => entry.readAt === null).length
+}
+
+/** Schedules with an unread notification aimed at this session. */
+export function unreadForSession(schedules: Schedule[] | null, sessionID: string): Schedule[] {
+  return (schedules ?? []).filter((schedule) =>
+    schedule.notifications.some(
+      (entry) => entry.readAt === null && entry.targetSessionID === sessionID
+    )
+  )
+}
+
 /** The one home for schedule data; every schedule surface reads this store. */
 export const useScheduleStore = create<ScheduleStoreState>()((set, get) => ({
   schedules: null,
@@ -215,9 +232,19 @@ export const useScheduleStore = create<ScheduleStoreState>()((set, get) => ({
   deleteError: null,
   createOpen: false,
   openEditID: null,
+  openLogID: null,
 
   setCreateOpen: (createOpen) => set({ createOpen }),
   openEdit: (openEditID) => set({ openEditID }),
+  openLog: (openLogID) => {
+    set({ openLogID })
+    if (openLogID) {
+      void window.api
+        .markScheduleNotificationsRead(openLogID)
+        .then(() => useScheduleStore.getState().refresh())
+        .catch(() => undefined)
+    }
+  },
   clearDeleteError: () => set({ deleteError: null }),
   clearAnnouncements: () => set({ announcedErrorIDs: new Set<string>() }),
 

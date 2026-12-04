@@ -148,7 +148,11 @@ Acceptance:
 - [x] Project association and project-folder execution.
 - [x] Tray-resident scheduling (opt-in).
 - [x] Phase 1: pruning and retention.
-- [ ] Phase 2: notify mode.
+- [x] Phase 2: notify mode.
 - [ ] Phase 3: message mode and explicit mode UI.
 - [ ] Phase 4: SQLite run log.
 - [ ] Phase 5: agent-authored schedules, with confirmation.
+
+Also shipped outside the phase list: a human-friendly repeat builder
+(minutes / hourly / daily / weekdays / weekly / monthly) with raw cron as the
+last option.

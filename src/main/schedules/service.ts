@@ -60,7 +60,11 @@ export class SchedulerService {
     }
     if (input.botID !== undefined) patch.botID = input.botID
     if (input.projectID !== undefined) patch.projectID = input.projectID
-    if (input.reportSessionID !== undefined) patch.reportSessionID = input.reportSessionID
+    if (input.reportSessionID !== undefined) {
+      patch.reportSessionID = input.reportSessionID
+      if (input.reportSessionID === null) patch.reportMode = 'none'
+    }
+    if (input.reportMode !== undefined) patch.reportMode = input.reportMode
     if (input.sessionRotationDays !== undefined) {
       patch.sessionRotationDays = input.sessionRotationDays
     }
@@ -140,6 +144,19 @@ export class SchedulerService {
     await this.ticker.run(record)
     const next = await this.store.get(id)
     return this.ticker.view(next ?? record)
+  }
+
+  /** Mark every notification on one schedule as read and return the view. */
+  async markNotificationsRead(id: string): Promise<Schedule> {
+    const record = await this.store.get(id)
+    if (!record) throw new Error('Schedule not found')
+    const readAt = this.now()
+    const notifications = record.notifications.map((entry) =>
+      entry.readAt === null ? { ...entry, readAt } : entry
+    )
+    const updated = await this.store.update(id, { notifications })
+    this.ticker.onChanged?.()
+    return this.ticker.view(updated)
   }
 
   /** The next occurrence for a cron expression, used by the form preview. */

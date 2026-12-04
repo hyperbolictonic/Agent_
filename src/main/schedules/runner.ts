@@ -1,6 +1,7 @@
+import { randomUUID } from 'node:crypto'
 import { resolveModel } from '../../shared/agent-config'
 import type { AppEvent } from '../../shared/events'
-import type { ScheduleRecord } from '../../shared/schedule-types'
+import type { ScheduleNotification, ScheduleRecord } from '../../shared/schedule-types'
 import type { Bot, ChatTurn, TextPart } from '../../shared/types'
 import type { BotRegistry } from '../bots/registry'
 import type { ChatRegistry } from '../chats/registry'
@@ -38,8 +39,12 @@ export interface ScheduleRunnerPort {
   observe?(event: AppEvent): void
   /** Resolve when this run's session finishes. */
   whenSettled?(sessionID: string): Promise<unknown>
-  /** Forward a finished run to its report target, if it has one. */
-  report?(schedule: ScheduleRecord, result: ScheduleRunResult): void
+  /** Forward a finished run to its report target, according to its mode. */
+  report?(
+    schedule: ScheduleRecord,
+    result: ScheduleRunResult,
+    record: (notification: ScheduleNotification) => Promise<void>
+  ): void
   /** Remove retired sessions and their chat links; errors are logged, not thrown. */
   prune?(sessionIDs: string[]): Promise<void>
 }
@@ -172,17 +177,22 @@ export class ScheduleRunner implements ScheduleRunnerPort {
     }
   }
 
-  report(schedule: ScheduleRecord, result: ScheduleRunResult): void {
+  report(
+    schedule: ScheduleRecord,
+    result: ScheduleRunResult,
+    record: (notification: ScheduleNotification) => Promise<void>
+  ): void {
     const target = schedule.reportSessionID
-    if (!target || target === result.sessionID) return
-    void this.forward(schedule, result, target)
+    if (schedule.reportMode === 'none' || !target || target === result.sessionID) return
+    void this.forward(schedule, result, target, record)
   }
 
-  /** Wait for the run to finish, then send its reply to the report session. */
+  /** Wait for the run to finish, then notify or message the report session. */
   private async forward(
     schedule: ScheduleRecord,
     result: ScheduleRunResult,
-    target: string
+    target: string,
+    record: (notification: ScheduleNotification) => Promise<void>
   ): Promise<void> {
     const outcome = await this.runs.wait(result.sessionID, REPORT_TIMEOUT_MS)
     if (outcome === 'timeout') return
@@ -194,9 +204,20 @@ export class ScheduleRunner implements ScheduleRunnerPort {
     // failed or interrupted run that produced no text of its own.
     const reply = lastReply(turns.filter((turn) => turn.createdAt >= result.startedAt))
     const status = outcome === 'succeeded' ? 'finished' : outcome
-    const body = `**Scheduled · ${schedule.name}** ${status} at ${new Date().toLocaleString()}.\n\n${
-      reply || 'The run ended without a reply.'
-    }`
+    const text = reply || 'The run ended without a reply.'
+    if (schedule.reportMode === 'notify') {
+      await record({
+        id: randomUUID(),
+        runAt: Date.now(),
+        outcome,
+        summary: text.replace(/\s+/g, ' ').trim().slice(0, 240),
+        targetSessionID: target,
+        sessionID: result.sessionID,
+        readAt: null
+      })
+      return
+    }
+    const body = `**Scheduled · ${schedule.name}** ${status} at ${new Date().toLocaleString()}.\n\n${text}`
     await this.port.prompt(target, body).catch((error) => {
       console.warn('[schedules] report delivery failed:', messageOf(error))
     })

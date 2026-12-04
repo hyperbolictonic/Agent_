@@ -7,9 +7,15 @@ import { ConfirmDialog } from '@/components/settings/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { useAppStore } from '@/stores/app-store'
-import { EMPTY_ROW, useScheduleStore, type ScheduleRowState } from '@/stores/schedule-store'
+import {
+  EMPTY_ROW,
+  unreadCount,
+  useScheduleStore,
+  type ScheduleRowState
+} from '@/stores/schedule-store'
 import { useProjectStore } from '@/stores/project-store'
 import { ScheduleDialog } from './schedule-dialog'
+import { ScheduleLogDialog } from './schedule-log-dialog'
 import { ScheduleRow } from './schedule-row'
 import { useNow } from './schedule-time'
 
@@ -95,6 +101,7 @@ function ScheduleList({
   onToggle,
   onRun,
   onEdit,
+  onOpenLog,
   onDelete
 }: {
   schedules: Schedule[]
@@ -108,6 +115,7 @@ function ScheduleList({
   onToggle: (schedule: Schedule) => void
   onRun: (schedule: Schedule) => void
   onEdit: (schedule: Schedule) => void
+  onOpenLog: (schedule: Schedule) => void
   onDelete: (schedule: Schedule) => void
 }): React.JSX.Element {
   return (
@@ -125,6 +133,7 @@ function ScheduleList({
           }
           now={now}
           state={rowState[schedule.id] ?? EMPTY_ROW}
+          unread={unreadCount(schedule)}
           announceError={announcedErrorIDs.has(schedule.id)}
           actionRef={(element) => {
             const buttons = actionButtonsRef.current
@@ -134,6 +143,7 @@ function ScheduleList({
           onToggle={() => onToggle(schedule)}
           onRun={() => onRun(schedule)}
           onEdit={() => onEdit(schedule)}
+          onOpenLog={() => onOpenLog(schedule)}
           onDelete={() => onDelete(schedule)}
         />
       ))}
@@ -312,6 +322,7 @@ function SchedulesContent({
   onToggle,
   onRun,
   onEdit,
+  onOpenLog,
   onDelete,
   onNew,
   onRetry
@@ -330,6 +341,7 @@ function SchedulesContent({
   onToggle: (schedule: Schedule) => void
   onRun: (schedule: Schedule) => void
   onEdit: (schedule: Schedule) => void
+  onOpenLog: (schedule: Schedule) => void
   onDelete: (schedule: Schedule) => void
   onNew: () => void
   onRetry: () => void
@@ -359,6 +371,7 @@ function SchedulesContent({
             onToggle={onToggle}
             onRun={onRun}
             onEdit={onEdit}
+            onOpenLog={onOpenLog}
             onDelete={onDelete}
           />
         ) : null}
@@ -380,6 +393,50 @@ function useEditingSchedule(
   return editing
 }
 
+/** The create/edit, delete, and log dialogs plus their shared state. */
+function useScheduleDialogs(
+  schedules: Schedule[] | null,
+  bots: Bot[],
+  actionButtonsRef: React.RefObject<Map<string, HTMLButtonElement>>,
+  newButtonRef: React.RefObject<HTMLButtonElement | null>
+): { openDelete: (schedule: Schedule) => void; dialogs: React.JSX.Element } {
+  const createOpen = useScheduleStore((state) => state.createOpen)
+  const openEditID = useScheduleStore((state) => state.openEditID)
+  const openLogID = useScheduleStore((state) => state.openLogID)
+  const setCreateOpen = useScheduleStore((state) => state.setCreateOpen)
+  const openEdit = useScheduleStore((state) => state.openEdit)
+  const openLog = useScheduleStore((state) => state.openLog)
+  const editing = useEditingSchedule(schedules, openEditID, openEdit)
+  const logSchedule = schedules?.find((schedule) => schedule.id === openLogID) ?? null
+  const flow = useScheduleDeleteFlow(schedules, actionButtonsRef, newButtonRef)
+
+  return {
+    openDelete: flow.openDelete,
+    dialogs: (
+      <>
+        <SchedulesDialogs
+          createOpen={createOpen}
+          editing={editing}
+          bots={bots}
+          onCloseDialog={() => {
+            setCreateOpen(false)
+            openEdit(null)
+          }}
+          deleteTarget={flow.deleteTarget}
+          deleteName={flow.deleteName}
+          deleteSessions={flow.deleteSessions}
+          setDeleteSessions={flow.setDeleteSessions}
+          deletePending={flow.deletePending}
+          deleteError={flow.deleteError}
+          onCloseDelete={flow.closeDelete}
+          onConfirmDelete={() => void flow.confirmDelete()}
+        />
+        <ScheduleLogDialog schedule={logSchedule} onClose={() => openLog(null)} />
+      </>
+    )
+  }
+}
+
 /** The full schedules page: header, list, row actions, and dialogs. */
 export function SchedulesManager(): React.JSX.Element {
   const bots = useAppStore((state) => state.bots)
@@ -389,34 +446,26 @@ export function SchedulesManager(): React.JSX.Element {
   const loadError = useScheduleStore((state) => state.loadError)
   const rowState = useScheduleStore((state) => state.rowState)
   const announcedErrorIDs = useScheduleStore((state) => state.announcedErrorIDs)
-  const createOpen = useScheduleStore((state) => state.createOpen)
-  const openEditID = useScheduleStore((state) => state.openEditID)
-  const refresh = useScheduleStore((state) => state.refresh)
-  const setCreateOpen = useScheduleStore((state) => state.setCreateOpen)
-  const openEdit = useScheduleStore((state) => state.openEdit)
   const projects = useProjectStore((state) => state.projects)
   const newButtonRef = useRef<HTMLButtonElement | null>(null)
   const actionButtonsRef = useRef(new Map<string, HTMLButtonElement>())
   const now = useNow()
   const hasBots = bots.length > 0
   const reportTitles = new Map(sessions.map((session) => [session.id, session.title]))
-  const flow = useScheduleDeleteFlow(schedules, actionButtonsRef, newButtonRef)
+  const dialogs = useScheduleDialogs(schedules, bots, actionButtonsRef, newButtonRef)
 
   // Load once on mount and keep the shared subscription alive.
   useEffect(() => {
-    refresh()
+    useScheduleStore.getState().refresh()
     return () => useScheduleStore.getState().clearAnnouncements()
-  }, [refresh])
-
-  // Open the edit dialog for the shared openEditID; forget stale ids.
-  const editing = useEditingSchedule(schedules, openEditID, openEdit)
+  }, [])
 
   return (
     <PageColumn>
       <SchedulesHeader
         hasBots={hasBots}
         newButtonRef={newButtonRef}
-        onNew={() => setCreateOpen(true)}
+        onNew={() => useScheduleStore.getState().setCreateOpen(true)}
       />
 
       <SchedulesContent
@@ -435,29 +484,14 @@ export function SchedulesManager(): React.JSX.Element {
           void useScheduleStore.getState().setEnabled(schedule, !schedule.enabled)
         }
         onRun={(schedule) => void useScheduleStore.getState().runNow(schedule)}
-        onEdit={(schedule) => openEdit(schedule.id)}
-        onDelete={flow.openDelete}
-        onNew={() => setCreateOpen(true)}
-        onRetry={refresh}
+        onEdit={(schedule) => useScheduleStore.getState().openEdit(schedule.id)}
+        onOpenLog={(schedule) => useScheduleStore.getState().openLog(schedule.id)}
+        onDelete={dialogs.openDelete}
+        onNew={() => useScheduleStore.getState().setCreateOpen(true)}
+        onRetry={() => useScheduleStore.getState().refresh()}
       />
 
-      <SchedulesDialogs
-        createOpen={createOpen}
-        editing={editing}
-        bots={bots}
-        onCloseDialog={() => {
-          setCreateOpen(false)
-          openEdit(null)
-        }}
-        deleteTarget={flow.deleteTarget}
-        deleteName={flow.deleteName}
-        deleteSessions={flow.deleteSessions}
-        setDeleteSessions={flow.setDeleteSessions}
-        deletePending={flow.deletePending}
-        deleteError={flow.deleteError}
-        onCloseDelete={flow.closeDelete}
-        onConfirmDelete={() => void flow.confirmDelete()}
-      />
+      {dialogs.dialogs}
     </PageColumn>
   )
 }

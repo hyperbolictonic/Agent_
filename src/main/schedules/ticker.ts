@@ -132,7 +132,14 @@ export class SchedulerTicker {
         void this.runner.prune?.(toPrune)
       }
       if (sameTarget) {
-        this.runner.report?.(current ?? record, result)
+        this.runner.report?.(current ?? record, result, async (notification) => {
+          const latest = await this.store.get(record.id)
+          if (!latest) return
+          await this.store.update(record.id, {
+            notifications: [...latest.notifications, notification].slice(-100)
+          })
+          this.onChanged?.()
+        })
         // Keep the overlap guard until the run actually finishes, so two runs
         // never share one session and a report cannot read the wrong reply.
         const settled = this.runner.whenSettled?.(result.sessionID)

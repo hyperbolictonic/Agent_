@@ -25,6 +25,8 @@ class MemoryStore implements ScheduleStore {
       botID: input.botID,
       projectID: input.projectID ?? null,
       reportSessionID: input.reportSessionID ?? null,
+      reportMode: input.reportMode ?? (input.reportSessionID ? 'notify' : 'none'),
+      notifications: [],
       sessionRotationDays: input.sessionRotationDays ?? null,
       sessionStartedAt: null,
       retiredSessionIDs: [],
@@ -86,6 +88,8 @@ function seed(store: MemoryStore, patch: Partial<ScheduleRecord> = {}): Schedule
     botID: 'bot-1',
     projectID: null,
     reportSessionID: null,
+    reportMode: 'none',
+    notifications: [],
     sessionRotationDays: null,
     sessionStartedAt: null,
     retiredSessionIDs: [],
@@ -206,6 +210,43 @@ describe('scheduler service', () => {
 
     expect(pruned).toEqual(['s1'])
     expect((await store.get('due'))?.retiredSessionIDs).toEqual(['s2'])
+  })
+
+  it('stores a notify report against the target session', async () => {
+    const store = new MemoryStore()
+    seed(store, { reportSessionID: 'target-1', reportMode: 'notify' })
+    const runner: ScheduleRunnerPort = {
+      run: async () => ({
+        sessionID: 's1',
+        fresh: true,
+        sessionStartedAt: NOW,
+        startedAt: NOW
+      }),
+      report: (schedule, result, record) => {
+        void record({
+          id: 'note-1',
+          runAt: NOW,
+          outcome: 'succeeded',
+          summary: 'Done.',
+          targetSessionID: schedule.reportSessionID ?? '',
+          sessionID: result.sessionID,
+          readAt: null
+        })
+      }
+    }
+    const service = new SchedulerService(store, runner, () => NOW)
+
+    await service.runNow('due')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    const record = await store.get('due')
+    expect(record?.notifications).toHaveLength(1)
+    expect(record?.notifications[0]).toMatchObject({
+      id: 'note-1',
+      targetSessionID: 'target-1',
+      sessionID: 's1',
+      readAt: null
+    })
   })
 
   it('leaves paused schedules alone and previews the next run', async () => {

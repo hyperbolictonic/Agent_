@@ -1,6 +1,22 @@
 /** How the last scheduled run ended: it was started, failed to start, or skipped. */
 export type ScheduleStatus = 'started' | 'failed' | 'skipped'
 
+/** How a finished run reaches the chosen report session. */
+export type ReportMode = 'notify' | 'message' | 'none'
+
+/** One finished-run notification attached to a schedule and a target session. */
+export interface ScheduleNotification {
+  id: string
+  runAt: number
+  outcome: 'succeeded' | 'failed' | 'interrupted'
+  summary: string
+  /** The session that should show the unread marker. */
+  targetSessionID: string
+  /** The schedule's own session, for opening the detailed log. */
+  sessionID: string | null
+  readAt: number | null
+}
+
 /** One persisted schedule: an agent prompt on a five-field cron cadence. */
 export interface ScheduleRecord {
   id: string
@@ -10,6 +26,10 @@ export interface ScheduleRecord {
   projectID: string | null
   /** A session that receives the run's reply, or null to stay silent. */
   reportSessionID: string | null
+  /** Notify quietly, post a message, or do nothing. */
+  reportMode: ReportMode
+  /** Bounded run notifications, oldest first. */
+  notifications: ScheduleNotification[]
   /** Start a fresh session after this many days; null means never rotate. */
   sessionRotationDays: number | null
   /** When the current schedule session was created, for rotation. */
@@ -48,6 +68,8 @@ export interface CreateScheduleInput {
   projectID?: string | null
   /** A session that receives the run's reply, or null/omitted for no report. */
   reportSessionID?: string | null
+  /** How the report reaches that session; omitted defaults by context. */
+  reportMode?: ReportMode
   /** Rotate to a fresh session after this many days; null/omitted means never. */
   sessionRotationDays?: number | null
   /** Rotated sessions to keep; omitted uses the default. */
@@ -66,6 +88,8 @@ export interface UpdateScheduleInput {
   projectID?: string | null
   /** A session ID to send run reports to, or null to stop reporting. */
   reportSessionID?: string | null
+  /** Notify quietly, post a message, or stop reporting. */
+  reportMode?: ReportMode
   /** Rotate to a fresh session after this many days; null stops rotation. */
   sessionRotationDays?: number | null
   /** Rotated sessions to keep before the oldest is pruned. */

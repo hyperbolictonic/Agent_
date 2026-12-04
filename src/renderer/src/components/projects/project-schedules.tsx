@@ -3,7 +3,7 @@ import { label } from '../../../../shared/labels'
 import { MetaText } from '@/components/common'
 import { SidebarMenu, SidebarMenuItem } from '@/components/ui/sidebar'
 import { useAppStore } from '@/stores/app-store'
-import { useScheduleStore } from '@/stores/schedule-store'
+import { unreadCount, useScheduleStore } from '@/stores/schedule-store'
 import { scheduleStatusText, useNow } from '../schedules/schedule-time'
 
 /**
@@ -39,6 +39,12 @@ export function ProjectSchedules({ projectID }: { projectID: string }): React.JS
               <MetaText className="max-w-full truncate">
                 {scheduleStatusText(schedule, now)}
               </MetaText>
+              {unreadCount(schedule) > 0 ? (
+                <span
+                  className="size-1.5 shrink-0 rounded-full bg-primary"
+                  aria-label={label('schedules.unread', { count: unreadCount(schedule) })}
+                />
+              ) : null}
             </button>
           </SidebarMenuItem>
         ))}
