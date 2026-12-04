@@ -67,7 +67,7 @@ interface ScheduleStoreState {
   runNow(schedule: Schedule): Promise<void>
   setEnabled(schedule: Schedule, enabled: boolean): Promise<void>
   /** Delete one schedule; resolves false (keeping the dialog open) on failure. */
-  remove(id: string, name: string): Promise<boolean>
+  remove(id: string, name: string, deleteSessions?: boolean): Promise<boolean>
 }
 
 /**
@@ -187,12 +187,13 @@ async function remove(
   set: ScheduleSet,
   get: ScheduleGet,
   id: string,
-  name: string
+  name: string,
+  deleteSessions = false
 ): Promise<boolean> {
   if (get().deletePending) return false
   set({ deletePending: true, deleteError: null })
   try {
-    await window.api.deleteSchedule(id)
+    await window.api.deleteSchedule(id, deleteSessions)
     return true
   } catch {
     set({ deleteError: label('schedules.delete.error', { name }) })
@@ -229,5 +230,5 @@ export const useScheduleStore = create<ScheduleStoreState>()((set, get) => ({
 
   runNow: (schedule) => runNow(set, get, schedule),
   setEnabled: (schedule, enabled) => setEnabled(set, get, schedule, enabled),
-  remove: (id, name) => remove(set, get, id, name)
+  remove: (id, name, deleteSessions) => remove(set, get, id, name, deleteSessions)
 }))

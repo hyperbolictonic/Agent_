@@ -28,7 +28,8 @@ const api: DesktopApi = {
   listSchedules: () => ipcRenderer.invoke('schedule:list'),
   createSchedule: (input) => ipcRenderer.invoke('schedule:create', input),
   updateSchedule: (input) => ipcRenderer.invoke('schedule:update', input),
-  deleteSchedule: (id) => ipcRenderer.invoke('schedule:remove', { id }),
+  deleteSchedule: (id, deleteSessions) =>
+    ipcRenderer.invoke('schedule:remove', { id, deleteSessions }),
   runScheduleNow: (id) => ipcRenderer.invoke('schedule:run', { id }),
   nextScheduleRun: (cron) => ipcRenderer.invoke('schedule:next', { cron }),
   onSchedulesChanged: (listener) => {

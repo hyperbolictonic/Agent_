@@ -183,6 +183,37 @@ function PromptField({
   )
 }
 
+/** Retention bounds the rotated history so sessions cannot grow forever. */
+function RetentionField({
+  value,
+  onChange
+}: {
+  value: string
+  onChange: (value: string) => void
+}): React.JSX.Element {
+  return (
+    <LabeledField label={label('schedules.form.retention')}>
+      <EnumSelect
+        value={value}
+        options={[
+          { value: '0', label: label('schedules.retention.none') },
+          { value: '1', label: label('schedules.retention.one') },
+          { value: '3', label: label('schedules.retention.three') },
+          { value: '5', label: label('schedules.retention.five') },
+          { value: '10', label: label('schedules.retention.ten') }
+        ]}
+        ariaLabel={label('schedules.form.retention')}
+        describedBy="schedule-retention-hint"
+        onChange={onChange}
+        className="w-full"
+      />
+      <div id="schedule-retention-hint">
+        <HintText className="p-0">{label('schedules.form.retentionHint')}</HintText>
+      </div>
+    </LabeledField>
+  )
+}
+
 /** A preset writes its exact expression; raw editing re-syncs the preset. */
 function PresetField({
   presetID,
@@ -294,6 +325,8 @@ export interface ScheduleForm {
   sessions: { id: string; title: string }[]
   rotation: string
   setRotation: (value: string) => void
+  retention: string
+  setRetention: (value: string) => void
   prompt: string
   setPrompt: (value: string) => void
   cron: string
@@ -335,6 +368,7 @@ export function ScheduleFields({
         onChange={form.setReportSessionID}
       />
       <RotationField value={form.rotation} onChange={form.setRotation} />
+      <RetentionField value={form.retention} onChange={form.setRetention} />
       <PresetField presetID={form.presetID} onChange={form.selectPreset} />
       <CronField
         cron={form.cron}

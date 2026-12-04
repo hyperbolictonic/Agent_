@@ -40,6 +40,8 @@ export interface ScheduleRunnerPort {
   whenSettled?(sessionID: string): Promise<unknown>
   /** Forward a finished run to its report target, if it has one. */
   report?(schedule: ScheduleRecord, result: ScheduleRunResult): void
+  /** Remove retired sessions and their chat links; errors are logged, not thrown. */
+  prune?(sessionIDs: string[]): Promise<void>
 }
 
 function messageOf(error: unknown): string {
@@ -156,6 +158,18 @@ export class ScheduleRunner implements ScheduleRunnerPort {
 
   whenSettled(sessionID: string): Promise<unknown> {
     return this.runs.wait(sessionID, REPORT_TIMEOUT_MS)
+  }
+
+  /** Remove pruned transcripts and their chat links; never throw at the caller. */
+  async prune(sessionIDs: string[]): Promise<void> {
+    for (const sessionID of sessionIDs) {
+      await this.port.removeSession(sessionID).catch((error) => {
+        console.warn('[schedules] could not prune session:', messageOf(error))
+      })
+      await this.chats.removeBySession(sessionID).catch((error) => {
+        console.warn('[schedules] could not prune chat link:', messageOf(error))
+      })
+    }
   }
 
   report(schedule: ScheduleRecord, result: ScheduleRunResult): void {

@@ -18,6 +18,8 @@ export type SchedulePatch = Partial<
     | 'reportSessionID'
     | 'sessionRotationDays'
     | 'sessionStartedAt'
+    | 'retiredSessionIDs'
+    | 'sessionRetention'
     | 'prompt'
     | 'cron'
     | 'enabled'
@@ -50,6 +52,9 @@ function normalize(record: ScheduleRecord): ScheduleRecord {
         ? record.sessionRotationDays
         : null,
     sessionStartedAt: record.sessionStartedAt ?? null,
+    retiredSessionIDs: record.retiredSessionIDs ?? [],
+    sessionRetention:
+      record.sessionRetention != null && record.sessionRetention >= 0 ? record.sessionRetention : 3,
     prompt: record.prompt,
     cron: record.cron,
     enabled: record.enabled ?? true,
@@ -91,6 +96,8 @@ export class ScheduleRegistry implements ScheduleStore {
         reportSessionID: input.reportSessionID ?? null,
         sessionRotationDays: input.sessionRotationDays ?? null,
         sessionStartedAt: null,
+        retiredSessionIDs: [],
+        sessionRetention: input.sessionRetention ?? 3,
         prompt: input.prompt,
         cron: input.cron,
         enabled: input.enabled ?? true,

@@ -1,0 +1,154 @@
+# Schedules roadmap — report modes, pruning, and a run log
+
+Status: goal set, phase 1 next. Last updated: 2026-12-04.
+
+## Goal
+
+Make recurring agent work cheap to keep and easy to audit:
+
+1. Bound the number of sessions a schedule leaves behind.
+2. Make **notify** the default way a run reaches another session: an app-side
+   log event, no model turn.
+3. Keep **message** as an explicit opt-in for when the target agent should act
+   on the result.
+4. After 1–3, move run history out of session transcripts into a database-backed
+   log.
+
+Non-goals for this roadmap: workflow sequencing, OS schedulers, remote execution,
+or a notification centre with email/push. The in-app log and badges only.
+
+## Decisions
+
+| Decision          | Choice                                                        | Why                                                                                                    |
+| ----------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Report modes      | `notify` (default), `message`, `none`                         | Notification is token-free and has no agent side effects; messaging stays available for "act on this". |
+| Notify delivery   | App-side log event + link to the schedule log                 | No prompt, no model call, no target-context growth.                                                    |
+| Message delivery  | Wrapped prompt into the chosen session, current behaviour     | The target agent can respond; explicitly opt-in and labelled as such.                                  |
+| Log ownership     | The schedule owns its current session and its rotated history | Report targets are normal user sessions and are never pruned.                                          |
+| Retention         | Active session + configurable number of rotated sessions      | Bounded storage with a simple, predictable rule.                                                       |
+| Log storage now   | `schedules.json` run metadata; transcripts stay in sessions   | No database work until phase 4.                                                                        |
+| Log storage later | SQLite tables for runs, sessions, and notification state      | Queryable history without relying on transcripts.                                                      |
+
+## Phase 1 — pruning and retention
+
+**Outcome:** rotation no longer grows session count without limit.
+
+- Add `sessionRetention` to a schedule: keep the active session plus the last
+  N rotated sessions. Default 3; options 1, 3, 5, 10.
+- Track `retiredSessionIDs` on the schedule. When a run creates a replacement
+  (rotation, missing session, or cleared agent/project), move the old session
+  into retired history.
+- After a successful run, prune retired sessions beyond retention:
+  - remove the OpenCode session;
+  - remove its chat link if it has one;
+  - keep the run metadata (later the DB row).
+- Never prune the active session, a report target (`reportSessionID`), or a
+  session still running.
+- Deleting a schedule asks whether to delete its current and retained sessions.
+- Surface the retention setting in the schedule modal next to rotation.
+
+Acceptance:
+
+- A schedule rotated repeatedly never holds more than `1 + sessionRetention`
+  sessions.
+- Pruning removes only sessions owned by that schedule.
+- A report target survives pruning untouched.
+- Retention changes apply on the next run, not retroactively mid-run.
+
+## Phase 2 — notify mode
+
+**Outcome:** the default report is a zero-token notification.
+
+- Add `reportMode: 'notify' | 'message' | 'none'`; default `notify` when a report
+  target is chosen, otherwise `none`.
+- `notify` records a log event against the schedule and the chosen session:
+  - timestamp, status, short summary, link to the schedule's session;
+  - no `prompt()` call, so no model turn and no target-context growth.
+- Show an unread indicator on the target session row / project column and an
+  entry in the schedule's own view; opening it clears the indicator.
+- Keep the event list bounded in `schedules.json` for now (for example the last
+  100 events per schedule).
+- The schedule's own session remains the detailed transcript and rotates
+  independently; notifications always point at the schedule, not a snapshot
+  session ID, so rotation does not break the link.
+
+Acceptance:
+
+- A run with `reportMode: notify` performs no target `prompt()`.
+- The target session shows a notification and opens the schedule log.
+- No token usage is attributable to notifications.
+- Turning notify off leaves the target unchanged.
+
+## Phase 3 — message mode
+
+**Outcome:** the current behaviour is explicit and safe.
+
+- `message` posts the wrapped report into the target session exactly as today.
+- Label the option with its cost: it starts a turn in the target session.
+- Refuse or warn when the target is busy; keep per-run delivery status.
+- `none` keeps the reply only in the schedule's own session.
+- Report mode and target live together in the modal; switching to `none` clears
+  the target or leaves it dormant.
+
+Acceptance:
+
+- `message` produces the wrapped report and a target reply, as verified today.
+- `notify` and `none` produce no target model call.
+- A failed delivery is visible on the schedule, not only in the log.
+
+## Phase 4 — database-backed run log
+
+**Outcome:** history survives pruning and is queryable without transcripts.
+
+- Add SQLite in main (one connection, migrations, no renderer access).
+- Tables:
+  - `schedule_runs`: id, scheduleID, sessionID, startedAt, finishedAt, status,
+    summary, reportMode, reportTargetID, reportStatus, error.
+  - `schedule_sessions`: scheduleID, sessionID, startedAt, retiredAt, prunedAt.
+  - `schedule_notifications`: id, scheduleID, runID, targetSessionID, createdAt,
+    readAt.
+- Migrate existing `schedules.json` run fields on first launch; keep schedule
+  definitions in JSON or move them too (decide during phase 4).
+- Add a run-history panel under Schedules (status, duration, summary, link to the
+  session) and a notification list.
+- Pruning now removes transcripts but keeps `schedule_runs` rows.
+- Retention controls rows as well as sessions (for example keep 100 runs or 90
+  days).
+
+Acceptance:
+
+- History survives deleting/pruning sessions.
+- Queries do not scan JSON files.
+- No schema or database code reaches the renderer.
+
+## Phase 5 — agent-authored schedules (later)
+
+**Outcome:** an agent can create or adjust a schedule through the same guarded
+path the UI uses, like agents creating agents or projects.
+
+- Expose schedule create/update/pause as an app tool or MCP action, not raw file
+  editing, so cron and project/agent validation stay authoritative.
+- Require an explicit user-visible confirmation before an agent creates a job
+  that will run unattended.
+- Keep permissions and auditability: who created it, which session asked, and
+  what the job will do.
+- Apply the same pattern later to agent/project creation if those tools do not
+  already exist.
+
+Acceptance:
+
+- An agent can request a schedule and the UI shows the validated proposal.
+- Nothing is scheduled without confirmation.
+- Manual and agent-created schedules share one store and one runner.
+
+## Current state
+
+- [x] Schedules, cron, one persistent session per schedule, rotation.
+- [x] Optional report target with wrapped message (the future `message` mode).
+- [x] Project association and project-folder execution.
+- [x] Tray-resident scheduling (opt-in).
+- [x] Phase 1: pruning and retention.
+- [ ] Phase 2: notify mode.
+- [ ] Phase 3: message mode and explicit mode UI.
+- [ ] Phase 4: SQLite run log.
+- [ ] Phase 5: agent-authored schedules, with confirmation.

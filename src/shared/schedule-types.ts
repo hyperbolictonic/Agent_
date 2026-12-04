@@ -14,6 +14,10 @@ export interface ScheduleRecord {
   sessionRotationDays: number | null
   /** When the current schedule session was created, for rotation. */
   sessionStartedAt: number | null
+  /** Rotated sessions kept for history, oldest first; pruned beyond retention. */
+  retiredSessionIDs: string[]
+  /** How many rotated sessions to keep before pruning the oldest. */
+  sessionRetention: number
   prompt: string
   /** Standard five-field cron in the machine's local timezone. */
   cron: string
@@ -46,6 +50,8 @@ export interface CreateScheduleInput {
   reportSessionID?: string | null
   /** Rotate to a fresh session after this many days; null/omitted means never. */
   sessionRotationDays?: number | null
+  /** Rotated sessions to keep; omitted uses the default. */
+  sessionRetention?: number
   prompt: string
   cron: string
   enabled?: boolean
@@ -62,6 +68,8 @@ export interface UpdateScheduleInput {
   reportSessionID?: string | null
   /** Rotate to a fresh session after this many days; null stops rotation. */
   sessionRotationDays?: number | null
+  /** Rotated sessions to keep before the oldest is pruned. */
+  sessionRetention?: number
   prompt?: string
   cron?: string
   enabled?: boolean

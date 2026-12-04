@@ -50,6 +50,11 @@ export class SchedulerTicker {
     await this.execute(record)
   }
 
+  /** Remove retired sessions and their chat links. */
+  async prune(sessionIDs: string[]): Promise<void> {
+    await this.runner.prune?.(sessionIDs)
+  }
+
   /** Project a stored record into the live view the renderer reads. */
   view(record: ScheduleRecord, at = this.now()): Schedule {
     let nextRunAt: number | null
@@ -59,11 +64,6 @@ export class SchedulerTicker {
       nextRunAt = null
     }
     return { ...record, nextRunAt, running: this.running.has(record.id) }
-  }
-
-  /** Tell the main process something changed and the UI should refetch. */
-  notify(): void {
-    this.onChanged?.()
   }
 
   /** Run every enabled schedule whose next occurrence has passed. */
@@ -95,7 +95,7 @@ export class SchedulerTicker {
     if (this.running.has(record.id)) return
     this.running.add(record.id)
     const startedAt = this.now()
-    this.notify()
+    this.onChanged?.()
     let held = false
     try {
       const result = await this.runner.run(record)
@@ -104,13 +104,33 @@ export class SchedulerTicker {
       const current = await this.store.get(record.id)
       const sameTarget =
         current !== null && current.botID === record.botID && current.projectID === record.projectID
+      const retention = current?.sessionRetention ?? record.sessionRetention
+      const history = sameTarget ? [...record.retiredSessionIDs] : []
+      if (
+        sameTarget &&
+        result.fresh &&
+        record.lastSessionID &&
+        record.lastSessionID !== result.sessionID
+      ) {
+        history.push(record.lastSessionID)
+      }
+      // A session that is also a report target is user-facing; never prune it.
+      const protectedID = current?.reportSessionID
+      const prunable = history.filter((sessionID) => sessionID !== protectedID)
+      const excess = Math.max(0, prunable.length - retention)
+      const toPrune = prunable.slice(0, excess)
+      const kept = prunable.slice(excess)
       await this.store.update(record.id, {
         lastRunAt: startedAt,
         lastStatus: 'started',
         lastSessionID: sameTarget ? result.sessionID : null,
         sessionStartedAt: sameTarget ? result.sessionStartedAt : null,
+        ...(sameTarget ? { retiredSessionIDs: kept } : {}),
         lastError: null
       })
+      if (toPrune.length > 0) {
+        void this.runner.prune?.(toPrune)
+      }
       if (sameTarget) {
         this.runner.report?.(current ?? record, result)
         // Keep the overlap guard until the run actually finishes, so two runs
@@ -120,7 +140,7 @@ export class SchedulerTicker {
           held = true
           void settled.finally(() => {
             this.running.delete(record.id)
-            this.notify()
+            this.onChanged?.()
           })
         }
       }
@@ -136,7 +156,7 @@ export class SchedulerTicker {
     } finally {
       if (!held) {
         this.running.delete(record.id)
-        this.notify()
+        this.onChanged?.()
       }
     }
   }

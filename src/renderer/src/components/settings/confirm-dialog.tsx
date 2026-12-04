@@ -20,6 +20,7 @@ export function ConfirmDialog({
   destructive = false,
   pending = false,
   error = null,
+  children,
   onConfirm,
   onOpenChange
 }: {
@@ -33,6 +34,8 @@ export function ConfirmDialog({
   pending?: boolean
   /** A named failure shown inside the dialog; it stays open on failure. */
   error?: string | null
+  /** Extra choices rendered above the actions. */
+  children?: React.ReactNode
   onConfirm: () => void
   onOpenChange: (open: boolean) => void
 }): React.JSX.Element {
@@ -43,6 +46,7 @@ export function ConfirmDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
+        {children}
         {error ? (
           <div role="alert">
             <HintText tone="danger" className="p-0">

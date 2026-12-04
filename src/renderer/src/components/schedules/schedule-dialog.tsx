@@ -22,6 +22,7 @@ interface SchedulePayload {
   projectID: string | null
   reportSessionID: string | null
   sessionRotationDays: number | null
+  sessionRetention: number
   prompt: string
   cron: string
   enabled: boolean
@@ -135,6 +136,7 @@ function payloadOf(input: {
   projectID: string
   reportSessionID: string
   rotation: string
+  retention: string
   prompt: string
   cron: string
   enabled: boolean
@@ -145,6 +147,7 @@ function payloadOf(input: {
     projectID: input.projectID === '' ? null : input.projectID,
     reportSessionID: input.reportSessionID === '' ? null : input.reportSessionID,
     sessionRotationDays: input.rotation === '' ? null : Number(input.rotation),
+    sessionRetention: input.retention === '' ? 3 : Number(input.retention),
     prompt: input.prompt.trim(),
     cron: input.cron.trim(),
     enabled: input.enabled
@@ -171,14 +174,31 @@ function applyPreset(
   if (preset?.cron) setCron(preset.cron)
 }
 
-/** All editable schedule fields plus save/preview state, shared by both modes. */
-function useScheduleForm(
-  schedule: Schedule | null,
-  bots: Bot[],
-  onClose: () => void
-): ScheduleForm {
-  const projects = useProjectStore((state) => state.projects)
-  const sessions = useAppStore((state) => state.sessions)
+/** The editable field state, kept separate from preview and save state. */
+interface ScheduleValues {
+  name: string
+  setName: (value: string) => void
+  botID: string
+  setBotID: (value: string) => void
+  projectID: string
+  setProjectID: (value: string) => void
+  reportSessionID: string
+  setReportSessionID: (value: string) => void
+  rotation: string
+  setRotation: (value: string) => void
+  retention: string
+  setRetention: (value: string) => void
+  prompt: string
+  setPrompt: (value: string) => void
+  cron: string
+  changeCron: (value: string) => void
+  presetID: SchedulePresetID
+  selectPreset: (value: SchedulePresetID) => void
+  enabled: boolean
+  setEnabled: (update: (value: boolean) => boolean) => void
+}
+
+function useScheduleValues(schedule: Schedule | null, bots: Bot[]): ScheduleValues {
   const [name, setName] = useState(() => schedule?.name ?? '')
   const [botID, setBotID] = useState(() => schedule?.botID ?? (bots.length === 1 ? bots[0].id : ''))
   const [projectID, setProjectID] = useState(() => schedule?.projectID ?? '')
@@ -190,36 +210,12 @@ function useScheduleForm(
   const [rotation, setRotation] = useState(() =>
     schedule?.sessionRotationDays ? String(schedule.sessionRotationDays) : ''
   )
+  const [retention, setRetention] = useState(() => String(schedule?.sessionRetention ?? 3))
   const [prompt, setPrompt] = useState(() => schedule?.prompt ?? '')
   const [cron, setCron] = useState(() => schedule?.cron ?? DEFAULT_CRON)
   const [presetID, setPresetID] = useState(() => presetForCron(schedule?.cron ?? DEFAULT_CRON).id)
   const [enabled, setEnabled] = useState(() => schedule?.enabled ?? true)
-  const preview = useEffectivePreview(cron)
-  const now = useNow()
-  const buildPayload = (): SchedulePayload =>
-    payloadOf({ name, botID, projectID, reportSessionID, rotation, prompt, cron, enabled })
-  const checkInput = {
-    name,
-    prompt,
-    botID,
-    bots,
-    projectID,
-    projects,
-    reportSessionID,
-    sessions,
-    preview,
-    saving: false
-  }
-  const allowed = canSave(checkInput)
-  const saveHint = saveHintOf(checkInput)
-  const savingState = useScheduleSave(schedule, allowed, buildPayload, onClose)
-  const canSaveNow = allowed && !savingState.saving
-
-  const changeCron = (value: string): void => applyCron(value, setCron, setPresetID)
-  const selectPreset = (next: SchedulePresetID): void => applyPreset(next, setCron, setPresetID)
-
   return {
-    projects,
     name,
     setName,
     botID,
@@ -228,19 +224,51 @@ function useScheduleForm(
     setProjectID,
     reportSessionID,
     setReportSessionID,
-    sessions: sessions
-      .filter((session) => session.id !== schedule?.lastSessionID)
-      .map((session) => ({ id: session.id, title: session.title })),
     rotation,
     setRotation,
+    retention,
+    setRetention,
     prompt,
     setPrompt,
     cron,
-    changeCron,
+    changeCron: (value) => applyCron(value, setCron, setPresetID),
     presetID,
-    selectPreset,
+    selectPreset: (next) => applyPreset(next, setCron, setPresetID),
     enabled,
-    setEnabled,
+    setEnabled
+  }
+}
+
+/** All editable schedule fields plus save/preview state, shared by both modes. */
+function useScheduleForm(
+  schedule: Schedule | null,
+  bots: Bot[],
+  onClose: () => void
+): ScheduleForm {
+  const projects = useProjectStore((state) => state.projects)
+  const sessions = useAppStore((state) => state.sessions)
+  const values = useScheduleValues(schedule, bots)
+  const preview = useEffectivePreview(values.cron)
+  const now = useNow()
+  const checkInput = {
+    ...values,
+    bots,
+    projects,
+    sessions,
+    preview,
+    saving: false
+  }
+  const allowed = canSave(checkInput)
+  const saveHint = saveHintOf(checkInput)
+  const savingState = useScheduleSave(schedule, allowed, () => payloadOf(values), onClose)
+  const canSaveNow = allowed && !savingState.saving
+
+  return {
+    ...values,
+    projects,
+    sessions: sessions
+      .filter((session) => session.id !== schedule?.lastSessionID)
+      .map((session) => ({ id: session.id, title: session.title })),
     saving: savingState.saving,
     saveError: savingState.saveError,
     preview,

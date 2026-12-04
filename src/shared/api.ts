@@ -65,7 +65,7 @@ export interface DesktopApi {
   listSchedules(): Promise<Schedule[]>
   createSchedule(input: CreateScheduleInput): Promise<Schedule>
   updateSchedule(input: UpdateScheduleInput): Promise<Schedule>
-  deleteSchedule(id: string): Promise<void>
+  deleteSchedule(id: string, deleteSessions?: boolean): Promise<void>
   runScheduleNow(id: string): Promise<Schedule>
   nextScheduleRun(cron: string): Promise<number | null>
   onSchedulesChanged(listener: () => void): () => void

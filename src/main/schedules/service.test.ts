@@ -27,6 +27,8 @@ class MemoryStore implements ScheduleStore {
       reportSessionID: input.reportSessionID ?? null,
       sessionRotationDays: input.sessionRotationDays ?? null,
       sessionStartedAt: null,
+      retiredSessionIDs: [],
+      sessionRetention: input.sessionRetention ?? 3,
       prompt: input.prompt,
       cron: input.cron,
       enabled: input.enabled ?? true,
@@ -86,6 +88,8 @@ function seed(store: MemoryStore, patch: Partial<ScheduleRecord> = {}): Schedule
     reportSessionID: null,
     sessionRotationDays: null,
     sessionStartedAt: null,
+    retiredSessionIDs: [],
+    sessionRetention: 3,
     prompt: 'Review the workspace.',
     cron: '0 * * * *',
     enabled: true,
@@ -172,6 +176,36 @@ describe('scheduler service', () => {
       lastError: 'agent is gone',
       lastSessionID: null
     })
+  })
+
+  it('prunes retired sessions beyond the retention limit', async () => {
+    const store = new MemoryStore()
+    seed(store, { sessionRetention: 1 })
+    const pruned: string[] = []
+    let runs = 0
+    const runner: ScheduleRunnerPort = {
+      run: async () => {
+        runs += 1
+        return {
+          sessionID: `s${runs}`,
+          fresh: true,
+          sessionStartedAt: NOW,
+          startedAt: NOW
+        }
+      },
+      prune: async (ids) => {
+        pruned.push(...ids)
+      }
+    }
+    const service = new SchedulerService(store, runner, () => NOW)
+
+    await service.runNow('due')
+    await service.runNow('due')
+    await service.runNow('due')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(pruned).toEqual(['s1'])
+    expect((await store.get('due'))?.retiredSessionIDs).toEqual(['s2'])
   })
 
   it('leaves paused schedules alone and previews the next run', async () => {

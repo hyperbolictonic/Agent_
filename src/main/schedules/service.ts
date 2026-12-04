@@ -41,7 +41,7 @@ export class SchedulerService {
       prompt,
       cron: input.cron.trim()
     })
-    this.ticker.notify()
+    this.ticker.onChanged?.()
     return this.ticker.view(record)
   }
 
@@ -64,6 +64,7 @@ export class SchedulerService {
     if (input.sessionRotationDays !== undefined) {
       patch.sessionRotationDays = input.sessionRotationDays
     }
+    if (input.sessionRetention !== undefined) patch.sessionRetention = input.sessionRetention
     // The schedule's own session belongs to one workspace and one agent; a
     // change to either starts the next run in a fresh session.
     if (
@@ -71,6 +72,9 @@ export class SchedulerService {
       ((input.botID !== undefined && input.botID !== current.botID) ||
         (input.projectID !== undefined && input.projectID !== current.projectID))
     ) {
+      if (current.lastSessionID && current.lastSessionID !== current.reportSessionID) {
+        patch.retiredSessionIDs = [...current.retiredSessionIDs, current.lastSessionID]
+      }
       patch.lastSessionID = null
       patch.sessionStartedAt = null
     }
@@ -80,13 +84,23 @@ export class SchedulerService {
     }
     if (input.enabled !== undefined) patch.enabled = input.enabled
     const record = await this.store.update(input.id, patch)
-    this.ticker.notify()
+    this.ticker.onChanged?.()
     return this.ticker.view(record)
   }
 
-  async remove(id: string): Promise<void> {
+  async remove(id: string, deleteSessions = false): Promise<void> {
+    if (deleteSessions) {
+      const record = await this.store.get(id)
+      if (record) {
+        const sessions = [
+          ...record.retiredSessionIDs,
+          ...(record.lastSessionID ? [record.lastSessionID] : [])
+        ].filter((sessionID) => sessionID !== record.reportSessionID)
+        if (sessions.length > 0) await this.ticker.prune(sessions)
+      }
+    }
     await this.store.remove(id)
-    this.ticker.notify()
+    this.ticker.onChanged?.()
   }
 
   /** Detach every schedule from a project, keeping the schedules standalone. */
@@ -99,12 +113,16 @@ export class SchedulerService {
           projectID: null,
           // The old session lives in the project folder; the next standalone
           // run starts in the agent's workspace instead.
+          retiredSessionIDs:
+            record.lastSessionID && record.lastSessionID !== record.reportSessionID
+              ? [...record.retiredSessionIDs, record.lastSessionID]
+              : record.retiredSessionIDs,
           lastSessionID: null,
           sessionStartedAt: null
         })
       )
     )
-    this.ticker.notify()
+    this.ticker.onChanged?.()
   }
 
   /** Delete every schedule attached to a project. */
@@ -112,7 +130,7 @@ export class SchedulerService {
     const linked = (await this.store.list()).filter((record) => record.projectID === projectID)
     if (linked.length === 0) return
     await Promise.all(linked.map((record) => this.store.remove(record.id)))
-    this.ticker.notify()
+    this.ticker.onChanged?.()
   }
 
   /** Start a run now, whether or not the schedule is enabled. */

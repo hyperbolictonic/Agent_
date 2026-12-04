@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { label } from '../../../../shared/labels'
 import type { Schedule } from '../../../../shared/schedule-types'
 import type { Bot } from '../../../../shared/types'
-import { HintText, MetaText, PageColumn, Row, Title } from '@/components/common'
+import { HintText, MetaText, PageColumn, Row, Title, ToggleSwitch } from '@/components/common'
 import { ConfirmDialog } from '@/components/settings/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import { SidebarTrigger } from '@/components/ui/sidebar'
@@ -145,6 +145,8 @@ function ScheduleList({
 interface DeleteFlow {
   deleteTarget: Schedule | null
   deleteName: string
+  deleteSessions: boolean
+  setDeleteSessions: (value: boolean) => void
   deletePending: boolean
   deleteError: string | null
   openDelete(schedule: Schedule): void
@@ -163,6 +165,7 @@ function useScheduleDeleteFlow(
 ): DeleteFlow {
   const [deleteTarget, setDeleteTarget] = useState<Schedule | null>(null)
   const [deleteName, setDeleteName] = useState('')
+  const [deleteSessions, setDeleteSessions] = useState(false)
   const [focusTick, setFocusTick] = useState(0)
   const focusAfterDeleteRef = useRef<{ id: string; index: number } | null>(null)
   const deletePending = useScheduleStore((state) => state.deletePending)
@@ -184,12 +187,14 @@ function useScheduleDeleteFlow(
 
   const openDelete = (schedule: Schedule): void => {
     setDeleteName(schedule.name)
+    setDeleteSessions(false)
     setDeleteTarget(schedule)
   }
 
   const closeDelete = (): void => {
     setDeleteTarget(null)
     setDeleteName('')
+    setDeleteSessions(false)
     clearDeleteError()
   }
 
@@ -197,11 +202,11 @@ function useScheduleDeleteFlow(
     const target = deleteTarget
     if (!target) return
     const index = schedules?.findIndex((item) => item.id === target.id) ?? -1
-    const removed = await useScheduleStore.getState().remove(target.id, target.name)
+    const removed = await useScheduleStore.getState().remove(target.id, target.name, deleteSessions)
     if (!removed) return
     setDeleteTarget(null)
     setDeleteName('')
-    clearDeleteError()
+    setDeleteSessions(false)
     if (index >= 0) {
       focusAfterDeleteRef.current = { id: target.id, index }
       setFocusTick((tick) => tick + 1)
@@ -211,6 +216,8 @@ function useScheduleDeleteFlow(
   return {
     deleteTarget,
     deleteName,
+    deleteSessions,
+    setDeleteSessions,
     deletePending,
     deleteError,
     openDelete,
@@ -227,6 +234,8 @@ function SchedulesDialogs({
   onCloseDialog,
   deleteTarget,
   deleteName,
+  deleteSessions,
+  setDeleteSessions,
   deletePending,
   deleteError,
   onCloseDelete,
@@ -238,6 +247,8 @@ function SchedulesDialogs({
   onCloseDialog: () => void
   deleteTarget: Schedule | null
   deleteName: string
+  deleteSessions: boolean
+  setDeleteSessions: (value: boolean) => void
   deletePending: boolean
   deleteError: string | null
   onCloseDelete: () => void
@@ -267,7 +278,19 @@ function SchedulesDialogs({
           pending={deletePending}
           error={deleteError}
           onConfirm={onConfirmDelete}
-        />
+        >
+          <div className="flex items-start justify-between gap-4 rounded-lg border border-border p-3">
+            <div className="min-w-0">
+              <div className="font-medium">{label('schedules.delete.alsoSessions')}</div>
+              <HintText className="p-0">{label('schedules.delete.alsoSessionsHint')}</HintText>
+            </div>
+            <ToggleSwitch
+              checked={deleteSessions}
+              labelText={label('schedules.delete.alsoSessions')}
+              onChange={() => setDeleteSessions(!deleteSessions)}
+            />
+          </div>
+        </ConfirmDialog>
       ) : null}
     </>
   )
@@ -428,6 +451,8 @@ export function SchedulesManager(): React.JSX.Element {
         }}
         deleteTarget={flow.deleteTarget}
         deleteName={flow.deleteName}
+        deleteSessions={flow.deleteSessions}
+        setDeleteSessions={flow.setDeleteSessions}
         deletePending={flow.deletePending}
         deleteError={flow.deleteError}
         onCloseDelete={flow.closeDelete}
