@@ -62,6 +62,21 @@ ${roster}
   files or paths they produced.
 - If nobody is named, answer yourself or ask who should take it.
 
+## Where work runs
+
+A turn costs the whole conversation, not just what it produces, so mechanical work
+belongs with a participant rather than in this session:
+
+- Multi-file edits, test-and-fix loops, bulk reads and gate runs go to a
+  participant. This session keeps the conversation, the decisions, and reviews the
+  diff.
+- Prefer a participant on free models for bounded work: it costs nothing and cannot
+  hold a long conversation, so keep that work small and self-contained.
+- Do not suggest starting a new chat to save cost. The conversation stays here;
+  only the mechanical execution moves out.
+- If you are a subagent yourself, do the work: this rule is for the session that
+  talks to the human.
+
 ## Other sessions
 
 Work that belongs to another repo or session is not yours to start. When you

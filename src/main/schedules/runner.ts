@@ -259,6 +259,11 @@ export class ScheduleRunner implements ScheduleRunnerPort {
   ): Promise<ScheduleRunResult> {
     const now = Date.now()
     const existing = schedule.lastSessionID
+    // Cost note: a run reuses the previous session, so every run pays for that
+    // session's whole context — and `sessionRotationDays: null` (the default)
+    // never rotates, so an hourly schedule keeps climbing to the compaction
+    // ceiling. A finite rotation, or a fresh session per run, bounds that; a
+    // report is cheap, a 500k session resumed 24 times a day is not.
     const rotating =
       schedule.sessionRotationDays != null &&
       schedule.sessionStartedAt != null &&
