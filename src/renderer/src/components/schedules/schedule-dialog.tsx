@@ -68,6 +68,38 @@ function canSave(input: {
   )
 }
 
+/** The first reason Save is unavailable, shown beside the footer buttons. */
+function saveHintOf(input: {
+  name: string
+  prompt: string
+  botID: string
+  bots: Bot[]
+  projectID: string
+  projects: { id: string }[]
+  reportSessionID: string
+  sessions: { id: string }[]
+  preview: CronPreviewState
+  saving: boolean
+}): string | null {
+  if (input.saving) return null
+  if (input.name.trim() === '') return label('schedules.form.needName')
+  if (!input.bots.some((bot) => bot.id === input.botID)) {
+    return label('schedules.form.needAgent')
+  }
+  if (input.prompt.trim() === '') return label('schedules.form.needPrompt')
+  if (input.projectID !== '' && !input.projects.some((p) => p.id === input.projectID)) {
+    return label('schedules.projectUnavailable')
+  }
+  if (
+    input.reportSessionID !== '' &&
+    !input.sessions.some((session) => session.id === input.reportSessionID)
+  ) {
+    return label('schedules.reportUnavailable')
+  }
+  if (input.preview.kind !== 'valid') return label('schedules.form.needCron')
+  return null
+}
+
 /** Saving state and the guarded create/update call. */
 function useScheduleSave(
   schedule: Schedule | null,
@@ -119,6 +151,26 @@ function payloadOf(input: {
   }
 }
 
+/** A preset writes its exact expression; raw editing re-syncs the preset. */
+function applyCron(
+  value: string,
+  setCron: (value: string) => void,
+  setPreset: (value: SchedulePresetID) => void
+): void {
+  setCron(value)
+  setPreset(presetForCron(value.trim()).id)
+}
+
+function applyPreset(
+  next: SchedulePresetID,
+  setCron: (value: string) => void,
+  setPreset: (value: SchedulePresetID) => void
+): void {
+  setPreset(next)
+  const preset = SCHEDULE_PRESETS.find((item) => item.id === next)
+  if (preset?.cron) setCron(preset.cron)
+}
+
 /** All editable schedule fields plus save/preview state, shared by both modes. */
 function useScheduleForm(
   schedule: Schedule | null,
@@ -130,7 +182,11 @@ function useScheduleForm(
   const [name, setName] = useState(() => schedule?.name ?? '')
   const [botID, setBotID] = useState(() => schedule?.botID ?? (bots.length === 1 ? bots[0].id : ''))
   const [projectID, setProjectID] = useState(() => schedule?.projectID ?? '')
-  const [reportSessionID, setReportSessionID] = useState(() => schedule?.reportSessionID ?? '')
+  const [reportSessionID, setReportSessionID] = useState(() =>
+    schedule?.reportSessionID && schedule.reportSessionID !== schedule.lastSessionID
+      ? schedule.reportSessionID
+      : ''
+  )
   const [rotation, setRotation] = useState(() =>
     schedule?.sessionRotationDays ? String(schedule.sessionRotationDays) : ''
   )
@@ -142,7 +198,7 @@ function useScheduleForm(
   const now = useNow()
   const buildPayload = (): SchedulePayload =>
     payloadOf({ name, botID, projectID, reportSessionID, rotation, prompt, cron, enabled })
-  const allowed = canSave({
+  const checkInput = {
     name,
     prompt,
     botID,
@@ -153,21 +209,14 @@ function useScheduleForm(
     sessions,
     preview,
     saving: false
-  })
+  }
+  const allowed = canSave(checkInput)
+  const saveHint = saveHintOf(checkInput)
   const savingState = useScheduleSave(schedule, allowed, buildPayload, onClose)
   const canSaveNow = allowed && !savingState.saving
 
-  /** A preset writes its exact expression; raw editing re-syncs the preset. */
-  const changeCron = (value: string): void => {
-    setCron(value)
-    setPresetID(presetForCron(value.trim()).id)
-  }
-
-  const selectPreset = (next: SchedulePresetID): void => {
-    setPresetID(next)
-    const preset = SCHEDULE_PRESETS.find((item) => item.id === next)
-    if (preset?.cron) setCron(preset.cron)
-  }
+  const changeCron = (value: string): void => applyCron(value, setCron, setPresetID)
+  const selectPreset = (next: SchedulePresetID): void => applyPreset(next, setCron, setPresetID)
 
   return {
     projects,
@@ -179,7 +228,9 @@ function useScheduleForm(
     setProjectID,
     reportSessionID,
     setReportSessionID,
-    sessions: sessions.map((session) => ({ id: session.id, title: session.title })),
+    sessions: sessions
+      .filter((session) => session.id !== schedule?.lastSessionID)
+      .map((session) => ({ id: session.id, title: session.title })),
     rotation,
     setRotation,
     prompt,
@@ -195,6 +246,7 @@ function useScheduleForm(
     preview,
     now,
     canSave: canSaveNow,
+    saveHint,
     save: savingState.save
   }
 }
@@ -228,6 +280,7 @@ export function ScheduleDialog({
       description={label('schedules.form.description')}
       submitDisabled={!form.canSave}
       submitLabel={form.saving ? label('schedules.form.saving') : label('common.save')}
+      submitHint={form.saveHint}
       onSubmit={() => void form.save()}
       contentClassName="max-h-[calc(100vh-2rem)] overflow-y-auto sm:max-w-lg"
     >

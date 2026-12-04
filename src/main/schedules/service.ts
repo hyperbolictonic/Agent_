@@ -126,7 +126,11 @@ export class SchedulerService {
 
   /** The next occurrence for a cron expression, used by the form preview. */
   next(cron: string): number | null {
-    assertCron(cron)
-    return nextRunAfter(cron, this.now())
+    try {
+      return nextRunAfter(cron, this.now())
+    } catch {
+      // An invalid expression is a null preview, not a transport failure.
+      return null
+    }
   }
 }

@@ -17,6 +17,7 @@ export function EnumSelect<T extends string>({
   value,
   options,
   ariaLabel,
+  describedBy,
   placeholder,
   onChange,
   size = 'sm',
@@ -25,6 +26,8 @@ export function EnumSelect<T extends string>({
   value: T
   options: EnumOption<T>[]
   ariaLabel: string
+  /** Ids of hint text that explains the choice. */
+  describedBy?: string
   /** Shown in the trigger when the value is empty. */
   placeholder?: string
   onChange: (value: T) => void
@@ -41,7 +44,12 @@ export function EnumSelect<T extends string>({
       }}
       items={options}
     >
-      <SelectTrigger size={size} className={className} aria-label={ariaLabel}>
+      <SelectTrigger
+        size={size}
+        className={className}
+        aria-label={ariaLabel}
+        aria-describedby={describedBy}
+      >
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>

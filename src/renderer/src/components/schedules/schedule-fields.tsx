@@ -20,7 +20,12 @@ function NameField({
 }): React.JSX.Element {
   return (
     <LabeledField as="label" label={label('schedules.form.name')}>
-      <Input value={name} autoFocus onChange={(event) => onChange(event.target.value)} />
+      <Input
+        value={name}
+        autoFocus
+        aria-required
+        onChange={(event) => onChange(event.target.value)}
+      />
     </LabeledField>
   )
 }
@@ -110,10 +115,13 @@ function ReportField({
           ...sessions.map((session) => ({ value: session.id, label: session.title }))
         ]}
         ariaLabel={label('schedules.form.report')}
+        describedBy="schedule-report-hint"
         onChange={onChange}
         className="w-full"
       />
-      <MetaText>{label('schedules.form.reportHint')}</MetaText>
+      <p id="schedule-report-hint" className="text-xs text-muted-foreground">
+        {label('schedules.form.reportHint')}
+      </p>
     </LabeledField>
   )
 }
@@ -137,10 +145,13 @@ function RotationField({
           { value: '90', label: label('schedules.rotation.quarterly') }
         ]}
         ariaLabel={label('schedules.form.rotation')}
+        describedBy="schedule-rotation-hint"
         onChange={onChange}
         className="w-full"
       />
-      <MetaText>{label('schedules.form.rotationHint')}</MetaText>
+      <p id="schedule-rotation-hint" className="text-xs text-muted-foreground">
+        {label('schedules.form.rotationHint')}
+      </p>
     </LabeledField>
   )
 }
@@ -156,6 +167,7 @@ function PromptField({
     <LabeledField as="label" label={label('schedules.form.prompt')}>
       <Textarea
         value={prompt}
+        aria-required
         className="min-h-24 max-h-64 overflow-y-auto text-sm"
         onChange={(event) => onChange(event.target.value)}
       />
@@ -283,6 +295,7 @@ export interface ScheduleForm {
   preview: CronPreviewState
   now: number
   canSave: boolean
+  saveHint: string | null
   save: () => Promise<void>
 }
 
@@ -303,13 +316,13 @@ export function ScheduleFields({
         projects={form.projects}
         onChange={(value) => form.setProjectID(value)}
       />
+      <PromptField prompt={form.prompt} onChange={form.setPrompt} />
       <ReportField
         reportSessionID={form.reportSessionID}
         sessions={form.sessions}
         onChange={form.setReportSessionID}
       />
       <RotationField value={form.rotation} onChange={form.setRotation} />
-      <PromptField prompt={form.prompt} onChange={form.setPrompt} />
       <PresetField presetID={form.presetID} onChange={form.selectPreset} />
       <CronField
         cron={form.cron}

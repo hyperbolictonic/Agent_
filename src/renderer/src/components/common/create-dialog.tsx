@@ -21,6 +21,7 @@ export function CreateDialog({
   description,
   submitDisabled,
   submitLabel,
+  submitHint,
   onSubmit,
   contentClassName,
   children
@@ -31,6 +32,8 @@ export function CreateDialog({
   description: string
   submitDisabled: boolean
   submitLabel?: string
+  /** Why submit is disabled, shown next to the footer actions. */
+  submitHint?: string | null
   onSubmit: () => void | Promise<void>
   contentClassName?: string
   children: React.ReactNode
@@ -50,7 +53,10 @@ export function CreateDialog({
             <DialogDescription>{description}</DialogDescription>
           </DialogHeader>
           {children}
-          <DialogFooter className="sticky bottom-0 z-10 bg-muted">
+          <DialogFooter className="sticky -bottom-4 z-10 bg-muted">
+            {submitHint ? (
+              <p className="me-auto self-center text-xs text-muted-foreground">{submitHint}</p>
+            ) : null}
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               {label('common.cancel')}
             </Button>
