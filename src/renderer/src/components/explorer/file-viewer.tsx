@@ -1,113 +1,28 @@
 import { FileIcon } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Streamdown } from 'streamdown'
 import { DiffView, HintText, SelectionQuote } from '@/components/common'
-import { CodeBlockCopyButton } from '@/components/ui/code-block'
 import { AudioView, ImageView, TableView, VideoView } from '@/components/viewer'
 import { useHighlightedCode } from '@/hooks/use-highlighted-code'
 import { parseDelimited } from '@/lib/delimited'
 import { fileKind, isMediaKind, tableDelimiter, type FileKind } from '@/lib/file-kind'
 import { fileUrl } from '@/lib/file-url'
 import { languageForPath } from '@/lib/file-language'
+import { viewOptions, type Mode } from '@/lib/view-options'
 import type { GitChange } from '../../../../shared/git'
-import { FileActions } from './file-actions'
+import { FileOpenActions, OsErrorLine } from './file-open-actions'
+import { PdfPane } from './pdf-pane'
 import type { TreeTarget } from './target'
 import { useFileDiff } from './use-file-diff'
+import { useFileInfo } from './use-file-info'
+import { useFileOsActions } from './use-file-open'
 import { useFileRead, type ReadState } from './use-file-read'
+import { ViewerHeader } from './viewer-header'
 
 /** The most lines the viewer renders; longer files say so instead of hanging. */
 const MAX_LINES = 5000
 /** Above this, tokenising or rendering costs more than it helps. */
 const MAX_HIGHLIGHT_CHARS = 200_000
-
-type Mode = 'rendered' | 'source' | 'table' | 'media' | 'diff'
-
-interface ViewOption {
-  id: Mode
-  label: string
-}
-
-/** What the header can switch between for this file, given its kind and status. */
-function viewOptions(kind: FileKind, changed: boolean): ViewOption[] {
-  let options: ViewOption[]
-  if (kind === 'markdown') {
-    options = [
-      { id: 'rendered', label: 'Rendered' },
-      { id: 'source', label: 'Source' }
-    ]
-  } else if (kind === 'table') {
-    options = [
-      { id: 'table', label: 'Table' },
-      { id: 'source', label: 'Text' }
-    ]
-  } else if (isMediaKind(kind)) {
-    options = [{ id: 'media', label: 'Preview' }]
-  } else {
-    options = [{ id: 'source', label: 'Code' }]
-  }
-  if (changed) options.push({ id: 'diff', label: 'Diff' })
-  return options
-}
-
-function formatBytes(size: number): string {
-  if (size < 1024) return `${size} B`
-  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`
-  return `${(size / (1024 * 1024)).toFixed(1)} MB`
-}
-
-/** The viewer's header: the path, one-click file work, and the view switch. */
-function ViewerHeader({
-  path,
-  size,
-  options,
-  active,
-  canAct,
-  onMode
-}: {
-  path: string
-  size?: number
-  options: ViewOption[]
-  active: Mode
-  canAct: boolean
-  onMode: (mode: Mode) => void
-}): React.JSX.Element {
-  const title = size === undefined ? path : `${path} · ${formatBytes(size)}`
-
-  return (
-    <div className="flex min-h-9 shrink-0 flex-wrap items-center gap-2 border-b border-border/60 px-3 py-1">
-      <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground" title={title}>
-        {path}
-      </span>
-      <div className="ms-auto flex shrink-0 items-center gap-1">
-        <CodeBlockCopyButton value={path} label="Copy path" title="Copy path" />
-        {canAct ? <FileActions path={path} /> : null}
-        {options.length > 1 ? (
-          <div
-            role="group"
-            aria-label="File view"
-            className="flex items-center gap-0.5 rounded-md bg-muted p-0.5"
-          >
-            {options.map((option) => (
-              <button
-                key={option.id}
-                type="button"
-                aria-pressed={active === option.id}
-                onClick={() => onMode(option.id)}
-                className={`rounded px-1.5 py-0.5 text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${
-                  active === option.id
-                    ? 'bg-background text-foreground shadow-sm ring-1 ring-border/60'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        ) : null}
-      </div>
-    </div>
-  )
-}
 
 /** Placeholder while no file is selected. */
 function EmptyViewer(): React.JSX.Element {
@@ -174,30 +89,45 @@ export function FileViewer({
   const [view, setView] = useState<{ path: string; mode: Mode; nonce: number | null } | null>(null)
   const kind = path ? fileKind(path) : 'code'
   const media = isMediaKind(kind)
-  const state = useFileRead(target, path, !media)
+  const os = useFileOsActions(target)
+  // A header OS error talks about the file it failed on; drop it when the
+  // selection moves on instead of showing it under a different file.
+  const clearOsError = os.clearError
+  useEffect(() => {
+    clearOsError()
+  }, [path, clearOsError])
+  const state = useFileRead(target, path, !media && kind !== 'pdf')
   const text = state?.kind === 'ready' ? state.file.text : null
   const table = useMemo(
     () =>
       kind === 'table' && text !== null ? parseDelimited(text, tableDelimiter(path ?? '')) : null,
     [kind, path, text]
   )
-  const options = viewOptions(kind, status !== undefined)
+  // PDFs get one preview and no switch, even when they are changed files.
+  const options = kind === 'pdf' ? [] : viewOptions(kind, status !== undefined)
   // A pick from the Changed list asks for the patch; a later toggle wins until
   // the next pick, so the viewer never fights the user's choice.
   const intent = diffRequest && diffRequest.path === path ? diffRequest.nonce : null
   const chosen = view && view.path === path && view.nonce === intent ? view.mode : null
   const active: Mode =
-    chosen && options.some((option) => option.id === chosen)
-      ? chosen
-      : intent !== null && options.some((option) => option.id === 'diff')
-        ? 'diff'
-        : options[0].id
+    options.length === 0
+      ? 'media'
+      : chosen && options.some((option) => option.id === chosen)
+        ? chosen
+        : intent !== null && options.some((option) => option.id === 'diff')
+          ? 'diff'
+          : options[0].id
   const diff = useFileDiff(target, path, active === 'diff')
+  const info = useFileInfo(target, kind === 'pdf' ? path : null)
 
   if (!path) return <EmptyViewer />
 
   const file = state?.kind === 'ready' ? state.file : null
   const canRender = kind === 'markdown' && text !== null && text.length <= MAX_HIGHLIGHT_CHARS
+
+  if (kind === 'pdf') {
+    return <PdfPane target={target} path={path} size={info?.size} os={os} />
+  }
 
   return (
     <div className="panel-column">
@@ -208,7 +138,9 @@ export function FileViewer({
         active={active}
         canAct={text !== null && active !== 'diff' && !media}
         onMode={(mode) => setView({ path, mode, nonce: intent })}
+        os={<FileOpenActions actions={os} path={path} />}
       />
+      <OsErrorLine error={os.error} />
       <ViewerBody
         active={active}
         kind={kind}

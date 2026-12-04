@@ -1,17 +1,26 @@
 /** The kind of preview a path asks for, chosen from its extension. */
-export type FileKind = 'image' | 'video' | 'audio' | 'table' | 'markdown' | 'code'
+export type FileKind = 'image' | 'video' | 'audio' | 'table' | 'markdown' | 'pdf' | 'code'
 
 const IMAGE = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'bmp', 'ico', 'svg'])
 const VIDEO = new Set(['mp4', 'webm', 'mov', 'm4v', 'ogv'])
 const AUDIO = new Set(['mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac', 'opus'])
 const TABLE = new Set(['csv', 'tsv'])
 const MARKDOWN = new Set(['md', 'mdx'])
+const PDF = new Set(['pdf'])
 
 /** The extension a path ends with, lowercased, without the dot. */
 export function extensionOf(path: string): string {
-  const name = path.slice(path.lastIndexOf('/') + 1)
-  const dot = name.lastIndexOf('.')
-  return dot <= 0 ? '' : name.slice(dot + 1).toLowerCase()
+  const dot = nameOf(path).lastIndexOf('.')
+  return dot <= 0
+    ? ''
+    : nameOf(path)
+        .slice(dot + 1)
+        .toLowerCase()
+}
+
+/** The file's own name, without its directory. */
+export function nameOf(path: string): string {
+  return path.slice(path.lastIndexOf('/') + 1)
 }
 
 /** Which wrapper should show this file. */
@@ -22,6 +31,7 @@ export function fileKind(path: string): FileKind {
   if (AUDIO.has(extension)) return 'audio'
   if (TABLE.has(extension)) return 'table'
   if (MARKDOWN.has(extension)) return 'markdown'
+  if (PDF.has(extension)) return 'pdf'
   return 'code'
 }
 

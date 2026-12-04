@@ -1,8 +1,9 @@
-import { open, readdir, stat } from 'node:fs/promises'
+import { open, readdir, realpath, stat } from 'node:fs/promises'
 import { relative, resolve, sep } from 'node:path'
 import type { FileEntry } from '../../shared/types'
-import type { FileReadResult } from '../../shared/workspace'
-import type { ComputerProvider } from './provider'
+import type { FileInfo, FileReadResult } from '../../shared/workspace'
+import { insideRoot } from './contained'
+import type { ComputerProvider, OsFileApi } from './provider'
 
 /** The most the viewer will show; longer files arrive truncated. */
 const MAX_READ_BYTES = 512 * 1024
@@ -20,10 +21,17 @@ export class WorkspaceProvider implements ComputerProvider {
   readonly id = 'workspace'
   readonly files = {
     list: (path = ''): Promise<FileEntry[]> => this.list(path),
-    read: (path: string): Promise<FileReadResult> => this.read(path)
+    read: (path: string): Promise<FileReadResult> => this.read(path),
+    info: (path: string): Promise<FileInfo> => this.info(path),
+    open: (path: string): Promise<void> => this.open(path),
+    reveal: (path: string): Promise<void> => this.reveal(path)
   }
 
-  constructor(private readonly root: string) {}
+  constructor(
+    private readonly root: string,
+    /** The OS executor, wired in main only; without it OS actions refuse. */
+    private readonly os?: OsFileApi
+  ) {}
 
   capabilities(): { files: boolean; browser: boolean } {
     return { files: true, browser: false }
@@ -36,6 +44,20 @@ export class WorkspaceProvider implements ComputerProvider {
       throw new Error('Path escapes the workspace')
     }
     return target
+  }
+
+  /**
+   * The real path of a workspace target: traversal, absolute paths, missing
+   * targets and anything resolving outside the workspace are all refused
+   * before any file work happens.
+   */
+  private async realInside(path: string): Promise<string> {
+    const [realRoot, realTarget] = await Promise.all([
+      realpath(this.root),
+      realpath(this.resolveInside(path))
+    ])
+    if (!insideRoot(realRoot, realTarget)) throw new Error('Path escapes the workspace')
+    return realTarget
   }
 
   private async list(path: string): Promise<FileEntry[]> {
@@ -94,5 +116,36 @@ export class WorkspaceProvider implements ComputerProvider {
     } finally {
       await handle.close()
     }
+  }
+
+  /** Size and type without contents, for headers and menus. */
+  private async info(path: string): Promise<FileInfo> {
+    const target = await this.realInside(path)
+    const stats = await stat(target)
+    return {
+      path,
+      type: stats.isDirectory() ? 'directory' : 'file',
+      size: stats.isDirectory() ? 0 : stats.size
+    }
+  }
+
+  /** Open one file with the OS handler; folders and missing OS wiring refuse. */
+  private async open(path: string): Promise<void> {
+    if (!this.os) throw new Error('OS file actions are unavailable')
+    const target = await this.realInside(path)
+    if ((await stat(target)).isDirectory()) throw new Error('That path is a folder')
+    const failure = await this.os.openPath(target)
+    if (failure) throw new Error(failure)
+  }
+
+  /** Show one file or folder selected in its parent folder. */
+  private async reveal(path: string): Promise<void> {
+    if (!this.os) throw new Error('OS file actions are unavailable')
+    const target = await this.realInside(path)
+    const stats = await stat(target)
+    if (!stats.isFile() && !stats.isDirectory()) {
+      throw new Error('That path is not a file or folder')
+    }
+    this.os.showItemInFolder(target)
   }
 }

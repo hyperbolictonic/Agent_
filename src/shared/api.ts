@@ -27,7 +27,7 @@ import type {
   UpdateProjectInput
 } from './project-contracts'
 import type { Project } from './project-types'
-import type { FileReadResult, WorkspaceInfo } from './workspace'
+import type { FileInfo, FileReadResult, WorkspaceFileRef, WorkspaceInfo } from './workspace'
 import type {
   AgentIconRef,
   AgentRole,
@@ -110,6 +110,12 @@ export interface DesktopApi {
   readFile(
     input: { botID: string; path: string } | { chatID: string; path: string }
   ): Promise<FileReadResult>
+  /** Size and type only, so the header can show a size without decoding. */
+  workspaceFileInfo(input: WorkspaceFileRef): Promise<FileInfo>
+  /** Opens one workspace file with the OS handler; folders are refused. */
+  openWorkspaceFile(input: WorkspaceFileRef): Promise<void>
+  /** Shows one workspace file or folder selected in its parent folder. */
+  revealWorkspaceItem(input: WorkspaceFileRef): Promise<void>
   listMcpServers(input: { botID: string } | { chatID: string }): Promise<McpServerInfo[]>
   listGitChanges(input: { botID: string } | { chatID: string }): Promise<GitChangesResult>
   gitDiff(

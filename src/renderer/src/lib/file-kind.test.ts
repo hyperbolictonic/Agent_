@@ -17,6 +17,11 @@ describe('fileKind', () => {
     expect(fileKind('note.md.bak')).toBe('code')
   })
 
+  it('sends PDFs to their own viewer, whatever the case', () => {
+    expect(fileKind('reports/plan.PDF')).toBe('pdf')
+    expect(fileKind('draft.pdf')).toBe('pdf')
+  })
+
   it('knows which kinds the browser renders from a URL', () => {
     expect(isMediaKind('image')).toBe(true)
     expect(isMediaKind('video')).toBe(true)

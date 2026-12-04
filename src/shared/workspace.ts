@@ -22,3 +22,13 @@ export interface FileReadResult {
   /** True when the file exceeded the viewer's limit and only the head is here. */
   truncated: boolean
 }
+
+/** Metadata about one workspace file, without its contents. */
+export interface FileInfo {
+  path: string
+  type: 'file' | 'directory'
+  size: number
+}
+
+/** One workspace-relative path scoped to an agent or a chat. */
+export type WorkspaceFileRef = { botID: string; path: string } | { chatID: string; path: string }

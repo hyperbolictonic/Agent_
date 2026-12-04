@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-305 modules, 669 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+317 modules, 706 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -15,7 +15,8 @@
 | `main/chats/runner.ts` | 1: ChatRunner |
 | `main/chats/store.ts` | 1: ChatStore |
 | `main/composition.ts` | 2: createServices, Services |
-| `main/computer/provider.ts` | 3: FileCapability, ComputerCapabilities, ComputerProvider |
+| `main/computer/contained.ts` | 1: insideRoot |
+| `main/computer/provider.ts` | 4: FileCapability, OsFileApi, ComputerCapabilities, ComputerProvider |
 | `main/computer/workspace-provider.ts` | 1: WorkspaceProvider |
 | `main/context-menu.ts` | 1: installContextMenu |
 | `main/git/status.ts` | 1: parseChanges |
@@ -116,19 +117,18 @@
 | `renderer/src/components/explorer/change-list.tsx` | 1: ChangeList |
 | `renderer/src/components/explorer/explorer-view.tsx` | 1: ExplorerView |
 | `renderer/src/components/explorer/file-actions.tsx` | 1: FileActions |
+| `renderer/src/components/explorer/file-open-actions.tsx` | 2: FileOpenActions, OsErrorLine |
 | `renderer/src/components/explorer/file-tree.tsx` | 2: FileTree, ExplorerMode |
 | `renderer/src/components/explorer/file-viewer.tsx` | 1: FileViewer |
+| `renderer/src/components/explorer/pdf-pane.tsx` | 1: PdfPane |
+| `renderer/src/components/explorer/row-menu.tsx` | 1: RowMenu |
 | `renderer/src/components/explorer/status-mark.ts` | 3: statusMark, statusLabel, statusTone |
 | `renderer/src/components/explorer/target.ts` | 1: TreeTarget |
 | `renderer/src/components/explorer/tree-rows.tsx` | 2: TreeRows, TreeDirs |
 | `renderer/src/components/explorer/use-file-diff.ts` | 1: useFileDiff |
-| `renderer/src/components/explorer/use-file-read.ts` | 2: useFileRead, ReadState |
-| `renderer/src/components/explorer/use-tree-dirs.ts` | 2: useTreeDirs, TreeState |
-| `renderer/src/components/explorer/use-workspace-changes.ts` | 2: useWorkspaceChanges, WorkspaceChangesResult |
-| `renderer/src/components/projects/project-group.tsx` | 1: ProjectGroup |
 
-… and 170 more module(s) — grep the full index.
+… and 182 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 
-> 19 user-facing surface(s) (+20 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).
+> 19 user-facing surface(s) (+22 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).

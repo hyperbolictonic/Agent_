@@ -3,7 +3,9 @@ import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import type { GitChange } from '../../../../shared/git'
 import { ChangeList } from './change-list'
+import { OsErrorLine } from './file-open-actions'
 import type { TreeTarget } from './target'
+import { useFileOsActions } from './use-file-open'
 import { useTreeDirs } from './use-tree-dirs'
 import type { WorkspaceChangesResult } from './use-workspace-changes'
 import { TreeRows } from './tree-rows'
@@ -100,6 +102,7 @@ export function FileTree({
   onCollapse?: () => void
 }): React.JSX.Element {
   const { dirs, expanded, toggle, refresh } = useTreeDirs(target)
+  const os = useFileOsActions(target)
 
   const onRefresh = (): void => {
     refresh()
@@ -115,6 +118,7 @@ export function FileTree({
         onRefresh={onRefresh}
         onCollapse={onCollapse}
       />
+      <OsErrorLine error={os.error} />
       <ScrollArea className="pane-fill">
         {mode === 'changed' ? (
           <ChangeList
@@ -128,6 +132,7 @@ export function FileTree({
         ) : (
           <div className="flex min-w-0 flex-col gap-0.5 p-2">
             <TreeRows
+              os={os}
               dirs={dirs}
               expanded={expanded}
               statuses={statuses}

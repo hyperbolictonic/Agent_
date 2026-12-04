@@ -1,5 +1,5 @@
 import { ipcMain } from 'electron'
-import { workspaceListSchema } from '../../../shared/contracts'
+import { workspaceListSchema } from '../../../shared/workspace-contracts'
 import type { Services } from '../../composition'
 import { requireBot } from '../require-bot'
 

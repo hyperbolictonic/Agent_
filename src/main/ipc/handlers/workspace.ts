@@ -1,5 +1,5 @@
 import { BrowserWindow, dialog, ipcMain, type OpenDialogOptions } from 'electron'
-import { workspaceListSchema } from '../../../shared/contracts'
+import { workspaceListSchema, workspacePathSchema } from '../../../shared/workspace-contracts'
 import { label } from '../../../shared/labels'
 import type { Services } from '../../composition'
 import type { FileCapability } from '../../computer/provider'
@@ -33,6 +33,24 @@ export function registerWorkspaceHandlers(services: Services): void {
     if (!parsed.path) throw new Error('Provide a file path')
     const files = await workspaceFiles(services, parsed)
     return files.read(parsed.path)
+  })
+
+  ipcMain.handle('workspace:fileInfo', async (_event, input: unknown) => {
+    const parsed = workspacePathSchema.parse(input)
+    const files = await workspaceFiles(services, parsed)
+    return files.info(parsed.path)
+  })
+
+  ipcMain.handle('workspace:openFile', async (_event, input: unknown) => {
+    const parsed = workspacePathSchema.parse(input)
+    const files = await workspaceFiles(services, parsed)
+    await files.open(parsed.path)
+  })
+
+  ipcMain.handle('workspace:revealItem', async (_event, input: unknown) => {
+    const parsed = workspacePathSchema.parse(input)
+    const files = await workspaceFiles(services, parsed)
+    await files.reveal(parsed.path)
   })
 
   ipcMain.handle('workspace:info', () => services.locations.info())

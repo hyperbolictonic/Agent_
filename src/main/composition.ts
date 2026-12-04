@@ -1,4 +1,4 @@
-import { app } from 'electron'
+import { app, shell } from 'electron'
 import { join } from 'node:path'
 import type { Chat } from '../shared/chat-types'
 import type { Bot } from '../shared/types'
@@ -7,6 +7,7 @@ import { ChatRegistry } from './chats/registry'
 import { ChatRunner } from './chats/runner'
 import { ChatStore } from './chats/store'
 import { WorkspaceProvider } from './computer/workspace-provider'
+import type { OsFileApi } from './computer/provider'
 import { createOpenCodeAdapter } from './opencode/adapter'
 import type { OpenCodePort } from './opencode/port'
 import { OpenCodeSupervisor } from './opencode/supervisor'
@@ -42,6 +43,14 @@ function documentsPath(): string {
     return app.getPath('documents')
   } catch {
     return app.getPath('home')
+  }
+}
+
+/** The OS file executor; only main may call these. */
+const osFiles: OsFileApi = {
+  openPath: (path) => shell.openPath(path),
+  showItemInFolder: (path) => {
+    shell.showItemInFolder(path)
   }
 }
 
@@ -84,7 +93,7 @@ export function createServices(): Services {
     settings,
     locations,
     terminal,
-    workspaceFor: (bot) => new WorkspaceProvider(bot.workspace),
-    workspaceForChat: (chat) => new WorkspaceProvider(chat.workspace)
+    workspaceFor: (bot) => new WorkspaceProvider(bot.workspace, osFiles),
+    workspaceForChat: (chat) => new WorkspaceProvider(chat.workspace, osFiles)
   }
 }

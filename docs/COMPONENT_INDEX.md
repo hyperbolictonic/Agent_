@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 305 files, 669 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 317 files, 706 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -20,7 +20,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-layout-store.ts` | `rememberLayout` | Persist a workspace's groups for a reload or crash, if storage allows. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (146)
+## Components (152)
 
 | File | Export | When to use |
 |---|---|---|
@@ -60,11 +60,16 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/explorer/change-list.tsx` | `ChangeList` | The changed-file list: status letter and path, with its loading and empty states. |
 | `renderer/src/components/explorer/explorer-view.tsx` | `ExplorerView` | Browse the active agent or chat workspace, switch to git's changed files, and |
 | `renderer/src/components/explorer/file-actions.tsx` | `FileActions` | One-click work on the file in front of you: review it, explain it, or add |
+| `renderer/src/components/explorer/file-open-actions.tsx` | `FileOpenActions` | When to use: offer Open and Open file location for the selected file in the |
+| `renderer/src/components/explorer/file-open-actions.tsx` | `OsErrorLine` | The inline failure for one OS action, below the header or beside the tree. |
 | `renderer/src/components/explorer/file-tree.tsx` | `FileTree` | Lazy workspace tree with a git view beside it: a folder asks for its children |
 | `renderer/src/components/explorer/file-tree.tsx` | `ExplorerMode` *(type)* | The two things the explorer pane can show: the tree, or git's change list. |
 | `renderer/src/components/explorer/file-viewer.tsx` | `FileViewer` | When to use: show the selected workspace file as Markdown with Rendered or |
+| `renderer/src/components/explorer/pdf-pane.tsx` | `PdfPane` | When to use: the whole viewer pane for a selected PDF — the standard header |
+| `renderer/src/components/explorer/row-menu.tsx` | `RowMenu` | When to use: give one tree row a context menu with only Open (files) and |
 | `renderer/src/components/explorer/tree-rows.tsx` | `TreeRows` | Render the loaded part of the tree: rows, inline loading and inline errors. |
 | `renderer/src/components/explorer/tree-rows.tsx` | `TreeDirs` *(type)* | The children loaded for one workspace folder. |
+| `renderer/src/components/explorer/viewer-header.tsx` | `ViewerHeader` | The viewer's header: the path, one-click file work, and the view switch. |
 | `renderer/src/components/projects/project-group.tsx` | `ProjectGroup` | A project folder with its sessions nested underneath and management actions. |
 | `renderer/src/components/projects/projects-view.tsx` | `ProjectsView` | Project folders with their sessions nested, plus project management.  * @surface view.projects - Project folders, nested sessions, and management actions. |
 | `renderer/src/components/settings/agent-settings.tsx` | `AgentSettings` | Roles, avatar styles, teams, and projects for the agent system. |
@@ -169,6 +174,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/viewer/image-view.tsx` | `ImageView` | An image served from a workspace URL. The overlay and toolbar slots are the |
 | `renderer/src/components/viewer/media-view.tsx` | `VideoView` | A video from a workspace URL, with the same overlay seam as images. |
 | `renderer/src/components/viewer/media-view.tsx` | `AudioView` | An audio file: a quiet card with the native transport. |
+| `renderer/src/components/viewer/pdf-view.tsx` | `PdfView` | When to use: preview a workspace PDF as one centered page with page |
 | `renderer/src/components/viewer/table-view.tsx` | `TableView` | A parsed CSV or TSV as a scrollable table with a sticky header. |
 
 ## Services (12)
@@ -188,7 +194,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/adapter/permissions.ts` | `OpenCodePermissions` | Answer pending tool-permission requests from the UI. |
 | `main/opencode/adapter/sessions.ts` | `OpenCodeSessions` | Own session lifecycle, prompts, and model/agent switching. |
 
-## Utils (32)
+## Utils (48)
 
 | File | Export | When to use |
 |---|---|---|
@@ -204,6 +210,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/file-action.ts` | `FileAction` *(type)* | What the file viewer can ask the open session to do with the file in front. |
 | `renderer/src/lib/file-action.ts` | `FileActionSpec` *(type)* | One thing the viewer can ask the open session to do with the file in front. |
 | `renderer/src/lib/file-kind.ts` | `extensionOf` | The extension a path ends with, lowercased, without the dot. |
+| `renderer/src/lib/file-kind.ts` | `nameOf` | The file's own name, without its directory. |
 | `renderer/src/lib/file-kind.ts` | `fileKind` | Which wrapper should show this file. |
 | `renderer/src/lib/file-kind.ts` | `isMediaKind` | True for kinds the browser renders from a URL instead of decoded text. |
 | `renderer/src/lib/file-kind.ts` | `tableDelimiter` | The delimiter a table file uses. |
@@ -214,6 +221,18 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/model-options.ts` | `modelValue` | Stable value for one model in a select control. |
 | `renderer/src/lib/model-options.ts` | `modelFromValue` | Parse a select value back into a model reference. |
 | `renderer/src/lib/model-options.ts` | `modelSelectOptions` | Options for a grouped model select. |
+| `renderer/src/lib/pdf-scale.ts` | `clampZoomPercent` | Clamp an explicit zoom to the toolbar's range, rounded for display. |
+| `renderer/src/lib/pdf-scale.ts` | `stepZoomPercent` | One zoom-button step from an explicit scale, bounded to the range. |
+| `renderer/src/lib/pdf-scale.ts` | `fitScale` | The scale that fits one page across the available width, padding included. |
+| `renderer/src/lib/pdf-scale.ts` | `backingSize` | Backing-store pixel size for a page at this scale and device pixel ratio. |
+| `renderer/src/lib/pdf-scale.ts` | `canvasTooLarge` | True when a canvas backing store at these pixel sizes cannot render safely. |
+| `renderer/src/lib/pdf-scale.ts` | `pageTarget` | The page a navigation key asks for, or null when the key is not a page key. |
+| `renderer/src/lib/pdf-scale.ts` | `MIN_ZOOM_PERCENT` | The smallest zoom the PDF toolbar allows, in percent. |
+| `renderer/src/lib/pdf-scale.ts` | `MAX_ZOOM_PERCENT` | The largest zoom the PDF toolbar allows, in percent. |
+| `renderer/src/lib/pdf-scale.ts` | `ZOOM_STEP_PERCENT` | Each zoom button moves the scale by this many percentage points. |
+| `renderer/src/lib/pdf-scale.ts` | `PAGE_AREA_PADDING_PX` | Padding around the page inside the PDF page area (`p-4`), both sides. |
+| `renderer/src/lib/pdf-scale.ts` | `MAX_CANVAS_PIXELS` | Backing-store pixel cap; past this a canvas costs too much memory. |
+| `renderer/src/lib/pdf-scale.ts` | `MAX_CANVAS_DIMENSION` | Backing-store side cap; Chromium refuses canvases wider or taller than this. |
 | `renderer/src/lib/sidebar-width.ts` | `clampSidebarWidth` | Round and clamp a sidebar width to the range the layout can survive. |
 | `renderer/src/lib/sidebar-width.ts` | `SIDEBAR_WIDTH_MIN` | The narrowest sidebar the session list and activity view stay usable at. |
 | `renderer/src/lib/sidebar-width.ts` | `SIDEBAR_WIDTH_MAX` | The widest the sidebar can grow before it crowds the chat panes. |
@@ -224,8 +243,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_MAX` | The widest the tools column can grow: enough room for a file viewer. |
 | `renderer/src/lib/tool-width.ts` | `TOOL_NAV_COLLAPSE_AT` | Past this width the navigation column steps aside to give the tools room. |
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_DEFAULT` | Initial tools width, and the value a double-click restores. |
+| `renderer/src/lib/view-options.ts` | `viewOptions` | What the header can switch between for this file, given its kind and status. |
+| `renderer/src/lib/view-options.ts` | `Mode` *(type)* | Which body the viewer shows for the selected file. |
+| `renderer/src/lib/view-options.ts` | `ViewOption` *(type)* | When to use: one switch chip in the file viewer header (Rendered, Source, Diff). |
 
-## Types (330)
+## Types (341)
 
 | File | Export | When to use |
 |---|---|---|
@@ -241,6 +263,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/composition.ts` | `createServices` | Construct the main-process services once at app startup. |
 | `main/composition.ts` | `Services` *(type)* | The wired services that IPC and the supervisor depend on. |
 | `main/computer/provider.ts` | `FileCapability` *(type)* | Read-only file access exposed to the workspace pane. |
+| `main/computer/provider.ts` | `OsFileApi` *(type)* | The OS file calls only the main process may make. |
 | `main/computer/provider.ts` | `ComputerCapabilities` *(type)* | Describe what a computer backend can currently do. |
 | `main/computer/provider.ts` | `ComputerProvider` *(type)* | The seam for a bot computer; v1 implements the workspace only. |
 | `main/opencode/normalize/types.ts` | `RawEvent` *(type)* | The minimal event shape the normalizer reads from OpenCode. |
@@ -305,6 +328,10 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/use-reply-diff.ts` | `useReplyDiff` | The files one reply changed, read from its snapshot pair. |
 | `renderer/src/components/chat/use-reply-diff.ts` | `ReplyDiffRequest` *(type)* | Which reply the Changes panel should show, bracketed by user messages. |
 | `renderer/src/components/explorer/target.ts` | `TreeTarget` *(type)* | The workspace a tree browses: exactly one of an agent or a chat. |
+| `renderer/src/components/explorer/use-file-open.ts` | `useFileOsActions` | When to use: a viewer header or tree surface needs Open / Open file |
+| `renderer/src/components/explorer/use-file-open.ts` | `OsPending` *(type)* | The OS action currently in flight for one surface. |
+| `renderer/src/components/explorer/use-file-open.ts` | `OsActionError` *(type)* | The last OS-action failure on one surface, naming the affected item. |
+| `renderer/src/components/explorer/use-file-open.ts` | `FileOsActions` *(type)* | Open and reveal a workspace file through the OS, with pending and errors. |
 | `renderer/src/components/explorer/use-file-read.ts` | `useFileRead` | Read the selected workspace file, keeping the last answer until the next lands. |
 | `renderer/src/components/explorer/use-file-read.ts` | `ReadState` *(type)* | What the viewer knows about the selected file: in flight, readable, or refused. |
 | `renderer/src/components/explorer/use-tree-dirs.ts` | `useTreeDirs` | Lazy tree state: a folder asks for its children the first time it opens, so a |
@@ -388,6 +415,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/use-terminal-workspace.ts` | `scopeKey` | The stable key for a workspace's terminal tabs. |
 | `renderer/src/components/tools/use-terminal-workspace.ts` | `useTerminalWorkspace` | Load and operate one workspace's terminal groups. |
 | `renderer/src/components/tools/use-terminal-workspace.ts` | `TerminalWorkspaceState` *(type)* | Everything the terminal pane needs for one workspace. |
+| `renderer/src/components/viewer/use-pdf-document.ts` | `usePdfDocument` | Load one PDF over the workspace file protocol, cancelling the old load. |
+| `renderer/src/components/viewer/use-pdf-document.ts` | `usePdfPage` | Render the chosen page of a loaded document onto one canvas. |
+| `renderer/src/components/viewer/use-pdf-document.ts` | `PdfDocumentState` *(type)* | What one PDF file's document load knows: loading (with a percent when the |
+| `renderer/src/components/viewer/use-pdf-document.ts` | `PdfZoom` *(type)* | An explicit zoom in percent, or the automatic fit-width scale. |
+| `renderer/src/components/viewer/use-pdf-document.ts` | `PdfPageRender` *(type)* | When to use: the PDF page hook reports whether a page is drawing, failed, or its scale. |
 | `renderer/src/plugins/types.ts` | `PluginDefinition` *(type)* | A bundled code unit that registers modules. |
 | `renderer/src/plugins/types.ts` | `ModuleDefinition` *(type)* | A user-facing feature with metadata and optional contributions. |
 | `renderer/src/plugins/types.ts` | `ModuleContributions` *(type)* | The extension points a module can fill. |
@@ -448,7 +480,6 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/contracts.ts` | `createSessionSchema` | Validate a session creation request. |
 | `shared/contracts.ts` | `sessionIDSchema` | Validate a session-scoped IPC input. |
 | `shared/contracts.ts` | `botIDSchema` | Validate a bot-scoped IPC input. |
-| `shared/contracts.ts` | `workspaceListSchema` | Validate a workspace listing request for one agent or one chat. |
 | `shared/contracts.ts` | `promptSchema` | Validate a prompt before it reaches the agent. |
 | `shared/contracts.ts` | `setModelSchema` | Validate a session model switch. |
 | `shared/contracts.ts` | `setAgentSchema` | Validate a session agent switch. |
@@ -559,8 +590,10 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/types.ts` | `Bootstrap` *(type)* | The initial payload the renderer needs to start. |
 | `shared/workspace.ts` | `WorkspaceInfo` *(type)* | Where new workspaces are created, resolved for Settings and New session. |
 | `shared/workspace.ts` | `FileReadResult` *(type)* | One workspace file's contents as the viewer receives them. |
+| `shared/workspace.ts` | `FileInfo` *(type)* | Metadata about one workspace file, without its contents. |
+| `shared/workspace.ts` | `WorkspaceFileRef` *(type)* | One workspace-relative path scoped to an agent or a chat. |
 
-## Modules (140)
+## Modules (144)
 
 | File | Export | When to use |
 |---|---|---|
@@ -574,6 +607,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/chats/project-session.ts` | `requireTeam` | Pick the requested team, or fail when none was chosen. |
 | `main/chats/runner.ts` | `ChatRunner` | Open a chat: materialise its participants and start the coordinating session. |
 | `main/chats/store.ts` | `ChatStore` | Persist chats, their participants, and their workspace paths. |
+| `main/computer/contained.ts` | `insideRoot` | True when a real path stays inside its real root (or is the root itself). |
 | `main/computer/workspace-provider.ts` | `WorkspaceProvider` | When to use: expose a bot or chat workspace to the explorer and viewer, |
 | `main/context-menu.ts` | `installContextMenu` | The native right-click menu for text: copy a selection, and the usual edit |
 | `main/git/status.ts` | `parseChanges` | Turn `git status --porcelain=v1` output into the change list the tree shows. |
@@ -638,6 +672,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/explorer/status-mark.ts` | `statusLabel` | The words that mark stands for, read out after the path. |
 | `renderer/src/components/explorer/status-mark.ts` | `statusTone` | The mark's colour: additions green, deletions red, the rest neutral. |
 | `renderer/src/components/explorer/use-file-diff.ts` | `useFileDiff` | The working-tree diff for one file, loaded only while the Diff view asks. |
+| `renderer/src/components/explorer/use-file-info.ts` | `useFileInfo` | When to use: the viewer header needs a file's size without decoding it, |
 | `renderer/src/components/settings/role-icon.ts` | `roleIcon` | Resolve a role's icon role to the default pack asset and colour. |
 | `renderer/src/components/settings/use-panel-flow.ts` | `usePanelFlow` | Track which item in a collection is open in a detail panel, and hand focus |
 | `renderer/src/components/shell/use-new-conversation.ts` | `useNewConversation` | The conversation roster: pick one or many, and one of your agents hosts it. |
@@ -704,6 +739,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/terminal-contracts.ts` | `terminalDetachSchema` | Validate detaching this screen without disturbing a newer one. |
 | `shared/terminal-contracts.ts` | `terminalInputSchema` | Validate a keypress or paste; bounded so one message cannot flood the pty. |
 | `shared/terminal-contracts.ts` | `terminalResizeSchema` | Validate a terminal resize. |
+| `shared/workspace-contracts.ts` | `workspaceListSchema` | Validate a workspace listing request for one agent or one chat. |
+| `shared/workspace-contracts.ts` | `workspacePathSchema` | Validate an OS-action or metadata request for one workspace path. |
 
 ## Manual Notes
 
