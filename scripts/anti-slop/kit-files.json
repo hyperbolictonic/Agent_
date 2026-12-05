@@ -1,5 +1,5 @@
 {
-  "version": "0.7.1",
+  "version": "0.7.2",
   "files": {
     ".github/workflows/anti-slop.yml": "sha256:a8ae92d0e1fdd769ac240d73e0caf0c5109c1c9b078a004c6e564ee21095553a",
     ".opencode/agents/code-reviewer.md": "sha256:f78826b0070542cce39d3a0b96eede70551eed51e33c79a024d6e87aacd4f1e5",
@@ -27,6 +27,7 @@
     ".opencode/skills/verify-clean-code/SKILL.md": "sha256:d512a897b75feb193671ee2d08c03d60bb47b49c421911b73ccbd3d42153391b",
     "scripts/anti-slop/add-reuse-labels.mjs": "sha256:f2d8eaefed9a392858a8a0c3554a2921a01102f477bb241a5b756344dc7d6055",
     "scripts/anti-slop/add-reuse-labels.test.mjs": "sha256:9e3535358e3d43c8ad9ca3805d110f850e78d072eb5f642abf3c417afb784f7a",
+    "scripts/anti-slop/agent-roles.test.mjs": "sha256:99e51b6819e52ff1eb2a27b5c76a64d3aee1b4c57b2bf07251491ed30956cebc",
     "scripts/anti-slop/baseline.mjs": "sha256:363c84b2376ff60632f5f48343182134d99cd1d01fed8df1b09c801acd630e05",
     "scripts/anti-slop/check-affordances.mjs": "sha256:5395dd17f9543827124217802ccfd62150f16a76e14bfeadd6de19f41afddeff",
     "scripts/anti-slop/check-affordances.test.mjs": "sha256:30d23d421cdf775a4455516793ca32d8499e5d70c6be90fccc8d4d18cf45880b",
