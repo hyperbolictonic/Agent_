@@ -1,3 +1,4 @@
+import type { ClientMcpTool } from '@opencode/client/mcp'
 import type { AppEvent } from '../../shared/events'
 import type { TurnFileDiff } from '../../shared/git'
 import type { McpServerInfo } from '../../shared/mcp'
@@ -10,6 +11,11 @@ import type {
   ServerStatus,
   SessionSummary
 } from '../../shared/types'
+
+/** A live client-MCP registration; closing it removes the tools. */
+export interface ClientMcpHandle {
+  close(): Promise<void>
+}
 
 /** What the app must provide to start a session. */
 export interface CreateSessionRequest {
@@ -45,6 +51,10 @@ export interface OpenCodePort {
   pendingPermissions(directory: string): Promise<ApprovalPart[]>
   /** The MCP servers configured for one workspace, with their live status. */
   mcpServers(directory: string): Promise<McpServerInfo[]>
+  /** Expose these tools to one session directory over client MCP. */
+  clientMcp(name: string, tools: ClientMcpTool[], directory: string): Promise<ClientMcpHandle>
+  /** The directory a session runs in, or null when it cannot be read. */
+  sessionDirectory(sessionID: string): Promise<string | null>
   replyPermission(
     sessionID: string,
     requestID: string,

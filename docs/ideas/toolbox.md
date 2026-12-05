@@ -1,7 +1,7 @@
 # Toolbox — reusable agent-created tools
 
-Status: phases 1–2 (registry, runner, view; offline discovery, catalog, reuse gate)
-implemented; phase 3 next. Last updated: 2026-12-05.
+Status: phases 1–2 and the client-MCP bridge (phase 4a) implemented; propose/
+approval and schedule integration next. Last updated: 2026-12-05.
 
 ## Goal
 
@@ -409,6 +409,8 @@ connection, several guarded actions.
 4. **Agent bridge** — client MCP over the existing OpenCode connection: five
    orthogonal tools (`search`, `describe`, `run`, `check`, `propose`) with bounded
    responses and no code unless asked; this also unlocks agent-authored schedules.
+   **Implemented (4a):** `search`, `describe`, `run`, `check` over one client-MCP
+   registration per session directory. `propose` and its approval surface remain.
 5. **Semantic discovery** — concept vectors, tool vectors, cached decisions,
    runtime routing, and the eval harness.
 6. **Lifecycle** — unused/duplicate/failing reviews, tag and category merge,

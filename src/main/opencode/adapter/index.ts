@@ -7,8 +7,9 @@ import { forkSession } from './fork'
 import { inbox } from './inbox'
 import { setInstruction } from './instructions'
 import { moveSession } from './move'
+import { clientMcp } from './mcp'
 import { OpenCodePermissions } from './permissions'
-import { OpenCodeSessions } from './sessions'
+import { OpenCodeSessions, sessionDirectory } from './sessions'
 
 /** Compose the OpenCode adapters into the port the supervisor consumes. */
 export function createOpenCodeAdapter(): OpenCodePort {
@@ -23,6 +24,8 @@ export function createOpenCodeAdapter(): OpenCodePort {
     models: (directory) => catalog.models(directory),
     agents: (directory) => catalog.agents(directory),
     mcpServers: (directory) => catalog.mcpServers(directory),
+    clientMcp: (name, tools, directory) => clientMcp(connection, name, tools, directory),
+    sessionDirectory: (sessionID) => sessionDirectory(connection, sessionID),
     sessions: (directory, botID) => sessions.list(directory, botID),
     createSession: (input) => sessions.create(input),
     messages: (sessionID) => sessions.messages(sessionID),

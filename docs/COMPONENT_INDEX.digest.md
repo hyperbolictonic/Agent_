@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-383 modules, 905 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+388 modules, 921 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -45,14 +45,16 @@
 | `main/opencode/adapter/inbox.ts` | 1: inbox |
 | `main/opencode/adapter/index.ts` | 1: createOpenCodeAdapter |
 | `main/opencode/adapter/instructions.ts` | 1: setInstruction |
+| `main/opencode/adapter/mcp.ts` | 1: clientMcp |
 | `main/opencode/adapter/move.ts` | 1: moveSession |
 | `main/opencode/adapter/permissions.ts` | 1: OpenCodePermissions |
-| `main/opencode/adapter/sessions.ts` | 1: OpenCodeSessions |
+| `main/opencode/adapter/ready-socket.ts` | 3: readySocket, readyWhenListed, ReadySocket |
+| `main/opencode/adapter/sessions.ts` | 2: sessionDirectory, OpenCodeSessions |
 | `main/opencode/normalize/content.ts` | 1: textFromContent |
 | `main/opencode/normalize/event.ts` | 1: normalizeEvent |
 | `main/opencode/normalize/session.ts` | 5: toSessionSummary, toModelOption, toAgentOption, toApprovalPart, toChatTurns |
 | `main/opencode/normalize/types.ts` | 7: RawEvent, RawSessionInfo, RawToolState, RawAssistantContent, RawUserMessage, RawAssistantMessage, RawMessage |
-| `main/opencode/port.ts` | 2: CreateSessionRequest, OpenCodePort |
+| `main/opencode/port.ts` | 3: ClientMcpHandle, CreateSessionRequest, OpenCodePort |
 | `main/opencode/supervisor.ts` | 1: OpenCodeSupervisor |
 | `main/projects/config.ts` | 6: teamInstruction, rosterInstruction, removeProjectConfig, applyManagedBlock, writeProjectConfig, writeManagedAgents |
 | `main/projects/handoff.ts` | 1: writeHandoffBrief |
@@ -79,6 +81,9 @@
 | `main/terminal/shell.ts` | 6: clamp, defaultShell, shellTitle, nextTitle, shellEnv, appendBuffer |
 | `main/terminal/tabs.ts` | 1: TerminalTabs |
 | `main/terminal/workspace.ts` | 2: workspaceFor, TerminalServices |
+| `main/tools/bridge-format.ts` | 6: searchPayload, checkPayload, describePayload, runPayload, fail, BridgeFailure |
+| `main/tools/bridge-tools.ts` | 2: buildBridgeTools, BridgeToolbox |
+| `main/tools/bridge.ts` | 2: withToolboxBridge, ToolboxBridge |
 | `main/tools/catalog.ts` | 3: ToolCatalog, ToolDecisionRecord, ToolDecisionInput |
 | `main/tools/check.ts` | 1: checkTool |
 | `main/tools/exec.ts` | 3: scriptInvocation, ScriptInvocation, CommandProbe |
@@ -121,13 +126,8 @@
 | `renderer/src/components/chat/turn-view.tsx` | 1: TurnView |
 | `renderer/src/components/chat/use-composer-commands.ts` | 1: useComposerCommands |
 | `renderer/src/components/chat/use-mentions.ts` | 3: useMentions, Completion, Mentions |
-| `renderer/src/components/chat/use-reply-diff.ts` | 2: useReplyDiff, ReplyDiffRequest |
-| `renderer/src/components/common/background-swatches.tsx` | 1: BackgroundSwatches |
-| `renderer/src/components/common/color-picker.tsx` | 1: ColorPicker |
-| `renderer/src/components/common/color-value.ts` | 2: isHexColor, normalizeHexColor |
-| `renderer/src/components/common/create-dialog.tsx` | 1: CreateDialog |
 
-… and 246 more module(s) — grep the full index.
+… and 251 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

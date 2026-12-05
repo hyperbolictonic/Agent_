@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 383 files, 905 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 388 files, 921 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -207,7 +207,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/viewer/pdf-view.tsx` | `PdfView` | When to use: preview a workspace PDF as one centered page with page |
 | `renderer/src/components/viewer/table-view.tsx` | `TableView` | A parsed CSV or TSV as a scrollable table with a sticky header. |
 
-## Services (12)
+## Services (17)
 
 | File | Export | When to use |
 |---|---|---|
@@ -220,8 +220,13 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/adapter/inbox.ts` | `inbox` | Count the messages a session has queued but not delivered yet. |
 | `main/opencode/adapter/index.ts` | `createOpenCodeAdapter` | Compose the OpenCode adapters into the port the supervisor consumes. |
 | `main/opencode/adapter/instructions.ts` | `setInstruction` | Set one API-managed instruction entry on a session. |
+| `main/opencode/adapter/mcp.ts` | `clientMcp` | Expose app-side tools to one session directory over client MCP, resolving |
 | `main/opencode/adapter/move.ts` | `moveSession` | Move an existing session to another project directory. |
 | `main/opencode/adapter/permissions.ts` | `OpenCodePermissions` | Answer pending tool-permission requests from the UI. |
+| `main/opencode/adapter/ready-socket.ts` | `readySocket` | Wrap a WebSocket constructor so its instances report the first `tools/list` |
+| `main/opencode/adapter/ready-socket.ts` | `readyWhenListed` | Build a socket whose first `tools/list` frame settles `ready`; a server that |
+| `main/opencode/adapter/ready-socket.ts` | `ReadySocket` *(type)* | A socket constructor plus the signal that the server has asked for the tools. |
+| `main/opencode/adapter/sessions.ts` | `sessionDirectory` | The session's own directory, which scopes its client-MCP tools. |
 | `main/opencode/adapter/sessions.ts` | `OpenCodeSessions` | Own session lifecycle, prompts, and model/agent switching. |
 
 ## Utils (50)
@@ -279,7 +284,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/view-options.ts` | `Mode` *(type)* | Which body the viewer shows for the selected file. |
 | `renderer/src/lib/view-options.ts` | `ViewOption` *(type)* | When to use: one switch chip in the file viewer header (Rendered, Source, Diff). |
 
-## Types (464)
+## Types (473)
 
 | File | Export | When to use |
 |---|---|---|
@@ -307,6 +312,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/normalize/types.ts` | `RawUserMessage` *(type)* | A persisted user message. |
 | `main/opencode/normalize/types.ts` | `RawAssistantMessage` *(type)* | A persisted assistant message and its content blocks. |
 | `main/opencode/normalize/types.ts` | `RawMessage` *(type)* | Any persisted message the normalizer may encounter. |
+| `main/opencode/port.ts` | `ClientMcpHandle` *(type)* | A live client-MCP registration; closing it removes the tools. |
 | `main/opencode/port.ts` | `CreateSessionRequest` *(type)* | What the app must provide to start a session. |
 | `main/opencode/port.ts` | `OpenCodePort` *(type)* | The OpenCode surface the rest of main depends on; adapters implement it. |
 | `main/projects/registry.ts` | `requireProjectFolder` | Validate a project folder before it is used as a session workspace. |
@@ -332,6 +338,14 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/terminal/runtime.ts` | `TerminalRuntime` *(type)* | The terminal services the IPC layer and app shutdown consume. |
 | `main/terminal/workspace.ts` | `workspaceFor` | The folder a workspace's shells run in. |
 | `main/terminal/workspace.ts` | `TerminalServices` *(type)* | What a terminal needs to find its workspace. |
+| `main/tools/bridge-format.ts` | `searchPayload` | Shape ranked matches into brief rows; `truncated` means more may exist. |
+| `main/tools/bridge-format.ts` | `checkPayload` | Shape a reuse check, keeping only the closest three candidates. |
+| `main/tools/bridge-format.ts` | `describePayload` | Shape one tool for `describe`, capping code and never exposing its hash. |
+| `main/tools/bridge-format.ts` | `runPayload` | Shape one finished run, capping each stream and reporting its full size. |
+| `main/tools/bridge-format.ts` | `fail` | A bridge failure whose message names the code first, so callers can branch. |
+| `main/tools/bridge-format.ts` | `BridgeFailure` *(type)* | The failure codes a bridge caller can recover from. |
+| `main/tools/bridge-tools.ts` | `buildBridgeTools` | The four Toolbox tools, each with one job and a bounded response. |
+| `main/tools/bridge-tools.ts` | `BridgeToolbox` *(type)* | The Toolbox reads and the one run the four bridge tools are built from. |
 | `main/tools/catalog.ts` | `ToolCatalog` | The SQLite catalog beside the tool folders: whose manifests are on disk, how |
 | `main/tools/catalog.ts` | `ToolDecisionRecord` *(type)* | One recorded reuse decision, for the audit trail. |
 | `main/tools/catalog.ts` | `ToolDecisionInput` *(type)* | A reuse decision to store alongside a created tool. |
@@ -748,7 +762,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `FileInfo` *(type)* | Metadata about one workspace file, without its contents. |
 | `shared/workspace.ts` | `WorkspaceFileRef` *(type)* | One workspace-relative path scoped to an agent or a chat. |
 
-## Modules (188)
+## Modules (190)
 
 | File | Export | When to use |
 |---|---|---|
@@ -820,6 +834,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/terminal/shell.ts` | `shellEnv` | The environment a shell should see, without Electron's own switches. |
 | `main/terminal/shell.ts` | `appendBuffer` | Keep the tail of a session's output, cut at a line boundary where possible. |
 | `main/terminal/tabs.ts` | `TerminalTabs` | One PTY per tab. Tabs belong to a workspace; the shell and its scrollback |
+| `main/tools/bridge.ts` | `withToolboxBridge` | Wrap a port so the Toolbox tools are registered for a session's directory |
+| `main/tools/bridge.ts` | `ToolboxBridge` | Exposes the Toolbox to OpenCode with one client-MCP registration per session |
 | `main/tools/check.ts` | `checkTool` | Decide whether a proposed tool already exists: rank the offline lexical hits, |
 | `main/tools/runner.ts` | `ToolRunner` | Execute a stored tool with JSON on stdin and bounded output on stdout/stderr. |
 | `main/tools/service.ts` | `ToolboxService` | The Toolbox facade used by IPC: it owns the tools root, the catalog mirror, |

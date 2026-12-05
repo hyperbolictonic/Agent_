@@ -24,6 +24,7 @@ import { ScheduleRunner } from './schedules/runner'
 import { SchedulerService } from './schedules/service'
 import { ScheduleEstimator } from './schedules/estimate'
 import { RunWatcher } from './schedules/watcher'
+import { ToolboxBridge, withToolboxBridge } from './tools/bridge'
 import { ToolboxService } from './tools/service'
 
 /** The wired services that IPC and the supervisor depend on. */
@@ -43,6 +44,8 @@ export interface Services {
   scheduleEstimator: ScheduleEstimator
   scheduleLog: ScheduleLog
   toolbox: ToolboxService
+  /** Registers the Toolbox tools with OpenCode; closed on quit. */
+  toolboxBridge: ToolboxBridge
   workspaceFor(bot: Bot): WorkspaceProvider
   /** Chat workspaces expose `.opencode` so generated subagents can be inspected. */
   workspaceForChat(chat: Chat): WorkspaceProvider
@@ -75,7 +78,13 @@ export function createServices(): Services {
   const teams = new TeamRegistry(join(app.getPath('userData'), 'teams.json'))
   const projects = new ProjectRegistry(join(app.getPath('userData'), 'projects.json'))
   const chats = new ChatRegistry(new ChatStore(join(app.getPath('userData'), 'chats')))
-  const port: OpenCodePort = createOpenCodeAdapter()
+  const adapterPort: OpenCodePort = createOpenCodeAdapter()
+  const toolbox = new ToolboxService(
+    join(app.getPath('userData'), 'tools'),
+    join(app.getPath('userData'), 'tools.db')
+  )
+  const toolboxBridge = new ToolboxBridge(toolbox, adapterPort)
+  const port = withToolboxBridge(adapterPort, toolboxBridge)
   const chatRunner = new ChatRunner(
     registry,
     chats,
@@ -108,10 +117,6 @@ export function createServices(): Services {
     scheduleStore,
     scheduleLog
   )
-  const toolbox = new ToolboxService(
-    join(app.getPath('userData'), 'tools'),
-    join(app.getPath('userData'), 'tools.db')
-  )
   return {
     registry,
     roles,
@@ -128,6 +133,7 @@ export function createServices(): Services {
     scheduleEstimator,
     scheduleLog,
     toolbox,
+    toolboxBridge,
     workspaceFor: (bot) => new WorkspaceProvider(bot.workspace, osFiles),
     workspaceForChat: (chat) => new WorkspaceProvider(chat.workspace, osFiles)
   }

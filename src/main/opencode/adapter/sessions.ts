@@ -3,6 +3,20 @@ import { toChatTurns, toSessionSummary, type RawMessage } from '../normalize'
 import type { CreateSessionRequest } from '../port'
 import type { OpenCodeConnection } from './connection'
 
+/** The session's own directory, which scopes its client-MCP tools. */
+export async function sessionDirectory(
+  connection: OpenCodeConnection,
+  sessionID: string
+): Promise<string | null> {
+  const client = await connection.connect()
+  try {
+    const info = await client.session.get({ sessionID })
+    return info.location.directory
+  } catch {
+    return null
+  }
+}
+
 /** Own session lifecycle, prompts, and model/agent switching. */
 export class OpenCodeSessions {
   constructor(private readonly connection: OpenCodeConnection) {}
