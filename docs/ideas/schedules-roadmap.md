@@ -141,6 +141,58 @@ Acceptance:
 - Nothing is scheduled without confirmation.
 - Manual and agent-created schedules share one store and one runner.
 
+## Phase 6 — script-backed schedules (later)
+
+**Outcome:** a deterministic schedule stops paying for a model on every run.
+
+Some prompts are really a small program: fetch a feed, parse a file, transform
+data, render a report, check a condition. Running an agent for that every hour is
+waste. The schedule should be able to compile the prompt into a script once, then
+execute the script on each cadence with no model call.
+
+Flow:
+
+1. A schedule starts as an agent prompt, as today.
+2. During a run (or from an explicit **Turn into a script** action), the agent may
+   propose a script when the work is deterministic and self-contained. It returns
+   the full script and a one-time estimate for producing it.
+3. The UI shows the script, its inputs/outputs, and the confirmation. Nothing is
+   converted silently.
+4. The confirmed script is stored and versioned with the schedule (for example
+   `schedules/<id>/run.mjs` plus a hash and the prompt version it came from).
+5. Later runs execute the script in the schedule's directory, capture stdout,
+   stderr, exit code and duration, and report exactly like an agent run. The run
+   row records `kind: 'script'`, the script path/hash, and the output summary.
+6. A prompt or script change marks the stored script stale; the next run asks to
+   re-confirm rather than silently using either version.
+7. A failed script is visible on the schedule. Fall back to the agent once only
+   when the user has enabled that, and record which path ran.
+
+Safety:
+
+- A script is arbitrary code, like a terminal command. Conversion and every
+  subsequent edit require an explicit confirmation.
+- It runs with the same workspace/project permissions as the schedule, not more.
+- The script and its diff are shown before confirmation; the hash is recorded per
+  run so a log entry can be tied to exactly what ran.
+- The schedule can always be switched back to **Agent prompt**.
+
+Acceptance:
+
+- A prompt can be converted to a confirmed script; following runs make no model
+  call and spend no tokens.
+- The run log shows kind, script hash, exit status, duration, and an output
+  summary, and still links to a transcript when an agent run produced one.
+- A failing or stale script is visible and never falls back silently.
+- The pre-save estimate shows script mode at roughly `$0/run` plus the one-time
+  build cost.
+- Agent-authored schedules (phase 5) can propose a script through the same
+  confirmed path.
+
+Open questions: Node ESM vs a shell script (cross-platform), where scripts live
+(app data vs project repo), network/secrets policy, and whether conversion is
+always user-initiated or the agent may propose it on the first run.
+
 ## Current state
 
 - [x] Schedules, cron, one persistent session per schedule, rotation.
@@ -155,6 +207,8 @@ Acceptance:
 - [x] Cost controls: per-run cost/tokens in `schedule_runs`, a pre-save
       per-run/per-month estimate, and fresh sessions by default.
 - [ ] Phase 5: agent-authored schedules, with confirmation.
+- [ ] Phase 6: script-backed schedules — compile a deterministic prompt into a
+      confirmed, versioned script and run that instead of the model.
 
 Also shipped outside the phase list: a human-friendly repeat builder
 (minutes / every-N-hours / hourly / daily / weekdays / weekly with several days

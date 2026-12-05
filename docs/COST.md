@@ -5,14 +5,34 @@ Measurements and follow-ups from the 2026-12 cost review. The rule lives in
 
 ## How a turn is priced
 
-A turn bills the session's whole context, cached at ~1/5 of the input rate
-($0.03 vs $0.15 per 1M). Output is ~$0.60 per 1M, so a turn's _output_ is
-almost never the cost — the context is.
+DeepSeek V4.1 Flash list price (Console, 60% off): input **$0.12/M**, output
+**$0.48/M**, cached read **$0.0024/M** (2% of input), no cached-write charge
+listed.
 
-Measured, week of 2026-11-30: 98.4% cache hit rate, 54.5M uncached tokens
-($8.17) against 3,339M cached. Caching already saved ~$400 that week; there is
-nothing left to win there. Cache misses cluster at the first turn after a
-compaction, and after an instruction file changes mid-session.
+A turn does not bill its whole context at the cached rate. Fitting the observed
+$0.0134 at ~330k context:
+
+```
+220k cache_read @ $0.0024/M + 110k fresh @ $0.12/M = $0.0137
+```
+
+so roughly two thirds of the prefix is served from cache and one third is
+rewritten each turn — **r_eff ≈ 0.34**, not 0.02. The working rule:
+
+```
+cost of a turn ≈ context × 0.34 × input rate      (≈ $0.041 per 1M of context)
+```
+
+The database's `cache.read` is **not** the billed cached fraction: read literally
+it implies a week costing ~$20 rather than the ~$150 actually charged. Trust the
+per-request cost in the usage payload, not the DB.
+
+**Peak pricing.** Go bills peak hours above off-peak, so identical work costs
+more at some times of day. Every figure in this file is a blend of both. Before
+comparing two weeks — or before/after a workflow change — weigh the peak share,
+or a run of daytime work reads as an expensive regression. Scheduled and
+background runs should be placed off-peak, and the schedule estimate should
+account for the peak window.
 
 ## What the levers were worth (same week)
 
@@ -76,6 +96,21 @@ The remaining follow-up is a **warm mode for sub-5-minute schedules**: reuse onl
 while the last run is inside the cache window and the session is still small,
 then start fresh. It is not implemented because the fresh default is cheaper for
 all normal cadences; add it if frequent schedules become common.
+
+## Not yet taken: deterministic schedules as scripts
+
+The largest remaining saving is to stop running a model at all for deterministic
+work. If a schedule's prompt is really "fetch this, parse it, format it, report
+it", the agent can write a small script once, the user confirms it, and every
+later run executes the script with **zero model tokens**. The prompt stays the
+intent; the script is the compiled implementation, with a hash and version
+recorded per run.
+
+This is a bigger feature than the session policy because it needs a storage
+location, a runtime, edit/version confirmation, and a fallback story for script
+failures. The design and acceptance criteria are in
+`docs/ideas/schedules-roadmap.md` (phase 6). It should not be silent: converting a
+prompt to code, or changing that code, is a user-visible decision.
 
 ## Baseline for the 0.7.0 comparison
 
