@@ -10,7 +10,7 @@ export const createScheduleSchema = z.object({
   projectID: z.string().min(1).nullable().optional(),
   reportSessionID: z.string().min(1).nullable().optional(),
   reportMode: z.enum(['notify', 'message', 'none']).optional(),
-  sessionRotationDays: z.number().int().min(1).max(365).nullable().optional(),
+  sessionRotationDays: z.number().int().min(0).max(365).nullable().optional(),
   sessionRetention: z.number().int().min(0).max(20).optional(),
   prompt: z.string().trim().min(1).max(20_000),
   cron: scheduleCronSchema,
@@ -25,11 +25,19 @@ export const updateScheduleSchema = z.object({
   projectID: z.string().min(1).nullable().optional(),
   reportSessionID: z.string().min(1).nullable().optional(),
   reportMode: z.enum(['notify', 'message', 'none']).optional(),
-  sessionRotationDays: z.number().int().min(1).max(365).nullable().optional(),
+  sessionRotationDays: z.number().int().min(0).max(365).nullable().optional(),
   sessionRetention: z.number().int().min(0).max(20).optional(),
   prompt: z.string().trim().min(1).max(20_000).optional(),
   cron: scheduleCronSchema.optional(),
   enabled: z.boolean().optional()
+})
+
+/** Validate a pre-save cost estimate for an unsaved schedule. */
+export const estimateScheduleSchema = z.object({
+  botID: z.string().min(1),
+  prompt: z.string().trim().min(1).max(20_000),
+  cron: scheduleCronSchema,
+  reportMode: z.enum(['notify', 'message', 'none']).optional()
 })
 
 /** Validate a schedule identifier. */

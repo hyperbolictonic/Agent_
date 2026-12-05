@@ -6,7 +6,8 @@ import type {
   ReportMode,
   ScheduleNotification,
   ScheduleRun,
-  ScheduleRunStatus
+  ScheduleRunStatus,
+  ScheduleRunUsage
 } from '../../shared/schedule-types'
 
 /** How many runs and notifications one schedule keeps before the oldest goes. */
@@ -25,6 +26,10 @@ CREATE TABLE IF NOT EXISTS schedule_runs (
   finishedAt INTEGER,
   status TEXT NOT NULL,
   summary TEXT NOT NULL DEFAULT '',
+  cost REAL,
+  inputTokens INTEGER,
+  outputTokens INTEGER,
+  cachedTokens INTEGER,
   reportMode TEXT NOT NULL DEFAULT 'none',
   reportTargetID TEXT,
   reportStatus TEXT,
@@ -80,6 +85,7 @@ export class ScheduleLog {
     this.db = new DatabaseSync(file)
     this.db.exec('PRAGMA journal_mode = WAL;')
     this.db.exec(SCHEMA)
+    migrate(this.db)
     if (legacyFile) importLegacy(this.db, legacyFile)
   }
 
@@ -113,14 +119,31 @@ export class ScheduleLog {
   }
 
   /** Close the run row and bound the history to the latest 100 runs. */
-  finishRun(id: string, status: ScheduleRunStatus, summary: string, error: string | null): void {
+  finishRun(
+    id: string,
+    status: ScheduleRunStatus,
+    summary: string,
+    error: string | null,
+    usage: ScheduleRunUsage | null = null
+  ): void {
     this.db
       .prepare(
         `UPDATE schedule_runs
-         SET finishedAt = ?, status = ?, summary = ?, error = ?
+         SET finishedAt = ?, status = ?, summary = ?, error = ?,
+             cost = ?, inputTokens = ?, outputTokens = ?, cachedTokens = ?
          WHERE id = ?`
       )
-      .run(Date.now(), status, summary, error, id)
+      .run(
+        Date.now(),
+        status,
+        summary,
+        error,
+        usage?.cost ?? null,
+        usage?.inputTokens ?? 0,
+        usage?.outputTokens ?? 0,
+        usage?.cachedTokens ?? 0,
+        id
+      )
     prune(this.db, 'schedule_runs', 'startedAt')
   }
 
@@ -215,6 +238,25 @@ export class ScheduleLog {
     this.db.prepare('DELETE FROM schedule_runs WHERE scheduleID = ?').run(scheduleID)
     this.db.prepare('DELETE FROM schedule_notifications WHERE scheduleID = ?').run(scheduleID)
     this.db.prepare('DELETE FROM schedule_sessions WHERE scheduleID = ?').run(scheduleID)
+  }
+}
+
+/** Add the run usage columns to a database created before they existed. */
+function migrate(db: DatabaseSync): void {
+  const columns = new Set(
+    (db.prepare('PRAGMA table_info(schedule_runs)').all() as unknown as { name: string }[]).map(
+      (column) => column.name
+    )
+  )
+  const additions: Array<[string, string]> = [
+    ['cost', 'REAL'],
+    ['inputTokens', 'INTEGER'],
+    ['outputTokens', 'INTEGER'],
+    ['cachedTokens', 'INTEGER']
+  ]
+  for (const [name, type] of additions) {
+    if (columns.has(name)) continue
+    db.exec(`ALTER TABLE schedule_runs ADD COLUMN ${name} ${type}`)
   }
 }
 
@@ -353,6 +395,10 @@ interface RunRow {
   finishedAt: number | null
   status: ScheduleRunStatus
   summary: string
+  cost: number | null
+  inputTokens: number | null
+  outputTokens: number | null
+  cachedTokens: number | null
   reportMode: ReportMode
   reportTargetID: string | null
   reportStatus: 'sent' | 'failed' | null
@@ -380,12 +426,23 @@ function toRun(row: RunRow): ScheduleRun {
     finishedAt: row.finishedAt,
     status: row.status,
     summary: row.summary,
+    usage: toUsage(row),
     reportMode: row.reportMode,
     reportTargetID: row.reportTargetID,
     reportStatus: row.reportStatus,
     reportError: row.reportError,
     error: row.error
   }
+}
+
+/** A legacy row has no usage columns; a zero-only run reads as unreported. */
+function toUsage(row: RunRow): ScheduleRunUsage | null {
+  const cost = row.cost ?? null
+  const inputTokens = row.inputTokens ?? 0
+  const outputTokens = row.outputTokens ?? 0
+  const cachedTokens = row.cachedTokens ?? 0
+  if (cost === null && inputTokens === 0 && outputTokens === 0 && cachedTokens === 0) return null
+  return { cost, inputTokens, outputTokens, cachedTokens }
 }
 
 function toNotification(row: NotificationRow): ScheduleNotification {

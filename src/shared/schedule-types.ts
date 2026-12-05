@@ -7,6 +7,16 @@ export type ScheduleRunStatus = 'running' | 'succeeded' | 'failed' | 'interrupte
 /** How a finished run reaches the chosen report session. */
 export type ReportMode = 'notify' | 'message' | 'none'
 
+/** What one run spent, summed from the turns it produced. */
+export interface ScheduleRunUsage {
+  /** Total USD charge, or null when no turn reported one. */
+  cost: number | null
+  inputTokens: number
+  outputTokens: number
+  /** Cache read plus cache write tokens. */
+  cachedTokens: number
+}
+
 /** One database-backed run, independent of the session transcript. */
 export interface ScheduleRun {
   id: string
@@ -19,6 +29,8 @@ export interface ScheduleRun {
   status: ScheduleRunStatus
   /** A short reply summary, bounded to one line. */
   summary: string
+  /** What the run spent, or null when nothing was reported. */
+  usage: ScheduleRunUsage | null
   reportMode: ReportMode
   reportTargetID: string | null
   reportStatus: 'sent' | 'failed' | null
@@ -56,7 +68,10 @@ export interface ScheduleRecord {
   lastReportError: string | null
   /** Recent run notifications, oldest first; the database is the source of truth. */
   notifications: ScheduleNotification[]
-  /** Start a fresh session after this many days; null means never rotate. */
+  /**
+   * Start a fresh session for every run (0), keep one session forever (null),
+   * or rotate after this many days.
+   */
   sessionRotationDays: number | null
   /** When the current schedule session was created, for rotation. */
   sessionStartedAt: number | null
@@ -86,6 +101,33 @@ export interface Schedule extends ScheduleRecord {
   running: boolean
 }
 
+/** What a pre-save estimate needs: who runs it, what it says, and how often. */
+export interface EstimateScheduleInput {
+  botID: string
+  prompt: string
+  cron: string
+  reportMode?: ReportMode
+}
+
+/** One projected run's tokens and cost, from history or the model's price. */
+export interface ScheduleEstimate {
+  /** How many times the cron fires in the next 30 days. */
+  runsPerMonth: number
+  /** Projected USD per run, or null when nothing can be priced. */
+  costPerRun: number | null
+  /** Projected USD per month, or null when nothing can be priced. */
+  monthlyCost: number | null
+  inputTokensPerRun: number
+  outputTokensPerRun: number
+  cachedTokensPerRun: number
+  /** The model the estimate is based on, when one was resolved. */
+  model: { providerID: string; id: string; name: string } | null
+  /** Where the numbers came from: real runs, model pricing, or neither. */
+  source: 'history' | 'model' | 'none'
+  /** The token assumptions behind the figure, so the UI can explain it. */
+  assumptions: { outputTokens: number; baseInputTokens: number; cache: boolean }
+}
+
 /** Create a schedule; enabled defaults to true. */
 export interface CreateScheduleInput {
   name: string
@@ -96,7 +138,7 @@ export interface CreateScheduleInput {
   reportSessionID?: string | null
   /** How the report reaches that session; omitted defaults by context. */
   reportMode?: ReportMode
-  /** Rotate to a fresh session after this many days; null/omitted means never. */
+  /** Start fresh every run (0, the default), keep one session (null), or rotate after N days. */
   sessionRotationDays?: number | null
   /** Rotated sessions to keep; omitted uses the default. */
   sessionRetention?: number
@@ -116,7 +158,7 @@ export interface UpdateScheduleInput {
   reportSessionID?: string | null
   /** Notify quietly, post a message, or stop reporting. */
   reportMode?: ReportMode
-  /** Rotate to a fresh session after this many days; null stops rotation. */
+  /** Start fresh every run (0, the default), keep one session (null), or rotate after N days. */
   sessionRotationDays?: number | null
   /** Rotated sessions to keep before the oldest is pruned. */
   sessionRetention?: number

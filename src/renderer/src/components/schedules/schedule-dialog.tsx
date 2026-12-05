@@ -198,7 +198,11 @@ function useScheduleValues(schedule: Schedule | null, bots: Bot[]): ScheduleValu
     setReportMode((current) => (value === '' ? 'none' : current === 'none' ? 'notify' : current))
   }
   const [rotation, setRotation] = useState(() =>
-    schedule?.sessionRotationDays ? String(schedule.sessionRotationDays) : ''
+    schedule
+      ? schedule.sessionRotationDays != null
+        ? String(schedule.sessionRotationDays)
+        : ''
+      : '0'
   )
   const [retention, setRetention] = useState(() => String(schedule?.sessionRetention ?? 3))
   const [prompt, setPrompt] = useState(() => schedule?.prompt ?? '')

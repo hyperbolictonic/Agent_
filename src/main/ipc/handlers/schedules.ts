@@ -1,6 +1,7 @@
 import { ipcMain } from 'electron'
 import {
   createScheduleSchema,
+  estimateScheduleSchema,
   removeScheduleSchema,
   scheduleIDSchema,
   scheduleNextSchema,
@@ -42,6 +43,10 @@ export function registerScheduleHandlers(services: Services): void {
   ipcMain.handle('schedule:next', (_event, input: unknown) => {
     const parsed = scheduleNextSchema.parse(input)
     return services.scheduler.next(parsed.cron)
+  })
+  ipcMain.handle('schedule:estimate', async (_event, input: unknown) => {
+    const parsed = estimateScheduleSchema.parse(input)
+    return services.scheduleEstimator.estimate(parsed)
   })
   ipcMain.handle('schedule:runs', (_event, input: unknown) => {
     const parsed = scheduleIDSchema.parse(input)

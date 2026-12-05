@@ -1,7 +1,11 @@
 import { randomUUID } from 'node:crypto'
 import { resolveModel } from '../../shared/agent-config'
 import type { AppEvent } from '../../shared/events'
-import type { ScheduleNotification, ScheduleRecord } from '../../shared/schedule-types'
+import type {
+  ScheduleNotification,
+  ScheduleRecord,
+  ScheduleRunUsage
+} from '../../shared/schedule-types'
 import type { Bot, ChatTurn, TextPart } from '../../shared/types'
 import type { BotRegistry } from '../bots/registry'
 import type { ChatRegistry } from '../chats/registry'
@@ -12,6 +16,8 @@ import type { ProjectRegistry } from '../projects/registry'
 import type { RoleRegistry } from '../roles/registry'
 import type { SettingsService } from '../settings'
 import type { TeamRegistry } from '../teams/registry'
+import { startsFresh } from './session-policy'
+import { sumUsage } from './usage'
 import type { RunWaitResult, RunWatcher } from './watcher'
 
 /** Standing instruction so a scheduled session does not wait for a human. */
@@ -20,8 +26,6 @@ const UNATTENDED =
 
 /** How long a report waits for the run to finish before giving up. */
 const REPORT_TIMEOUT_MS = 60 * 60 * 1000
-
-const DAY_MS = 24 * 60 * 60 * 1000
 
 /** The session a run used; `fresh` tells the service to record its start. */
 export interface ScheduleRunResult {
@@ -32,6 +36,12 @@ export interface ScheduleRunResult {
   startedAt: number
 }
 
+/** What a run left behind: its last reply and what it spent. */
+export interface RunRead {
+  summary: string
+  usage: ScheduleRunUsage | null
+}
+
 /** What the scheduler service needs from a run. */
 export interface ScheduleRunnerPort {
   run(schedule: ScheduleRecord): Promise<ScheduleRunResult>
@@ -39,8 +49,8 @@ export interface ScheduleRunnerPort {
   observe?(event: AppEvent): void
   /** Resolve when this run's session finishes. */
   whenSettled?(sessionID: string): Promise<RunWaitResult>
-  /** The last assistant text from this run, for the history summary. */
-  readReply?(sessionID: string, startedAt: number): Promise<string>
+  /** This run's last reply and usage, read from one transcript call. */
+  readRun?(sessionID: string, startedAt: number): Promise<RunRead>
   /** Forward a finished run to its report target, according to its mode. */
   report?(
     schedule: ScheduleRecord,
@@ -169,9 +179,10 @@ export class ScheduleRunner implements ScheduleRunnerPort {
   }
 
   /** Read only the turns produced by this run, so reuse cannot leak an old reply. */
-  async readReply(sessionID: string, startedAt: number): Promise<string> {
+  async readRun(sessionID: string, startedAt: number): Promise<RunRead> {
     const turns = await this.port.messages(sessionID)
-    return lastReply(turns.filter((turn) => turn.createdAt >= startedAt))
+    const own = turns.filter((turn) => turn.createdAt >= startedAt)
+    return { summary: lastReply(own), usage: sumUsage(own) }
   }
 
   /** Remove pruned transcripts and their chat links; never throw at the caller. */
@@ -248,7 +259,7 @@ export class ScheduleRunner implements ScheduleRunnerPort {
     }
   }
 
-  /** Reuse the schedule's session unless it is confirmed gone or due for rotation. */
+  /** Reuse the schedule's session unless it is confirmed gone or due to start fresh. */
   private async ensureSession(
     schedule: ScheduleRecord,
     bot: Bot,
@@ -259,16 +270,11 @@ export class ScheduleRunner implements ScheduleRunnerPort {
   ): Promise<ScheduleRunResult> {
     const now = Date.now()
     const existing = schedule.lastSessionID
-    // Cost note: a run reuses the previous session, so every run pays for that
-    // session's whole context — and `sessionRotationDays: null` (the default)
-    // never rotates, so an hourly schedule keeps climbing to the compaction
-    // ceiling. A finite rotation, or a fresh session per run, bounds that; a
-    // report is cheap, a 500k session resumed 24 times a day is not.
-    const rotating =
-      schedule.sessionRotationDays != null &&
-      schedule.sessionStartedAt != null &&
-      now - schedule.sessionStartedAt >= schedule.sessionRotationDays * DAY_MS
-    if (existing && !rotating) {
+    // Zero means fresh every run: the run reads only its own prompt, so its
+    // cost does not grow with history and a missed cache costs less than
+    // resuming a large session. A finite rotation is the middle ground.
+    const fresh = startsFresh(schedule, now)
+    if (existing && !fresh) {
       const alive = await this.sessionAlive(existing)
       if (alive) {
         return {

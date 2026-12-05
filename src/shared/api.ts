@@ -31,7 +31,9 @@ import type { Project } from './project-types'
 import type { FileInfo, FileReadResult, WorkspaceFileRef, WorkspaceInfo } from './workspace'
 import type {
   CreateScheduleInput,
+  EstimateScheduleInput,
   Schedule,
+  ScheduleEstimate,
   ScheduleRun,
   UpdateScheduleInput
 } from './schedule-types'
@@ -71,6 +73,8 @@ export interface DesktopApi {
   listScheduleRuns(id: string): Promise<ScheduleRun[]>
   markScheduleNotificationsRead(id: string): Promise<Schedule>
   nextScheduleRun(cron: string): Promise<number | null>
+  /** Project a schedule's per-run and monthly cost before it is saved. */
+  estimateSchedule(input: EstimateScheduleInput): Promise<ScheduleEstimate>
   onSchedulesChanged(listener: () => void): () => void
   listRoles(): Promise<AgentRole[]>
   createRole(input: CreateRoleInput): Promise<AgentRole>

@@ -3,7 +3,7 @@ import type { Schedule, ScheduleNotification, ScheduleRecord } from '../../share
 import { nextRunAfter } from './cron'
 import type { ScheduleLog } from './log'
 import type { ScheduleStore } from './registry'
-import type { ScheduleRunnerPort, ScheduleRunResult } from './runner'
+import type { RunRead, ScheduleRunnerPort, ScheduleRunResult } from './runner'
 import type { RunWaitResult } from './watcher'
 
 /** How often enabled schedules are checked; cron has minute precision. */
@@ -46,10 +46,15 @@ function reportSinks(
   }
 }
 
-/** The last reply from this run, flattened to one bounded line. */
-async function readSummary(runner: ScheduleRunnerPort, result: ScheduleRunResult): Promise<string> {
-  const reply = (await runner.readReply?.(result.sessionID, result.startedAt).catch(() => '')) ?? ''
-  return reply.replace(/\s+/g, ' ').trim().slice(0, 240)
+/** This run's reply and usage, bounded to one line; empty when unreadable. */
+async function readRun(runner: ScheduleRunnerPort, result: ScheduleRunResult): Promise<RunRead> {
+  try {
+    const read = await runner.readRun?.(result.sessionID, result.startedAt)
+    if (!read) return { summary: '', usage: null }
+    return { ...read, summary: read.summary.replace(/\s+/g, ' ').trim().slice(0, 240) }
+  } catch {
+    return { summary: '', usage: null }
+  }
 }
 
 /** Record how a run ended once its session settles; never throw at the caller. */
@@ -59,7 +64,7 @@ async function finishRun(
   outcome: RunWaitResult,
   log?: ScheduleLog,
   runID?: string,
-  summary = ''
+  read: RunRead = { summary: '', usage: null }
 ): Promise<void> {
   const error = outcome === 'timeout' ? 'The run did not finish before it timed out.' : null
   await store
@@ -68,7 +73,7 @@ async function finishRun(
       lastError: error
     })
     .catch(() => undefined)
-  if (log && runID) log.finishRun(runID, outcome, summary, error)
+  if (log && runID) log.finishRun(runID, outcome, read.summary, error, read.usage)
 }
 
 /** What adopting a started run learned about the schedule's sessions. */
@@ -240,8 +245,11 @@ export class SchedulerTicker {
           held = true
           void settled
             .then(async (outcome) => {
-              const summary = outcome === 'timeout' ? '' : await readSummary(this.runner, result)
-              await finishRun(this.store, record.id, outcome, this.log, runID, summary)
+              const read =
+                outcome === 'timeout'
+                  ? { summary: '', usage: null }
+                  : await readRun(this.runner, result)
+              await finishRun(this.store, record.id, outcome, this.log, runID, read)
             })
             .finally(() => {
               this.running.delete(record.id)

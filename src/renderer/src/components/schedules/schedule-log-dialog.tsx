@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dialog'
 import { useAppStore } from '@/stores/app-store'
 import { useScheduleStore } from '@/stores/schedule-store'
+import { formatCost, formatTokens } from './schedule-format'
 import { RelativeTime } from './schedule-row'
 import { useNow } from './schedule-time'
 
@@ -22,6 +23,18 @@ function durationText(ms: number): string {
   if (seconds < 60) return label('schedules.log.seconds', { count: seconds })
   const minutes = Math.round(seconds / 60)
   return label('schedules.log.minutes', { count: minutes })
+}
+
+/** "1.2k in · 340 out · 48 cached", zero segments dropped. */
+function tokenLine(usage: NonNullable<ScheduleRun['usage']>): string {
+  const parts: string[] = []
+  if (usage.inputTokens > 0)
+    parts.push(label('schedules.log.tokensIn', { count: formatTokens(usage.inputTokens) }))
+  if (usage.outputTokens > 0)
+    parts.push(label('schedules.log.tokensOut', { count: formatTokens(usage.outputTokens) }))
+  if (usage.cachedTokens > 0)
+    parts.push(label('schedules.log.tokensCached', { count: formatTokens(usage.cachedTokens) }))
+  return parts.join(' · ')
 }
 
 /** What the report line says for one run. */
@@ -45,6 +58,9 @@ function RunEntry({
   targetName: string | null
   onOpenSession: (sessionID: string) => void
 }): React.JSX.Element {
+  const usage = run.usage
+  const cost = usage?.cost != null && Number.isFinite(usage.cost) ? formatCost(usage.cost) : null
+  const tokens = usage ? tokenLine(usage) : null
   return (
     <div className="rounded-lg border border-border p-3 text-sm">
       <Row className="justify-between gap-2">
@@ -62,8 +78,14 @@ function RunEntry({
             })}
           </span>
         ) : null}
+        {cost ? <span>{`${label('schedules.log.cost')} ${cost}`}</span> : null}
         <span>{reportText(run, targetName)}</span>
       </MetaText>
+      {tokens ? (
+        <MetaText as="div" className="mt-1">
+          {tokens}
+        </MetaText>
+      ) : null}
       {run.error ? (
         <HintText tone="danger" className="mt-1 p-0">
           {run.error}
@@ -88,6 +110,38 @@ function RunEntry({
   )
 }
 
+/** The loaded runs and their loading/error state for one open schedule. */
+function useLogEntries(schedule: Schedule | null): {
+  entries: ScheduleRun[]
+  loading: boolean
+  failed: boolean
+} {
+  const runsBySchedule = useScheduleStore((state) => state.runs)
+  const loadingBySchedule = useScheduleStore((state) => state.runsLoading)
+  const errorBySchedule = useScheduleStore((state) => state.runsError)
+  const loadRuns = useScheduleStore((state) => state.loadRuns)
+  const scheduleID = schedule?.id
+  const lastRunAt = schedule?.lastRunAt
+  const lastStatus = schedule?.lastStatus
+  useEffect(() => {
+    if (scheduleID) loadRuns(scheduleID)
+  }, [scheduleID, lastRunAt, lastStatus, loadRuns])
+  return {
+    entries: scheduleID ? (runsBySchedule[scheduleID] ?? []) : [],
+    loading: scheduleID ? loadingBySchedule[scheduleID] : false,
+    failed: scheduleID ? errorBySchedule[scheduleID] : false
+  }
+}
+
+/** One total across the loaded runs, shown only when at least one reported a cost. */
+function totalCostText(entries: ScheduleRun[]): string | null {
+  const costs = entries
+    .map((run) => run.usage?.cost)
+    .filter((cost): cost is number => cost != null && Number.isFinite(cost))
+  if (costs.length === 0) return null
+  return label('schedules.log.total', { cost: formatCost(costs.reduce((a, b) => a + b, 0)) })
+}
+
 /**
  * The database-backed run log for one schedule: every run, its status,
  * summary, report outcome, and a link to the session.
@@ -103,18 +157,9 @@ export function ScheduleLogDialog({
   const selectSession = useAppStore((state) => state.selectSession)
   const sessions = useAppStore((state) => state.sessions)
   const setSidebarView = useAppStore((state) => state.setSidebarView)
-  const runsBySchedule = useScheduleStore((state) => state.runs)
-  const loadingBySchedule = useScheduleStore((state) => state.runsLoading)
-  const errorBySchedule = useScheduleStore((state) => state.runsError)
-  const loadRuns = useScheduleStore((state) => state.loadRuns)
   const now = useNow()
-
-  const scheduleID = schedule?.id
-  const lastRunAt = schedule?.lastRunAt
-  const lastStatus = schedule?.lastStatus
-  useEffect(() => {
-    if (scheduleID) loadRuns(scheduleID)
-  }, [scheduleID, lastRunAt, lastStatus, loadRuns])
+  const { entries, loading, failed } = useLogEntries(schedule)
+  const totalCost = totalCostText(entries)
 
   const openSession = (sessionID: string): void => {
     setSidebarView('sessions')
@@ -122,9 +167,6 @@ export function ScheduleLogDialog({
     onClose()
   }
 
-  const entries = scheduleID ? (runsBySchedule[scheduleID] ?? []) : []
-  const loading = scheduleID ? loadingBySchedule[scheduleID] : false
-  const failed = scheduleID ? errorBySchedule[scheduleID] : false
   const targetName = schedule?.reportSessionID
     ? (sessions.find((session) => session.id === schedule.reportSessionID)?.title ?? null)
     : null
@@ -137,6 +179,11 @@ export function ScheduleLogDialog({
           <DialogDescription>
             {schedule ? label('schedules.log.description', { name: schedule.name }) : ''}
           </DialogDescription>
+          {totalCost ? (
+            <MetaText as="div" className="mt-1">
+              {totalCost}
+            </MetaText>
+          ) : null}
         </DialogHeader>
 
         {entries.length === 0 ? (

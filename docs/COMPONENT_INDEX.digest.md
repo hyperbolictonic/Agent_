@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-343 modules, 775 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+348 modules, 788 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -58,11 +58,14 @@
 | `main/projects/registry.ts` | 3: requireProjectFolder, ProjectRegistry, ProjectPatch |
 | `main/roles/registry.ts` | 2: RoleRegistry, RolePatch |
 | `main/schedules/cron.ts` | 3: assertCron, nextRunAfter, nextRunFromNow |
+| `main/schedules/estimate.ts` | 3: countRunsInMonth, modelCost, ScheduleEstimator |
 | `main/schedules/log.ts` | 2: ScheduleLog, RunStart |
 | `main/schedules/registry.ts` | 3: ScheduleRegistry, SchedulePatch, ScheduleStore |
-| `main/schedules/runner.ts` | 3: ScheduleRunner, ScheduleRunResult, ScheduleRunnerPort |
+| `main/schedules/runner.ts` | 4: ScheduleRunner, ScheduleRunResult, RunRead, ScheduleRunnerPort |
 | `main/schedules/service.ts` | 1: SchedulerService |
+| `main/schedules/session-policy.ts` | 1: startsFresh |
 | `main/schedules/ticker.ts` | 1: SchedulerTicker |
+| `main/schedules/usage.ts` | 1: sumUsage |
 | `main/schedules/watcher.ts` | 3: RunWatcher, RunOutcome, RunWaitResult |
 | `main/settings.ts` | 1: SettingsService |
 | `main/storage/json-store.ts` | 1: JsonStore |
@@ -123,11 +126,8 @@
 | `renderer/src/components/common/selection-quote.tsx` | 1: SelectionQuote |
 | `renderer/src/components/common/toggle-switch.tsx` | 1: ToggleSwitch |
 | `renderer/src/components/common/use-colour-mode.ts` | 1: useColourModeTick |
-| `renderer/src/components/explorer/change-list.tsx` | 1: ChangeList |
-| `renderer/src/components/explorer/explorer-view.tsx` | 1: ExplorerView |
-| `renderer/src/components/explorer/file-actions.tsx` | 1: FileActions |
 
-… and 207 more module(s) — grep the full index.
+… and 212 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

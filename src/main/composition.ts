@@ -22,6 +22,7 @@ import { ScheduleRegistry } from './schedules/registry'
 import { ScheduleLog } from './schedules/log'
 import { ScheduleRunner } from './schedules/runner'
 import { SchedulerService } from './schedules/service'
+import { ScheduleEstimator } from './schedules/estimate'
 import { RunWatcher } from './schedules/watcher'
 
 /** The wired services that IPC and the supervisor depend on. */
@@ -38,6 +39,7 @@ export interface Services {
   locations: WorkspaceLocations
   terminal: TerminalRuntime
   scheduler: SchedulerService
+  scheduleEstimator: ScheduleEstimator
   scheduleLog: ScheduleLog
   workspaceFor(bot: Bot): WorkspaceProvider
   /** Chat workspaces expose `.opencode` so generated subagents can be inspected. */
@@ -90,10 +92,18 @@ export function createServices(): Services {
   })
   const schedulesFile = join(app.getPath('userData'), 'schedules.json')
   const scheduleLog = new ScheduleLog(join(app.getPath('userData'), 'schedules.db'), schedulesFile)
+  const scheduleStore = new ScheduleRegistry(schedulesFile)
   const scheduler = new SchedulerService(
-    new ScheduleRegistry(schedulesFile),
+    scheduleStore,
     new ScheduleRunner(registry, settings, port, chats, projects, roles, teams, new RunWatcher()),
     () => Date.now(),
+    scheduleLog
+  )
+  const scheduleEstimator = new ScheduleEstimator(
+    registry,
+    settings,
+    port,
+    scheduleStore,
     scheduleLog
   )
   return {
@@ -109,6 +119,7 @@ export function createServices(): Services {
     locations,
     terminal,
     scheduler,
+    scheduleEstimator,
     scheduleLog,
     workspaceFor: (bot) => new WorkspaceProvider(bot.workspace, osFiles),
     workspaceForChat: (chat) => new WorkspaceProvider(chat.workspace, osFiles)

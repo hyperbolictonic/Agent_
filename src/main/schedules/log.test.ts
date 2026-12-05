@@ -1,11 +1,19 @@
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { describe, expect, it } from 'vitest'
-import type { ScheduleNotification } from '../../shared/schedule-types'
+import type { ScheduleNotification, ScheduleRunUsage } from '../../shared/schedule-types'
 import { ScheduleLog } from './log'
 
 const NOW = 1_700_000_000_000
+
+const USAGE: ScheduleRunUsage = {
+  cost: 0.42,
+  inputTokens: 1200,
+  outputTokens: 300,
+  cachedTokens: 800
+}
 
 function note(id: string, readAt: number | null = null): ScheduleNotification {
   return {
@@ -49,6 +57,57 @@ describe('ScheduleLog', () => {
       summary: 'All done.',
       finishedAt: expect.any(Number)
     })
+  })
+
+  it('stores and reloads what a run spent', () => {
+    const log = new ScheduleLog(':memory:')
+    const runID = start(log)
+
+    log.finishRun(runID, 'succeeded', 'All done.', null, USAGE)
+
+    expect(log.runs('schedule')[0].usage).toEqual(USAGE)
+  })
+
+  it('keeps a run with no reported usage at null', () => {
+    const log = new ScheduleLog(':memory:')
+    const runID = start(log)
+
+    log.finishRun(runID, 'succeeded', 'All done.', null)
+
+    expect(log.runs('schedule')[0].usage).toBeNull()
+  })
+
+  it('migrates a run table created before the usage columns', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'schedule-log-old-'))
+    const file = join(folder, 'schedules.db')
+    const db = new DatabaseSync(file)
+    db.exec(`
+      CREATE TABLE schedule_runs (
+        id TEXT PRIMARY KEY,
+        scheduleID TEXT NOT NULL,
+        sessionID TEXT,
+        startedAt INTEGER NOT NULL,
+        finishedAt INTEGER,
+        status TEXT NOT NULL,
+        summary TEXT NOT NULL DEFAULT '',
+        reportMode TEXT NOT NULL DEFAULT 'none',
+        reportTargetID TEXT,
+        reportStatus TEXT,
+        reportError TEXT,
+        error TEXT
+      );
+    `)
+    db.prepare(
+      `INSERT INTO schedule_runs (id, scheduleID, startedAt, status, summary)
+       VALUES ('old', 'schedule', ?, 'running', '')`
+    ).run(NOW)
+    db.close()
+
+    const log = new ScheduleLog(file)
+
+    expect(log.runs('schedule')[0].usage).toBeNull()
+    log.finishRun('old', 'succeeded', 'Done.', null, USAGE)
+    expect(log.runs('schedule')[0].usage).toEqual(USAGE)
   })
 
   it('keeps the run error apart from a report error', () => {
@@ -126,6 +185,7 @@ describe('ScheduleLog', () => {
 
     expect(runs).toHaveLength(2)
     expect(runs.some((run) => run.status === 'succeeded')).toBe(true)
+    expect(runs.every((run) => run.usage === null)).toBe(true)
     expect(log.recentNotifications(['legacy']).get('legacy')).toHaveLength(1)
   })
 

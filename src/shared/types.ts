@@ -24,6 +24,8 @@ export interface ModelOption {
   type: string
   /** Provider-defined variants, such as reasoning effort. */
   variants?: string[]
+  /** Standard-tier prices in USD per million tokens. */
+  pricing?: { input: number; output: number; cacheRead: number; cacheWrite: number }
 }
 
 /** An agent as offered by the picker. */
@@ -158,6 +160,16 @@ export interface ChatTurn {
   model?: ModelRef
   /** The workspace snapshots this reply ran between, when OpenCode kept them. */
   snapshot?: { start?: string; end?: string; files?: string[] }
+  /** Provider-reported cost and tokens, when this turn has them. */
+  usage?: {
+    /** The turn's charge in USD, when the provider reports one. */
+    cost?: number
+    input: number
+    output: number
+    reasoning: number
+    cacheRead: number
+    cacheWrite: number
+  }
 }
 
 /** One entry in the workspace file pane. */

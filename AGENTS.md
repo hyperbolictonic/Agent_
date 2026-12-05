@@ -31,8 +31,8 @@ path — straight to `ui-builder`, no spec, no critic pass. When the work uses C
 models, report the remaining windows with `node scripts/codex-usage.mjs`.
 
 `ui-builder` owns the `.tsx`/`.css` edits. This session hands it the spec and the
-file list and reviews the diff; it does not edit UI files itself (see *Where work
-runs*). The stages, the tiering and the review limit live in
+file list and reviews the diff; it does not edit UI files itself (see _Where work
+runs_). The stages, the tiering and the review limit live in
 `.opencode/commands/design-ui.md` — it is ours, not the kit's, so that file is the
 source of truth for the pipeline.
 
@@ -68,8 +68,10 @@ before opening another, and do not run two long chats on the same job.
 ### Scheduled sessions
 
 They run unattended, so they spend without anyone watching. Keep them bounded:
-a finite `sessionRotationDays` (the default `null` never rotates, so the session
-grows across runs), a run cap, and a cheap model unless the job needs better.
+the default `sessionRotationDays: 0` starts fresh every run (flat cost); `null`
+keeps one session and grows across runs. Retention keeps the recent transcripts,
+and the schedule estimates per-run/per-month cost before it is saved. Use a cheap
+model unless the job needs better.
 
-Numbers, the delegation threshold and the parked scheduler work are in
+Numbers, the delegation threshold and the scheduler cost policy are in
 `docs/COST.md`.

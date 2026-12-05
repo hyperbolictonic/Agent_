@@ -19,15 +19,15 @@ or a notification centre with email/push. The in-app log and badges only.
 
 ## Decisions
 
-| Decision          | Choice                                                        | Why                                                                                                    |
-| ----------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Report modes      | `notify` (default), `message`, `none`                         | Notification is token-free and has no agent side effects; messaging stays available for "act on this". |
-| Notify delivery   | App-side log event + link to the schedule log                 | No prompt, no model call, no target-context growth.                                                    |
-| Message delivery  | Wrapped prompt into the chosen session, current behaviour     | The target agent can respond; explicitly opt-in and labelled as such.                                  |
-| Log ownership     | The schedule owns its current session and its rotated history | Report targets are normal user sessions and are never pruned.                                          |
-| Retention         | Active session + configurable number of rotated sessions      | Bounded storage with a simple, predictable rule.                                                       |
-| Log storage       | SQLite (`schedules.db`) via `node:sqlite` in main              | Transcript-free history stays queryable and survives pruning.                                         |
-| Schedule storage  | `schedules.json` definitions; run log in SQLite                | Definitions stay small and hand-editable; history gets the database.                                  |
+| Decision         | Choice                                                        | Why                                                                                                    |
+| ---------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Report modes     | `notify` (default), `message`, `none`                         | Notification is token-free and has no agent side effects; messaging stays available for "act on this". |
+| Notify delivery  | App-side log event + link to the schedule log                 | No prompt, no model call, no target-context growth.                                                    |
+| Message delivery | Wrapped prompt into the chosen session, current behaviour     | The target agent can respond; explicitly opt-in and labelled as such.                                  |
+| Log ownership    | The schedule owns its current session and its rotated history | Report targets are normal user sessions and are never pruned.                                          |
+| Retention        | Active session + configurable number of rotated sessions      | Bounded storage with a simple, predictable rule.                                                       |
+| Log storage      | SQLite (`schedules.db`) via `node:sqlite` in main             | Transcript-free history stays queryable and survives pruning.                                          |
+| Schedule storage | `schedules.json` definitions; run log in SQLite               | Definitions stay small and hand-editable; history gets the database.                                   |
 
 ## Phase 1 — pruning and retention
 
@@ -152,6 +152,8 @@ Acceptance:
 - [x] Phase 3: message mode and explicit mode UI, plus visible report-delivery failure.
 - [x] Phase 4: SQLite run log (`node:sqlite`), imported legacy history, and a
       database-backed log dialog. Schedule definitions stay in JSON.
+- [x] Cost controls: per-run cost/tokens in `schedule_runs`, a pre-save
+      per-run/per-month estimate, and fresh sessions by default.
 - [ ] Phase 5: agent-authored schedules, with confirmation.
 
 Also shipped outside the phase list: a human-friendly repeat builder

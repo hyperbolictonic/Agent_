@@ -15,7 +15,15 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { CronBuilderField } from './cron-builder-field'
 import type { CronKind, CronShape } from './cron-builder'
+import { ScheduleEstimate } from './schedule-estimate'
 import type { CronPreviewState } from './use-schedules'
+
+/** The three report styles, shared by the report field and its hint. */
+const REPORT_MODE_OPTIONS: { value: ReportMode; label: string }[] = [
+  { value: 'notify', label: label('schedules.reportMode.notify') },
+  { value: 'message', label: label('schedules.reportMode.message') },
+  { value: 'none', label: label('schedules.reportMode.none') }
+]
 
 function NameField({
   name,
@@ -136,11 +144,7 @@ function ReportField({
         <>
           <EnumSelect
             value={reportMode}
-            options={[
-              { value: 'notify', label: label('schedules.reportMode.notify') },
-              { value: 'message', label: label('schedules.reportMode.message') },
-              { value: 'none', label: label('schedules.reportMode.none') }
-            ]}
+            options={REPORT_MODE_OPTIONS}
             ariaLabel={label('schedules.form.reportMode')}
             describedBy="schedule-report-mode-hint"
             onChange={onMode}
@@ -155,6 +159,41 @@ function ReportField({
   )
 }
 
+/** A labelled select with its hint line, shared by the simple form fields. */
+function SelectField({
+  label: fieldLabel,
+  hint,
+  hintID,
+  value,
+  options,
+  ariaLabel,
+  onChange
+}: {
+  label: string
+  hint: string
+  hintID: string
+  value: string
+  options: { value: string; label: string }[]
+  ariaLabel: string
+  onChange: (value: string) => void
+}): React.JSX.Element {
+  return (
+    <LabeledField label={fieldLabel}>
+      <EnumSelect
+        value={value}
+        options={options}
+        ariaLabel={ariaLabel}
+        describedBy={hintID}
+        onChange={onChange}
+        className="w-full"
+      />
+      <div id={hintID}>
+        <HintText className="p-0">{hint}</HintText>
+      </div>
+    </LabeledField>
+  )
+}
+
 /** Rotation starts a fresh session for the schedule after a fixed interval. */
 function RotationField({
   value,
@@ -164,24 +203,21 @@ function RotationField({
   onChange: (value: string) => void
 }): React.JSX.Element {
   return (
-    <LabeledField label={label('schedules.form.rotation')}>
-      <EnumSelect
-        value={value}
-        options={[
-          { value: '', label: label('schedules.rotation.never') },
-          { value: '7', label: label('schedules.rotation.weekly') },
-          { value: '30', label: label('schedules.rotation.monthly') },
-          { value: '90', label: label('schedules.rotation.quarterly') }
-        ]}
-        ariaLabel={label('schedules.form.rotation')}
-        describedBy="schedule-rotation-hint"
-        onChange={onChange}
-        className="w-full"
-      />
-      <div id="schedule-rotation-hint">
-        <HintText className="p-0">{label('schedules.form.rotationHint')}</HintText>
-      </div>
-    </LabeledField>
+    <SelectField
+      label={label('schedules.form.rotation')}
+      hint={label('schedules.form.rotationHint')}
+      hintID="schedule-rotation-hint"
+      value={value}
+      options={[
+        { value: '0', label: label('schedules.rotation.everyRun') },
+        { value: '', label: label('schedules.rotation.never') },
+        { value: '7', label: label('schedules.rotation.weekly') },
+        { value: '30', label: label('schedules.rotation.monthly') },
+        { value: '90', label: label('schedules.rotation.quarterly') }
+      ]}
+      ariaLabel={label('schedules.form.rotation')}
+      onChange={onChange}
+    />
   )
 }
 
@@ -213,25 +249,21 @@ function RetentionField({
   onChange: (value: string) => void
 }): React.JSX.Element {
   return (
-    <LabeledField label={label('schedules.form.retention')}>
-      <EnumSelect
-        value={value}
-        options={[
-          { value: '0', label: label('schedules.retention.none') },
-          { value: '1', label: label('schedules.retention.one') },
-          { value: '3', label: label('schedules.retention.three') },
-          { value: '5', label: label('schedules.retention.five') },
-          { value: '10', label: label('schedules.retention.ten') }
-        ]}
-        ariaLabel={label('schedules.form.retention')}
-        describedBy="schedule-retention-hint"
-        onChange={onChange}
-        className="w-full"
-      />
-      <div id="schedule-retention-hint">
-        <HintText className="p-0">{label('schedules.form.retentionHint')}</HintText>
-      </div>
-    </LabeledField>
+    <SelectField
+      label={label('schedules.form.retention')}
+      hint={label('schedules.form.retentionHint')}
+      hintID="schedule-retention-hint"
+      value={value}
+      options={[
+        { value: '0', label: label('schedules.retention.none') },
+        { value: '1', label: label('schedules.retention.one') },
+        { value: '3', label: label('schedules.retention.three') },
+        { value: '5', label: label('schedules.retention.five') },
+        { value: '10', label: label('schedules.retention.ten') }
+      ]}
+      ariaLabel={label('schedules.form.retention')}
+      onChange={onChange}
+    />
   )
 }
 
@@ -318,6 +350,13 @@ export function ScheduleFields({
         onKind={form.setKind}
         onChange={form.changeShape}
         onRaw={form.changeRaw}
+      />
+      <ScheduleEstimate
+        botID={form.botID}
+        prompt={form.prompt}
+        cron={form.cron}
+        reportMode={form.reportMode}
+        enabled={form.preview.kind === 'valid'}
       />
       <ReportField
         reportSessionID={form.reportSessionID}

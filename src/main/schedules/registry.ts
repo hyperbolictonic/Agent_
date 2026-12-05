@@ -56,7 +56,7 @@ function normalize(record: ScheduleRecord): ScheduleRecord {
     lastReportError: record.lastReportError ?? null,
     notifications: record.notifications ?? [],
     sessionRotationDays:
-      record.sessionRotationDays && record.sessionRotationDays > 0
+      record.sessionRotationDays != null && record.sessionRotationDays >= 0
         ? record.sessionRotationDays
         : null,
     sessionStartedAt: record.sessionStartedAt ?? null,
@@ -106,7 +106,7 @@ export class ScheduleRegistry implements ScheduleStore {
         lastReportStatus: null,
         lastReportError: null,
         notifications: [],
-        sessionRotationDays: input.sessionRotationDays ?? null,
+        sessionRotationDays: input.sessionRotationDays ?? 0,
         sessionStartedAt: null,
         retiredSessionIDs: [],
         sessionRetention: input.sessionRetention ?? 3,

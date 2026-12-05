@@ -45,15 +45,16 @@ history, notifications, cron-builder dependency, or OS scheduler integration.
   project's managed config/roster, and links a chat record to the project, so
   the session appears with the project's sessions and as a normal session.
   Standalone runs stay in the agent's workspace.
-- **One session per schedule.** The schedule keeps its own session (`Scheduled ·
-name`) across runs, so history is easy to find and no new session is created
-  each time. A missing session is recreated on the next run.
+- **Session per run.** By default every run starts a fresh session, so its cost
+  does not grow with earlier runs. The session still uses the `Scheduled · name`
+  title, and a missing session is recreated on the next run.
 - **Report target.** An optional session receives the run's reply after it
   finishes, wrapped as `**Scheduled · {name}** finished at {time}` plus the
   reply. With no target, the reply simply stays in the schedule's own session.
-- **Rotation.** Optional session rotation (Never / 7 / 30 / 90 days) starts a
-  fresh session for future runs; older sessions stay in Sessions. This is the
-  cleanup/log-rotation control for schedules.
+- **Session policy.** Every run (default, cheapest) / Keep one session / rotate
+  after 7, 30 or 90 days. Retention keeps the active session plus the last N
+  retired sessions for inspection and prunes the rest; the run rows survive in
+  SQLite. A report target is never pruned.
 
 ## Project delete dialog
 
@@ -179,6 +180,19 @@ unavailable”** and require an existing agent; never silently substitute.
 - Paused schedules may show a theoretical form preview; the list shows
   **Paused**.
 
+### Cost
+
+- The form shows a debounced pre-save estimate under the repeat builder:
+  **~$0.004 per run · $0.12/month · 30 runs/month**.
+- History first: if the agent has priced scheduled runs, average the latest 20.
+  Otherwise use the resolved model's standard price tier with a 12k-token base
+  prompt and 500 output tokens; cache only when the cadence is under 5 minutes.
+- If the model has no price, show the run count and **Pricing unavailable for
+  this model**; an invalid cron shows no estimate.
+- A message report adds a turn in the target session; the estimate says so.
+- The log shows each run's cost and token counts, and the total for the loaded
+  history. A run that reports no usage shows no cost, never `$0.00`.
+
 ### Reporting
 
 - **Report to session** picks a target; **Report style** chooses:
@@ -188,9 +202,10 @@ unavailable”** and require an existing agent; never silently substitute.
 - Notifications are bounded to the latest 100 per schedule and show as unread
   markers on the schedule and target session. Opening the log marks them read.
 - The log dialog reads the SQLite run log (not the schedule JSON): every run,
-  newest first, with status, relative start, duration, reply summary, report
-  outcome, and an **Open session** link to the schedule's log session. Runs
-  with no report target still appear, so history does not depend on reporting.
+  newest first, with status, relative start, duration, cost, tokens, reply
+  summary, report outcome, and an **Open session** link to the schedule's log
+  session. Runs with no report target still appear, so history does not depend
+  on reporting.
 - Only the database code lives in main; the renderer calls
   `listScheduleRuns(id)` and never sees schema or SQL.
 - History is bounded to the latest 100 runs and 100 notifications per schedule.

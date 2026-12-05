@@ -49,6 +49,15 @@ export interface RawAssistantMessage {
   time: { created: number }
   content: RawAssistantContent[]
   snapshot?: { start?: string; end?: string; files?: string[] }
+  /** The provider's charge for this message in USD, when it reports one. */
+  cost?: number
+  /** Token counts for this message, when the provider reports them. */
+  tokens?: {
+    input: number
+    output: number
+    reasoning: number
+    cache: { read: number; write: number }
+  }
 }
 
 /** Any persisted message the normalizer may encounter. */

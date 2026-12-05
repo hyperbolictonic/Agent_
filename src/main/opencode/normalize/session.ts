@@ -16,6 +16,15 @@ import type {
 } from './types'
 import { textFromContent } from './content'
 
+/** One price tier as OpenCode lists it for a model. */
+interface RawModelCost {
+  /** Present only on a context-size tier; the standard entry has none. */
+  tier?: { type: string; size: number }
+  input: number
+  output: number
+  cache: { read: number; write: number }
+}
+
 /** Project an OpenCode session into the sidebar summary shape. */
 export function toSessionSummary(info: RawSessionInfo, botID: string): SessionSummary {
   return {
@@ -31,6 +40,18 @@ export function toSessionSummary(info: RawSessionInfo, botID: string): SessionSu
   }
 }
 
+/** The standard tier's prices, in USD per million tokens. */
+function pricingOf(cost: RawModelCost[] | undefined): ModelOption['pricing'] {
+  if (!cost?.length) return undefined
+  const standard = cost.find((entry) => !entry.tier) ?? cost[0]
+  return {
+    input: standard.input,
+    output: standard.output,
+    cacheRead: standard.cache.read,
+    cacheWrite: standard.cache.write
+  }
+}
+
 /** Project an OpenCode model into the picker shape. */
 export function toModelOption(model: {
   providerID: string
@@ -38,13 +59,15 @@ export function toModelOption(model: {
   name: string
   type?: string
   variants?: Array<{ id: string }>
+  cost?: RawModelCost[]
 }): ModelOption {
   return {
     providerID: model.providerID,
     id: model.id,
     name: model.name,
     type: model.type ?? 'chat',
-    variants: model.variants?.length ? model.variants.map((variant) => variant.id) : undefined
+    variants: model.variants?.length ? model.variants.map((variant) => variant.id) : undefined,
+    ...(model.cost?.length ? { pricing: pricingOf(model.cost) } : {})
   }
 }
 
@@ -139,7 +162,22 @@ function toUserTurn(user: RawUserMessage): ChatTurn {
   }
 }
 
+/** The provider's cost and token counts for one assistant turn. */
+function usageOf(assistant: RawAssistantMessage): NonNullable<ChatTurn['usage']> | undefined {
+  if (assistant.cost == null && !assistant.tokens) return undefined
+  const tokens = assistant.tokens
+  return {
+    ...(assistant.cost != null ? { cost: assistant.cost } : {}),
+    input: tokens?.input ?? 0,
+    output: tokens?.output ?? 0,
+    reasoning: tokens?.reasoning ?? 0,
+    cacheRead: tokens?.cache.read ?? 0,
+    cacheWrite: tokens?.cache.write ?? 0
+  }
+}
+
 function toAssistantTurn(assistant: RawAssistantMessage): ChatTurn {
+  const usage = usageOf(assistant)
   return {
     id: assistant.id,
     role: 'assistant',
@@ -147,7 +185,8 @@ function toAssistantTurn(assistant: RawAssistantMessage): ChatTurn {
     agent: assistant.agent,
     model: assistant.model,
     parts: toAssistantParts(assistant),
-    snapshot: assistant.snapshot
+    snapshot: assistant.snapshot,
+    ...(usage ? { usage } : {})
   }
 }
 

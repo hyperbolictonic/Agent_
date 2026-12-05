@@ -29,7 +29,7 @@ class MemoryStore implements ScheduleStore {
       lastReportStatus: null,
       lastReportError: null,
       notifications: [],
-      sessionRotationDays: input.sessionRotationDays ?? null,
+      sessionRotationDays: input.sessionRotationDays ?? 0,
       sessionStartedAt: null,
       retiredSessionIDs: [],
       sessionRetention: input.sessionRetention ?? 3,
