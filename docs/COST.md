@@ -5,36 +5,32 @@ Measurements and follow-ups from the 2026-12 cost review. The rule lives in
 
 ## How a turn is priced
 
-DeepSeek V4.1 Flash list price (Console, 60% off): input **$0.12/M**, output
-**$0.48/M**, cached read **$0.0024/M** (2% of input), no cached-write charge
-listed.
+Priced from the provider's usage export — 30 days, one row per day and model.
+These are bills, not models:
 
-A turn does not bill its whole context at the cached rate. Fitting the observed
-$0.0134 at ~330k context:
+| Model | Requests | Cached tokens | Cost | $ per 1M context |
+| --- | --- | --- | --- | --- |
+| deepseek-v4.1-flash | 30,906 | 11.4B | $87.26 | $0.0075 |
+| glm-5.3-flash | 7,948 | 2.37B | $82.08 | **$0.0338** |
+| glm-5.3 | 206 | 43M | $12.12 | $0.28 |
+| everything else | — | — | $0.06 | — |
+| **total** | | | **$181.53** | |
 
-```
-220k cache_read @ $0.0024/M + 110k fresh @ $0.12/M = $0.0137
-```
+**Model mix is the driver, not time of day.** GLM-5.3-flash costs 4.5x more per
+token than DeepSeek V4.1 Flash because cached reads are $0.03/M against $0.0024/M
+— 12.5x — while input and output are close. GLM ran 7,948 requests at an average
+298k of context, which made it the second-largest line at $82, clustered on
+11-10..11-22, the expensive days.
 
-so roughly two thirds of the prefix is served from cache and one third is
-rewritten each turn — **r_eff ≈ 0.34**, not 0.02. The working rule:
+Peak pricing: tested against 25 days of daily cost, the correlation between
+$/1M and the share of tokens in any hour window is ~0.00 across all 276 windows.
+No peak effect is detectable here; any claim about one is withdrawn.
 
-```
-cost of a turn ≈ context × 0.34 × input rate      (≈ $0.041 per 1M of context)
-```
+Earlier drafts of this file priced cached reads at $0.03/M, derived $0.0134 per
+turn and ~$150 per week, and were wrong by roughly 4x. A turn at 332k context
+costs about **$0.003**, and a heavy month is **$180**, not $600.
 
-The database's `cache.read` is **not** the billed cached fraction: read literally
-it implies a week costing ~$20 rather than the ~$150 actually charged. Trust the
-per-request cost in the usage payload, not the DB.
-
-**Peak pricing.** Go bills peak hours above off-peak, so identical work costs
-more at some times of day. Every figure in this file is a blend of both. Before
-comparing two weeks — or before/after a workflow change — weigh the peak share,
-or a run of daytime work reads as an expensive regression. Scheduled and
-background runs should be placed off-peak, and the schedule estimate should
-account for the peak window.
-
-## What the levers were worth (same week)
+## What the levers were worth (model-derived — ratios only, not dollars)
 
 | Lever                                  | Measured                                                                                           |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------- |
