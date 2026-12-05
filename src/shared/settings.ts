@@ -23,6 +23,8 @@ export interface Settings {
   terminalPalette?: TerminalPalette
   /** Keep the app and its scheduler alive in the tray when the window closes. */
   keepRunningInTray?: boolean
+  /** Show the Toolbox shortcut in the far-left nav; the Toolbox stays in Settings. */
+  toolboxShortcut?: boolean
 }
 
 /** Validate persisted user settings read from disk. */
@@ -42,7 +44,8 @@ export const settingsSchema = z.object({
   defaultSpendMode: z.enum(['free', 'paid']).optional(),
   workspaceRoot: z.string().trim().min(1).max(1024).optional(),
   terminalPalette: z.enum(['pastel', 'vivid']).optional(),
-  keepRunningInTray: z.boolean().optional()
+  keepRunningInTray: z.boolean().optional(),
+  toolboxShortcut: z.boolean().optional()
 })
 
 /** Validate a module enablement change. */
@@ -51,8 +54,8 @@ export const setModuleSchema = z.object({
   enabled: z.boolean()
 })
 
-/** Validate the OpenCode-agent visibility change. */
-export const setOpenCodeAgentsSchema = z.object({
+/** Validate a preference that is one on/off switch. */
+export const setEnabledSchema = z.object({
   enabled: z.boolean()
 })
 
@@ -92,15 +95,10 @@ export const setTerminalPaletteSchema = z.object({
   palette: z.enum(['pastel', 'vivid'])
 })
 
-/** Validate the tray-persistence preference. */
-export const setKeepRunningInTraySchema = z.object({
-  enabled: z.boolean()
-})
-
 /** Inferred input for toggling a module. */
 export type SetModuleInput = z.infer<typeof setModuleSchema>
-/** Inferred input for toggling OpenCode-agent visibility. */
-export type SetOpenCodeAgentsInput = z.infer<typeof setOpenCodeAgentsSchema>
+/** Inferred input for toggling a boolean preference. */
+export type SetOpenCodeAgentsInput = z.infer<typeof setEnabledSchema>
 /** Inferred input for toggling an avatar pack. */
 export type SetAvatarPackInput = z.infer<typeof setAvatarPackSchema>
 /** Inferred input for choosing the default avatar pack. */

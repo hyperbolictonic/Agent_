@@ -1,7 +1,7 @@
 # Toolbox — reusable agent-created tools
 
-Status: phase 1 (registry, runner, view) implemented; phase 2 next. Last updated:
-2026-12-05.
+Status: phases 1–2 (registry, runner, view; offline discovery, catalog, reuse gate)
+implemented; phase 3 next. Last updated: 2026-12-05.
 
 ## Goal
 
@@ -325,11 +325,13 @@ server, several guarded actions.
 
 ## UI
 
-- **Toolbox** surface: search, category rail with counts, tag chips, list with
-  last used/usage, detail with description, category, tags, inputs/outputs,
-  versions, examples, test run, edit, re-tag and archive.
+- **Toolbox** lives in **Settings** by default: search, category filter, tag
+  chips, a list with last-used/usage, and a detail pane with description, category,
+  tags, inputs/outputs, versions, examples, test run, edit and archive. The
+  far-left nav entry is an optional shortcut, off by default.
 - **New tool** flow: describe the job, run the reuse check, then either open the
-  candidate or confirm a new proposal with its suggested category and tags.
+  candidate or confirm a new proposal with its suggested category and tags. A
+  close match needs an explicit override, and the reason is recorded.
 - **Taxonomy review** inside the Toolbox: new tags, near-duplicate tags, unused
   categories, uncategorised tools, with merge and alias actions.
 - **Schedule dialog**: Run as **Agent** or **Tool**; tool picker with search,
@@ -355,6 +357,8 @@ server, several guarded actions.
 2. **Offline discovery** — the seeded category vocabulary, tag normalisation and
    alias folding, weighted lexical search, category/tag filters, `tool_check`,
    duplicate refusal, versioning and usage counters. No model calls.
+   **Implemented:** `src/main/tools/{search,check,catalog}.ts`, the `tools.db`
+   usage/decision catalog, and the create-time reuse gate.
 3. **Schedule integration** — `runKind: tool`, picker, log fields, $0 estimate.
 4. **Agent bridge** — local MCP server with search/taxonomy/describe/run/propose;
    this also unlocks agent-authored schedules.

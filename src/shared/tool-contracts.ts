@@ -42,6 +42,12 @@ export const createToolInputSchema = z.object({
       botID: z.string().min(1).optional(),
       sessionID: z.string().min(1).optional()
     })
+    .optional(),
+  override: z
+    .object({
+      reason: z.string().trim().min(1).max(500),
+      candidateID: toolIDField.optional()
+    })
     .optional()
 })
 
@@ -72,3 +78,19 @@ export const toolIDSchema = z.object({ id: toolIDField })
 
 /** Validate the list filter that may include archived tools. */
 export const listToolsSchema = z.object({ includeArchived: z.boolean().optional() }).optional()
+
+/** Validate a discovery query and its optional taxonomy filters. */
+export const searchToolsInputSchema = z.object({
+  query: z.string().trim().max(500),
+  category: z.string().trim().min(1).max(80).optional(),
+  tags: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
+  includeArchived: z.boolean().optional(),
+  limit: z.number().int().min(1).max(50).optional()
+})
+
+/** Validate a reuse check for a proposed tool's name and description. */
+export const checkToolInputSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  description: z.string().trim().max(1_000).optional(),
+  category: z.string().trim().min(1).max(80).optional()
+})

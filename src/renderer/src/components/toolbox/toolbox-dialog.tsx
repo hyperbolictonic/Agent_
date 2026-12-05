@@ -5,6 +5,7 @@ import type {
   CreateToolInput,
   ToolDetail,
   ToolManifest,
+  ToolReuseOverride,
   UpdateToolInput
 } from '../../../../shared/tool-types'
 import { CreateDialog, Stack } from '@/components/common'
@@ -15,6 +16,7 @@ import {
   FIELD_IDS,
   safeErrorMessage,
   slugFromName,
+  tagsFieldText,
   updatePayload,
   validateDraft,
   type FieldName,
@@ -22,6 +24,13 @@ import {
   type ToolboxFieldErrors
 } from './toolbox-form'
 import { ToolboxFormFields } from './toolbox-form-fields'
+import { ToolboxSimilar } from './toolbox-similar'
+import {
+  useToolCheck,
+  useToolOverride,
+  type ToolCheckState,
+  type ToolOverrideState
+} from './use-tool-check'
 
 /** Focus the first field whose local validation failed. */
 function focusFirstError(errors: ToolboxFieldErrors): void {
@@ -49,7 +58,7 @@ function useToolboxSave({
   pending: boolean
   saveError: string | null
   change: <K extends keyof ToolDraft>(key: K, value: ToolDraft[K]) => void
-  submit: () => Promise<void>
+  submit: (override?: ToolReuseOverride) => Promise<void>
 } {
   const [draft, setDraft] = useState<ToolDraft>(() =>
     editing ? draftFromDetail(editing) : emptyDraft()
@@ -70,7 +79,7 @@ function useToolboxSave({
     })
   }
 
-  const submit = async (): Promise<void> => {
+  const submit = async (override?: ToolReuseOverride): Promise<void> => {
     if (pending) return
     const found = validateDraft(draft)
     setErrors(found)
@@ -83,7 +92,7 @@ function useToolboxSave({
     try {
       const manifest = editing
         ? await onUpdate(updatePayload(draft))
-        : await onCreate(createPayload(draft))
+        : await onCreate(createPayload(draft, override))
       onSaved(manifest)
     } catch (failure) {
       const message = safeErrorMessage(failure)
@@ -104,9 +113,74 @@ function useToolboxSave({
   return { draft, errors, pending, saveError, change, submit }
 }
 
+/** The warning banner and the failed-save message, above the form fields. */
+function DialogNotices({
+  saveError,
+  errorRef
+}: {
+  saveError: string | null
+  errorRef: React.RefObject<HTMLDivElement | null>
+}): React.JSX.Element {
+  return (
+    <>
+      <p className="flex items-start gap-2 rounded-lg border border-destructive/30 p-3 text-xs text-destructive">
+        <AlertTriangleIcon className="mt-px size-4 shrink-0" aria-hidden />
+        <span>{label('toolbox.warning')}</span>
+      </p>
+      {saveError ? (
+        <div
+          ref={errorRef}
+          role="alert"
+          tabIndex={-1}
+          className="rounded-lg border border-destructive/30 p-3 text-xs text-destructive outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <p className="font-medium">{label('toolbox.saveError')}</p>
+          <p className="mt-1 break-words">{saveError}</p>
+        </div>
+      ) : null}
+    </>
+  )
+}
+
+/**
+ * Whether the footer's submit is available, and the sentence that explains it:
+ * an edit always saves, a create waits for the check and for its override.
+ */
+function saveGuard({
+  creating,
+  version,
+  check,
+  override,
+  pending
+}: {
+  creating: boolean
+  version: number
+  check: ToolCheckState
+  override: ToolOverrideState
+  pending: boolean
+}): { disabled: boolean; hint: string } {
+  if (!creating) return { disabled: pending, hint: label('toolbox.versionBump', { version }) }
+  const checking = check.status === 'checking'
+  const needsOverride = override.required && !override.ready
+  const verdict =
+    check.status === 'ready' && check.check.verdict === 'ambiguous'
+      ? label('toolbox.similar.ambiguous')
+      : label('toolbox.similar.reuse')
+  return {
+    disabled: pending || checking || needsOverride,
+    hint: checking
+      ? label('toolbox.similar.checking')
+      : needsOverride
+        ? verdict
+        : label('toolbox.requiredHint')
+  }
+}
+
 /**
  * One create/edit form for both modes. The id is derived from the name until
- * the user edits it, and an edit always sends every editable field.
+ * the user edits it, and an edit always sends every editable field. Creating
+ * checks for similar tools first and requires an explicit override for a
+ * close match; the reason travels with the request.
  * @surface toolbox.edit - Create or edit one local tool.
  */
 export function ToolboxDialog({
@@ -115,7 +189,8 @@ export function ToolboxDialog({
   onClose,
   onCreate,
   onUpdate,
-  onSaved
+  onSaved,
+  onOpenMatch
 }: {
   open: boolean
   editing: ToolDetail | null
@@ -123,9 +198,25 @@ export function ToolboxDialog({
   onCreate: (input: CreateToolInput) => Promise<ToolManifest>
   onUpdate: (input: UpdateToolInput) => Promise<ToolManifest>
   onSaved: (manifest: ToolManifest) => void
+  /** Opens an existing tool instead of creating a duplicate. */
+  onOpenMatch: (id: string) => void
 }): React.JSX.Element {
   const errorRef = useRef<HTMLDivElement>(null)
   const form = useToolboxSave({ editing, onCreate, onUpdate, onSaved, errorRef })
+  const creating = editing === null
+  const check = useToolCheck(
+    { name: form.draft.name, description: form.draft.description, category: form.draft.category },
+    open && creating
+  )
+  const override = useToolOverride(check.state)
+  const guard = saveGuard({
+    creating,
+    version: editing === null ? 1 : editing.manifest.version + 1,
+    check: check.state,
+    override,
+    pending: form.pending
+  })
+  const ready = creating && check.state.status === 'ready' ? check.state.check : null
 
   return (
     <CreateDialog
@@ -136,36 +227,35 @@ export function ToolboxDialog({
       title={editing ? label('toolbox.editTitle') : label('toolbox.createTitle')}
       description={label('toolbox.warning')}
       submitLabel={editing ? label('toolbox.editSubmit') : label('toolbox.createSubmit')}
-      submitDisabled={form.pending}
-      submitHint={
-        editing
-          ? label('toolbox.versionBump', { version: editing.manifest.version + 1 })
-          : label('toolbox.requiredHint')
-      }
+      submitDisabled={guard.disabled}
+      submitHint={guard.hint}
       contentClassName="sm:max-w-3xl"
-      onSubmit={form.submit}
+      onSubmit={() => form.submit(override.result)}
     >
       <Stack gap={4}>
-        <p className="flex items-start gap-2 rounded-lg border border-destructive/30 p-3 text-xs text-destructive">
-          <AlertTriangleIcon className="mt-px size-4 shrink-0" aria-hidden />
-          <span>{label('toolbox.warning')}</span>
-        </p>
-        {form.saveError ? (
-          <div
-            ref={errorRef}
-            role="alert"
-            tabIndex={-1}
-            className="rounded-lg border border-destructive/30 p-3 text-xs text-destructive outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            <p className="font-medium">{label('toolbox.saveError')}</p>
-            <p className="mt-1 break-words">{form.saveError}</p>
-          </div>
-        ) : null}
+        <DialogNotices saveError={form.saveError} errorRef={errorRef} />
         <ToolboxFormFields
           draft={form.draft}
           errors={form.errors}
           editing={editing !== null}
+          suggestions={
+            ready ? { category: ready.suggestedCategory, tags: ready.suggestedTags } : undefined
+          }
+          onUseCategory={creating ? (id) => form.change('category', id) : undefined}
+          onUseTags={
+            ready ? () => form.change('tags', tagsFieldText(ready.suggestedTags)) : undefined
+          }
           onChange={form.change}
+          similar={
+            creating ? (
+              <ToolboxSimilar
+                state={check.state}
+                override={override}
+                onRetry={check.retry}
+                onOpen={onOpenMatch}
+              />
+            ) : null
+          }
         />
       </Stack>
     </CreateDialog>

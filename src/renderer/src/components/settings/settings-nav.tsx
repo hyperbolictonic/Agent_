@@ -73,6 +73,11 @@ export function SettingsNav({
           </NavItem>
         </li>
         <li>
+          <NavItem active={tab === 'toolbox'} onClick={() => onSelect('toolbox')}>
+            {label('settings.tabs.toolbox')}
+          </NavItem>
+        </li>
+        <li>
           <Collapsible open={agentsOpen} onOpenChange={changeAgentsOpen}>
             <CollapsibleTrigger className={navClass(agentsActive)}>
               <span className="flex-1">{label('settings.tabs.agents')}</span>

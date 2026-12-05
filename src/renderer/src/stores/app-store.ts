@@ -40,6 +40,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
   showOpenCodeAgents: true,
   terminalPalette: 'pastel',
   keepRunningInTray: false,
+  toolboxShortcut: false,
   workspaceInfo: null,
   sessionQuery: '',
   sessionFacets: EMPTY_SESSION_FACETS,

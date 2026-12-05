@@ -38,12 +38,17 @@ export function useModules(): ResolvedModule[] {
 
 /** Enabled views in display order. */
 export function useEnabledViews(): ResolvedView[] {
-  return useModules()
-    .filter((item) => item.enabled)
-    .flatMap((item) =>
-      (item.module.contributes?.views ?? []).map((view) => ({ ...view, module: item.module }))
-    )
-    .sort((a, b) => a.order - b.order)
+  const toolboxShortcut = useAppStore((state) => state.toolboxShortcut)
+  return (
+    useModules()
+      .filter((item) => item.enabled)
+      .flatMap((item) =>
+        (item.module.contributes?.views ?? []).map((view) => ({ ...view, module: item.module }))
+      )
+      // The Toolbox lives in Settings; its view is only the optional shortcut.
+      .filter((view) => view.id !== 'toolbox' || toolboxShortcut)
+      .sort((a, b) => a.order - b.order)
+  )
 }
 
 /** Enabled tool panels in display order. */

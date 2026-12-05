@@ -49,10 +49,14 @@ import type {
   SessionSummary
 } from './types'
 import type {
+  CheckToolInput,
   CreateToolInput,
   RunToolInput,
+  SearchToolsInput,
+  ToolCheck,
   ToolDetail,
   ToolManifest,
+  ToolMatch,
   ToolRunResult,
   ToolSummary,
   UpdateToolInput
@@ -73,6 +77,7 @@ export interface DesktopApi {
   setAgentDefaults(input: SetAgentDefaultsInput): Promise<Settings>
   setTerminalPalette(input: { palette: TerminalPalette }): Promise<Settings>
   setKeepRunningInTray(input: { enabled: boolean }): Promise<Settings>
+  setToolboxShortcut(input: { enabled: boolean }): Promise<Settings>
   openExternal(url: string): Promise<void>
   listSchedules(): Promise<Schedule[]>
   createSchedule(input: CreateScheduleInput): Promise<Schedule>
@@ -85,6 +90,10 @@ export interface DesktopApi {
   /** Project a schedule's per-run and monthly cost before it is saved. */
   estimateSchedule(input: EstimateScheduleInput): Promise<ScheduleEstimate>
   listTools(includeArchived?: boolean): Promise<ToolSummary[]>
+  /** Weighted lexical discovery over tool metadata; no model call. */
+  searchTools(input: SearchToolsInput): Promise<ToolMatch[]>
+  /** Reuse/ambiguous/new verdict plus suggested category and tags, before creating. */
+  checkTool(input: CheckToolInput): Promise<ToolCheck>
   getTool(id: string): Promise<ToolDetail | null>
   createTool(input: CreateToolInput): Promise<ToolManifest>
   updateTool(input: UpdateToolInput): Promise<ToolManifest>

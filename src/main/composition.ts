@@ -108,7 +108,10 @@ export function createServices(): Services {
     scheduleStore,
     scheduleLog
   )
-  const toolbox = new ToolboxService(join(app.getPath('userData'), 'tools'))
+  const toolbox = new ToolboxService(
+    join(app.getPath('userData'), 'tools'),
+    join(app.getPath('userData'), 'tools.db')
+  )
   return {
     registry,
     roles,

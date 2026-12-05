@@ -86,23 +86,29 @@ export class ToolStore {
     private readonly now: () => number = () => Date.now()
   ) {}
 
-  /** List every readable tool, newest edit first; archived tools are opt-in. */
-  async list(options: { includeArchived?: boolean } = {}): Promise<ToolSummary[]> {
+  /** Every readable manifest on disk, archived included, newest edit first. */
+  async manifests(): Promise<ToolManifest[]> {
     let entries
     try {
       entries = await readdir(this.root, { withFileTypes: true })
     } catch {
       return []
     }
-    const summaries: ToolSummary[] = []
+    const manifests: ToolManifest[] = []
     for (const entry of entries) {
       if (!entry.isDirectory()) continue
       const manifest = await readManifestAt(resolve(this.root, entry.name, 'tool.json'))
       if (!manifest || manifest.id !== entry.name) continue
-      if (manifest.archivedAt !== null && !options.includeArchived) continue
-      summaries.push(toSummary(manifest))
+      manifests.push(manifest)
     }
-    return summaries.sort((a, b) => b.updatedAt - a.updatedAt || a.id.localeCompare(b.id))
+    return manifests.sort((a, b) => b.updatedAt - a.updatedAt || a.id.localeCompare(b.id))
+  }
+
+  /** List every readable tool, newest edit first; archived tools are opt-in. */
+  async list(options: { includeArchived?: boolean } = {}): Promise<ToolSummary[]> {
+    return (await this.manifests())
+      .filter((manifest) => options.includeArchived || manifest.archivedAt === null)
+      .map(toSummary)
   }
 
   /** Read one manifest, or null when the id is invalid or nothing is stored there. */

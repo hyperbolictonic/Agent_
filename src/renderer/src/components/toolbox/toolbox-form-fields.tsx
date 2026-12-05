@@ -1,7 +1,8 @@
 import { label } from '../../../../shared/labels'
 import { SEED_CATEGORIES } from '../../../../shared/tool-categories'
 import type { ToolRuntime } from '../../../../shared/tool-types'
-import { EnumSelect, FieldLabel, HintText, LabeledField, Stack } from '@/components/common'
+import { EnumSelect, FieldLabel, HintText, LabeledField, Row, Stack } from '@/components/common'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { FIELD_IDS, type FieldName, type ToolDraft, type ToolboxFieldErrors } from './toolbox-form'
@@ -177,8 +178,46 @@ function IdentityFields({ draft, errors, editing, onChange }: FieldsProps): Reac
   )
 }
 
+/** The suggestions the reuse check offers; both are only shown for empty fields. */
+export interface ToolSuggestions {
+  category: { id: string; label: string } | null
+  tags: string[]
+}
+
+/** One suggestion line: what is suggested, and the action that fills it in. */
+function Suggestion({
+  text,
+  useLabel,
+  ariaLabel,
+  onUse
+}: {
+  text: string
+  useLabel: string
+  /** Names the suggestion, because both rows' visible text is "Use". */
+  ariaLabel: string
+  onUse: () => void
+}): React.JSX.Element {
+  return (
+    <Row wrap className="gap-2">
+      <HintText className="p-0">{text}</HintText>
+      <Button type="button" variant="outline" size="sm" aria-label={ariaLabel} onClick={onUse}>
+        {useLabel}
+      </Button>
+    </Row>
+  )
+}
+
 /** Taxonomy: one required category and the optional comma-separated tags. */
-function TaxonomyFields({ draft, errors, onChange }: FieldsProps): React.JSX.Element {
+function TaxonomyFields({
+  draft,
+  errors,
+  suggestions,
+  onUseCategory,
+  onUseTags,
+  onChange
+}: FieldsProps): React.JSX.Element {
+  const category = draft.category === '' ? (suggestions?.category ?? null) : null
+  const tags = draft.tags.trim() === '' ? (suggestions?.tags ?? []) : []
   return (
     <Group heading={label('toolbox.taxonomy')}>
       <FieldColumns>
@@ -188,6 +227,7 @@ function TaxonomyFields({ draft, errors, onChange }: FieldsProps): React.JSX.Ele
             value={draft.category}
             options={CATEGORY_OPTIONS}
             ariaLabel={label('toolbox.category')}
+            placeholder={label('toolbox.category')}
             describedBy={errors.category ? `${FIELD_IDS.category}-error` : undefined}
             invalid={errors.category !== undefined}
             onChange={(value) => onChange('category', value)}
@@ -212,6 +252,22 @@ function TaxonomyFields({ draft, errors, onChange }: FieldsProps): React.JSX.Ele
           />
         </FieldColumn>
       </FieldColumns>
+      {category && onUseCategory ? (
+        <Suggestion
+          text={label('toolbox.similar.suggestedCategory', { category: category.label })}
+          useLabel={label('toolbox.similar.useCategory')}
+          ariaLabel={`${label('toolbox.similar.useCategory')} ${category.label}`}
+          onUse={() => onUseCategory(category.id)}
+        />
+      ) : null}
+      {tags.length > 0 && onUseTags ? (
+        <Suggestion
+          text={label('toolbox.similar.suggestedTags', { tags: tags.join(', ') })}
+          useLabel={label('toolbox.similar.useTags')}
+          ariaLabel={`${label('toolbox.similar.useTags')} ${tags.join(', ')}`}
+          onUse={onUseTags}
+        />
+      ) : null}
     </Group>
   )
 }
@@ -297,14 +353,21 @@ interface FieldsProps {
   draft: ToolDraft
   errors: ToolboxFieldErrors
   editing: boolean
+  /** The reuse check's suggestions; create mode only. */
+  suggestions?: ToolSuggestions
+  onUseCategory?(id: string): void
+  onUseTags?(): void
   onChange: <K extends keyof ToolDraft>(key: K, value: ToolDraft[K]) => void
 }
 
 /** The grouped create/edit fields, in the contract's order. */
-export function ToolboxFormFields(props: FieldsProps): React.JSX.Element {
+export function ToolboxFormFields(
+  props: FieldsProps & { similar?: React.ReactNode }
+): React.JSX.Element {
   return (
     <Stack gap={5}>
       <IdentityFields {...props} />
+      {props.similar}
       <TaxonomyFields {...props} />
       <RuntimeFields {...props} />
       <CodeFields {...props} />

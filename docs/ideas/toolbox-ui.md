@@ -1,8 +1,23 @@
 # Toolbox view — UI spec
 
-Status: implemented. Last updated: 2026-12-05.
+Status: implemented; phase 2 discovery added, placement moved into Settings. Last
+updated: 2026-12-05.
 
-Surface: `@surface toolbox - Browse, inspect, create, run, and archive local tools.`
+Surface: `@surface view.toolbox - Browse, inspect, create, run, and archive local tools.`
+
+## Placement
+
+The Toolbox is a **Settings section** by default. The far-left view is an optional
+shortcut, controlled by a persisted `toolboxShortcut` preference (default off) and
+toggled from the Toolbox section header. The module stays core/enabled; only the
+view is conditional.
+
+- Settings rail: a top-level **Toolbox** item after General.
+- The section renders the same workspace as the shortcut view, under a compact
+  section header (no second page header, no `max-w-4xl` wrapper).
+- The shortcut view keeps the page header and remains the same split workspace.
+- Turning the shortcut off while the Toolbox view is active returns the app to
+  Sessions.
 
 ## Layout
 
@@ -20,8 +35,10 @@ Follow the page shell in
 - Below it, a `min-h-0 flex-1` split. At 960px or more, the list is
   `w-[360px] shrink-0` with `border-r border-border/60`; detail takes the rest.
   Each pane scrolls independently.
-- Below 960px, show one pane at a time: list first; selecting a row shows detail
-  with **Back to tools**. This is in-page navigation, not a dialog.
+- Below 860px of **container** width, show one pane at a time: list first;
+  selecting a row shows detail with **Back to tools**. Use container queries, not
+  viewport breakpoints, because the Settings section is ~208px narrower than the
+  full-page view.
 - `px-6 py-6`, `gap-3`, existing `Row`/`Stack` rhythm. No nested cards; detail
   sections separate with spacing or `border-t border-border/60`.
 - Nothing starts selected. Detail says **Select a tool to inspect or run it.**

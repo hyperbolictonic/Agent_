@@ -120,6 +120,7 @@ export function toSummary(manifest: ToolManifest): ToolSummary {
     runtime: manifest.runtime,
     version: manifest.version,
     archivedAt: manifest.archivedAt,
-    updatedAt: manifest.updatedAt
+    updatedAt: manifest.updatedAt,
+    usage: null
   }
 }

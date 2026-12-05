@@ -37,6 +37,15 @@ export interface ToolManifest {
   archivedAt: number | null
 }
 
+/** One tool's lifetime counters, aggregated across versions. */
+export interface ToolUsage {
+  calls: number
+  successes: number
+  failures: number
+  lastUsedAt: number | null
+  avgDurationMs: number
+}
+
 /** The short list row the Toolbox shows without reading any code. */
 export interface ToolSummary {
   id: string
@@ -48,6 +57,8 @@ export interface ToolSummary {
   version: number
   archivedAt: number | null
   updatedAt: number
+  /** Lifetime counters, or null when only the manifest file was read. */
+  usage: ToolUsage | null
 }
 
 /** One tool plus its current entry code, for the detail view and editing. */
@@ -71,6 +82,50 @@ export interface ToolRunResult {
   startedAt: number
 }
 
+/** A ranked search hit with the fields that made it match. */
+export interface ToolMatch {
+  summary: ToolSummary
+  /** 0..1; 0.70 reuse, 0.35 ambiguous. */
+  score: number
+  /** Short reasons such as "tag:resize" or "name:image". */
+  reasons: string[]
+}
+
+/** The reuse decision for a proposed tool. */
+export type ToolVerdict = 'reuse' | 'ambiguous' | 'new'
+
+/** The reuse verdict for a proposed tool, with suggestions for the form. */
+export interface ToolCheck {
+  verdict: ToolVerdict
+  score: number
+  matches: ToolMatch[]
+  suggestedCategory: { id: string; label: string } | null
+  suggestedTags: string[]
+}
+
+/** A discovery query with optional taxonomy filters. */
+export interface SearchToolsInput {
+  query: string
+  category?: string
+  tags?: string[]
+  includeArchived?: boolean
+  limit?: number
+}
+
+/** A proposed tool's name and description, checked against the existing toolbox. */
+export interface CheckToolInput {
+  name: string
+  /** Long text that must not dilute the name's own signal. */
+  description?: string
+  category?: string
+}
+
+/** A deliberate decision to create a tool despite a close match. */
+export interface ToolReuseOverride {
+  reason: string
+  candidateID?: string
+}
+
 /** A request to write a new tool at version 1. */
 export interface CreateToolInput {
   id: string
@@ -84,6 +139,8 @@ export interface CreateToolInput {
   inputs?: ToolManifest['inputs']
   output?: 'text' | 'json'
   createdBy?: { botID?: string; sessionID?: string }
+  /** Lets a close match be created anyway; the reason is stored for audit. */
+  override?: ToolReuseOverride
 }
 
 /** A change to an existing tool; omitted fields keep their current value. */

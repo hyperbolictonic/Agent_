@@ -46,7 +46,8 @@ export interface BotUpdate {
 }
 
 /** Every page reachable from the settings rail. */
-export type SettingsTab = 'general' | 'roles' | 'avatars' | 'teams' | 'projects' | 'modules'
+export type SettingsTab =
+  'general' | 'toolbox' | 'roles' | 'avatars' | 'teams' | 'projects' | 'modules'
 
 /** The order sessions can be sorted in the Sessions view. */
 export type SessionSort = 'recent' | 'project' | 'alphabetical' | 'reverse'
@@ -95,6 +96,8 @@ export interface AppState {
   terminalPalette: TerminalPalette
   /** Keep the app and scheduler alive in the tray when the window closes. */
   keepRunningInTray: boolean
+  /** Show the Toolbox shortcut in the far-left nav; the Toolbox stays in Settings. */
+  toolboxShortcut: boolean
   workspaceInfo: WorkspaceInfo | null
   sessionQuery: string
   sessionFacets: SessionFacets
@@ -139,6 +142,7 @@ export interface AppState {
   setShowOpenCodeAgents(enabled: boolean): Promise<void>
   setTerminalPalette(palette: TerminalPalette): Promise<void>
   setKeepRunningInTray(enabled: boolean): Promise<void>
+  setToolboxShortcut(enabled: boolean): Promise<void>
   setWorkspaceRoot(root: string | null): Promise<void>
   setSessionQuery(query: string): void
   setSessionFacets(facets: SessionFacets): void

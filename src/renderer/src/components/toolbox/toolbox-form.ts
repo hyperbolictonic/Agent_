@@ -3,6 +3,7 @@ import type {
   CreateToolInput,
   ToolDetail,
   ToolManifest,
+  ToolReuseOverride,
   ToolRuntime,
   UpdateToolInput
 } from '../../../../shared/tool-types'
@@ -210,8 +211,17 @@ function draftFields(draft: ToolDraft): DraftFields {
 }
 
 /** Build a create request from the draft, deriving nothing the form does not show. */
-export function createPayload(draft: ToolDraft): CreateToolInput {
-  return { id: draft.id.trim(), ...draftFields(draft) }
+export function createPayload(draft: ToolDraft, override?: ToolReuseOverride): CreateToolInput {
+  return {
+    id: draft.id.trim(),
+    ...draftFields(draft),
+    ...(override === undefined ? {} : { override })
+  }
+}
+
+/** The comma-separated tag field's text for a set of suggested tags. */
+export function tagsFieldText(tags: string[]): string {
+  return tags.join(', ')
 }
 
 /** Build an update request; the id is the key and every editable field is sent. */

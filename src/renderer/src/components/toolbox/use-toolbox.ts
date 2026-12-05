@@ -3,6 +3,7 @@ import type {
   CreateToolInput,
   ToolDetail,
   ToolManifest,
+  ToolMatch,
   ToolRunResult,
   ToolSummary,
   UpdateToolInput
@@ -71,6 +72,72 @@ function useToolList(): ToolList {
   }, [])
 
   return { tools, loading, loadError, includeArchived, setIncludeArchived, refresh }
+}
+
+/** How long the query has to settle before it is sent to the ranked search. */
+const SEARCH_DEBOUNCE_MS = 250
+
+/** Ranked matches for the current filters, and progress for the list. */
+export interface ToolSearch {
+  /** The most recent ranked answer; the previous one stays up while a newer query runs. */
+  hits: ToolMatch[] | null
+  searching: boolean
+  failed: boolean
+}
+
+/**
+ * Ranked discovery for a non-empty query. The service decides the order and
+ * the match reasons; the previous answer stays on screen while a newer one is
+ * in flight, and a failure leaves it in place. Answers are tagged with the
+ * request that produced them, so a slow earlier query cannot overwrite a newer
+ * one.
+ */
+export function useToolSearch(
+  query: string,
+  category: string,
+  tags: string[],
+  includeArchived: boolean
+): ToolSearch {
+  const needle = query.trim()
+  const key =
+    needle === ''
+      ? ''
+      : [needle, category, tags.join(','), includeArchived ? '1' : '0'].join('\u0000')
+  const [hits, setHits] = useState<ToolMatch[] | null>(null)
+  const [done, setDone] = useState<{ key: string; ok: boolean } | null>(null)
+
+  useEffect(() => {
+    if (key === '') return
+    let cancelled = false
+    const timer = setTimeout(() => {
+      window.api
+        .searchTools({
+          query: needle,
+          ...(category === '' ? {} : { category }),
+          ...(tags.length === 0 ? {} : { tags }),
+          includeArchived
+        })
+        .then((list) => {
+          if (cancelled) return
+          setHits(list)
+          setDone({ key, ok: true })
+        })
+        .catch(() => {
+          if (cancelled) return
+          setDone({ key, ok: false })
+        })
+    }, SEARCH_DEBOUNCE_MS)
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [key, needle, category, tags, includeArchived])
+
+  return {
+    hits: key === '' ? null : hits,
+    searching: key !== '' && done?.key !== key,
+    failed: key !== '' && done?.key === key && done.ok === false
+  }
 }
 
 /** Select one tool and request its detail, ignoring slower earlier answers. */

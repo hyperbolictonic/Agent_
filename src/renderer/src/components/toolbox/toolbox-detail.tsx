@@ -3,7 +3,8 @@ import type {
   ToolDetail,
   ToolManifest,
   ToolRunResult,
-  ToolSummary
+  ToolSummary,
+  ToolUsage
 } from '../../../../shared/tool-types'
 import { FieldLabel, HintText, MetaText, Row, Stack } from '@/components/common'
 import { Button } from '@/components/ui/button'
@@ -11,6 +12,29 @@ import { ToolboxCode } from './toolbox-code'
 import { categoryLabel, runtimeLabel } from './toolbox-taxonomy'
 import { ToolboxRun } from './toolbox-run'
 import type { ToolboxDetailError } from './use-toolbox'
+
+/** An average run duration, in the unit that keeps the number short. */
+function formatDuration(ms: number): string {
+  if (ms < 1_000) return `${Math.round(ms)} ms`
+  return `${(ms / 1_000).toFixed(1)} s`
+}
+
+/** The lifetime counters as facts; never-run stays explicit rather than zeroed. */
+function UsageFacts({ usage }: { usage: ToolUsage | null }): React.JSX.Element {
+  const never = label('toolbox.usage.never')
+  const lastUsed = usage?.lastUsedAt == null ? never : new Date(usage.lastUsedAt).toLocaleString()
+  return (
+    <>
+      <Fact term={label('toolbox.usage.calls')}>{usage?.calls ?? 0}</Fact>
+      <Fact term={label('toolbox.usage.successes')}>{usage?.successes ?? 0}</Fact>
+      <Fact term={label('toolbox.usage.failures')}>{usage?.failures ?? 0}</Fact>
+      <Fact term={label('toolbox.usage.lastUsedField')}>{lastUsed}</Fact>
+      <Fact term={label('toolbox.usage.average')}>
+        {usage === null || usage.calls === 0 ? never : formatDuration(usage.avgDurationMs)}
+      </Fact>
+    </>
+  )
+}
 
 /** One manifest fact: a quiet term and its value. */
 function Fact({
@@ -31,7 +55,13 @@ function Fact({
 }
 
 /** The full manifest, compact enough that code and Run stay easy to find. */
-function ManifestFacts({ manifest }: { manifest: ToolManifest }): React.JSX.Element {
+function ManifestFacts({
+  manifest,
+  usage
+}: {
+  manifest: ToolManifest
+  usage: ToolUsage | null
+}): React.JSX.Element {
   const none = label('toolbox.none')
   return (
     <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1 text-xs">
@@ -63,6 +93,7 @@ function ManifestFacts({ manifest }: { manifest: ToolManifest }): React.JSX.Elem
       <Fact term={label('toolbox.archivedAt')}>
         {manifest.archivedAt === null ? none : new Date(manifest.archivedAt).toLocaleString()}
       </Fact>
+      <UsageFacts usage={usage} />
     </dl>
   )
 }
@@ -306,7 +337,7 @@ export function ToolboxDetail({
       />
       {detail ? (
         <>
-          <ManifestFacts manifest={detail.manifest} />
+          <ManifestFacts manifest={detail.manifest} usage={summary?.usage ?? null} />
           <Inputs manifest={detail.manifest} />
           <section
             aria-label={label('toolbox.code')}

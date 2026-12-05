@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { label } from '../../../../shared/labels'
 import type { ToolSummary } from '../../../../shared/tool-types'
-import type { Toolbox } from './use-toolbox'
+import { useToolSearch, type Toolbox } from './use-toolbox'
 import { safeErrorMessage } from './toolbox-form'
-import { filterTools } from './toolbox-taxonomy'
+import type { ToolboxFilterProps } from './toolbox-list'
+import { filterTools, tagCounts } from './toolbox-taxonomy'
 
 /** Where focus should land once the next render has produced the element. */
 export type FocusTarget =
@@ -13,17 +14,20 @@ export type FocusTarget =
   | { kind: 'edit' }
   | { kind: 'restore' }
 
-/** Below 960px only one pane is shown, so focus has to move with it. */
-export function useNarrow(): boolean {
-  const query = '(max-width: 959px)'
-  const [narrow, setNarrow] = useState(() => window.matchMedia(query).matches)
-  useEffect(() => {
-    const media = window.matchMedia(query)
-    const onChange = (): void => setNarrow(media.matches)
-    media.addEventListener('change', onChange)
-    return () => media.removeEventListener('change', onChange)
-  }, [])
-  return narrow
+/**
+ * The width below which the split shows one pane at a time. Kept in step with
+ * the `@min-[860px]` container variants on the panes.
+ */
+export const SPLIT_BREAKPOINT_PX = 860
+
+/**
+ * Whether the split's own container is too narrow for two panes. Read when a
+ * selection happens, so the same workspace answers correctly in Settings (a
+ * narrower container) and on the full-width shortcut page.
+ */
+export function isNarrowSplit(ref: React.RefObject<HTMLElement | null>): boolean {
+  const width = ref.current?.clientWidth
+  return width !== undefined && width > 0 && width < SPLIT_BREAKPOINT_PX
 }
 
 /**
@@ -74,12 +78,12 @@ export function usePendingFocus(
 /** Selection handlers that move focus with the responsive panes. */
 export function useToolboxNavigation(
   toolbox: Toolbox,
-  narrow: boolean,
+  narrow: () => boolean,
   requestFocus: (target: FocusTarget) => void
 ): { select(id: string): void; back(): void } {
   const select = (id: string): void => {
     toolbox.select(id)
-    if (narrow) requestFocus({ kind: 'heading', id })
+    if (narrow()) requestFocus({ kind: 'heading', id })
   }
   const back = (): void => {
     const id = toolbox.selectedID
@@ -87,6 +91,43 @@ export function useToolboxNavigation(
     if (id !== null) requestFocus({ kind: 'row', id })
   }
   return { select, back }
+}
+
+/**
+ * The list's filters: search, category, tag chips and the archived toggle,
+ * plus the rows they produce. A live query asks the service for a ranking and
+ * the previous answer stays up until the next one lands.
+ */
+export function useToolboxFilters(toolbox: Toolbox): ToolboxFilterProps {
+  const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('')
+  const [tags, setTags] = useState<string[]>([])
+  const { tools, includeArchived } = toolbox
+  const search = useToolSearch(query, category, tags, includeArchived)
+  // The queryless rows are what stays visible while a search is in flight, and
+  // what the list falls back to once the query is cleared.
+  const localRows = filterTools(tools ?? [], includeArchived, '', category, tags)
+  return {
+    visible:
+      query.trim() !== '' && search.hits !== null
+        ? search.hits.map((match) => match.summary)
+        : localRows,
+    query,
+    category,
+    tags,
+    tagOptions: tagCounts(tools ?? [], includeArchived),
+    includeArchived,
+    searching: search.searching,
+    searchFailed: search.failed,
+    onQueryChange: setQuery,
+    onCategoryChange: setCategory,
+    onToggleArchived: () => toolbox.setIncludeArchived(!includeArchived),
+    onToggleTag: (tag) =>
+      setTags((current) =>
+        current.includes(tag) ? current.filter((item) => item !== tag) : [...current, tag]
+      ),
+    onClearTags: () => setTags([])
+  }
 }
 
 /** The archive/restore dialog's current state and actions. */
@@ -105,6 +146,7 @@ export function useToolboxConfirm(
   visible: ToolSummary[],
   query: string,
   category: string,
+  tags: string[],
   requestFocus: (target: FocusTarget) => void
 ): ConfirmFlow {
   const [mode, setMode] = useState<'archive' | 'restore' | null>(null)
@@ -140,7 +182,7 @@ export function useToolboxConfirm(
         // to the nearest remaining row, or to New tool when none is left.
         const next = await toolbox.refresh()
         toolbox.select(null)
-        const shown = filterTools(next ?? [], includeArchived, query, category)
+        const shown = filterTools(next ?? [], includeArchived, query, category, tags)
         const neighbour = shown[Math.min(Math.max(index, 0), shown.length - 1)]
         requestFocus(neighbour ? { kind: 'row', id: neighbour.id } : { kind: 'new' })
       } else {

@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 376 files, 871 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 383 files, 905 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -20,7 +20,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-layout-store.ts` | `rememberLayout` | Persist a workspace's groups for a reload or crash, if storage allows. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (177)
+## Components (182)
 
 | File | Export | When to use |
 |---|---|---|
@@ -110,7 +110,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/settings/settings-cards.tsx` | `SettingsCard` | Clickable card that opens an item's detail panel. |
 | `renderer/src/components/settings/settings-cards.tsx` | `AddCard` | Dashed grid card that creates a new item. |
 | `renderer/src/components/settings/settings-nav.tsx` | `SettingsNav` | Settings rail: top-level pages with the agent sections in an accordion. |
-| `renderer/src/components/settings/settings-pane.tsx` | `SettingsPane` | Full-width settings surface, opened from the far-left cog.  * @surface view.settings - Settings surface with General, Agents, and Modules. |
+| `renderer/src/components/settings/settings-pane.tsx` | `SettingsPane` | Full-width settings surface, opened from the far-left cog.  * @surface view.settings - Settings surface with General, Toolbox, Agents, and Modules. |
 | `renderer/src/components/settings/team-browser.tsx` | `TeamBrowser` | Team cards with a New team card first. |
 | `renderer/src/components/settings/team-editor.tsx` | `TeamEditor` | Edit a team's name, brief, and roster. |
 | `renderer/src/components/settings/team-editor.tsx` | `TeamPatch` *(type)* | The editable fields of a team. |
@@ -161,10 +161,15 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/toolbox/toolbox-detail.tsx` | `ToolboxDetail` | The heading, manifest facts, inputs, code and run panel for one tool. |
 | `renderer/src/components/toolbox/toolbox-dialog.tsx` | `ToolboxDialog` | One create/edit form for both modes. The id is derived from the name until |
 | `renderer/src/components/toolbox/toolbox-form-fields.tsx` | `ToolboxFormFields` | The grouped create/edit fields, in the contract's order. |
+| `renderer/src/components/toolbox/toolbox-form-fields.tsx` | `ToolSuggestions` *(type)* | The suggestions the reuse check offers; both are only shown for empty fields. |
 | `renderer/src/components/toolbox/toolbox-list.tsx` | `ToolboxList` | Filters, the four list states, and the selectable rows. |
+| `renderer/src/components/toolbox/toolbox-list.tsx` | `ToolboxFilterProps` *(type)* | The filter values and handlers the list and the page body share. |
 | `renderer/src/components/toolbox/toolbox-list.tsx` | `ToolboxListProps` *(type)* | Everything the list renders and calls back with; the pane reuses it. |
-| `renderer/src/components/toolbox/toolbox-manager.tsx` | `ToolboxManager` | The list/detail page: selection, responsive panes, dialogs and focus. |
+| `renderer/src/components/toolbox/toolbox-manager.tsx` | `ToolboxWorkspace` | The Toolbox itself: list, detail, dialogs and focus, with no page header. |
+| `renderer/src/components/toolbox/toolbox-manager.tsx` | `ToolboxManager` | The optional far-left shortcut view: the page header over the workspace. |
 | `renderer/src/components/toolbox/toolbox-run.tsx` | `ToolboxRun` | The explicit run action: validated JSON in, then the page-owned run state. |
+| `renderer/src/components/toolbox/toolbox-settings.tsx` | `ToolboxSettings` | The Toolbox's home in Settings: a compact section header with the nav |
+| `renderer/src/components/toolbox/toolbox-similar.tsx` | `ToolboxSimilar` | What the toolbox already has under this name: the matches, an Open action |
 | `renderer/src/components/toolbox/toolbox-view.tsx` | `ToolboxView` | Toolbox nav entry: a New tool action that opens the create dialog shared |
 | `renderer/src/components/tools/browser-pane.tsx` | `BrowserPane` | Placeholder until the browser provider is connected.  * @surface panel.browser - In-app browser tool panel. |
 | `renderer/src/components/tools/empty-pane.tsx` | `EmptyPane` | Centered empty state shared by the tool panels: what this panel shows when it |
@@ -219,7 +224,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/adapter/permissions.ts` | `OpenCodePermissions` | Answer pending tool-permission requests from the UI. |
 | `main/opencode/adapter/sessions.ts` | `OpenCodeSessions` | Own session lifecycle, prompts, and model/agent switching. |
 
-## Utils (48)
+## Utils (50)
 
 | File | Export | When to use |
 |---|---|---|
@@ -262,6 +267,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/sidebar-width.ts` | `SIDEBAR_WIDTH_MIN` | The narrowest sidebar the session list and activity view stay usable at. |
 | `renderer/src/lib/sidebar-width.ts` | `SIDEBAR_WIDTH_MAX` | The widest the sidebar can grow before it crowds the chat panes. |
 | `renderer/src/lib/sidebar-width.ts` | `SIDEBAR_WIDTH_DEFAULT` | Initial sidebar width, and the value a double-click restores. |
+| `renderer/src/lib/time.ts` | `relativeTime` | "in 5 minutes" / "2 hours ago" in the user's locale, from platform APIs only. |
+| `renderer/src/lib/time.ts` | `useNow` | The current wall clock, refreshed on an interval so relative times stay |
 | `renderer/src/lib/tool-width.ts` | `clampToolWidth` | Round and clamp a tools width to the range the layout can survive. |
 | `renderer/src/lib/tool-width.ts` | `toolWidthWithNav` | The tools width when the navigation column opens again: a wide tools column |
 | `renderer/src/lib/tool-width.ts` | `TOOL_WIDTH_MIN` | The narrowest the tools column stays usable at. |
@@ -272,7 +279,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/view-options.ts` | `Mode` *(type)* | Which body the viewer shows for the selected file. |
 | `renderer/src/lib/view-options.ts` | `ViewOption` *(type)* | When to use: one switch chip in the file viewer header (Rendered, Source, Diff). |
 
-## Types (436)
+## Types (464)
 
 | File | Export | When to use |
 |---|---|---|
@@ -325,6 +332,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/terminal/runtime.ts` | `TerminalRuntime` *(type)* | The terminal services the IPC layer and app shutdown consume. |
 | `main/terminal/workspace.ts` | `workspaceFor` | The folder a workspace's shells run in. |
 | `main/terminal/workspace.ts` | `TerminalServices` *(type)* | What a terminal needs to find its workspace. |
+| `main/tools/catalog.ts` | `ToolCatalog` | The SQLite catalog beside the tool folders: whose manifests are on disk, how |
+| `main/tools/catalog.ts` | `ToolDecisionRecord` *(type)* | One recorded reuse decision, for the audit trail. |
+| `main/tools/catalog.ts` | `ToolDecisionInput` *(type)* | A reuse decision to store alongside a created tool. |
 | `main/tools/exec.ts` | `scriptInvocation` | Build a spawn invocation for a tool entry. |
 | `main/tools/exec.ts` | `ScriptInvocation` *(type)* | The command, arguments and environment needed to execute one entry file. |
 | `main/tools/exec.ts` | `CommandProbe` *(type)* | Probe whether an executable resolves; injectable so tests never spawn. |
@@ -337,6 +347,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/tools/manifest.ts` | `isToolManifest` | Check that a parsed tool.json carries every field the runner and UI rely on. |
 | `main/tools/manifest.ts` | `toSummary` | Project a manifest onto the short list row without touching its code. |
 | `main/tools/manifest.ts` | `ToolPaths` *(type)* | The resolved locations of one tool inside the tools root. |
+| `main/tools/search.ts` | `searchTools` | Rank manifests against a query using only their metadata: exact tags and |
+| `main/tools/search.ts` | `SearchHit` *(type)* | One ranked manifest and the fields that matched. |
+| `main/tools/search.ts` | `SearchOptions` *(type)* | Filters and paging for a discovery query. |
 | `main/workspaces/repos.ts` | `backfillWorkspaceRepos` | Give workspaces created before git became mandatory their own repo, so |
 | `main/workspaces/repos.ts` | `WorkspaceRoots` *(type)* | The workspaces the app owns, grouped by the store that holds them. |
 | `renderer/src/components/chat/commands.ts` | `isComposerCommand` | True when the composer, not the model, executes the command. |
@@ -421,10 +434,12 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/session-list.ts` | `SessionListResult` *(type)* | The ordered rows and whether any facet is narrowing the list. |
 | `renderer/src/components/shell/session-projects.ts` | `sessionProjectIndex` | Map sessions to their project through the chat record that owns them. |
 | `renderer/src/components/shell/session-projects.ts` | `SessionProjectIndex` *(type)* | Resolve a session's project ID and name without repeating chat lookups. |
-| `renderer/src/components/toolbox/toolbox-flow.ts` | `useNarrow` | Below 960px only one pane is shown, so focus has to move with it. |
+| `renderer/src/components/toolbox/toolbox-flow.ts` | `isNarrowSplit` | Whether the split's own container is too narrow for two panes. Read when a |
 | `renderer/src/components/toolbox/toolbox-flow.ts` | `usePendingFocus` | Queue a focus target and apply it after a render; an element that is not |
 | `renderer/src/components/toolbox/toolbox-flow.ts` | `useToolboxNavigation` | Selection handlers that move focus with the responsive panes. |
+| `renderer/src/components/toolbox/toolbox-flow.ts` | `useToolboxFilters` | The list's filters: search, category, tag chips and the archived toggle, |
 | `renderer/src/components/toolbox/toolbox-flow.ts` | `useToolboxConfirm` | Archive or restore the selected tool, then refetch and move focus. |
+| `renderer/src/components/toolbox/toolbox-flow.ts` | `SPLIT_BREAKPOINT_PX` | The width below which the split shows one pane at a time. Kept in step with |
 | `renderer/src/components/toolbox/toolbox-flow.ts` | `FocusTarget` *(type)* | Where focus should land once the next render has produced the element. |
 | `renderer/src/components/toolbox/toolbox-flow.ts` | `ConfirmFlow` *(type)* | The archive/restore dialog's current state and actions. |
 | `renderer/src/components/toolbox/toolbox-form.ts` | `emptyDraft` | A draft for a new tool: every text field blank, nothing pre-filled as a guess. |
@@ -436,6 +451,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/toolbox/toolbox-form.ts` | `safeErrorMessage` | Strip the Electron IPC wrapper so only the API's own message is shown. |
 | `renderer/src/components/toolbox/toolbox-form.ts` | `validateDraft` | Local validation against the create/update contract's required fields. |
 | `renderer/src/components/toolbox/toolbox-form.ts` | `createPayload` | Build a create request from the draft, deriving nothing the form does not show. |
+| `renderer/src/components/toolbox/toolbox-form.ts` | `tagsFieldText` | The comma-separated tag field's text for a set of suggested tags. |
 | `renderer/src/components/toolbox/toolbox-form.ts` | `updatePayload` | Build an update request; the id is the key and every editable field is sent. |
 | `renderer/src/components/toolbox/toolbox-form.ts` | `TOOL_ID_PATTERN` | The tool id rule shared with the main process: a lowercase slug, 2-64 chars. |
 | `renderer/src/components/toolbox/toolbox-form.ts` | `DEFAULT_INPUTS_JSON` | The inputs object a tool gets when the form leaves the advanced field blank. |
@@ -444,10 +460,23 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/toolbox/toolbox-form.ts` | `FieldName` *(type)* | The fields a validation message can point at. |
 | `renderer/src/components/toolbox/toolbox-form.ts` | `ToolboxFieldErrors` *(type)* | The per-field messages the form marks and describes. |
 | `renderer/src/components/toolbox/toolbox-form.ts` | `RunInputResult` *(type)* | A parsed run input, or a flag that the text is not a JSON object. |
+| `renderer/src/components/toolbox/toolbox-taxonomy.ts` | `categoryLabel` | The human label for a category id, or the id itself for an unseeded one. |
+| `renderer/src/components/toolbox/toolbox-taxonomy.ts` | `runtimeLabel` | Runtime short name, used in rows and the detail facts. |
+| `renderer/src/components/toolbox/toolbox-taxonomy.ts` | `tagCounts` | The most frequent tags across the summaries the list can show, busiest |
+| `renderer/src/components/toolbox/toolbox-taxonomy.ts` | `filterTools` | Apply the archived toggle, the category match, the free-text search and the |
+| `renderer/src/components/toolbox/toolbox-taxonomy.ts` | `TagCount` *(type)* | One tag chip's value and how many shown tools carry it. |
+| `renderer/src/components/toolbox/use-tool-check.ts` | `useToolCheck` | Debounced reuse check for the tool being created. The answer is tagged with |
+| `renderer/src/components/toolbox/use-tool-check.ts` | `useToolOverride` | The override checkbox and its reason. The box only unlocks submit for the |
+| `renderer/src/components/toolbox/use-tool-check.ts` | `ToolCheckState` *(type)* | The states the similar-tools panel renders, one at a time. |
+| `renderer/src/components/toolbox/use-tool-check.ts` | `ToolCheckRequest` *(type)* | The proposed tool's fields; only a non-empty name triggers a request. |
+| `renderer/src/components/toolbox/use-tool-check.ts` | `ToolCheckControls` *(type)* | The check and its retry action. |
+| `renderer/src/components/toolbox/use-tool-check.ts` | `ToolOverrideState` *(type)* | The deliberate-override block's state, derived from the current check. |
+| `renderer/src/components/toolbox/use-toolbox.ts` | `useToolSearch` | Ranked discovery for a non-empty query. The service decides the order and |
 | `renderer/src/components/toolbox/use-toolbox.ts` | `useToolbox` | One home for Toolbox data: the list loads once on mount, and every request |
 | `renderer/src/components/toolbox/use-toolbox.ts` | `useToolRuns` | Read the module-scope run store. Run state lives outside React so a slow run |
 | `renderer/src/components/toolbox/use-toolbox.ts` | `ToolboxDetailError` *(type)* | Why a tool's detail could not be shown. |
 | `renderer/src/components/toolbox/use-toolbox.ts` | `Toolbox` *(type)* | The list, the selection, and the one detail request each, with stale guards. |
+| `renderer/src/components/toolbox/use-toolbox.ts` | `ToolSearch` *(type)* | Ranked matches for the current filters, and progress for the list. |
 | `renderer/src/components/toolbox/use-toolbox.ts` | `ToolRuns` *(type)* | Run state and the guarded run call, keyed by tool id. |
 | `renderer/src/components/tools/terminal-actions.ts` | `TerminalActions` *(type)* | Every command the terminal strip can run against a workspace. |
 | `renderer/src/components/tools/terminal-groups.ts` | `reconcileGroups` | Restore saved membership against live shells, migrating unassigned shells to standalone items. |
@@ -639,18 +668,17 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/schedule-types.ts` | `UpdateScheduleInput` *(type)* | Change one schedule; omitted fields keep their value. |
 | `shared/settings.ts` | `settingsSchema` | Validate persisted user settings read from disk. |
 | `shared/settings.ts` | `setModuleSchema` | Validate a module enablement change. |
-| `shared/settings.ts` | `setOpenCodeAgentsSchema` | Validate the OpenCode-agent visibility change. |
+| `shared/settings.ts` | `setEnabledSchema` | Validate a preference that is one on/off switch. |
 | `shared/settings.ts` | `setAvatarPackSchema` | Validate an avatar-pack enablement change. |
 | `shared/settings.ts` | `setDefaultAvatarPackSchema` | Validate a default avatar-pack change. |
 | `shared/settings.ts` | `setDefaultAvatarBackgroundSchema` | Validate a default avatar-background change. |
 | `shared/settings.ts` | `setAgentDefaultsSchema` | Validate a change to the global model defaults. |
 | `shared/settings.ts` | `setWorkspaceRootSchema` | Validate a change to the workspace parent folder; null restores the default. |
 | `shared/settings.ts` | `setTerminalPaletteSchema` | Validate a terminal palette change. |
-| `shared/settings.ts` | `setKeepRunningInTraySchema` | Validate the tray-persistence preference. |
 | `shared/settings.ts` | `TerminalPalette` *(type)* | The terminal ANSI palette: the muted default or the vivid alternative. |
 | `shared/settings.ts` | `Settings` *(type)* | Persisted per-user settings; module and agent overrides start empty. |
 | `shared/settings.ts` | `SetModuleInput` *(type)* | Inferred input for toggling a module. |
-| `shared/settings.ts` | `SetOpenCodeAgentsInput` *(type)* | Inferred input for toggling OpenCode-agent visibility. |
+| `shared/settings.ts` | `SetOpenCodeAgentsInput` *(type)* | Inferred input for toggling a boolean preference. |
 | `shared/settings.ts` | `SetAvatarPackInput` *(type)* | Inferred input for toggling an avatar pack. |
 | `shared/settings.ts` | `SetDefaultAvatarPackInput` *(type)* | Inferred input for choosing the default avatar pack. |
 | `shared/settings.ts` | `SetDefaultAvatarBackgroundInput` *(type)* | Inferred input for choosing the default avatar background. |
@@ -682,9 +710,16 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/tool-types.ts` | `ToolScope` *(type)* | Whether a tool is available to every project or scoped to one. |
 | `shared/tool-types.ts` | `ToolProperty` *(type)* | One named input a tool accepts, described as a JSON-schema property. |
 | `shared/tool-types.ts` | `ToolManifest` *(type)* | The persisted contract of one versioned tool, stored beside its code. |
+| `shared/tool-types.ts` | `ToolUsage` *(type)* | One tool's lifetime counters, aggregated across versions. |
 | `shared/tool-types.ts` | `ToolSummary` *(type)* | The short list row the Toolbox shows without reading any code. |
 | `shared/tool-types.ts` | `ToolDetail` *(type)* | One tool plus its current entry code, for the detail view and editing. |
 | `shared/tool-types.ts` | `ToolRunResult` *(type)* | The bounded record of one run, whether it succeeded, failed or timed out. |
+| `shared/tool-types.ts` | `ToolMatch` *(type)* | A ranked search hit with the fields that made it match. |
+| `shared/tool-types.ts` | `ToolVerdict` *(type)* | The reuse decision for a proposed tool. |
+| `shared/tool-types.ts` | `ToolCheck` *(type)* | The reuse verdict for a proposed tool, with suggestions for the form. |
+| `shared/tool-types.ts` | `SearchToolsInput` *(type)* | A discovery query with optional taxonomy filters. |
+| `shared/tool-types.ts` | `CheckToolInput` *(type)* | A proposed tool's name and description, checked against the existing toolbox. |
+| `shared/tool-types.ts` | `ToolReuseOverride` *(type)* | A deliberate decision to create a tool despite a close match. |
 | `shared/tool-types.ts` | `CreateToolInput` *(type)* | A request to write a new tool at version 1. |
 | `shared/tool-types.ts` | `UpdateToolInput` *(type)* | A change to an existing tool; omitted fields keep their current value. |
 | `shared/tool-types.ts` | `RunToolInput` *(type)* | A run request with optional JSON input, working directory and timeout. |
@@ -713,7 +748,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `FileInfo` *(type)* | Metadata about one workspace file, without its contents. |
 | `shared/workspace.ts` | `WorkspaceFileRef` *(type)* | One workspace-relative path scoped to an agent or a chat. |
 
-## Modules (189)
+## Modules (188)
 
 | File | Export | When to use |
 |---|---|---|
@@ -743,7 +778,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/ipc/handlers/settings.ts` | `registerSettingsHandlers` | Register settings reads, module toggles, visibility, avatars, models, and workspace folders. |
 | `main/ipc/handlers/teams.ts` | `registerTeamHandlers` | Register team list, create, update, and delete handlers. |
 | `main/ipc/handlers/terminal.ts` | `registerTerminalHandlers` | Register the PTY surface behind the terminal panel. |
-| `main/ipc/handlers/tools.ts` | `registerToolHandlers` | Register Toolbox listing, detail, create, edit, archive/restore and run. |
+| `main/ipc/handlers/tools.ts` | `registerToolHandlers` | Register Toolbox listing, detail, search, check, create, edit, archive/restore and run. |
 | `main/ipc/handlers/workspace.ts` | `registerWorkspaceHandlers` | Register read-only workspace access plus the workspace-folder picker. |
 | `main/ipc/require-bot.ts` | `requireBot` | Resolve a bot by id, throwing when the id is unknown. |
 | `main/ipc/router.ts` | `registerIpc` | Register every IPC handler group against the main-process services. |
@@ -785,11 +820,13 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/terminal/shell.ts` | `shellEnv` | The environment a shell should see, without Electron's own switches. |
 | `main/terminal/shell.ts` | `appendBuffer` | Keep the tail of a session's output, cut at a line boundary where possible. |
 | `main/terminal/tabs.ts` | `TerminalTabs` | One PTY per tab. Tabs belong to a workspace; the shell and its scrollback |
+| `main/tools/check.ts` | `checkTool` | Decide whether a proposed tool already exists: rank the offline lexical hits, |
 | `main/tools/runner.ts` | `ToolRunner` | Execute a stored tool with JSON on stdin and bounded output on stdout/stderr. |
-| `main/tools/service.ts` | `ToolboxService` | The Toolbox facade used by IPC: it owns the tools root, the manifest store |
+| `main/tools/service.ts` | `ToolboxService` | The Toolbox facade used by IPC: it owns the tools root, the catalog mirror, |
 | `main/tools/store.ts` | `ToolStore` | Persist tool manifests and their code under one root, with file-level versions. |
 | `main/tools/taxonomy.ts` | `normaliseTag` | Normalise one tag so spelling variants resolve to the same concept. |
 | `main/tools/taxonomy.ts` | `normaliseTags` | Normalise a tag list, dropping empties and duplicates while keeping order. |
+| `main/tools/taxonomy.ts` | `searchTerms` | Split free text into comparable search terms: lowercase, split camelCase and |
 | `main/workspace-protocol.ts` | `registerWorkspaceScheme` | Register the scheme before the app is ready so streams and fetch work. |
 | `main/workspace-protocol.ts` | `registerWorkspaceProtocol` | Wire `agent-file://<bot\|chat>/<id>/<path>` to the matching workspace. |
 | `main/workspaces/git.ts` | `initializeWorkspaceRepo` | Make a new workspace a Git worktree so OpenCode can snapshot and undo files. |
@@ -813,16 +850,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/schedules/schedule-format.ts` | `formatCost` | "$0.0042" below one cent, "$0.12" from there up, so small spend never reads as zero. |
 | `renderer/src/components/schedules/schedule-format.ts` | `formatTokens` | "340", "1.2k", "45k", "2.3m" — compact token counts. |
 | `renderer/src/components/schedules/schedule-presets.ts` | `DEFAULT_CRON` | The cron a fresh schedule starts from: every hour on the hour. |
-| `renderer/src/components/schedules/schedule-time.ts` | `relativeTime` | "in 5 minutes" / "2 hours ago" in the user's locale, from platform APIs only. |
 | `renderer/src/components/schedules/schedule-time.ts` | `absoluteTime` | Absolute local time for tooltips. |
 | `renderer/src/components/schedules/schedule-time.ts` | `scheduleStatusText` | One compact status line for a schedule, as text: run state over next run. |
-| `renderer/src/components/schedules/schedule-time.ts` | `useNow` | The current wall clock, refreshed on an interval so relative times stay |
 | `renderer/src/components/settings/role-icon.ts` | `roleIcon` | Resolve a role's icon role to the default pack asset and colour. |
 | `renderer/src/components/settings/use-panel-flow.ts` | `usePanelFlow` | Track which item in a collection is open in a detail panel, and hand focus |
 | `renderer/src/components/shell/use-new-conversation.ts` | `useNewConversation` | The conversation roster: pick one or many, and one of your agents hosts it. |
-| `renderer/src/components/toolbox/toolbox-taxonomy.ts` | `categoryLabel` | The human label for a category id, or the id itself for an unseeded one. |
-| `renderer/src/components/toolbox/toolbox-taxonomy.ts` | `runtimeLabel` | Runtime short name, used in rows and the detail facts. |
-| `renderer/src/components/toolbox/toolbox-taxonomy.ts` | `filterTools` | Apply the archived toggle, the category match, and the free-text search. |
 | `renderer/src/components/tools/terminal-drag.ts` | `readGroupDrag` | Read the group id from a chip drag. |
 | `renderer/src/components/tools/terminal-drag.ts` | `readTabDrag` | Read the tab ids from a drag, falling back to the newline plain-text payload. |
 | `renderer/src/components/tools/terminal-drag.ts` | `dragIDsFor` | The ids a tab drag carries: the whole selection when the tab is part of it. |
@@ -904,6 +936,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/tool-contracts.ts` | `runToolInputSchema` | Validate a run request; the runner clamps the timeout to its own range. |
 | `shared/tool-contracts.ts` | `toolIDSchema` | Validate a tool identifier carried by archive, restore and detail requests. |
 | `shared/tool-contracts.ts` | `listToolsSchema` | Validate the list filter that may include archived tools. |
+| `shared/tool-contracts.ts` | `searchToolsInputSchema` | Validate a discovery query and its optional taxonomy filters. |
+| `shared/tool-contracts.ts` | `checkToolInputSchema` | Validate a reuse check for a proposed tool's name and description. |
 | `shared/workspace-contracts.ts` | `workspaceListSchema` | Validate a workspace listing request for one agent or one chat. |
 | `shared/workspace-contracts.ts` | `workspacePathSchema` | Validate an OS-action or metadata request for one workspace path. |
 

@@ -12,6 +12,7 @@ export function createSettingsActions(
   | 'setShowOpenCodeAgents'
   | 'setTerminalPalette'
   | 'setKeepRunningInTray'
+  | 'setToolboxShortcut'
   | 'setModuleEnabled'
   | 'setWorkspaceRoot'
 > {
@@ -27,6 +28,7 @@ export function createSettingsActions(
           showOpenCodeAgents: settings.showOpenCodeAgents,
           terminalPalette: settings.terminalPalette ?? 'pastel',
           keepRunningInTray: settings.keepRunningInTray ?? false,
+          toolboxShortcut: settings.toolboxShortcut ?? false,
           workspaceInfo
         })
       } catch (error) {
@@ -56,6 +58,15 @@ export function createSettingsActions(
       try {
         const settings = await window.api.setKeepRunningInTray({ enabled })
         set({ keepRunningInTray: settings.keepRunningInTray ?? false })
+      } catch (error) {
+        set({ error: messageOf(error) })
+      }
+    },
+
+    async setToolboxShortcut(enabled) {
+      try {
+        const settings = await window.api.setToolboxShortcut({ enabled })
+        set({ toolboxShortcut: settings.toolboxShortcut ?? false })
       } catch (error) {
         set({ error: messageOf(error) })
       }

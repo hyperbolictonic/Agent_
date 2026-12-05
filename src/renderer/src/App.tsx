@@ -15,6 +15,8 @@ export default function App(): React.JSX.Element {
   const init = useAppStore((state) => state.init)
   const settingsOpen = useAppStore((state) => state.settingsOpen)
   const sidebarView = useAppStore((state) => state.sidebarView)
+  const setSidebarView = useAppStore((state) => state.setSidebarView)
+  const toolboxShortcut = useAppStore((state) => state.toolboxShortcut)
   const sidebarWidth = useLayoutStore((state) => state.sidebarWidth)
   const sidebarOpen = useLayoutStore((state) => state.sidebarOpen)
   const setSidebarOpen = useLayoutStore((state) => state.setSidebarOpen)
@@ -25,6 +27,17 @@ export default function App(): React.JSX.Element {
   useEffect(() => {
     void init()
   }, [init])
+
+  // Turning the shortcut off hides the Toolbox view, so a page left on it has
+  // to move somewhere visible instead of rendering a hidden view. Settings is
+  // spared: it is a pane over the page, and the switch that changes this lives
+  // inside it, so the move waits until Settings closes (setSidebarView also
+  // closes Settings, which would otherwise yank the pane away mid-toggle).
+  useEffect(() => {
+    if (sidebarView === 'toolbox' && !toolboxShortcut && !settingsOpen) {
+      setSidebarView('sessions')
+    }
+  }, [sidebarView, toolboxShortcut, settingsOpen, setSidebarView])
 
   // Settings takes over the main column; collapse the view sidebar so it does
   // not reserve space, then restore the previous state when Settings closes.

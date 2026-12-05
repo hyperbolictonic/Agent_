@@ -141,7 +141,8 @@ describe('toSummary', () => {
       runtime: 'node',
       version: 3,
       archivedAt: null,
-      updatedAt: 2
+      updatedAt: 2,
+      usage: null
     })
   })
 })

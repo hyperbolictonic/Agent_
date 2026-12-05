@@ -13,7 +13,8 @@ import {
   ToggleSwitch
 } from '@/components/common'
 import { Button } from '@/components/ui/button'
-import { categoryLabel, runtimeLabel } from './toolbox-taxonomy'
+import { relativeTime, useNow } from '@/lib/time'
+import { categoryLabel, runtimeLabel, type TagCount } from './toolbox-taxonomy'
 import type { Toolbox } from './use-toolbox'
 
 /** The category filter's options: every category, without an empty entry. */
@@ -22,15 +23,33 @@ const CATEGORY_FILTERS = [
   ...SEED_CATEGORIES.map((category) => ({ value: category.id, label: category.label }))
 ]
 
+/** The lifetime counters as one quiet line: how often, and when last. */
+function UsageLine({ tool, now }: { tool: ToolSummary; now: number }): React.JSX.Element | null {
+  const usage = tool.usage
+  if (!usage || usage.calls === 0) return null
+  const time =
+    usage.lastUsedAt === null ? label('toolbox.usage.never') : relativeTime(usage.lastUsedAt, now)
+  const runs = label(usage.calls === 1 ? 'toolbox.usage.run' : 'toolbox.usage.runs', {
+    count: usage.calls
+  })
+  return (
+    <span className="text-[11px] text-muted-foreground">
+      {`${runs} · ${label('toolbox.usage.lastUsed', { time })}`}
+    </span>
+  )
+}
+
 /** One selectable row: name, description, then the compact metadata line. */
 function ToolRow({
   tool,
   selected,
+  now,
   rowRefs,
   onSelect
 }: {
   tool: ToolSummary
   selected: boolean
+  now: number
   rowRefs: React.RefObject<Map<string, HTMLButtonElement>>
   onSelect: () => void
 }): React.JSX.Element {
@@ -69,27 +88,84 @@ function ToolRow({
           <span>{`v${tool.version}`}</span>
           <span>{new Date(tool.updatedAt).toLocaleString()}</span>
         </span>
+        <UsageLine tool={tool} now={now} />
       </button>
     </li>
   )
 }
 
-/** Search, category and the archived toggle. */
+/** One tag chip: the tag, how many shown tools carry it, and its pressed state. */
+function TagChip({
+  option,
+  active,
+  onToggle
+}: {
+  option: TagCount
+  active: boolean
+  onToggle: () => void
+}): React.JSX.Element {
+  return (
+    <Button
+      type="button"
+      size="sm"
+      variant={active ? 'secondary' : 'outline'}
+      aria-pressed={active}
+      onClick={onToggle}
+    >
+      {`${option.tag} (${option.count})`}
+    </Button>
+  )
+}
+
+/** The tag facet above the rows: multi-select chips, and a clear action once any are on. */
+function TagFilter({
+  options,
+  selected,
+  onToggle,
+  onClear
+}: {
+  options: TagCount[]
+  selected: string[]
+  onToggle: (tag: string) => void
+  onClear: () => void
+}): React.JSX.Element | null {
+  if (options.length === 0) return null
+  return (
+    <div
+      role="group"
+      aria-label={label('toolbox.tagFilter')}
+      className="flex flex-wrap items-center gap-1"
+    >
+      {options.map((option) => (
+        <TagChip
+          key={option.tag}
+          option={option}
+          active={selected.includes(option.tag)}
+          onToggle={() => onToggle(option.tag)}
+        />
+      ))}
+      {selected.length > 0 ? (
+        <Button type="button" variant="ghost" size="sm" onClick={onClear}>
+          {label('toolbox.tagFilterClear')}
+        </Button>
+      ) : null}
+    </div>
+  )
+}
+
+/** Search, category, the tag chips and the archived toggle. */
 function ToolboxFilters({
   query,
   category,
   includeArchived,
+  tagOptions,
+  tags,
   onQueryChange,
   onCategoryChange,
-  onToggleArchived
-}: {
-  query: string
-  category: string
-  includeArchived: boolean
-  onQueryChange: (value: string) => void
-  onCategoryChange: (value: string) => void
-  onToggleArchived: () => void
-}): React.JSX.Element {
+  onToggleArchived,
+  onToggleTag,
+  onClearTags
+}: Omit<ToolboxFilterProps, 'visible'>): React.JSX.Element {
   return (
     <div className="flex shrink-0 flex-col gap-2 border-b border-border/60 px-6 py-3">
       <SearchField
@@ -117,6 +193,12 @@ function ToolboxFilters({
           </span>
         </div>
       </div>
+      <TagFilter
+        options={tagOptions}
+        selected={tags}
+        onToggle={onToggleTag}
+        onClear={onClearTags}
+      />
     </div>
   )
 }
@@ -179,16 +261,28 @@ function ToolboxStates({
   )
 }
 
-/** Everything the list renders and calls back with; the pane reuses it. */
-export interface ToolboxListProps {
-  toolbox: Toolbox
+/** The filter values and handlers the list and the page body share. */
+export interface ToolboxFilterProps {
+  /** The rows to show, ranked while a query is live. */
   visible: ToolSummary[]
   query: string
   category: string
-  rowRefs: React.RefObject<Map<string, HTMLButtonElement>>
+  tags: string[]
+  tagOptions: TagCount[]
+  includeArchived: boolean
+  searching: boolean
+  searchFailed: boolean
   onQueryChange: (value: string) => void
   onCategoryChange: (value: string) => void
   onToggleArchived: () => void
+  onToggleTag: (tag: string) => void
+  onClearTags: () => void
+}
+
+/** Everything the list renders and calls back with; the pane reuses it. */
+export interface ToolboxListProps extends ToolboxFilterProps {
+  toolbox: Toolbox
+  rowRefs: React.RefObject<Map<string, HTMLButtonElement>>
   onSelect: (id: string) => void
   onRetry: () => void
   onNew: () => void
@@ -197,47 +291,47 @@ export interface ToolboxListProps {
 /** Filters, the four list states, and the selectable rows. */
 export function ToolboxList({
   toolbox,
-  visible,
-  query,
-  category,
   rowRefs,
-  onQueryChange,
-  onCategoryChange,
-  onToggleArchived,
   onSelect,
   onRetry,
-  onNew
+  onNew,
+  ...filters
 }: ToolboxListProps): React.JSX.Element {
-  const { tools, loading, loadError, includeArchived, selectedID } = toolbox
+  const { tools, loading, loadError, selectedID } = toolbox
+  const now = useNow()
   return (
     <section aria-label={label('toolbox.title')} className="flex min-h-0 flex-1 flex-col">
       <h2 className="sr-only">{label('toolbox.title')}</h2>
-      <ToolboxFilters
-        query={query}
-        category={category}
-        includeArchived={includeArchived}
-        onQueryChange={onQueryChange}
-        onCategoryChange={onCategoryChange}
-        onToggleArchived={onToggleArchived}
-      />
+      <ToolboxFilters {...filters} />
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
         <ToolboxStates
           tools={tools}
-          visible={visible}
+          visible={filters.visible}
           loading={loading}
           loadError={loadError}
-          query={query}
-          category={category}
+          query={filters.query}
+          category={filters.category}
           onRetry={onRetry}
           onNew={onNew}
         />
-        {visible.length > 0 ? (
+        {filters.searching ? (
+          <div role="status" className="px-1">
+            <MetaText>{label('toolbox.searching')}</MetaText>
+          </div>
+        ) : null}
+        {filters.searchFailed ? (
+          <HintText tone="danger" className="px-1">
+            {label('toolbox.searchFailed')}
+          </HintText>
+        ) : null}
+        {filters.visible.length > 0 ? (
           <Stack as="ul" gap={1}>
-            {visible.map((tool) => (
+            {filters.visible.map((tool) => (
               <ToolRow
                 key={tool.id}
                 tool={tool}
                 selected={tool.id === selectedID}
+                now={now}
                 rowRefs={rowRefs}
                 onSelect={() => onSelect(tool.id)}
               />

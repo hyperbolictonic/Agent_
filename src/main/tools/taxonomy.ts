@@ -34,6 +34,26 @@ const ALIASES: Record<string, string> = {
   pdfs: 'pdf'
 }
 
+/** Words that carry no tool meaning; matching on them would rank everything. */
+const STOPWORDS = new Set([
+  'a',
+  'an',
+  'the',
+  'for',
+  'to',
+  'of',
+  'and',
+  'or',
+  'with',
+  'in',
+  'on',
+  'my',
+  'this',
+  'that',
+  'is',
+  'are'
+])
+
 /** Drop a plural "s" unless the word uses it as part of its own ending. */
 function foldPlural(tag: string): string {
   if (tag.length <= 3 || !tag.endsWith('s')) return tag
@@ -65,4 +85,18 @@ export function normaliseTags(tags: string[]): string[] {
     result.push(normalised)
   }
   return result
+}
+
+/**
+ * Split free text into comparable search terms: lowercase, split camelCase and
+ * punctuation, fold plurals and aliases, then drop one-letter words and
+ * stopwords. Discovery tokenises with this so a query and a manifest agree.
+ */
+export function searchTerms(text: string): string[] {
+  return text
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .map(normaliseTag)
+    .filter((token) => token.length >= 2 && !STOPWORDS.has(token))
 }

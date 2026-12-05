@@ -1,18 +1,28 @@
 import { ipcMain } from 'electron'
 import {
+  checkToolInputSchema,
   createToolInputSchema,
   listToolsSchema,
   runToolInputSchema,
+  searchToolsInputSchema,
   toolIDSchema,
   updateToolInputSchema
 } from '../../../shared/tool-contracts'
 import type { Services } from '../../composition'
 
-/** Register Toolbox listing, detail, create, edit, archive/restore and run. */
+/** Register Toolbox listing, detail, search, check, create, edit, archive/restore and run. */
 export function registerToolHandlers(services: Services): void {
   ipcMain.handle('tool:list', (_event, input: unknown) => {
     const parsed = listToolsSchema.parse(input)
     return services.toolbox.list(parsed)
+  })
+  ipcMain.handle('tool:search', (_event, input: unknown) => {
+    const parsed = searchToolsInputSchema.parse(input)
+    return services.toolbox.search(parsed)
+  })
+  ipcMain.handle('tool:check', (_event, input: unknown) => {
+    const parsed = checkToolInputSchema.parse(input)
+    return services.toolbox.check(parsed)
   })
   ipcMain.handle('tool:get', (_event, input: unknown) => {
     const parsed = toolIDSchema.parse(input)

@@ -5,9 +5,8 @@ import {
   setAvatarPackSchema,
   setDefaultAvatarBackgroundSchema,
   setDefaultAvatarPackSchema,
-  setKeepRunningInTraySchema,
+  setEnabledSchema,
   setModuleSchema,
-  setOpenCodeAgentsSchema,
   setTerminalPaletteSchema,
   setWorkspaceRootSchema
 } from '../../../shared/settings'
@@ -28,7 +27,7 @@ export function registerSettingsHandlers(services: Services): void {
     return services.settings.setModule(parsed.id, parsed.enabled)
   })
   ipcMain.handle('settings:setOpenCodeAgents', async (_event, input: unknown) => {
-    const parsed = setOpenCodeAgentsSchema.parse(input)
+    const parsed = setEnabledSchema.parse(input)
     return services.settings.setShowOpenCodeAgents(parsed.enabled)
   })
   ipcMain.handle('settings:setAvatarPack', async (_event, input: unknown) => {
@@ -52,7 +51,11 @@ export function registerSettingsHandlers(services: Services): void {
     return services.settings.setPreference({ terminalPalette: parsed.palette })
   })
   ipcMain.handle('settings:setKeepRunningInTray', async (_event, input: unknown) => {
-    const parsed = setKeepRunningInTraySchema.parse(input)
+    const parsed = setEnabledSchema.parse(input)
     return services.settings.setPreference({ keepRunningInTray: parsed.enabled })
+  })
+  ipcMain.handle('settings:setToolboxShortcut', async (_event, input: unknown) => {
+    const parsed = setEnabledSchema.parse(input)
+    return services.settings.setPreference({ toolboxShortcut: parsed.enabled })
   })
 }
