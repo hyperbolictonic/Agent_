@@ -12,7 +12,7 @@ import type { ProjectRegistry } from '../projects/registry'
 import type { RoleRegistry } from '../roles/registry'
 import type { SettingsService } from '../settings'
 import type { TeamRegistry } from '../teams/registry'
-import { ChatRegistry, chatHandle } from './registry'
+import { ChatRegistry, buildChatDocument, chatHandle } from './registry'
 import { convertSession } from './convert'
 import { ChatRunner } from './runner'
 import { ChatStore } from './store'
@@ -40,6 +40,30 @@ const SESSION: SessionSummary = {
   createdAt: 0,
   updatedAt: 0
 }
+
+describe('buildChatDocument', () => {
+  it('routes mechanical work to participants and keeps the conversation here', () => {
+    const doc = buildChatDocument(
+      'Cost chat',
+      [
+        {
+          kind: 'agent',
+          id: BOT.id,
+          name: 'Ada',
+          handle: 'ada',
+          description: 'Implements changes.',
+          spendMode: 'free'
+        }
+      ],
+      'Keep it cheap.'
+    )
+
+    expect(doc).toContain('## Where work runs')
+    expect(doc).toContain('@ada')
+    expect(doc).toContain('free models')
+    expect(doc).toContain('Do not suggest starting a new chat')
+  })
+})
 
 let root: string
 let chats: ChatRegistry
