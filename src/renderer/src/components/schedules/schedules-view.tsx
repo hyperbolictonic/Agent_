@@ -1,13 +1,6 @@
 import { PlusIcon } from 'lucide-react'
 import { label } from '../../../../shared/labels'
-import {
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem
-} from '@/components/ui/sidebar'
+import { SidebarActionGroup } from '@/components/shell/sidebar-action-group'
 import { useAppStore } from '@/stores/app-store'
 import { useScheduleStore } from '@/stores/schedule-store'
 
@@ -20,27 +13,13 @@ export function SchedulesView(): React.JSX.Element {
   const setCreateOpen = useScheduleStore((state) => state.setCreateOpen)
 
   return (
-    <SidebarGroup>
-      <SidebarGroupLabel>{label('module.schedules.name')}</SidebarGroupLabel>
-      <SidebarGroupContent>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              disabled={!hasBots}
-              onClick={() => setCreateOpen(true)}
-              tooltip={label('schedules.new')}
-            >
-              <PlusIcon />
-              <span>{label('schedules.new')}</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-        {!hasBots ? (
-          <p className="px-2 pt-1 text-[11px] text-muted-foreground">
-            {label('schedules.noAgents')}
-          </p>
-        ) : null}
-      </SidebarGroupContent>
-    </SidebarGroup>
+    <SidebarActionGroup
+      groupLabel={label('module.schedules.name')}
+      actionLabel={label('schedules.new')}
+      icon={<PlusIcon />}
+      disabled={!hasBots}
+      hint={hasBots ? undefined : label('schedules.noAgents')}
+      onClick={() => setCreateOpen(true)}
+    />
   )
 }

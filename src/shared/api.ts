@@ -48,6 +48,15 @@ import type {
   ModelRef,
   SessionSummary
 } from './types'
+import type {
+  CreateToolInput,
+  RunToolInput,
+  ToolDetail,
+  ToolManifest,
+  ToolRunResult,
+  ToolSummary,
+  UpdateToolInput
+} from './tool-types'
 
 /** The narrow IPC surface exposed to the renderer as window.api. */
 export interface DesktopApi {
@@ -75,6 +84,13 @@ export interface DesktopApi {
   nextScheduleRun(cron: string): Promise<number | null>
   /** Project a schedule's per-run and monthly cost before it is saved. */
   estimateSchedule(input: EstimateScheduleInput): Promise<ScheduleEstimate>
+  listTools(includeArchived?: boolean): Promise<ToolSummary[]>
+  getTool(id: string): Promise<ToolDetail | null>
+  createTool(input: CreateToolInput): Promise<ToolManifest>
+  updateTool(input: UpdateToolInput): Promise<ToolManifest>
+  archiveTool(id: string): Promise<ToolManifest>
+  restoreTool(id: string): Promise<ToolManifest>
+  runTool(input: RunToolInput): Promise<ToolRunResult>
   onSchedulesChanged(listener: () => void): () => void
   listRoles(): Promise<AgentRole[]>
   createRole(input: CreateRoleInput): Promise<AgentRole>

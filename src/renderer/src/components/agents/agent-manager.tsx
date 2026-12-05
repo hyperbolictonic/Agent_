@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { label } from '../../../../shared/labels'
-import { Grow, HintText, PageColumn, Title } from '@/components/common'
+import { Grow, HintText, PageColumn, PageHeader, Title } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { AgentAvatar } from '@/components/shell/agent-avatar'
 import { agentIconFor } from '@/lib/agent-icons'
 import type { Bot } from '../../../../shared/types'
 import { useAppStore } from '@/stores/app-store'
 import { useAgentSettingsStore } from '@/stores/agent-settings-store'
-import { SidebarTrigger } from '@/components/ui/sidebar'
 import { AgentAvatarDialog } from './agent-avatar-dialog'
 import { AgentSetup } from './agent-setup'
 
@@ -97,17 +96,7 @@ export function AgentManager(): React.JSX.Element {
 
   return (
     <PageColumn>
-      <header className="flex h-12 shrink-0 items-center border-b border-border/60 px-6">
-        <SidebarTrigger className="me-3" />
-        <div className="min-w-0">
-          <Title as="h1" truncate>
-            {label('agents.manageTitle')}
-          </Title>
-          <p className="truncate text-[11px] text-muted-foreground">
-            {label('agents.manageDetail')}
-          </p>
-        </div>
-      </header>
+      <PageHeader title={label('agents.manageTitle')} description={label('agents.manageDetail')} />
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-3xl px-6 py-6">

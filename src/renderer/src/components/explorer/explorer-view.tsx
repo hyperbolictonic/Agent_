@@ -1,6 +1,6 @@
 import { PanelLeftOpenIcon } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
-import { Grow } from '@/components/common'
+import { Grow, PageColumn } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
 import { useAppStore } from '@/stores/app-store'
@@ -124,7 +124,7 @@ function StackedExplorer({
   if (!viewer) {
     return (
       <div className="panel-column">
-        <div className="flex min-h-0 flex-1 flex-col">{tree}</div>
+        <PageColumn>{tree}</PageColumn>
       </div>
     )
   }

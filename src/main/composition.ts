@@ -24,6 +24,7 @@ import { ScheduleRunner } from './schedules/runner'
 import { SchedulerService } from './schedules/service'
 import { ScheduleEstimator } from './schedules/estimate'
 import { RunWatcher } from './schedules/watcher'
+import { ToolboxService } from './tools/service'
 
 /** The wired services that IPC and the supervisor depend on. */
 export interface Services {
@@ -41,6 +42,7 @@ export interface Services {
   scheduler: SchedulerService
   scheduleEstimator: ScheduleEstimator
   scheduleLog: ScheduleLog
+  toolbox: ToolboxService
   workspaceFor(bot: Bot): WorkspaceProvider
   /** Chat workspaces expose `.opencode` so generated subagents can be inspected. */
   workspaceForChat(chat: Chat): WorkspaceProvider
@@ -106,6 +108,7 @@ export function createServices(): Services {
     scheduleStore,
     scheduleLog
   )
+  const toolbox = new ToolboxService(join(app.getPath('userData'), 'tools'))
   return {
     registry,
     roles,
@@ -121,6 +124,7 @@ export function createServices(): Services {
     scheduler,
     scheduleEstimator,
     scheduleLog,
+    toolbox,
     workspaceFor: (bot) => new WorkspaceProvider(bot.workspace, osFiles),
     workspaceForChat: (chat) => new WorkspaceProvider(chat.workspace, osFiles)
   }

@@ -4,6 +4,7 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { AgentManager } from '@/components/agents'
 import { SchedulesManager } from '@/components/schedules'
 import { SettingsPane } from '@/components/settings'
+import { ToolboxManager } from '@/components/toolbox'
 import { AppSidebar, ChatWorkspace, SidebarColumnHandle, SidebarNav } from '@/components/shell'
 import { NewSessionDialog } from '@/components/shell/new-session-dialog'
 import { useAppStore } from '@/stores/app-store'
@@ -63,6 +64,8 @@ export default function App(): React.JSX.Element {
               <AgentManager />
             ) : sidebarView === 'schedules' ? (
               <SchedulesManager />
+            ) : sidebarView === 'toolbox' ? (
+              <ToolboxManager />
             ) : (
               <ChatWorkspace />
             )}

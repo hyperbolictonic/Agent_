@@ -35,6 +35,13 @@ const api: DesktopApi = {
   markScheduleNotificationsRead: (id) => ipcRenderer.invoke('schedule:readNotifications', { id }),
   nextScheduleRun: (cron) => ipcRenderer.invoke('schedule:next', { cron }),
   estimateSchedule: (input) => ipcRenderer.invoke('schedule:estimate', input),
+  listTools: (includeArchived) => ipcRenderer.invoke('tool:list', { includeArchived }),
+  getTool: (id) => ipcRenderer.invoke('tool:get', { id }),
+  createTool: (input) => ipcRenderer.invoke('tool:create', input),
+  updateTool: (input) => ipcRenderer.invoke('tool:update', input),
+  archiveTool: (id) => ipcRenderer.invoke('tool:archive', { id }),
+  restoreTool: (id) => ipcRenderer.invoke('tool:restore', { id }),
+  runTool: (input) => ipcRenderer.invoke('tool:run', input),
   onSchedulesChanged: (listener) => {
     const handler = (): void => listener()
     ipcRenderer.on('schedules:changed', handler)

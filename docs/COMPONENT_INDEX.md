@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 348 files, 788 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 376 files, 871 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -13,14 +13,14 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/layout.tsx` | `Title` | One-line title in a row, card, or pane header. |
 | `renderer/src/components/common/layout.tsx` | `MetaText` | Small muted line under a title or beside a row. |
 | `renderer/src/components/common/layout.tsx` | `Grow` | Takes the leftover width of a flex row and clips its content. |
-| `renderer/src/components/common/layout.tsx` | `Stack` | Vertical stack with the standard 12px rhythm. |
+| `renderer/src/components/common/layout.tsx` | `Stack` | Vertical stack; the 12px rhythm is the default. |
 | `renderer/src/components/common/layout.tsx` | `PageColumn` | Full-height page column whose inner area owns the scrolling. |
 | `renderer/src/components/common/layout.tsx` | `Row` | Inline group whose children sit side by side, vertically centred. |
 | `renderer/src/components/tools/terminal-layout-store.ts` | `storedLayout` | Read a saved layout for a workspace, ignoring anything malformed. |
 | `renderer/src/components/tools/terminal-layout-store.ts` | `rememberLayout` | Persist a workspace's groups for a reload or crash, if storage allows. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (165)
+## Components (177)
 
 | File | Export | When to use |
 |---|---|---|
@@ -54,6 +54,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/common/field-label.tsx` | `FieldLabel` | Small label used above compact form controls. |
 | `renderer/src/components/common/hint-text.tsx` | `HintText` | Small status or hint line inside a pane. |
 | `renderer/src/components/common/labeled-field.tsx` | `LabeledField` | A form control stacked under its field label. |
+| `renderer/src/components/common/page-header.tsx` | `PageHeader` | The fixed page header used by the full-width views: sidebar toggle, title, |
 | `renderer/src/components/common/search-field.tsx` | `SearchField` | Single-line search input with a clear action. |
 | `renderer/src/components/common/selection-quote.tsx` | `SelectionQuote` | Quote selected text from anywhere inside the wrapper into the composer: the |
 | `renderer/src/components/common/toggle-switch.tsx` | `ToggleSwitch` | Accessible on/off switch used across settings. |
@@ -147,6 +148,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/session-rename-dialog.tsx` | `SessionRenameDialog` | Edit a session's title in a dialog.  * @surface session.rename - Rename a session. |
 | `renderer/src/components/shell/session-row.tsx` | `SessionRow` | One session row with its agent icon and hover actions. |
 | `renderer/src/components/shell/sessions-view.tsx` | `SessionsView` | Every session in one list, with its project, sort, and faceted filters.  * @surface view.sessions - Sessions with project subtitles, sorting, and filters. |
+| `renderer/src/components/shell/sidebar-action-group.tsx` | `SidebarActionGroup` | A sidebar group holding one action, with an optional hint underneath. |
 | `renderer/src/components/shell/sidebar-column-handle.tsx` | `SidebarColumnHandle` | The navigation column's shared resize edge and filing tab. |
 | `renderer/src/components/shell/sidebar-nav.tsx` | `SidebarNav` | Far-left view nav for the sessions panel, VS Code style. |
 | `renderer/src/components/shell/status-mark.tsx` | `StatusMark` | Priority-ordered attention or working indicator; renders at most one mark. |
@@ -154,6 +156,16 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/top-bar.tsx` | `TopBar` | The session name, run controls, and the settings toggle for this column. |
 | `renderer/src/components/teams/team-create-dialog.tsx` | `TeamCreateDialog` | Name a new team, then hand it to the editor. A seed turns it into "save this |
 | `renderer/src/components/teams/team-create-dialog.tsx` | `TeamSeed` *(type)* | Values a caller can prefill when saving an existing roster as a team. |
+| `renderer/src/components/toolbox/toolbox-archive-dialog.tsx` | `ToolboxArchiveDialog` | The archive or restore confirmation, with its own pending and error state so |
+| `renderer/src/components/toolbox/toolbox-code.tsx` | `ToolboxCode` | Read-only tool code, highlighted for its runtime. The content is a focusable, |
+| `renderer/src/components/toolbox/toolbox-detail.tsx` | `ToolboxDetail` | The heading, manifest facts, inputs, code and run panel for one tool. |
+| `renderer/src/components/toolbox/toolbox-dialog.tsx` | `ToolboxDialog` | One create/edit form for both modes. The id is derived from the name until |
+| `renderer/src/components/toolbox/toolbox-form-fields.tsx` | `ToolboxFormFields` | The grouped create/edit fields, in the contract's order. |
+| `renderer/src/components/toolbox/toolbox-list.tsx` | `ToolboxList` | Filters, the four list states, and the selectable rows. |
+| `renderer/src/components/toolbox/toolbox-list.tsx` | `ToolboxListProps` *(type)* | Everything the list renders and calls back with; the pane reuses it. |
+| `renderer/src/components/toolbox/toolbox-manager.tsx` | `ToolboxManager` | The list/detail page: selection, responsive panes, dialogs and focus. |
+| `renderer/src/components/toolbox/toolbox-run.tsx` | `ToolboxRun` | The explicit run action: validated JSON in, then the page-owned run state. |
+| `renderer/src/components/toolbox/toolbox-view.tsx` | `ToolboxView` | Toolbox nav entry: a New tool action that opens the create dialog shared |
 | `renderer/src/components/tools/browser-pane.tsx` | `BrowserPane` | Placeholder until the browser provider is connected.  * @surface panel.browser - In-app browser tool panel. |
 | `renderer/src/components/tools/empty-pane.tsx` | `EmptyPane` | Centered empty state shared by the tool panels: what this panel shows when it |
 | `renderer/src/components/tools/mcp-pane.tsx` | `McpPane` | The MCP servers the active workspace's OpenCode config provides, with the |
@@ -260,7 +272,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/view-options.ts` | `Mode` *(type)* | Which body the viewer shows for the selected file. |
 | `renderer/src/lib/view-options.ts` | `ViewOption` *(type)* | When to use: one switch chip in the file viewer header (Rendered, Source, Diff). |
 
-## Types (384)
+## Types (436)
 
 | File | Export | When to use |
 |---|---|---|
@@ -313,6 +325,18 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/terminal/runtime.ts` | `TerminalRuntime` *(type)* | The terminal services the IPC layer and app shutdown consume. |
 | `main/terminal/workspace.ts` | `workspaceFor` | The folder a workspace's shells run in. |
 | `main/terminal/workspace.ts` | `TerminalServices` *(type)* | What a terminal needs to find its workspace. |
+| `main/tools/exec.ts` | `scriptInvocation` | Build a spawn invocation for a tool entry. |
+| `main/tools/exec.ts` | `ScriptInvocation` *(type)* | The command, arguments and environment needed to execute one entry file. |
+| `main/tools/exec.ts` | `CommandProbe` *(type)* | Probe whether an executable resolves; injectable so tests never spawn. |
+| `main/tools/manifest.ts` | `hashCode` | The sha256 of a tool's entry code, hex, recorded on the manifest and each run. |
+| `main/tools/manifest.ts` | `assertToolID` | Refuse an id that is not a slug, naming the rule in the error. |
+| `main/tools/manifest.ts` | `assertEntry` | Refuse an entry that is not a bare file name with a supported script extension. |
+| `main/tools/manifest.ts` | `runtimeForEntry` | The runtime an entry file's extension implies. |
+| `main/tools/manifest.ts` | `assertEntryRuntime` | Refuse an entry whose extension disagrees with the declared runtime. |
+| `main/tools/manifest.ts` | `toolPaths` | Resolve a tool's folder, manifest, entry paths and version history folder. |
+| `main/tools/manifest.ts` | `isToolManifest` | Check that a parsed tool.json carries every field the runner and UI rely on. |
+| `main/tools/manifest.ts` | `toSummary` | Project a manifest onto the short list row without touching its code. |
+| `main/tools/manifest.ts` | `ToolPaths` *(type)* | The resolved locations of one tool inside the tools root. |
 | `main/workspaces/repos.ts` | `backfillWorkspaceRepos` | Give workspaces created before git became mandatory their own repo, so |
 | `main/workspaces/repos.ts` | `WorkspaceRoots` *(type)* | The workspaces the app owns, grouped by the store that holds them. |
 | `renderer/src/components/chat/commands.ts` | `isComposerCommand` | True when the composer, not the model, executes the command. |
@@ -397,6 +421,34 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/session-list.ts` | `SessionListResult` *(type)* | The ordered rows and whether any facet is narrowing the list. |
 | `renderer/src/components/shell/session-projects.ts` | `sessionProjectIndex` | Map sessions to their project through the chat record that owns them. |
 | `renderer/src/components/shell/session-projects.ts` | `SessionProjectIndex` *(type)* | Resolve a session's project ID and name without repeating chat lookups. |
+| `renderer/src/components/toolbox/toolbox-flow.ts` | `useNarrow` | Below 960px only one pane is shown, so focus has to move with it. |
+| `renderer/src/components/toolbox/toolbox-flow.ts` | `usePendingFocus` | Queue a focus target and apply it after a render; an element that is not |
+| `renderer/src/components/toolbox/toolbox-flow.ts` | `useToolboxNavigation` | Selection handlers that move focus with the responsive panes. |
+| `renderer/src/components/toolbox/toolbox-flow.ts` | `useToolboxConfirm` | Archive or restore the selected tool, then refetch and move focus. |
+| `renderer/src/components/toolbox/toolbox-flow.ts` | `FocusTarget` *(type)* | Where focus should land once the next render has produced the element. |
+| `renderer/src/components/toolbox/toolbox-flow.ts` | `ConfirmFlow` *(type)* | The archive/restore dialog's current state and actions. |
+| `renderer/src/components/toolbox/toolbox-form.ts` | `emptyDraft` | A draft for a new tool: every text field blank, nothing pre-filled as a guess. |
+| `renderer/src/components/toolbox/toolbox-form.ts` | `draftFromDetail` | A draft seeded from the manifest and code already loaded for editing. |
+| `renderer/src/components/toolbox/toolbox-form.ts` | `slugFromName` | Derive a candidate id from a name: lowercase, kebab-case, edges trimmed. |
+| `renderer/src/components/toolbox/toolbox-form.ts` | `normaliseTags` | Split the comma-separated tag field into normalised, unique tags. |
+| `renderer/src/components/toolbox/toolbox-form.ts` | `parseInputs` | Parse the advanced inputs field; a blank field means the empty inputs object. |
+| `renderer/src/components/toolbox/toolbox-form.ts` | `parseRunInput` | Parse the run panel's JSON, which must have an object at the root. |
+| `renderer/src/components/toolbox/toolbox-form.ts` | `safeErrorMessage` | Strip the Electron IPC wrapper so only the API's own message is shown. |
+| `renderer/src/components/toolbox/toolbox-form.ts` | `validateDraft` | Local validation against the create/update contract's required fields. |
+| `renderer/src/components/toolbox/toolbox-form.ts` | `createPayload` | Build a create request from the draft, deriving nothing the form does not show. |
+| `renderer/src/components/toolbox/toolbox-form.ts` | `updatePayload` | Build an update request; the id is the key and every editable field is sent. |
+| `renderer/src/components/toolbox/toolbox-form.ts` | `TOOL_ID_PATTERN` | The tool id rule shared with the main process: a lowercase slug, 2-64 chars. |
+| `renderer/src/components/toolbox/toolbox-form.ts` | `DEFAULT_INPUTS_JSON` | The inputs object a tool gets when the form leaves the advanced field blank. |
+| `renderer/src/components/toolbox/toolbox-form.ts` | `FIELD_IDS` | Stable ids so a local validation failure can move focus to its field. |
+| `renderer/src/components/toolbox/toolbox-form.ts` | `ToolDraft` *(type)* | Every editable field, kept as text so a half-typed value survives a re-render. |
+| `renderer/src/components/toolbox/toolbox-form.ts` | `FieldName` *(type)* | The fields a validation message can point at. |
+| `renderer/src/components/toolbox/toolbox-form.ts` | `ToolboxFieldErrors` *(type)* | The per-field messages the form marks and describes. |
+| `renderer/src/components/toolbox/toolbox-form.ts` | `RunInputResult` *(type)* | A parsed run input, or a flag that the text is not a JSON object. |
+| `renderer/src/components/toolbox/use-toolbox.ts` | `useToolbox` | One home for Toolbox data: the list loads once on mount, and every request |
+| `renderer/src/components/toolbox/use-toolbox.ts` | `useToolRuns` | Read the module-scope run store. Run state lives outside React so a slow run |
+| `renderer/src/components/toolbox/use-toolbox.ts` | `ToolboxDetailError` *(type)* | Why a tool's detail could not be shown. |
+| `renderer/src/components/toolbox/use-toolbox.ts` | `Toolbox` *(type)* | The list, the selection, and the one detail request each, with stale guards. |
+| `renderer/src/components/toolbox/use-toolbox.ts` | `ToolRuns` *(type)* | Run state and the guarded run call, keyed by tool id. |
 | `renderer/src/components/tools/terminal-actions.ts` | `TerminalActions` *(type)* | Every command the terminal strip can run against a workspace. |
 | `renderer/src/components/tools/terminal-groups.ts` | `reconcileGroups` | Restore saved membership against live shells, migrating unassigned shells to standalone items. |
 | `renderer/src/components/tools/terminal-groups.ts` | `visibleItems` | Every top-level tab or chip in the strip, plus an expanded group's children. |
@@ -494,6 +546,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/stores/session-relay.ts` | `withOrigin` | Prefix a relayed message so the target can answer the session that sent it. |
 | `renderer/src/stores/session-relay.ts` | `relayToSession` | Send a prompt to another session and track its run state here. |
 | `renderer/src/stores/session-relay.ts` | `RelayOrigin` *(type)* | The session a relayed message came from. |
+| `renderer/src/stores/toolbox-run-store.ts` | `useToolboxRunStore` | Run state for the Toolbox, owned outside React so a slow run keeps its guard |
+| `renderer/src/stores/toolbox-run-store.ts` | `ToolRunState` *(type)* | One tool's run panel state: the in-flight guard and the latest two results. |
 | `shared/agent-config.ts` | `resolveInstructions` | A role's instructions, the agent's own sections, and each extra skill. |
 | `shared/agent-config.ts` | `resolveTools` | The role's tool defaults with skill grants layered on top. |
 | `shared/agent-config.ts` | `resolvePermissions` | The resolved tool policy as ordered OpenCode permission rules. |
@@ -624,6 +678,16 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/terminal.ts` | `TerminalDataEvent` *(type)* | One chunk of terminal output. |
 | `shared/terminal.ts` | `TerminalExitEvent` *(type)* | The shell ended; the pane offers a restart. |
 | `shared/terminal.ts` | `TerminalActivityEvent` *(type)* | A background shell produced output; the strip marks it unread. |
+| `shared/tool-types.ts` | `ToolRuntime` *(type)* | How a tool's entry file is executed: Electron's Node or the platform shell. |
+| `shared/tool-types.ts` | `ToolScope` *(type)* | Whether a tool is available to every project or scoped to one. |
+| `shared/tool-types.ts` | `ToolProperty` *(type)* | One named input a tool accepts, described as a JSON-schema property. |
+| `shared/tool-types.ts` | `ToolManifest` *(type)* | The persisted contract of one versioned tool, stored beside its code. |
+| `shared/tool-types.ts` | `ToolSummary` *(type)* | The short list row the Toolbox shows without reading any code. |
+| `shared/tool-types.ts` | `ToolDetail` *(type)* | One tool plus its current entry code, for the detail view and editing. |
+| `shared/tool-types.ts` | `ToolRunResult` *(type)* | The bounded record of one run, whether it succeeded, failed or timed out. |
+| `shared/tool-types.ts` | `CreateToolInput` *(type)* | A request to write a new tool at version 1. |
+| `shared/tool-types.ts` | `UpdateToolInput` *(type)* | A change to an existing tool; omitted fields keep their current value. |
+| `shared/tool-types.ts` | `RunToolInput` *(type)* | A run request with optional JSON input, working directory and timeout. |
 | `shared/types.ts` | `ConnectionStatus` *(type)* | Lifecycle of the OpenCode connection shown in the UI. |
 | `shared/types.ts` | `ServerStatus` *(type)* | Connection state plus the server identity when known. |
 | `shared/types.ts` | `ModelRef` *(type)* | A provider/model pair used by sessions and prompts. |
@@ -649,7 +713,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `FileInfo` *(type)* | Metadata about one workspace file, without its contents. |
 | `shared/workspace.ts` | `WorkspaceFileRef` *(type)* | One workspace-relative path scoped to an agent or a chat. |
 
-## Modules (170)
+## Modules (189)
 
 | File | Export | When to use |
 |---|---|---|
@@ -679,6 +743,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/ipc/handlers/settings.ts` | `registerSettingsHandlers` | Register settings reads, module toggles, visibility, avatars, models, and workspace folders. |
 | `main/ipc/handlers/teams.ts` | `registerTeamHandlers` | Register team list, create, update, and delete handlers. |
 | `main/ipc/handlers/terminal.ts` | `registerTerminalHandlers` | Register the PTY surface behind the terminal panel. |
+| `main/ipc/handlers/tools.ts` | `registerToolHandlers` | Register Toolbox listing, detail, create, edit, archive/restore and run. |
 | `main/ipc/handlers/workspace.ts` | `registerWorkspaceHandlers` | Register read-only workspace access plus the workspace-folder picker. |
 | `main/ipc/require-bot.ts` | `requireBot` | Resolve a bot by id, throwing when the id is unknown. |
 | `main/ipc/router.ts` | `registerIpc` | Register every IPC handler group against the main-process services. |
@@ -720,6 +785,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/terminal/shell.ts` | `shellEnv` | The environment a shell should see, without Electron's own switches. |
 | `main/terminal/shell.ts` | `appendBuffer` | Keep the tail of a session's output, cut at a line boundary where possible. |
 | `main/terminal/tabs.ts` | `TerminalTabs` | One PTY per tab. Tabs belong to a workspace; the shell and its scrollback |
+| `main/tools/runner.ts` | `ToolRunner` | Execute a stored tool with JSON on stdin and bounded output on stdout/stderr. |
+| `main/tools/service.ts` | `ToolboxService` | The Toolbox facade used by IPC: it owns the tools root, the manifest store |
+| `main/tools/store.ts` | `ToolStore` | Persist tool manifests and their code under one root, with file-level versions. |
+| `main/tools/taxonomy.ts` | `normaliseTag` | Normalise one tag so spelling variants resolve to the same concept. |
+| `main/tools/taxonomy.ts` | `normaliseTags` | Normalise a tag list, dropping empties and duplicates while keeping order. |
 | `main/workspace-protocol.ts` | `registerWorkspaceScheme` | Register the scheme before the app is ready so streams and fetch work. |
 | `main/workspace-protocol.ts` | `registerWorkspaceProtocol` | Wire `agent-file://<bot\|chat>/<id>/<path>` to the matching workspace. |
 | `main/workspaces/git.ts` | `initializeWorkspaceRepo` | Make a new workspace a Git worktree so OpenCode can snapshot and undo files. |
@@ -750,6 +820,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/settings/role-icon.ts` | `roleIcon` | Resolve a role's icon role to the default pack asset and colour. |
 | `renderer/src/components/settings/use-panel-flow.ts` | `usePanelFlow` | Track which item in a collection is open in a detail panel, and hand focus |
 | `renderer/src/components/shell/use-new-conversation.ts` | `useNewConversation` | The conversation roster: pick one or many, and one of your agents hosts it. |
+| `renderer/src/components/toolbox/toolbox-taxonomy.ts` | `categoryLabel` | The human label for a category id, or the id itself for an unseeded one. |
+| `renderer/src/components/toolbox/toolbox-taxonomy.ts` | `runtimeLabel` | Runtime short name, used in rows and the detail facts. |
+| `renderer/src/components/toolbox/toolbox-taxonomy.ts` | `filterTools` | Apply the archived toggle, the category match, and the free-text search. |
 | `renderer/src/components/tools/terminal-drag.ts` | `readGroupDrag` | Read the group id from a chip drag. |
 | `renderer/src/components/tools/terminal-drag.ts` | `readTabDrag` | Read the tab ids from a drag, falling back to the newline plain-text payload. |
 | `renderer/src/components/tools/terminal-drag.ts` | `dragIDsFor` | The ids a tab drag carries: the whole selection when the tab is part of it. |
@@ -798,6 +871,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/stores/store-utils.ts` | `localID` | Generate a temporary id for an optimistic local row. |
 | `renderer/src/stores/store-utils.ts` | `settle` | Run one store mutation and fold its result into state. |
 | `renderer/src/stores/team-store.ts` | `useTeamStore` | Reusable teams: a named roster plus the brief it works from. |
+| `renderer/src/stores/toolbox-store.ts` | `useToolboxStore` | The one piece of Toolbox state the sidebar and the page both need. Tool data |
 | `renderer/src/stores/view-actions.ts` | `createViewActions` | Navigation, panel and selection setters; no IO, no model turns. |
 | `shared/config.ts` | `appConfig` | Build-time configuration: user-facing labels and module defaults. |
 | `shared/links.ts` | `openExternalSchema` | Validate a web link before handing it to the operating system. |
@@ -821,6 +895,15 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/terminal-contracts.ts` | `terminalDetachSchema` | Validate detaching this screen without disturbing a newer one. |
 | `shared/terminal-contracts.ts` | `terminalInputSchema` | Validate a keypress or paste; bounded so one message cannot flood the pty. |
 | `shared/terminal-contracts.ts` | `terminalResizeSchema` | Validate a terminal resize. |
+| `shared/tool-categories.ts` | `isKnownCategory` | Whether a category id is part of the seeded vocabulary. |
+| `shared/tool-categories.ts` | `SEED_CATEGORIES` | The controlled category vocabulary the Toolbox seeds. |
+| `shared/tool-contracts.ts` | `toolRuntimeSchema` | The two execution runtimes a tool manifest may declare. |
+| `shared/tool-contracts.ts` | `toolInputsSchema` | Validate the JSON-schema object a tool uses to describe its inputs. |
+| `shared/tool-contracts.ts` | `createToolInputSchema` | Validate a new tool request before the store writes any files. |
+| `shared/tool-contracts.ts` | `updateToolInputSchema` | Validate a change to an existing tool; omitted fields keep their value. |
+| `shared/tool-contracts.ts` | `runToolInputSchema` | Validate a run request; the runner clamps the timeout to its own range. |
+| `shared/tool-contracts.ts` | `toolIDSchema` | Validate a tool identifier carried by archive, restore and detail requests. |
+| `shared/tool-contracts.ts` | `listToolsSchema` | Validate the list filter that may include archived tools. |
 | `shared/workspace-contracts.ts` | `workspaceListSchema` | Validate a workspace listing request for one agent or one chat. |
 | `shared/workspace-contracts.ts` | `workspacePathSchema` | Validate an OS-action or metadata request for one workspace path. |
 

@@ -1,5 +1,18 @@
 import { cn } from 'cn'
 
+/** The shared body of the layout primitives: one tag, its classes, its children. */
+function Box({
+  as: Tag,
+  className,
+  children
+}: {
+  as: React.ElementType
+  className: string
+  children: React.ReactNode
+}): React.JSX.Element {
+  return <Tag className={className}>{children}</Tag>
+}
+
 /**
  * One-line title in a row, card, or pane header.
  * `truncate` keeps it from pushing the rest of the row out.
@@ -43,20 +56,41 @@ export function Grow({
   className?: string
   children: React.ReactNode
 }): React.JSX.Element {
-  return <Tag className={cn('flex-1 basis-0 min-w-0', className)}>{children}</Tag>
+  return (
+    <Box as={Tag} className={cn('flex-1 basis-0 min-w-0', className)}>
+      {children}
+    </Box>
+  )
 }
 
-/** Vertical stack with the standard 12px rhythm. */
+/** Static gap classes, so a stack never re-spells the same literal at call sites. */
+const STACK_GAP = {
+  0: 'gap-0',
+  1: 'gap-1',
+  2: 'gap-2',
+  3: 'gap-3',
+  4: 'gap-4',
+  5: 'gap-5'
+} as const
+
+/** Vertical stack; the 12px rhythm is the default. */
 export function Stack({
   as: Tag = 'div',
+  gap = 3,
   className,
   children
 }: {
-  as?: 'div' | 'section'
+  as?: 'div' | 'section' | 'ul' | 'header'
+  /** Spacing between children, in Tailwind steps. Defaults to 3 (12px). */
+  gap?: 0 | 1 | 2 | 3 | 4 | 5
   className?: string
   children: React.ReactNode
 }): React.JSX.Element {
-  return <Tag className={cn('flex flex-col gap-3', className)}>{children}</Tag>
+  return (
+    <Box as={Tag} className={cn('flex flex-col', STACK_GAP[gap], className)}>
+      {children}
+    </Box>
+  )
 }
 
 /** Full-height page column whose inner area owns the scrolling. */
@@ -69,16 +103,29 @@ export function PageColumn({
   className?: string
   children: React.ReactNode
 }): React.JSX.Element {
-  return <Tag className={cn('flex h-full min-h-0 flex-col', className)}>{children}</Tag>
+  return (
+    <Stack as={Tag} gap={0} className={cn('h-full min-h-0', className)}>
+      {children}
+    </Stack>
+  )
 }
 
 /** Inline group whose children sit side by side, vertically centred. */
 export function Row({
+  as: Tag = 'div',
+  wrap = false,
   className,
   children
 }: {
+  as?: 'div' | 'span'
+  /** Lets the items flow onto a second line. */
+  wrap?: boolean
   className?: string
   children: React.ReactNode
 }): React.JSX.Element {
-  return <div className={cn('flex items-center gap-2', className)}>{children}</div>
+  return (
+    <Box as={Tag} className={cn('flex items-center gap-2', wrap && 'flex-wrap', className)}>
+      {children}
+    </Box>
+  )
 }

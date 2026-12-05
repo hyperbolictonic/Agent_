@@ -1,6 +1,7 @@
 # Toolbox — reusable agent-created tools
 
-Status: design set; phase 1 next. Last updated: 2026-12-05.
+Status: phase 1 (registry, runner, view) implemented; phase 2 next. Last updated:
+2026-12-05.
 
 ## Goal
 
@@ -350,6 +351,7 @@ server, several guarded actions.
 
 1. **Core registry** — manifest (including `category` and `tags`), storage,
    Node/shell runner, list/detail/run IPC, minimal Toolbox UI. Manual tools only.
+   **Implemented:** `src/main/tools/`, the Toolbox view, and archive/restore.
 2. **Offline discovery** — the seeded category vocabulary, tag normalisation and
    alias folding, weighted lexical search, category/tag filters, `tool_check`,
    duplicate refusal, versioning and usage counters. No model calls.

@@ -11,6 +11,7 @@ import { registerSessionHandlers } from './handlers/sessions'
 import { registerSettingsHandlers } from './handlers/settings'
 import { registerTeamHandlers } from './handlers/teams'
 import { registerTerminalHandlers } from './handlers/terminal'
+import { registerToolHandlers } from './handlers/tools'
 import { registerWorkspaceHandlers } from './handlers/workspace'
 
 /** Register every IPC handler group against the main-process services. */
@@ -27,5 +28,6 @@ export function registerIpc(services: Services): void {
   registerMcpHandlers(services)
   registerGitHandlers(services)
   registerTerminalHandlers(services)
+  registerToolHandlers(services)
   registerSettingsHandlers(services)
 }

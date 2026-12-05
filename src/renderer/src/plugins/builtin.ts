@@ -7,7 +7,8 @@ import {
   MessageSquareIcon,
   PlugIcon,
   TerminalIcon,
-  UsersIcon
+  UsersIcon,
+  WrenchIcon
 } from 'lucide-react'
 import { ActivityList } from '@/components/activity'
 import { ExplorerView } from '@/components/explorer'
@@ -16,6 +17,7 @@ import { SchedulesView } from '@/components/schedules'
 import { AgentsView } from '@/components/shell/agents-view'
 import { SessionsView } from '@/components/shell/sessions-view'
 import { BrowserPane, McpPane, TerminalPane } from '@/components/tools'
+import { ToolboxView } from '@/components/toolbox'
 import type { PluginDefinition } from './types'
 
 /** The modules compiled into this build, in nav order. */
@@ -55,6 +57,17 @@ export const corePlugin: PluginDefinition = {
       required: true,
       defaultEnabled: true,
       contributes: { views: [{ id: 'schedules', order: 20, component: SchedulesView }] }
+    },
+    {
+      id: 'toolbox',
+      version: '0.1.0',
+      icon: WrenchIcon,
+      nameKey: 'module.toolbox.name',
+      summaryKey: 'module.toolbox.summary',
+      detailKey: 'module.toolbox.detail',
+      required: true,
+      defaultEnabled: true,
+      contributes: { views: [{ id: 'toolbox', order: 25, component: ToolboxView }] }
     },
     {
       id: 'explorer',

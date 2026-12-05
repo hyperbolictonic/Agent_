@@ -2,10 +2,17 @@ import { useEffect, useRef, useState } from 'react'
 import { label } from '../../../../shared/labels'
 import type { Schedule } from '../../../../shared/schedule-types'
 import type { Bot } from '../../../../shared/types'
-import { HintText, MetaText, PageColumn, Row, Title, ToggleSwitch } from '@/components/common'
+import {
+  HintText,
+  MetaText,
+  PageColumn,
+  PageHeader,
+  Row,
+  Title,
+  ToggleSwitch
+} from '@/components/common'
 import { ConfirmDialog } from '@/components/settings/confirm-dialog'
 import { Button } from '@/components/ui/button'
-import { SidebarTrigger } from '@/components/ui/sidebar'
 import { useAppStore } from '@/stores/app-store'
 import {
   EMPTY_ROW,
@@ -29,20 +36,11 @@ function SchedulesHeader({
   onNew: () => void
 }): React.JSX.Element {
   return (
-    <header className="flex h-12 shrink-0 items-center border-b border-border/60 px-6">
-      <SidebarTrigger className="me-3" />
-      <div className="min-w-0 flex-1">
-        <Title as="h1" truncate>
-          {label('schedules.title')}
-        </Title>
-        <p className="truncate text-[11px] text-muted-foreground">
-          {label('schedules.description')}
-        </p>
-      </div>
+    <PageHeader title={label('schedules.title')} description={label('schedules.description')}>
       <Button onClick={onNew} disabled={!hasBots} ref={newButtonRef}>
         {label('schedules.new')}
       </Button>
-    </header>
+    </PageHeader>
   )
 }
 

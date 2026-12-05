@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-348 modules, 788 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+376 modules, 871 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -33,6 +33,7 @@
 | `main/ipc/handlers/settings.ts` | 1: registerSettingsHandlers |
 | `main/ipc/handlers/teams.ts` | 1: registerTeamHandlers |
 | `main/ipc/handlers/terminal.ts` | 1: registerTerminalHandlers |
+| `main/ipc/handlers/tools.ts` | 1: registerToolHandlers |
 | `main/ipc/handlers/workspace.ts` | 1: registerWorkspaceHandlers |
 | `main/ipc/require-bot.ts` | 1: requireBot |
 | `main/ipc/router.ts` | 1: registerIpc |
@@ -78,6 +79,12 @@
 | `main/terminal/shell.ts` | 6: clamp, defaultShell, shellTitle, nextTitle, shellEnv, appendBuffer |
 | `main/terminal/tabs.ts` | 1: TerminalTabs |
 | `main/terminal/workspace.ts` | 2: workspaceFor, TerminalServices |
+| `main/tools/exec.ts` | 3: scriptInvocation, ScriptInvocation, CommandProbe |
+| `main/tools/manifest.ts` | 9: hashCode, assertToolID, assertEntry, runtimeForEntry, assertEntryRuntime, toolPaths, isToolManifest, toSummary, … (9) |
+| `main/tools/runner.ts` | 1: ToolRunner |
+| `main/tools/service.ts` | 1: ToolboxService |
+| `main/tools/store.ts` | 1: ToolStore |
+| `main/tools/taxonomy.ts` | 2: normaliseTag, normaliseTags |
 | `main/workspace-protocol.ts` | 2: registerWorkspaceScheme, registerWorkspaceProtocol |
 | `main/workspaces/git.ts` | 2: initializeWorkspaceRepo, ensureWorkspaceRepo |
 | `main/workspaces/locations.ts` | 3: folderName, workspaceFolder, WorkspaceLocations |
@@ -119,16 +126,9 @@
 | `renderer/src/components/common/diff-view.tsx` | 1: DiffView |
 | `renderer/src/components/common/enum-select.tsx` | 2: EnumSelect, EnumOption |
 | `renderer/src/components/common/field-label.tsx` | 1: FieldLabel |
-| `renderer/src/components/common/hint-text.tsx` | 1: HintText |
-| `renderer/src/components/common/labeled-field.tsx` | 1: LabeledField |
-| `renderer/src/components/common/layout.tsx` | 6: Title, MetaText, Grow, Stack, PageColumn, Row |
-| `renderer/src/components/common/search-field.tsx` | 1: SearchField |
-| `renderer/src/components/common/selection-quote.tsx` | 1: SelectionQuote |
-| `renderer/src/components/common/toggle-switch.tsx` | 1: ToggleSwitch |
-| `renderer/src/components/common/use-colour-mode.ts` | 1: useColourModeTick |
 
-… and 212 more module(s) — grep the full index.
+… and 239 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 
-> 23 user-facing surface(s) (+22 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).
+> 26 user-facing surface(s) (+24 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).
