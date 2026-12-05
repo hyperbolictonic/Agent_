@@ -291,25 +291,71 @@ version, category, tags, and the sessions/schedules using it.
 
 ## Agent bridge
 
-A local MCP server, **toolbox**, exposed to every OpenCode session:
+The bridge is **not** a separate MCP server process. The installed
+`@opencode/client` already supports **client MCP**:
+`connectClientMcp({ url, name: 'toolbox', directory, tools })` opens a WebSocket
+to the OpenCode server and exposes our handlers as `<name>_<tool>`. The app is
+the server; OpenCode is the client. Each handler receives the calling
+`sessionID`. No child process, no local HTTP port, no `opencode.json` entry, and
+the existing reconnect-with-backoff is inherited.
 
-| Tool            | Job                                                                                                                          |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `tool_search`   | Short results: id, name, description, category, tags, input keys, version, last used. Accepts `category` and `tags` filters. |
-| `tool_taxonomy` | Categories with counts and the most used tags, so an agent learns the vocabulary instead of inventing one.                   |
-| `tool_describe` | Full manifest, schema, examples and usage; code only on request.                                                             |
-| `tool_check`    | Reuse/ambiguous/new verdict, plus a suggested category and tags, before creating.                                            |
-| `tool_run`      | Run by id with JSON input; bounded stdout/stderr/exit/duration.                                                              |
-| `tool_propose`  | Submit manifest + code for user confirmation.                                                                                |
-| `tool_version`  | Propose a new version of an existing tool.                                                                                   |
-| `tool_stats`    | Usage, failures, last run, schedules using it.                                                                               |
+### Orthogonal surface
 
-Search results are short by design: the agent pays for a description, not a code
-base. `tool_describe` returns code only when the agent is editing, and that path
-still requires confirmation.
+Five tools, one job each. No tool has a mode that changes what it does, and none
+exposes files, shell, settings or the database directly.
 
-The same bridge is the prerequisite for agent-authored schedules: one local MCP
-server, several guarded actions.
+| Tool (exposed as)  | Job                                                        | Writes?  |
+| ------------------ | ---------------------------------------------------------- | -------- |
+| `toolbox_search`   | Rank tools for a task. Returns brief rows only.            | no       |
+| `toolbox_describe` | One tool's contract: inputs, output, dependencies, tags.   | no       |
+| `toolbox_run`      | Execute one tool with JSON input.                          | runs     |
+| `toolbox_check`    | Reuse/ambiguous/new verdict plus category/tag suggestions. | no       |
+| `toolbox_propose`  | Submit a new tool **or** a new version for confirmation.   | proposal |
+
+`tool_propose` takes `kind: "new" | "version"` and returns a
+`pending_confirmation` proposal. It never writes a tool. The same confirmation
+surface as the UI approves it, and `sessionID` + the check result are recorded.
+`tool_stats` and `toolbox_taxonomy` are deliberately not exposed: usage rides in
+search rows, and the vocabulary rides in check suggestions. Fewer tools means
+fewer schema tokens on every request.
+
+Rules:
+
+- `search` never executes; `run` never searches; `describe` is the only call that
+  returns a full input schema.
+- `check` is the only creation gate; `propose` is the only write path.
+- The bridge calls the same `ToolboxService` methods the UI does. It does not
+  re-rank, re-run or re-validate anywhere else.
+
+### Token and context budget
+
+The bridge pays for its schemas on every request and its results in every
+conversation, so both are bounded.
+
+| Call               | Default response                                                                              | Cap                         |
+| ------------------ | --------------------------------------------------------------------------------------------- | --------------------------- |
+| `toolbox_search`   | 5 rows: id, name (≤60), one-line summary (≤140), category, ≤3 tags, version, last used, score | 10 rows                     |
+| `toolbox_describe` | Manifest + input schema + one stored test input; **no code**                                  | ~400 tokens                 |
+| `toolbox_run`      | `ok`, exit, duration, stdout, stderr, truncated                                               | 8 KiB stdout + 2 KiB stderr |
+| `toolbox_check`    | Verdict, score, best match, ≤3 matches, suggested category/tags                               | ~250 tokens                 |
+| `toolbox_propose`  | Proposal id, status, next version, reuse verdict                                              | ~100 tokens                 |
+
+- Code is only returned by `describe` with `includeCode: true`, capped at 8k
+  characters, because editing is the only reason to carry it.
+- Every truncated stream says so and reports the original byte count; the agent
+  can rerun with a narrower query or `toolbox_run`'s `tail` option rather than
+  asking for the whole thing.
+- Responses are compact JSON with short keys where the meaning is obvious
+  (`ok`, `exit`, `ms`). No prose wrapping, no echoed input, no stack traces.
+- Errors are one of `not_found`, `ambiguous`, `invalid_input`, `timeout`,
+  `failed`, with a message and the ids needed to recover.
+- Tool annotations mark `search`/`describe`/`check` read-only, `run` open-world
+  and mutating, and `propose` non-destructive but requiring confirmation.
+- Tool descriptions are one sentence and point at the contract; documentation
+  lives in the result, not the schema.
+
+The same bridge is the prerequisite for agent-authored schedules: one client-MCP
+connection, several guarded actions.
 
 ## Schedule integration
 
@@ -360,8 +406,9 @@ server, several guarded actions.
    **Implemented:** `src/main/tools/{search,check,catalog}.ts`, the `tools.db`
    usage/decision catalog, and the create-time reuse gate.
 3. **Schedule integration** — `runKind: tool`, picker, log fields, $0 estimate.
-4. **Agent bridge** — local MCP server with search/taxonomy/describe/run/propose;
-   this also unlocks agent-authored schedules.
+4. **Agent bridge** — client MCP over the existing OpenCode connection: five
+   orthogonal tools (`search`, `describe`, `run`, `check`, `propose`) with bounded
+   responses and no code unless asked; this also unlocks agent-authored schedules.
 5. **Semantic discovery** — concept vectors, tool vectors, cached decisions,
    runtime routing, and the eval harness.
 6. **Lifecycle** — unused/duplicate/failing reviews, tag and category merge,
@@ -384,7 +431,12 @@ useful to schedules.
 - A query that shares no words with a tool description (“shrink a picture”) still
   reaches the right tool through concept vectors.
 - An agent can search, describe and run a tool with a short context footprint,
-  and can read the taxonomy instead of inventing tags.
+  and can read the suggested tags instead of inventing them.
+- The bridge exposes exactly five tools, each with one job: search/describe/check
+  never write, run is the only executor, propose is the only write path and
+  returns `pending_confirmation` without creating anything.
+- Bridge responses respect their caps: five search rows, no code unless
+  `includeCode`, 8 KiB/2 KiB stream defaults, compact structured errors.
 - A schedule runs a tool with no model call, logs version/hash/exit/output, and
   blocks deletion while referenced.
 - Unused tools are surfaced and can be archived/restored; duplicate tools, tags
