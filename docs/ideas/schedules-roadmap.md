@@ -168,6 +168,21 @@ Flow:
 7. A failed script is visible on the schedule. Fall back to the agent once only
    when the user has enabled that, and record which path ran.
 
+Runtime:
+
+- **Node is the default.** Electron already ships its own Node, so the script
+  runner uses `process.execPath` with `ELECTRON_RUN_AS_NODE=1` (and without
+  Electron's other switches). No system Node is required.
+- **Shell where it is better suited.** `.ps1`, `.sh`, `.cmd` and `.bat` scripts
+  run through the platform shell the terminal already prefers (pwsh or Windows
+  PowerShell, `$SHELL` on Unix, `cmd.exe` as the fallback), in a non-interactive
+  mode with the script path and arguments.
+- The file extension selects the runtime; the confirmed script records
+  `runtime: 'node' | 'shell'`. Node scripts run with the schedule's directory as
+  `process.cwd()`, the terminal's cleaned environment, and a timeout plus an
+  output cap. Node mode has Node built-ins but no Electron APIs.
+- The app never downloads or depends on an external Node for this.
+
 Safety:
 
 - A script is arbitrary code, like a terminal command. Conversion and every
@@ -181,6 +196,8 @@ Acceptance:
 
 - A prompt can be converted to a confirmed script; following runs make no model
   call and spend no tokens.
+- A Node script runs on the bundled Node with no system Node installed; a shell
+  script runs through the platform shell the terminal uses.
 - The run log shows kind, script hash, exit status, duration, and an output
   summary, and still links to a transcript when an agent run produced one.
 - A failing or stale script is visible and never falls back silently.
@@ -189,9 +206,9 @@ Acceptance:
 - Agent-authored schedules (phase 5) can propose a script through the same
   confirmed path.
 
-Open questions: Node ESM vs a shell script (cross-platform), where scripts live
-(app data vs project repo), network/secrets policy, and whether conversion is
-always user-initiated or the agent may propose it on the first run.
+Open questions: where scripts live (app data vs project repo), network/secrets
+policy, and whether conversion is always user-initiated or the agent may propose
+it on the first run.
 
 ## Current state
 

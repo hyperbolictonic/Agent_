@@ -8,13 +8,13 @@ Measurements and follow-ups from the 2026-12 cost review. The rule lives in
 Priced from the provider's usage export — 30 days, one row per day and model.
 These are bills, not models:
 
-| Model | Requests | Cached tokens | Cost | $ per 1M context |
-| --- | --- | --- | --- | --- |
-| deepseek-v4.1-flash | 30,906 | 11.4B | $87.26 | $0.0075 |
-| glm-5.3-flash | 7,948 | 2.37B | $82.08 | **$0.0338** |
-| glm-5.3 | 206 | 43M | $12.12 | $0.28 |
-| everything else | — | — | $0.06 | — |
-| **total** | | | **$181.53** | |
+| Model               | Requests | Cached tokens | Cost        | $ per 1M context |
+| ------------------- | -------- | ------------- | ----------- | ---------------- |
+| deepseek-v4.1-flash | 30,906   | 11.4B         | $87.26      | $0.0075          |
+| glm-5.3-flash       | 7,948    | 2.37B         | $82.08      | **$0.0338**      |
+| glm-5.3             | 206      | 43M           | $12.12      | $0.28            |
+| everything else     | —        | —             | $0.06       | —                |
+| **total**           |          |               | **$181.53** |                  |
 
 **Model mix is the driver, not time of day.** GLM-5.3-flash costs 4.5x more per
 token than DeepSeek V4.1 Flash because cached reads are $0.03/M against $0.0024/M
@@ -104,9 +104,12 @@ recorded per run.
 
 This is a bigger feature than the session policy because it needs a storage
 location, a runtime, edit/version confirmation, and a fallback story for script
-failures. The design and acceptance criteria are in
-`docs/ideas/schedules-roadmap.md` (phase 6). It should not be silent: converting a
-prompt to code, or changing that code, is a user-visible decision.
+failures. **Node is the default runtime** — Electron already ships its own Node,
+so the runner uses `process.execPath` with `ELECTRON_RUN_AS_NODE`, with plain
+shell scripts (`.ps1`, `.sh`, `.cmd`, `.bat`) where they are the better fit. The
+design and acceptance criteria are in `docs/ideas/schedules-roadmap.md` (phase
+6). It should not be silent: converting a prompt to code, or changing that code,
+is a user-visible decision.
 
 ## Baseline for the 0.7.0 comparison
 
