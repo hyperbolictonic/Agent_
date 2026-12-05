@@ -93,23 +93,47 @@ while the last run is inside the cache window and the session is still small,
 then start fresh. It is not implemented because the fresh default is cheaper for
 all normal cadences; add it if frequent schedules become common.
 
-## Not yet taken: deterministic schedules as scripts
+## Not yet taken: a toolbox instead of rewritten scripts
 
-The largest remaining saving is to stop running a model at all for deterministic
-work. If a schedule's prompt is really "fetch this, parse it, format it, report
-it", the agent can write a small script once, the user confirms it, and every
-later run executes the script with **zero model tokens**. The prompt stays the
-intent; the script is the compiled implementation, with a hash and version
-recorded per run.
+The largest remaining saving is to stop running a model at all for work that is
+really a small program. There are two layers to it.
 
-This is a bigger feature than the session policy because it needs a storage
-location, a runtime, edit/version confirmation, and a fallback story for script
-failures. **Node is the default runtime** — Electron already ships its own Node,
-so the runner uses `process.execPath` with `ELECTRON_RUN_AS_NODE`, with plain
-shell scripts (`.ps1`, `.sh`, `.cmd`, `.bat`) where they are the better fit. The
-design and acceptance criteria are in `docs/ideas/schedules-roadmap.md` (phase
-6). It should not be silent: converting a prompt to code, or changing that code,
-is a user-visible decision.
+**Reuse.** An agent currently re-derives the same code — resize this image,
+remove that background, fetch this feed — every time it needs it, and pays the
+context and the tokens again. A **toolbox** of confirmed, versioned tools turns
+that into one short description plus a call. A chat pays for the description; a
+schedule pays nothing, because a tool-backed run makes no model call.
+
+**Deterministic schedules.** A prompt that is "fetch this, parse it, format it,
+report it" can become a tool once and run at ~`$0`/run. The schedule references
+the tool instead of storing a copy of its code.
+
+The feature is only worth having if discovery is good, otherwise the toolbox
+becomes a hoard of near-duplicates and unused tools. So the design copies the
+anti-slop reuse finder:
+
+- **Taxonomy first.** One controlled category per tool plus normalised,
+  alias-folded tags. Cheap, precise, and it gives the browse UI and the filters
+  something stable to work with.
+- **Concepts as vectors.** Every category, tag and curated alias is a concept
+  with its own embedding, so a query with no shared words ("shrink a picture")
+  still reaches `image/transform` + `resize`. Concept vectors are few and cached;
+  per-tool vectors are a second layer, not the first.
+- **Lexical always on**, with embeddings adding recall and a small free-first
+  decision model adding precision over the top 5–8 short manifests.
+- **Cached decisions**, reuse/ambiguous/new thresholds (0.70 / 0.35), and a
+  lexical fallback that never blocks a search.
+- **Usage and lifecycle.** Call counts, last used and success rate drive review;
+  unused tools are archived, duplicate tools and tags are grouped and merged, and
+  a tool a schedule references cannot be deleted.
+
+Runtime: **Node by default** — Electron already ships its own Node, so tools run
+through `process.execPath` with `ELECTRON_RUN_AS_NODE`, with plain shell scripts
+(`.ps1`, `.sh`, `.cmd`, `.bat`) where they are the better fit. Creation and every
+edit are user-visible decisions.
+
+The design, phases and acceptance criteria are in `docs/ideas/toolbox.md`; the
+schedule side is phase 6 of `docs/ideas/schedules-roadmap.md`.
 
 ## Baseline for the 0.7.0 comparison
 

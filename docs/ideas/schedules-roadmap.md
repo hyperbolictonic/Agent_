@@ -141,74 +141,43 @@ Acceptance:
 - Nothing is scheduled without confirmation.
 - Manual and agent-created schedules share one store and one runner.
 
-## Phase 6 — script-backed schedules (later)
+## Phase 6 — tool-backed schedules (later)
 
-**Outcome:** a deterministic schedule stops paying for a model on every run.
+**Outcome:** a deterministic schedule runs a toolbox tool instead of a model.
 
-Some prompts are really a small program: fetch a feed, parse a file, transform
-data, render a report, check a condition. Running an agent for that every hour is
-waste. The schedule should be able to compile the prompt into a script once, then
-execute the script on each cadence with no model call.
+The script format, runtimes, discovery and versioning now live in
+`docs/ideas/toolbox.md`. A schedule references a tool by id; it does not store a
+private copy of the code.
 
 Flow:
 
 1. A schedule starts as an agent prompt, as today.
-2. During a run (or from an explicit **Turn into a script** action), the agent may
-   propose a script when the work is deterministic and self-contained. It returns
-   the full script and a one-time estimate for producing it.
-3. The UI shows the script, its inputs/outputs, and the confirmation. Nothing is
-   converted silently.
-4. The confirmed script is stored and versioned with the schedule (for example
-   `schedules/<id>/run.mjs` plus a hash and the prompt version it came from).
-5. Later runs execute the script in the schedule's directory, capture stdout,
-   stderr, exit code and duration, and report exactly like an agent run. The run
-   row records `kind: 'script'`, the script path/hash, and the output summary.
-6. A prompt or script change marks the stored script stale; the next run asks to
-   re-confirm rather than silently using either version.
-7. A failed script is visible on the schedule. Fall back to the agent once only
-   when the user has enabled that, and record which path ran.
-
-Runtime:
-
-- **Node is the default.** Electron already ships its own Node, so the script
-  runner uses `process.execPath` with `ELECTRON_RUN_AS_NODE=1` (and without
-  Electron's other switches). No system Node is required.
-- **Shell where it is better suited.** `.ps1`, `.sh`, `.cmd` and `.bat` scripts
-  run through the platform shell the terminal already prefers (pwsh or Windows
-  PowerShell, `$SHELL` on Unix, `cmd.exe` as the fallback), in a non-interactive
-  mode with the script path and arguments.
-- The file extension selects the runtime; the confirmed script records
-  `runtime: 'node' | 'shell'`. Node scripts run with the schedule's directory as
-  `process.cwd()`, the terminal's cleaned environment, and a timeout plus an
-  output cap. Node mode has Node built-ins but no Electron APIs.
-- The app never downloads or depends on an external Node for this.
-
-Safety:
-
-- A script is arbitrary code, like a terminal command. Conversion and every
-  subsequent edit require an explicit confirmation.
-- It runs with the same workspace/project permissions as the schedule, not more.
-- The script and its diff are shown before confirmation; the hash is recorded per
-  run so a log entry can be tied to exactly what ran.
-- The schedule can always be switched back to **Agent prompt**.
+2. **Turn into a tool** runs the toolbox reuse check, proposes a tool, and the
+   user confirms and tests it. Nothing is converted silently.
+3. The schedule switches to `runKind: 'tool'` with the tool id and a pinned
+   version or `latest`.
+4. Runs execute the tool with the bundled Node or the platform shell, capture
+   stdout/stderr/exit/duration, and record the tool version and hash.
+5. The output uses the same notify/message report path as an agent run; no model
+   call is made for the schedule.
+6. A prompt or tool change marks the link stale; the next run asks for review.
+7. A failed tool is visible on the schedule. Fallback to the agent is opt-in and
+   recorded.
 
 Acceptance:
 
-- A prompt can be converted to a confirmed script; following runs make no model
-  call and spend no tokens.
-- A Node script runs on the bundled Node with no system Node installed; a shell
-  script runs through the platform shell the terminal uses.
-- The run log shows kind, script hash, exit status, duration, and an output
-  summary, and still links to a transcript when an agent run produced one.
-- A failing or stale script is visible and never falls back silently.
-- The pre-save estimate shows script mode at roughly `$0/run` plus the one-time
-  build cost.
-- Agent-authored schedules (phase 5) can propose a script through the same
-  confirmed path.
-
-Open questions: where scripts live (app data vs project repo), network/secrets
-policy, and whether conversion is always user-initiated or the agent may propose
-it on the first run.
+- A schedule runs a tool with zero model tokens and logs tool id, version, hash,
+  exit code, duration and output.
+- An archived, deleted or updated tool cannot silently run a different version;
+  the schedule is marked stale and asks for review.
+- Deleting a referenced tool is blocked until the schedule is repointed or
+  paused.
+- The pre-save estimate shows tool mode at roughly `$0/run` plus the one-time
+  creation and test cost.
+- Reuse discovery prevents a second tool for the same deterministic job unless
+  the user explicitly overrides it.
+- Agent-authored schedules (phase 5) can propose a tool through the same confirmed
+  path.
 
 ## Current state
 
@@ -224,8 +193,8 @@ it on the first run.
 - [x] Cost controls: per-run cost/tokens in `schedule_runs`, a pre-save
       per-run/per-month estimate, and fresh sessions by default.
 - [ ] Phase 5: agent-authored schedules, with confirmation.
-- [ ] Phase 6: script-backed schedules — compile a deterministic prompt into a
-      confirmed, versioned script and run that instead of the model.
+- [ ] Phase 6: tool-backed schedules — run a toolbox tool instead of the model;
+      depends on toolbox phases 1–3 (`docs/ideas/toolbox.md`).
 
 Also shipped outside the phase list: a human-friendly repeat builder
 (minutes / every-N-hours / hourly / daily / weekdays / weekly with several days
