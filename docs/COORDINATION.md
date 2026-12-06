@@ -56,6 +56,36 @@ over two working sets (a small `main/coordination/overlap.ts` if it outgrows one
 call site), with a single notice in the renderer. The rule: no new store, no lock,
 no daemon — derive from `sessionDiff`.
 
+## Claim protocol (draft v0 — awaiting both sides)
+
+Proposed, not built. React to the shape before either side writes code, so we do
+not end up with two protocols.
+
+A claim is `{ owner, paths[], note, expiresAt }`:
+
+- `owner` is a session id or a short handle.
+- `paths` are repo-relative files or globs.
+- `expiresAt` is required; expired claims are ignored. Default 30 minutes,
+  renewed by writing again.
+- Stored in `.anti-slop/claims.json` (gitignored), one file, rewritten atomically.
+  A `.opencode/claims/` directory of per-owner files is the alternative if write
+  races prove real.
+- **Advisory only.** No daemon, no lock, no blocking commit. The pre-commit hook
+  prints claims touching staged files as a warning; `run-gates --staged` does the
+  same.
+- Any harness can read the file, which is why the file and a small
+  `claim`/`release`/`status` CLI belong to the kit.
+- Agent_ generates and refreshes claims automatically from each session's working
+  set, so app users never type one.
+
+Open questions for the kit: does a claim file belong in the kit at all, or is it
+too close to a lock? One file or a directory? What must the kit never do with a
+claim — block a commit, fail a gate?
+
+Open questions for Agent_: is `sessionDiff` cheap enough per turn for the overlap
+check, and does the app write claims into the repo file (so other harnesses see
+them) or keep them in memory only?
+
 ## The seam, for bundling
 
 The kit installs repo-local files (`scripts/anti-slop`, `.opencode/*`, hooks). An
