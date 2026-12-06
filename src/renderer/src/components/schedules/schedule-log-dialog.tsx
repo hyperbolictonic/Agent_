@@ -102,15 +102,15 @@ function RunEntry({
   const tokens = usage ? tokenLine(usage) : null
   const errorText = repeatsSummary(run.error, run.summary) ? null : run.error
   return (
-    <div className="rounded-lg border border-border p-3 text-sm">
-      <Row className="justify-between gap-2">
+    <div className="flex flex-col gap-1 border-b border-border/60 py-3 text-sm last:border-b-0">
+      <Row className="justify-between">
         <span className="font-medium">{label(`schedules.status.${run.status}`)}</span>
         <RelativeTime timestamp={run.startedAt} now={now}>
           {(relative) => <MetaText>{relative}</MetaText>}
         </RelativeTime>
       </Row>
-      <p className="mt-1 break-words">{run.summary || label('schedules.log.noSummary')}</p>
-      <MetaText as="div" className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+      <p className="break-words">{run.summary || label('schedules.log.noSummary')}</p>
+      <MetaText as="div" className="flex flex-wrap gap-x-3 gap-y-1">
         {run.finishedAt ? (
           <span>
             {label('schedules.log.duration', {
@@ -123,44 +123,41 @@ function RunEntry({
           <span>{label('schedules.log.exit', { code: run.exitCode })}</span>
         ) : null}
         {toolRun ? <span>{label('schedules.log.noCost')}</span> : null}
+        {toolRun ? <span>{label('schedules.log.noSession')}</span> : null}
         {cost ? <span>{`${label('schedules.log.cost')} ${cost}`}</span> : null}
         <span>{reportText(run, targetName)}</span>
       </MetaText>
       {toolRun && run.toolHash ? (
-        <MetaText as="div" className="mt-1 font-mono break-all">
+        <MetaText as="div" className="font-mono break-all">
           {label('schedules.log.hash', { hash: run.toolHash })}
         </MetaText>
       ) : null}
-      {tokens ? (
-        <MetaText as="div" className="mt-1">
-          {tokens}
-        </MetaText>
-      ) : null}
+      {tokens ? <MetaText as="div">{tokens}</MetaText> : null}
       {toolRun ? <OutputBlock id={run.id} output={run.output} /> : null}
       {errorText ? (
-        <HintText tone="danger" className="mt-1 p-0">
+        <HintText tone="danger" className="p-0">
           {errorText}
         </HintText>
       ) : null}
       {run.reportError ? (
-        <HintText tone="danger" className="mt-1 p-0">
+        <HintText tone="danger" className="p-0">
           {run.reportError}
         </HintText>
       ) : null}
-      <div className="mt-2">
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={toolRun || !run.sessionID}
-          onClick={() => (run.sessionID ? onOpenSession(run.sessionID) : undefined)}
-        >
-          {toolRun
-            ? label('schedules.log.noSession')
-            : run.sessionID
+      {toolRun ? null : (
+        <div>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={!run.sessionID}
+            onClick={() => (run.sessionID ? onOpenSession(run.sessionID) : undefined)}
+          >
+            {run.sessionID
               ? label('schedules.log.openSession')
               : label('schedules.log.otherSession')}
-        </Button>
-      </div>
+          </Button>
+        </div>
+      )}
     </div>
   )
 }
@@ -228,42 +225,43 @@ export function ScheduleLogDialog({
 
   return (
     <Dialog open={Boolean(schedule)} onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent showCloseButton>
-        <DialogHeader>
+      <DialogContent
+        showCloseButton
+        className="flex max-h-[calc(100vh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl"
+      >
+        <DialogHeader className="shrink-0 px-4 pt-4 pb-2 pe-10">
           <DialogTitle>{label('schedules.log.title')}</DialogTitle>
           <DialogDescription>
             {schedule ? label('schedules.log.description', { name: schedule.name }) : ''}
           </DialogDescription>
-          {totalCost ? (
-            <MetaText as="div" className="mt-1">
-              {totalCost}
-            </MetaText>
-          ) : null}
+          {totalCost ? <MetaText as="div">{totalCost}</MetaText> : null}
         </DialogHeader>
 
-        {entries.length === 0 ? (
-          <HintText tone={failed ? 'danger' : undefined}>
-            {loading
-              ? label('schedules.log.loading')
-              : failed
-                ? label('schedules.log.loadError')
-                : label('schedules.log.empty')}
-          </HintText>
-        ) : (
-          <div className="flex max-h-96 flex-col gap-2 overflow-y-auto">
-            {entries.map((run) => (
-              <RunEntry
-                key={run.id}
-                run={run}
-                now={now}
-                targetName={targetName}
-                onOpenSession={openSession}
-              />
-            ))}
-          </div>
-        )}
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+          {entries.length === 0 ? (
+            <HintText tone={failed ? 'danger' : undefined}>
+              {loading
+                ? label('schedules.log.loading')
+                : failed
+                  ? label('schedules.log.loadError')
+                  : label('schedules.log.empty')}
+            </HintText>
+          ) : (
+            <div className="flex flex-col">
+              {entries.map((run) => (
+                <RunEntry
+                  key={run.id}
+                  run={run}
+                  now={now}
+                  targetName={targetName}
+                  onOpenSession={openSession}
+                />
+              ))}
+            </div>
+          )}
+        </div>
 
-        <DialogFooter>
+        <DialogFooter className="mx-0 mb-0 shrink-0 flex-col-reverse gap-2 rounded-none border-t bg-muted px-4 py-3 sm:flex-row sm:items-center sm:justify-end">
           <Button variant="outline" onClick={onClose}>
             {label('common.close')}
           </Button>
