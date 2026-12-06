@@ -1,15 +1,15 @@
-/** How a tool's entry file is executed: Electron's Node or the platform shell. */
-export type ToolRuntime = 'node' | 'shell'
+import type { ToolInputs, ToolOutput, ToolRuntime, ToolVerdict } from './tool-base-types'
+
+export type {
+  ToolInputs,
+  ToolOutput,
+  ToolProperty,
+  ToolRuntime,
+  ToolVerdict
+} from './tool-base-types'
 
 /** Whether a tool is available to every project or scoped to one. */
 export type ToolScope = 'global' | 'project'
-
-/** One named input a tool accepts, described as a JSON-schema property. */
-export interface ToolProperty {
-  type: 'string' | 'integer' | 'number' | 'boolean'
-  description?: string
-  enum?: string[]
-}
 
 /** The persisted contract of one versioned tool, stored beside its code. */
 export interface ToolManifest {
@@ -22,8 +22,8 @@ export interface ToolManifest {
   tags: string[]
   runtime: ToolRuntime
   entry: string
-  inputs: { type: 'object'; required: string[]; properties: Record<string, ToolProperty> }
-  output: 'text' | 'json'
+  inputs: ToolInputs
+  output: ToolOutput
   version: number
   /** sha256 of the entry file's bytes, hex. */
   hash: string
@@ -91,9 +91,6 @@ export interface ToolMatch {
   reasons: string[]
 }
 
-/** The reuse decision for a proposed tool. */
-export type ToolVerdict = 'reuse' | 'ambiguous' | 'new'
-
 /** The reuse verdict for a proposed tool, with suggestions for the form. */
 export interface ToolCheck {
   verdict: ToolVerdict
@@ -137,7 +134,7 @@ export interface CreateToolInput {
   entry: string
   code: string
   inputs?: ToolManifest['inputs']
-  output?: 'text' | 'json'
+  output?: ToolOutput
   createdBy?: { botID?: string; sessionID?: string }
   /** Lets a close match be created anyway; the reason is stored for audit. */
   override?: ToolReuseOverride
@@ -164,3 +161,12 @@ export interface RunToolInput {
   cwd?: string
   timeoutMs?: number
 }
+
+export type {
+  DecideToolProposalInput,
+  ProposeToolInput,
+  ToolProposal,
+  ToolProposalKind,
+  ToolProposalStatus,
+  ToolProposalSummary
+} from './tool-proposal-types'

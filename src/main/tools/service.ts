@@ -15,6 +15,7 @@ import type {
 import { ToolCatalog } from './catalog'
 import { checkTool } from './check'
 import { toSummary } from './manifest'
+import { ToolProposals } from './proposals'
 import { ToolRunner } from './runner'
 import { searchTools } from './search'
 import { ToolStore } from './store'
@@ -60,17 +61,16 @@ function duplicateError(id: string, score: number, closest: ToolMatch): Error {
  * The Toolbox facade used by IPC: it owns the tools root, the catalog mirror,
  * the manifest store and the runner, so callers never resolve a path themselves.
  */
-export class ToolboxService {
-  private readonly store: ToolStore
+export class ToolboxService extends ToolProposals {
   private readonly runner: ToolRunner
-  private readonly catalog: ToolCatalog
   private readonly sync: CatalogSync
 
   constructor(root: string, databaseFile: string, now: () => number = () => Date.now()) {
-    this.store = new ToolStore(root, now)
-    this.runner = new ToolRunner(this.store)
-    this.catalog = new ToolCatalog(databaseFile, now)
-    this.sync = createSync(this.catalog, this.store)
+    const store = new ToolStore(root, now)
+    const catalog = new ToolCatalog(databaseFile, now)
+    super(store, catalog, now)
+    this.runner = new ToolRunner(store)
+    this.sync = createSync(catalog, store)
   }
 
   /** List tool summaries with usage, newest edit first, archived tools only when asked. */

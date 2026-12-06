@@ -2,15 +2,18 @@ import { ipcMain } from 'electron'
 import {
   checkToolInputSchema,
   createToolInputSchema,
+  decideToolProposalSchema,
+  listToolProposalsSchema,
   listToolsSchema,
   runToolInputSchema,
   searchToolsInputSchema,
   toolIDSchema,
+  toolProposalIDSchema,
   updateToolInputSchema
 } from '../../../shared/tool-contracts'
 import type { Services } from '../../composition'
 
-/** Register Toolbox listing, detail, search, check, create, edit, archive/restore and run. */
+/** Register Toolbox listing, detail, search, check, create, edit, archive/restore, run and proposals. */
 export function registerToolHandlers(services: Services): void {
   ipcMain.handle('tool:list', (_event, input: unknown) => {
     const parsed = listToolsSchema.parse(input)
@@ -47,5 +50,17 @@ export function registerToolHandlers(services: Services): void {
   ipcMain.handle('tool:run', (_event, input: unknown) => {
     const parsed = runToolInputSchema.parse(input)
     return services.toolbox.run(parsed)
+  })
+  ipcMain.handle('tool:proposals', (_event, input: unknown) => {
+    const parsed = listToolProposalsSchema.parse(input)
+    return services.toolbox.proposals(parsed?.status)
+  })
+  ipcMain.handle('tool:proposal', (_event, input: unknown) => {
+    const parsed = toolProposalIDSchema.parse(input)
+    return services.toolbox.proposal(parsed.id)
+  })
+  ipcMain.handle('tool:decideProposal', (_event, input: unknown) => {
+    const parsed = decideToolProposalSchema.parse(input)
+    return services.toolbox.decideProposal(parsed)
   })
 }

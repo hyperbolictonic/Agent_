@@ -1,7 +1,14 @@
-import { mkdirSync } from 'node:fs'
-import { dirname } from 'node:path'
-import { DatabaseSync } from 'node:sqlite'
-import type { ToolManifest, ToolRunResult, ToolUsage, ToolVerdict } from '../../shared/tool-types'
+import type { DatabaseSync } from 'node:sqlite'
+import { openDatabase } from '../storage/sqlite'
+import type {
+  ToolManifest,
+  ToolProposal,
+  ToolProposalStatus,
+  ToolProposalSummary,
+  ToolRunResult,
+  ToolUsage,
+  ToolVerdict
+} from '../../shared/tool-types'
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS tools (
@@ -19,6 +26,18 @@ CREATE TABLE IF NOT EXISTS tool_decisions (
   id INTEGER PRIMARY KEY AUTOINCREMENT, task TEXT NOT NULL, verdict TEXT NOT NULL,
   candidateID TEXT, score REAL, reason TEXT, createdAt INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS tool_proposals (
+  id TEXT PRIMARY KEY, kind TEXT NOT NULL, toolID TEXT NOT NULL,
+  baseVersion INTEGER, name TEXT NOT NULL, description TEXT NOT NULL,
+  category TEXT NOT NULL, tags TEXT NOT NULL, runtime TEXT NOT NULL,
+  entry TEXT NOT NULL, inputs TEXT NOT NULL, output TEXT NOT NULL,
+  code TEXT NOT NULL, reason TEXT, verdict TEXT NOT NULL,
+  candidateID TEXT, score REAL, sessionID TEXT,
+  createdAt INTEGER NOT NULL, status TEXT NOT NULL,
+  decidedAt INTEGER
+);
+CREATE INDEX IF NOT EXISTS tool_proposals_by_status
+  ON tool_proposals(status, createdAt DESC);
 `
 
 /** One recorded reuse decision, for the audit trail. */
@@ -50,6 +69,47 @@ interface UsageRow {
   totalDurationMs: number
 }
 
+/** The proposal columns shared by the full row and the code-free list row. */
+interface ProposalBaseRow {
+  id: string
+  kind: string
+  toolID: string
+  baseVersion: number | null
+  name: string
+  description: string
+  category: string
+  tags: string
+  runtime: string
+  entry: string
+  inputs: string
+  output: string
+  reason: string | null
+  verdict: string
+  candidateID: string | null
+  score: number | null
+  sessionID: string | null
+  createdAt: number
+  status: string
+  decidedAt: number | null
+}
+
+/** A full proposal row, including the code the detail view reviews. */
+interface ProposalRow extends ProposalBaseRow {
+  code: string
+}
+
+/** A list row carrying the code's byte size instead of the code itself. */
+interface ProposalSummaryRow extends ProposalBaseRow {
+  codeBytes: number
+}
+
+/** The code-free columns plus the code's UTF-8 size, for list queries. */
+const PROPOSAL_SUMMARY_COLUMNS = `
+  id, kind, toolID, baseVersion, name, description, category, tags, runtime, entry,
+  inputs, output, reason, verdict, candidateID, score, sessionID, createdAt, status,
+  decidedAt, LENGTH(CAST(code AS BLOB)) AS codeBytes
+`
+
 /** Convert a stored counter row into the shared usage shape. */
 function toUsage(row: UsageRow): ToolUsage {
   return {
@@ -71,22 +131,144 @@ function pruneTools(db: DatabaseSync, ids: string[]): void {
   db.prepare(`DELETE FROM tools WHERE id NOT IN (${placeholders})`).run(...ids)
 }
 
+/** Parse the JSON columns every proposal row shares. */
+function proposalFields(row: ProposalBaseRow): Omit<ToolProposal, 'code'> {
+  return {
+    id: row.id,
+    kind: row.kind as ToolProposal['kind'],
+    toolID: row.toolID,
+    baseVersion: row.baseVersion,
+    name: row.name,
+    description: row.description,
+    category: row.category,
+    tags: JSON.parse(row.tags) as string[],
+    runtime: row.runtime as ToolProposal['runtime'],
+    entry: row.entry,
+    inputs: JSON.parse(row.inputs) as ToolManifest['inputs'],
+    output: row.output as ToolManifest['output'],
+    reason: row.reason,
+    verdict: row.verdict as ToolVerdict,
+    candidateID: row.candidateID,
+    score: row.score,
+    sessionID: row.sessionID,
+    createdAt: row.createdAt,
+    status: row.status as ToolProposalStatus,
+    decidedAt: row.decidedAt
+  }
+}
+
+/** A full proposal, code included. */
+function toProposal(row: ProposalRow): ToolProposal {
+  return { ...proposalFields(row), code: row.code }
+}
+
+/** A list row, code replaced by its byte size. */
+function toProposalSummary(row: ProposalSummaryRow): ToolProposalSummary {
+  return { ...proposalFields(row), codeBytes: row.codeBytes }
+}
+
+/** The SQLite connection, schema and close shared by the catalog's tables. */
+class ToolCatalogStore {
+  protected readonly db: DatabaseSync
+
+  constructor(file: string) {
+    this.db = openDatabase(file, SCHEMA)
+  }
+
+  /** Release the database handle. */
+  close(): void {
+    this.db.close()
+  }
+}
+
+/** The review queue: proposals are stored until a person approves or rejects them. */
+class ToolProposalCatalog extends ToolCatalogStore {
+  /** Store one proposal exactly as the service decided it. */
+  insertProposal(proposal: ToolProposal): void {
+    this.db
+      .prepare(
+        `INSERT INTO tool_proposals
+          (id, kind, toolID, baseVersion, name, description, category, tags, runtime,
+           entry, inputs, output, code, reason, verdict, candidateID, score, sessionID,
+           createdAt, status, decidedAt)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .run(
+        proposal.id,
+        proposal.kind,
+        proposal.toolID,
+        proposal.baseVersion,
+        proposal.name,
+        proposal.description,
+        proposal.category,
+        JSON.stringify(proposal.tags),
+        proposal.runtime,
+        proposal.entry,
+        JSON.stringify(proposal.inputs),
+        proposal.output,
+        proposal.code,
+        proposal.reason,
+        proposal.verdict,
+        proposal.candidateID,
+        proposal.score,
+        proposal.sessionID,
+        proposal.createdAt,
+        proposal.status,
+        proposal.decidedAt
+      )
+  }
+
+  /** Proposals newest first, filtered by status when one is given, never carrying code. */
+  proposals(status?: ToolProposalStatus): ToolProposalSummary[] {
+    const rows = status
+      ? this.db
+          .prepare(
+            `SELECT ${PROPOSAL_SUMMARY_COLUMNS} FROM tool_proposals
+             WHERE status = ? ORDER BY createdAt DESC, id DESC`
+          )
+          .all(status)
+      : this.db
+          .prepare(
+            `SELECT ${PROPOSAL_SUMMARY_COLUMNS} FROM tool_proposals
+             ORDER BY createdAt DESC, id DESC`
+          )
+          .all()
+    return (rows as unknown as ProposalSummaryRow[]).map(toProposalSummary)
+  }
+
+  /** One proposal with its code, or null when the id is unknown. */
+  proposal(id: string): ToolProposal | null {
+    const row = this.db
+      .prepare(
+        `SELECT id, kind, toolID, baseVersion, name, description, category, tags, runtime,
+                entry, inputs, output, code, reason, verdict, candidateID, score, sessionID,
+                createdAt, status, decidedAt
+         FROM tool_proposals WHERE id = ?`
+      )
+      .get(id) as unknown as ProposalRow | undefined
+    return row ? toProposal(row) : null
+  }
+
+  /** Record a decision without touching the proposal's stored code. */
+  setProposalStatus(id: string, status: ToolProposalStatus, decidedAt: number): void {
+    this.db
+      .prepare(`UPDATE tool_proposals SET status = ?, decidedAt = ? WHERE id = ?`)
+      .run(status, decidedAt, id)
+  }
+}
+
 /**
  * The SQLite catalog beside the tool folders: whose manifests are on disk, how
- * often each tool ran, and why a tool was created despite a close match. The
- * manifest files stay authoritative; this is a queryable mirror plus counters.
+ * often each tool ran, why a tool was created despite a close match, and which
+ * agent-authored tools are waiting for review. The manifest files stay
+ * authoritative; this is a queryable mirror plus counters and the review queue.
  */
-export class ToolCatalog {
-  private readonly db: DatabaseSync
-
+export class ToolCatalog extends ToolProposalCatalog {
   constructor(
     file: string,
     private readonly now: () => number = () => Date.now()
   ) {
-    if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true })
-    this.db = new DatabaseSync(file)
-    this.db.exec('PRAGMA journal_mode = WAL;')
-    this.db.exec(SCHEMA)
+    super(file)
   }
 
   /** Mirror every manifest on disk and drop rows for tools that are gone. */
@@ -149,9 +331,7 @@ export class ToolCatalog {
   /** Every tool's counters, keyed by id, so a listing costs one query. */
   usageAll(): Map<string, ToolUsage> {
     const rows = this.db
-      .prepare(
-        `SELECT id, calls, successes, failures, lastUsedAt, totalDurationMs FROM tool_usage`
-      )
+      .prepare(`SELECT id, calls, successes, failures, lastUsedAt, totalDurationMs FROM tool_usage`)
       .all() as unknown as (UsageRow & { id: string })[]
     return new Map(rows.map((row) => [row.id, toUsage(row)]))
   }
@@ -169,13 +349,7 @@ export class ToolCatalog {
            lastUsedAt = excluded.lastUsedAt,
            totalDurationMs = tool_usage.totalDurationMs + excluded.totalDurationMs`
       )
-      .run(
-        result.toolID,
-        result.ok ? 1 : 0,
-        result.ok ? 0 : 1,
-        result.startedAt,
-        result.durationMs
-      )
+      .run(result.toolID, result.ok ? 1 : 0, result.ok ? 0 : 1, result.startedAt, result.durationMs)
   }
 
   /** Store the reuse verdict and override reason behind a created tool. */
@@ -203,10 +377,5 @@ export class ToolCatalog {
          FROM tool_decisions ORDER BY createdAt ASC, id ASC`
       )
       .all() as unknown as ToolDecisionRecord[]
-  }
-
-  /** Release the database handle. */
-  close(): void {
-    this.db.close()
   }
 }

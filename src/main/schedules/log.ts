@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { mkdirSync, readFileSync } from 'node:fs'
-import { dirname } from 'node:path'
-import { DatabaseSync } from 'node:sqlite'
+import { readFileSync } from 'node:fs'
+import type { DatabaseSync } from 'node:sqlite'
 import type {
   ReportMode,
   ScheduleNotification,
@@ -9,6 +8,7 @@ import type {
   ScheduleRunStatus,
   ScheduleRunUsage
 } from '../../shared/schedule-types'
+import { openDatabase } from '../storage/sqlite'
 
 /** How many runs and notifications one schedule keeps before the oldest goes. */
 const KEEP = 100
@@ -81,10 +81,7 @@ export class ScheduleLog {
    * transcript-free history starts complete.
    */
   constructor(file: string, legacyFile?: string) {
-    if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true })
-    this.db = new DatabaseSync(file)
-    this.db.exec('PRAGMA journal_mode = WAL;')
-    this.db.exec(SCHEMA)
+    this.db = openDatabase(file, SCHEMA)
     migrate(this.db)
     if (legacyFile) importLegacy(this.db, legacyFile)
   }
@@ -277,7 +274,7 @@ function prune(db: DatabaseSync, table: string, column: string): void {
 /** Copy legacy run fields and notifications exactly once. */
 function importLegacy(db: DatabaseSync, file: string): void {
   if (meta(db, 'legacyImport') === '1') return
-  let records: LegacyRecord[] = []
+  let records: LegacyRecord[]
   try {
     const data = JSON.parse(readFileSync(file, 'utf8')) as { schedules?: LegacyRecord[] }
     records = Array.isArray(data.schedules) ? data.schedules : []

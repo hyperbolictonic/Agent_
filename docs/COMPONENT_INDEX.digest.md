@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-388 modules, 921 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+392 modules, 937 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -72,6 +72,7 @@
 | `main/schedules/watcher.ts` | 3: RunWatcher, RunOutcome, RunWaitResult |
 | `main/settings.ts` | 1: SettingsService |
 | `main/storage/json-store.ts` | 1: JsonStore |
+| `main/storage/sqlite.ts` | 1: openDatabase |
 | `main/teams/registry.ts` | 2: TeamRegistry, TeamPatch |
 | `main/terminal/activity.ts` | 1: broadcastTerminalActivity |
 | `main/terminal/io.ts` | 1: TerminalIO |
@@ -81,13 +82,14 @@
 | `main/terminal/shell.ts` | 6: clamp, defaultShell, shellTitle, nextTitle, shellEnv, appendBuffer |
 | `main/terminal/tabs.ts` | 1: TerminalTabs |
 | `main/terminal/workspace.ts` | 2: workspaceFor, TerminalServices |
-| `main/tools/bridge-format.ts` | 6: searchPayload, checkPayload, describePayload, runPayload, fail, BridgeFailure |
+| `main/tools/bridge-format.ts` | 7: searchPayload, checkPayload, proposePayload, describePayload, runPayload, fail, BridgeFailure |
 | `main/tools/bridge-tools.ts` | 2: buildBridgeTools, BridgeToolbox |
 | `main/tools/bridge.ts` | 2: withToolboxBridge, ToolboxBridge |
 | `main/tools/catalog.ts` | 3: ToolCatalog, ToolDecisionRecord, ToolDecisionInput |
 | `main/tools/check.ts` | 1: checkTool |
 | `main/tools/exec.ts` | 3: scriptInvocation, ScriptInvocation, CommandProbe |
 | `main/tools/manifest.ts` | 9: hashCode, assertToolID, assertEntry, runtimeForEntry, assertEntryRuntime, toolPaths, isToolManifest, toSummary, … (9) |
+| `main/tools/proposals.ts` | 1: ToolProposals |
 | `main/tools/runner.ts` | 1: ToolRunner |
 | `main/tools/search.ts` | 3: searchTools, SearchHit, SearchOptions |
 | `main/tools/service.ts` | 1: ToolboxService |
@@ -124,10 +126,8 @@
 | `renderer/src/components/chat/turn-diff.tsx` | 1: TurnDiff |
 | `renderer/src/components/chat/turn-speaker.ts` | 3: turnSpeaker, TurnSpeaker, TurnSpeakerContext |
 | `renderer/src/components/chat/turn-view.tsx` | 1: TurnView |
-| `renderer/src/components/chat/use-composer-commands.ts` | 1: useComposerCommands |
-| `renderer/src/components/chat/use-mentions.ts` | 3: useMentions, Completion, Mentions |
 
-… and 251 more module(s) — grep the full index.
+… and 255 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

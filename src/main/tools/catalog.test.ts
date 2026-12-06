@@ -2,7 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import type { ToolManifest, ToolRunResult } from '../../shared/tool-types'
+import type { ToolManifest, ToolProposal, ToolRunResult } from '../../shared/tool-types'
 import { ToolCatalog } from './catalog'
 
 const NOW = 1_700_000_000_000
@@ -35,6 +35,34 @@ function manifest(id: string, patch: Partial<ToolManifest> = {}): ToolManifest {
     createdAt: NOW,
     updatedAt: NOW,
     archivedAt: null,
+    ...patch
+  }
+}
+
+/** A complete proposal from the shared defaults plus the test's patches. */
+function proposal(id: string, patch: Partial<ToolProposal> = {}): ToolProposal {
+  return {
+    id,
+    kind: 'new',
+    toolID: 'alpha',
+    baseVersion: null,
+    name: 'Resize an image',
+    description: 'Resize one image to exact dimensions.',
+    category: 'image/transform',
+    tags: ['resize', 'image'],
+    runtime: 'node',
+    entry: 'run.mjs',
+    inputs: { type: 'object', required: [], properties: {} },
+    output: 'text',
+    code: "console.log('ok')\n",
+    reason: null,
+    verdict: 'new',
+    candidateID: null,
+    score: 0,
+    sessionID: null,
+    createdAt: NOW,
+    status: 'pending',
+    decidedAt: null,
     ...patch
   }
 }
@@ -132,5 +160,36 @@ describe('ToolCatalog', () => {
     const second = new ToolCatalog(file)
     expect(second.usage('alpha')).toMatchObject({ calls: 1, successes: 1, avgDurationMs: 12 })
     second.close()
+  })
+
+  it('stores proposals, listing them newest first without code', () => {
+    const catalog = new ToolCatalog(':memory:', () => NOW)
+    catalog.insertProposal(proposal('prop_1', { code: "console.log('one')\n" }))
+    catalog.insertProposal(proposal('prop_2', { createdAt: NOW + 1 }))
+
+    const pending = catalog.proposals('pending')
+
+    expect(pending.map((row) => row.id)).toEqual(['prop_2', 'prop_1'])
+    expect(pending[0]).not.toHaveProperty('code')
+    expect(pending[1].codeBytes).toBe(Buffer.byteLength("console.log('one')\n", 'utf8'))
+    expect(catalog.proposal('prop_1')).toMatchObject({
+      code: "console.log('one')\n",
+      tags: ['resize', 'image'],
+      inputs: { type: 'object', required: [], properties: {} },
+      status: 'pending'
+    })
+    expect(catalog.proposal('missing')).toBeNull()
+  })
+
+  it('filters proposals by status after a decision', () => {
+    const catalog = new ToolCatalog(':memory:', () => NOW)
+    catalog.insertProposal(proposal('prop_1'))
+    catalog.insertProposal(proposal('prop_2', { createdAt: NOW + 1 }))
+    catalog.setProposalStatus('prop_1', 'approved', NOW + 2)
+
+    expect(catalog.proposals('pending').map((row) => row.id)).toEqual(['prop_2'])
+    expect(catalog.proposals('approved').map((row) => row.id)).toEqual(['prop_1'])
+    expect(catalog.proposal('prop_1')).toMatchObject({ status: 'approved', decidedAt: NOW + 2 })
+    expect(catalog.proposals().map((row) => row.id)).toEqual(['prop_2', 'prop_1'])
   })
 })

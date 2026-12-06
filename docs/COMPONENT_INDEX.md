@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 388 files, 921 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 392 files, 937 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -284,7 +284,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/view-options.ts` | `Mode` *(type)* | Which body the viewer shows for the selected file. |
 | `renderer/src/lib/view-options.ts` | `ViewOption` *(type)* | When to use: one switch chip in the file viewer header (Rendered, Source, Diff). |
 
-## Types (473)
+## Types (482)
 
 | File | Export | When to use |
 |---|---|---|
@@ -340,12 +340,13 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/terminal/workspace.ts` | `TerminalServices` *(type)* | What a terminal needs to find its workspace. |
 | `main/tools/bridge-format.ts` | `searchPayload` | Shape ranked matches into brief rows; `truncated` means more may exist. |
 | `main/tools/bridge-format.ts` | `checkPayload` | Shape a reuse check, keeping only the closest three candidates. |
+| `main/tools/bridge-format.ts` | `proposePayload` | Shape a queued proposal: the next version and verdict, without the code. |
 | `main/tools/bridge-format.ts` | `describePayload` | Shape one tool for `describe`, capping code and never exposing its hash. |
 | `main/tools/bridge-format.ts` | `runPayload` | Shape one finished run, capping each stream and reporting its full size. |
 | `main/tools/bridge-format.ts` | `fail` | A bridge failure whose message names the code first, so callers can branch. |
 | `main/tools/bridge-format.ts` | `BridgeFailure` *(type)* | The failure codes a bridge caller can recover from. |
-| `main/tools/bridge-tools.ts` | `buildBridgeTools` | The four Toolbox tools, each with one job and a bounded response. |
-| `main/tools/bridge-tools.ts` | `BridgeToolbox` *(type)* | The Toolbox reads and the one run the four bridge tools are built from. |
+| `main/tools/bridge-tools.ts` | `buildBridgeTools` | The five Toolbox tools, each with one job and a bounded response. |
+| `main/tools/bridge-tools.ts` | `BridgeToolbox` *(type)* | The Toolbox reads, one run, one review queue the five bridge tools are built from. |
 | `main/tools/catalog.ts` | `ToolCatalog` | The SQLite catalog beside the tool folders: whose manifests are on disk, how |
 | `main/tools/catalog.ts` | `ToolDecisionRecord` *(type)* | One recorded reuse decision, for the audit trail. |
 | `main/tools/catalog.ts` | `ToolDecisionInput` *(type)* | A reuse decision to store alongside a created tool. |
@@ -720,16 +721,24 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/terminal.ts` | `TerminalDataEvent` *(type)* | One chunk of terminal output. |
 | `shared/terminal.ts` | `TerminalExitEvent` *(type)* | The shell ended; the pane offers a restart. |
 | `shared/terminal.ts` | `TerminalActivityEvent` *(type)* | A background shell produced output; the strip marks it unread. |
-| `shared/tool-types.ts` | `ToolRuntime` *(type)* | How a tool's entry file is executed: Electron's Node or the platform shell. |
+| `shared/tool-base-types.ts` | `ToolRuntime` *(type)* | How a tool's entry file is executed: Electron's Node or the platform shell. |
+| `shared/tool-base-types.ts` | `ToolProperty` *(type)* | One named input a tool accepts, described as a JSON-schema property. |
+| `shared/tool-base-types.ts` | `ToolInputs` *(type)* | The JSON-schema object a tool uses to describe its inputs. |
+| `shared/tool-base-types.ts` | `ToolOutput` *(type)* | The shape a tool writes to stdout. |
+| `shared/tool-base-types.ts` | `ToolVerdict` *(type)* | The reuse decision for a proposed tool. |
+| `shared/tool-proposal-types.ts` | `ToolProposalKind` *(type)* | Whether a proposal creates a tool or changes an existing one. |
+| `shared/tool-proposal-types.ts` | `ToolProposalStatus` *(type)* | Where a proposal stands after review. |
+| `shared/tool-proposal-types.ts` | `ToolProposal` *(type)* | An agent's proposed tool, waiting for a person to review the code. |
+| `shared/tool-proposal-types.ts` | `ToolProposalSummary` *(type)* | A list row without the code; codeBytes lets the UI show size. |
+| `shared/tool-proposal-types.ts` | `ProposeToolInput` *(type)* | An agent's request to propose a new tool or a new version, before review. |
+| `shared/tool-proposal-types.ts` | `DecideToolProposalInput` *(type)* | A reviewer's approve or reject decision on one pending proposal. |
 | `shared/tool-types.ts` | `ToolScope` *(type)* | Whether a tool is available to every project or scoped to one. |
-| `shared/tool-types.ts` | `ToolProperty` *(type)* | One named input a tool accepts, described as a JSON-schema property. |
 | `shared/tool-types.ts` | `ToolManifest` *(type)* | The persisted contract of one versioned tool, stored beside its code. |
 | `shared/tool-types.ts` | `ToolUsage` *(type)* | One tool's lifetime counters, aggregated across versions. |
 | `shared/tool-types.ts` | `ToolSummary` *(type)* | The short list row the Toolbox shows without reading any code. |
 | `shared/tool-types.ts` | `ToolDetail` *(type)* | One tool plus its current entry code, for the detail view and editing. |
 | `shared/tool-types.ts` | `ToolRunResult` *(type)* | The bounded record of one run, whether it succeeded, failed or timed out. |
 | `shared/tool-types.ts` | `ToolMatch` *(type)* | A ranked search hit with the fields that made it match. |
-| `shared/tool-types.ts` | `ToolVerdict` *(type)* | The reuse decision for a proposed tool. |
 | `shared/tool-types.ts` | `ToolCheck` *(type)* | The reuse verdict for a proposed tool, with suggestions for the form. |
 | `shared/tool-types.ts` | `SearchToolsInput` *(type)* | A discovery query with optional taxonomy filters. |
 | `shared/tool-types.ts` | `CheckToolInput` *(type)* | A proposed tool's name and description, checked against the existing toolbox. |
@@ -762,7 +771,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `FileInfo` *(type)* | Metadata about one workspace file, without its contents. |
 | `shared/workspace.ts` | `WorkspaceFileRef` *(type)* | One workspace-relative path scoped to an agent or a chat. |
 
-## Modules (190)
+## Modules (197)
 
 | File | Export | When to use |
 |---|---|---|
@@ -792,7 +801,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/ipc/handlers/settings.ts` | `registerSettingsHandlers` | Register settings reads, module toggles, visibility, avatars, models, and workspace folders. |
 | `main/ipc/handlers/teams.ts` | `registerTeamHandlers` | Register team list, create, update, and delete handlers. |
 | `main/ipc/handlers/terminal.ts` | `registerTerminalHandlers` | Register the PTY surface behind the terminal panel. |
-| `main/ipc/handlers/tools.ts` | `registerToolHandlers` | Register Toolbox listing, detail, search, check, create, edit, archive/restore and run. |
+| `main/ipc/handlers/tools.ts` | `registerToolHandlers` | Register Toolbox listing, detail, search, check, create, edit, archive/restore, run and proposals. |
 | `main/ipc/handlers/workspace.ts` | `registerWorkspaceHandlers` | Register read-only workspace access plus the workspace-folder picker. |
 | `main/ipc/require-bot.ts` | `requireBot` | Resolve a bot by id, throwing when the id is unknown. |
 | `main/ipc/router.ts` | `registerIpc` | Register every IPC handler group against the main-process services. |
@@ -823,6 +832,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/schedules/usage.ts` | `sumUsage` | Sum one run's assistant-turn usage. Cost stays null unless at least one turn |
 | `main/settings.ts` | `SettingsService` | Persist per-user settings (module overrides, visibility, avatar packs, models). |
 | `main/storage/json-store.ts` | `JsonStore` | Small atomic JSON persistence for bots and settings. |
+| `main/storage/sqlite.ts` | `openDatabase` | Open a WAL SQLite database under a created folder, then apply the schema. |
 | `main/terminal/activity.ts` | `broadcastTerminalActivity` | Tell every window that a shell produced output, so background tabs can mark it. |
 | `main/terminal/io.ts` | `TerminalIO` | Input and resize calls from a screen; they never create or close tabs. |
 | `main/terminal/preview.ts` | `previewTail` | The last `lines` visible lines of a shell's scrollback, for a strip preview. |
@@ -837,6 +847,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/tools/bridge.ts` | `withToolboxBridge` | Wrap a port so the Toolbox tools are registered for a session's directory |
 | `main/tools/bridge.ts` | `ToolboxBridge` | Exposes the Toolbox to OpenCode with one client-MCP registration per session |
 | `main/tools/check.ts` | `checkTool` | Decide whether a proposed tool already exists: rank the offline lexical hits, |
+| `main/tools/proposals.ts` | `ToolProposals` | The stored review queue for agent-authored tools. A proposal never creates or |
 | `main/tools/runner.ts` | `ToolRunner` | Execute a stored tool with JSON on stdin and bounded output on stdout/stderr. |
 | `main/tools/service.ts` | `ToolboxService` | The Toolbox facade used by IPC: it owns the tools root, the catalog mirror, |
 | `main/tools/store.ts` | `ToolStore` | Persist tool manifests and their code under one root, with file-level versions. |
@@ -954,6 +965,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/tool-contracts.ts` | `listToolsSchema` | Validate the list filter that may include archived tools. |
 | `shared/tool-contracts.ts` | `searchToolsInputSchema` | Validate a discovery query and its optional taxonomy filters. |
 | `shared/tool-contracts.ts` | `checkToolInputSchema` | Validate a reuse check for a proposed tool's name and description. |
+| `shared/tool-contracts.ts` | `toolProposalStatusSchema` | A stored proposal's review state. |
+| `shared/tool-contracts.ts` | `proposeToolInputSchema` | Validate an agent's proposal; a version merges whatever fields it omits. |
+| `shared/tool-contracts.ts` | `listToolProposalsSchema` | Validate the optional status filter for the proposal list. |
+| `shared/tool-contracts.ts` | `toolProposalIDSchema` | Validate one proposal id carried by the detail request. |
+| `shared/tool-contracts.ts` | `decideToolProposalSchema` | Validate an approve/reject decision on one pending proposal. |
 | `shared/workspace-contracts.ts` | `workspaceListSchema` | Validate a workspace listing request for one agent or one chat. |
 | `shared/workspace-contracts.ts` | `workspacePathSchema` | Validate an OS-action or metadata request for one workspace path. |
 

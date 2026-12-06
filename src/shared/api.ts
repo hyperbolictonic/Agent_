@@ -51,12 +51,16 @@ import type {
 import type {
   CheckToolInput,
   CreateToolInput,
+  DecideToolProposalInput,
   RunToolInput,
   SearchToolsInput,
   ToolCheck,
   ToolDetail,
   ToolManifest,
   ToolMatch,
+  ToolProposal,
+  ToolProposalStatus,
+  ToolProposalSummary,
   ToolRunResult,
   ToolSummary,
   UpdateToolInput
@@ -100,6 +104,12 @@ export interface DesktopApi {
   archiveTool(id: string): Promise<ToolManifest>
   restoreTool(id: string): Promise<ToolManifest>
   runTool(input: RunToolInput): Promise<ToolRunResult>
+  /** Agent proposals waiting for review; code-free rows, newest first. */
+  listToolProposals(status?: ToolProposalStatus): Promise<ToolProposalSummary[]>
+  /** One proposal with its code, for the review dialog. */
+  getToolProposal(id: string): Promise<ToolProposal | null>
+  /** Approve through the create/update path, or reject without writing a tool. */
+  decideToolProposal(input: DecideToolProposalInput): Promise<ToolManifest | null>
   onSchedulesChanged(listener: () => void): () => void
   listRoles(): Promise<AgentRole[]>
   createRole(input: CreateRoleInput): Promise<AgentRole>

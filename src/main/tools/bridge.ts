@@ -30,7 +30,7 @@ export class ToolboxBridge {
     private readonly now: () => number = () => Date.now()
   ) {}
 
-  /** Register the four tools for one session directory; a second call is a no-op. */
+  /** Register the five tools for one session directory; a second call is a no-op. */
   async ensure(directory: string): Promise<void> {
     const key = directoryKey(directory)
     if (this.handles.has(key)) return

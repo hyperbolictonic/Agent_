@@ -2,6 +2,7 @@ import type {
   ToolCheck,
   ToolDetail,
   ToolMatch,
+  ToolProposalSummary,
   ToolRunResult,
   ToolUsage
 } from '../../shared/tool-types'
@@ -102,6 +103,17 @@ interface CheckPayload {
   suggestedTags: string[]
 }
 
+/** What `propose` returns: where the proposal is queued, never its code. */
+interface ProposePayload {
+  proposalID: string
+  status: 'pending_confirmation'
+  kind: ToolProposalSummary['kind']
+  id: string
+  nextVersion: number | null
+  verdict: ToolProposalSummary['verdict']
+  candidateID: string | null
+}
+
 /** UTF-8 size of a string, in bytes. */
 function byteSize(text: string): number {
   return Buffer.byteLength(text, 'utf8')
@@ -188,6 +200,22 @@ export function checkPayload(check: ToolCheck): CheckPayload {
     matches,
     suggestedCategory: check.suggestedCategory,
     suggestedTags: check.suggestedTags
+  }
+}
+
+/** Shape a queued proposal: the next version and verdict, without the code. */
+export function proposePayload(proposal: ToolProposalSummary): ProposePayload {
+  return {
+    proposalID: proposal.id,
+    status: 'pending_confirmation',
+    kind: proposal.kind,
+    id: proposal.toolID,
+    nextVersion:
+      proposal.kind === 'version' && proposal.baseVersion !== null
+        ? proposal.baseVersion + 1
+        : null,
+    verdict: proposal.verdict,
+    candidateID: proposal.candidateID
   }
 }
 

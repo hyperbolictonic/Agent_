@@ -6,6 +6,7 @@ import type {
   ToolDetail,
   ToolManifest,
   ToolMatch,
+  ToolProposalSummary,
   ToolRunResult,
   ToolSummary
 } from '../../shared/tool-types'
@@ -85,6 +86,31 @@ const check: ToolCheck = {
   suggestedTags: ['resize']
 }
 
+/** One queued proposal, code-free like the bridge receives it. */
+const proposal: ToolProposalSummary = {
+  id: 'prop_1',
+  kind: 'version',
+  toolID: 'image-resize',
+  baseVersion: 3,
+  name: 'Resize an image',
+  description: 'Resize one image to exact pixel dimensions.',
+  category: 'image/transform',
+  tags: ['resize', 'image'],
+  runtime: 'node',
+  entry: 'run.mjs',
+  inputs: { type: 'object', required: [], properties: {} },
+  output: 'text',
+  reason: 'Handles thumbnails too',
+  verdict: 'reuse',
+  candidateID: 'image-resize',
+  score: 0.76,
+  sessionID: 'ses_1',
+  createdAt: NOW,
+  status: 'pending',
+  decidedAt: null,
+  codeBytes: 18
+}
+
 /** A Toolbox whose five calls answer with the fixtures above. */
 function fakeToolbox(patch: Partial<BridgeToolbox> = {}): BridgeToolbox {
   return {
@@ -93,19 +119,21 @@ function fakeToolbox(patch: Partial<BridgeToolbox> = {}): BridgeToolbox {
     list: async () => [summary],
     run: async () => runResult,
     check: async () => check,
+    propose: async () => proposal,
     ...patch
   }
 }
 
-/** Invoke one tool and parse its JSON payload. */
+/** Invoke one tool and parse its JSON payload, with an optional calling session. */
 async function call(
   tools: ClientMcpTool[],
   name: string,
-  args: Record<string, unknown> = {}
+  args: Record<string, unknown> = {},
+  ctx: { sessionID?: string } = {}
 ): Promise<Record<string, unknown>> {
   const entry = tools.find((tool) => tool.name === name)
   if (!entry) throw new Error(`Missing tool "${name}".`)
-  const result = await entry.handler(args, {})
+  const result = await entry.handler(args, ctx)
   const [part] = result.content
   if (part.type !== 'text') throw new Error('Expected text content.')
   return JSON.parse(part.text) as Record<string, unknown>
@@ -162,10 +190,16 @@ function bridgeFor(port: OpenCodePort, now?: () => number): ToolboxBridge {
 }
 
 describe('buildBridgeTools', () => {
-  it('exposes exactly four named tools with object schemas', () => {
+  it('exposes exactly five named tools with object schemas', () => {
     const tools = buildBridgeTools(fakeToolbox())
 
-    expect(tools.map((tool) => tool.name)).toEqual(['search', 'describe', 'run', 'check'])
+    expect(tools.map((tool) => tool.name)).toEqual([
+      'search',
+      'describe',
+      'run',
+      'check',
+      'propose'
+    ])
     for (const tool of tools) {
       expect(tool.description).toBeTruthy()
       expect(tool.inputSchema).toMatchObject({ type: 'object' })
@@ -308,6 +342,79 @@ describe('check', () => {
   })
 })
 
+describe('propose', () => {
+  it('passes the proposal and calling session, returning a tiny payload', async () => {
+    const propose = vi.fn(async () => proposal)
+    const tools = buildBridgeTools(fakeToolbox({ propose }))
+
+    const payload = await call(
+      tools,
+      'propose',
+      {
+        kind: 'version',
+        id: 'image-resize',
+        description: 'Resize and crop an image.',
+        reason: 'Adds a crop step',
+        code: "console.log('ok')\n"
+      },
+      { sessionID: 'ses_1' }
+    )
+
+    expect(propose).toHaveBeenCalledWith(
+      expect.objectContaining({
+        kind: 'version',
+        id: 'image-resize',
+        description: 'Resize and crop an image.',
+        reason: 'Adds a crop step',
+        code: "console.log('ok')\n",
+        sessionID: 'ses_1'
+      })
+    )
+    expect(payload).toEqual({
+      proposalID: 'prop_1',
+      status: 'pending_confirmation',
+      kind: 'version',
+      id: 'image-resize',
+      nextVersion: 4,
+      verdict: 'reuse',
+      candidateID: 'image-resize'
+    })
+    expect(JSON.stringify(payload)).not.toContain('"code"')
+  })
+
+  it('reports a new proposal without a next version', async () => {
+    const created: ToolProposalSummary = {
+      ...proposal,
+      kind: 'new',
+      toolID: 'send-email',
+      baseVersion: null,
+      verdict: 'new',
+      candidateID: null
+    }
+    const tools = buildBridgeTools(fakeToolbox({ propose: async () => created }))
+
+    const payload = await call(tools, 'propose', { kind: 'new', id: 'send-email' })
+
+    expect(payload).toMatchObject({
+      kind: 'new',
+      id: 'send-email',
+      nextVersion: null,
+      verdict: 'new'
+    })
+  })
+
+  it('refuses an unknown kind or a non-slug id', async () => {
+    const tools = buildBridgeTools(fakeToolbox())
+
+    await expect(call(tools, 'propose', { kind: 'other', id: 'send-email' })).rejects.toThrow(
+      'invalid_input:'
+    )
+    await expect(call(tools, 'propose', { kind: 'new', id: 'Not A Slug' })).rejects.toThrow(
+      'invalid_input:'
+    )
+  })
+})
+
 describe('ToolboxBridge', () => {
   it('opens one socket per directory across concurrent calls and spellings', async () => {
     const { port, clientMcp } = fakePort()
@@ -385,7 +492,7 @@ describe('withToolboxBridge', () => {
     await wrapped.createSession({ botID: 'bot-1', directory: ROOT })
     await wrapped.prompt('ses_1', 'hello')
 
-    expect(events).toEqual([`register:toolbox:4:${ROOT}`, 'createSession', 'prompt'])
+    expect(events).toEqual([`register:toolbox:5:${ROOT}`, 'createSession', 'prompt'])
     expect(sessionDirectory).not.toHaveBeenCalled()
   })
 
@@ -397,7 +504,7 @@ describe('withToolboxBridge', () => {
 
     expect(sessionDirectory).toHaveBeenCalledWith('ses_9')
     expect(clientMcp).toHaveBeenCalledWith('toolbox', expect.any(Array), join(ROOT, 'ses_9'))
-    expect(events).toEqual([`register:toolbox:4:${join(ROOT, 'ses_9')}`, 'prompt'])
+    expect(events).toEqual([`register:toolbox:5:${join(ROOT, 'ses_9')}`, 'prompt'])
 
     await wrapped.prompt('ses_9', 'again')
     expect(sessionDirectory).toHaveBeenCalledTimes(1)
@@ -428,7 +535,7 @@ describe('withToolboxBridge', () => {
     await wrapped.moveSession('ses_1', moved)
     await wrapped.prompt('ses_1', 'hello')
 
-    expect(events).toEqual(['moveSession', `register:toolbox:4:${moved}`, 'prompt'])
+    expect(events).toEqual(['moveSession', `register:toolbox:5:${moved}`, 'prompt'])
     expect(sessionDirectory).not.toHaveBeenCalled()
   })
 
@@ -440,7 +547,7 @@ describe('withToolboxBridge', () => {
     await wrapped.forkSession('ses_1')
     await wrapped.prompt('ses_child', 'hello')
 
-    expect(events).toEqual([`register:toolbox:4:${ROOT}`, 'createSession', 'forkSession', 'prompt'])
+    expect(events).toEqual([`register:toolbox:5:${ROOT}`, 'createSession', 'forkSession', 'prompt'])
     expect(clientMcp).toHaveBeenCalledTimes(1)
     expect(sessionDirectory).not.toHaveBeenCalled()
   })

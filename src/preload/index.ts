@@ -45,6 +45,9 @@ const api: DesktopApi = {
   archiveTool: (id) => ipcRenderer.invoke('tool:archive', { id }),
   restoreTool: (id) => ipcRenderer.invoke('tool:restore', { id }),
   runTool: (input) => ipcRenderer.invoke('tool:run', input),
+  listToolProposals: (status) => ipcRenderer.invoke('tool:proposals', { status }),
+  getToolProposal: (id) => ipcRenderer.invoke('tool:proposal', { id }),
+  decideToolProposal: (input) => ipcRenderer.invoke('tool:decideProposal', input),
   onSchedulesChanged: (listener) => {
     const handler = (): void => listener()
     ipcRenderer.on('schedules:changed', handler)

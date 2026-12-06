@@ -30,6 +30,23 @@ const toolMetadataFields = {
   entry: z.string().trim().min(1).max(120)
 }
 
+/** The manifest metadata made optional, shared by update and propose. */
+const optionalMetadataFields = {
+  name: toolMetadataFields.name.optional(),
+  description: toolMetadataFields.description.optional(),
+  category: toolMetadataFields.category.optional(),
+  tags: toolMetadataFields.tags.optional(),
+  runtime: toolMetadataFields.runtime.optional(),
+  entry: toolMetadataFields.entry.optional()
+}
+
+/** The code, inputs and output fields a change or proposal may omit. */
+const optionalManifestFields = {
+  code: z.string().max(200_000).optional(),
+  inputs: toolInputsSchema.optional(),
+  output: z.enum(['text', 'json']).optional()
+}
+
 /** Validate a new tool request before the store writes any files. */
 export const createToolInputSchema = z.object({
   id: toolIDField,
@@ -54,15 +71,8 @@ export const createToolInputSchema = z.object({
 /** Validate a change to an existing tool; omitted fields keep their value. */
 export const updateToolInputSchema = z.object({
   id: toolIDField,
-  name: toolMetadataFields.name.optional(),
-  description: toolMetadataFields.description.optional(),
-  category: toolMetadataFields.category.optional(),
-  tags: toolMetadataFields.tags.optional(),
-  runtime: toolMetadataFields.runtime.optional(),
-  entry: toolMetadataFields.entry.optional(),
-  code: z.string().max(200_000).optional(),
-  inputs: toolInputsSchema.optional(),
-  output: z.enum(['text', 'json']).optional()
+  ...optionalMetadataFields,
+  ...optionalManifestFields
 })
 
 /** Validate a run request; the runner clamps the timeout to its own range. */
@@ -93,4 +103,34 @@ export const checkToolInputSchema = z.object({
   name: z.string().trim().min(1).max(120),
   description: z.string().trim().max(1_000).optional(),
   category: z.string().trim().min(1).max(80).optional()
+})
+
+/** A stored proposal's review state. */
+export const toolProposalStatusSchema = z.enum(['pending', 'approved', 'rejected'])
+
+/** The id an agent or the review UI uses to address one proposal. */
+const proposalIDField = z.string().trim().min(1).max(100)
+
+/** Validate an agent's proposal; a version merges whatever fields it omits. */
+export const proposeToolInputSchema = z.object({
+  kind: z.enum(['new', 'version']),
+  id: toolIDField,
+  ...optionalMetadataFields,
+  ...optionalManifestFields,
+  reason: z.string().trim().min(1).max(1_000).optional(),
+  sessionID: z.string().trim().min(1).max(200).optional()
+})
+
+/** Validate the optional status filter for the proposal list. */
+export const listToolProposalsSchema = z
+  .object({ status: toolProposalStatusSchema.optional() })
+  .optional()
+
+/** Validate one proposal id carried by the detail request. */
+export const toolProposalIDSchema = z.object({ id: proposalIDField })
+
+/** Validate an approve/reject decision on one pending proposal. */
+export const decideToolProposalSchema = z.object({
+  id: proposalIDField,
+  decision: z.enum(['approve', 'reject'])
 })

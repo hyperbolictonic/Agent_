@@ -1,9 +1,20 @@
 import type { ClientMcpTool, ClientMcpToolResult } from '@opencode/client/mcp'
-import { checkPayload, describePayload, fail, runPayload, searchPayload } from './bridge-format'
+import type { ProposeToolInput, ToolManifest } from '../../shared/tool-types'
+import {
+  checkPayload,
+  describePayload,
+  fail,
+  proposePayload,
+  runPayload,
+  searchPayload
+} from './bridge-format'
 import type { ToolboxService } from './service'
 
-/** The Toolbox reads and the one run the four bridge tools are built from. */
-export type BridgeToolbox = Pick<ToolboxService, 'search' | 'get' | 'list' | 'run' | 'check'>
+/** The Toolbox reads, one run, one review queue the five bridge tools are built from. */
+export type BridgeToolbox = Pick<
+  ToolboxService,
+  'search' | 'get' | 'list' | 'run' | 'check' | 'propose'
+>
 
 /** One tool call's arguments, as the MCP client sends them. */
 type Args = Record<string, unknown>
@@ -13,6 +24,12 @@ const DEFAULT_ROWS = 5
 
 /** Tags one search may filter by. */
 const MAX_TAGS = 20
+
+/** Characters of entry code a proposal may carry. */
+const MAX_CODE = 200_000
+
+/** The slug shape a proposed tool id must use. */
+const TOOL_ID_RULE = /^[a-z0-9][a-z0-9-]{1,63}$/
 
 /** Schema of `search`: a task, optional taxonomy filters and a row count. */
 const SEARCH_INPUT = {
@@ -85,6 +102,43 @@ const CHECK_INPUT = {
   required: ['name']
 }
 
+/** Schema of `propose`: a new tool or a version, with its code and reason. */
+const PROPOSE_INPUT = {
+  type: 'object',
+  properties: {
+    kind: {
+      type: 'string',
+      enum: ['new', 'version'],
+      description: 'Create a new tool or change the tool named by id.'
+    },
+    id: { type: 'string', description: 'A new slug, or the existing tool id for a version.' },
+    name: { type: 'string', maxLength: 120, description: 'Display name; defaults on a version.' },
+    description: {
+      type: 'string',
+      maxLength: 1_000,
+      description: 'What the tool does; defaults on a version.'
+    },
+    category: { type: 'string', maxLength: 120, description: 'One category id.' },
+    tags: {
+      type: 'array',
+      items: { type: 'string' },
+      maxItems: MAX_TAGS,
+      description: 'Two to five specific tags.'
+    },
+    runtime: { type: 'string', enum: ['node', 'shell'], description: 'Entry runtime.' },
+    entry: { type: 'string', maxLength: 120, description: 'Entry file name, e.g. run.mjs.' },
+    code: { type: 'string', maxLength: MAX_CODE, description: 'The entry code a reviewer reads.' },
+    inputs: { type: 'object', description: 'JSON-schema object for the tool input.' },
+    output: { type: 'string', enum: ['text', 'json'], description: 'Output shape.' },
+    reason: {
+      type: 'string',
+      maxLength: 1_000,
+      description: 'Why this tool is needed; shown to the reviewer.'
+    }
+  },
+  required: ['kind', 'id']
+}
+
 /** Read a required string argument within a character budget. */
 function readString(args: Args, key: string, max: number): string {
   const value = args[key]
@@ -147,6 +201,54 @@ function readOptionalObject(args: Args, key: string): Record<string, unknown> | 
   return value as Record<string, unknown>
 }
 
+/** Read a proposal's inputs object; the service checks its JSON-schema shape. */
+function readOptionalInputs(args: Args): ToolManifest['inputs'] | undefined {
+  return readOptionalObject(args, 'inputs') as ToolManifest['inputs'] | undefined
+}
+
+/** Read an optional string argument from a fixed enum. */
+function readOptionalEnum<T extends string>(
+  args: Args,
+  key: string,
+  allowed: readonly T[]
+): T | undefined {
+  const value = args[key]
+  if (value === undefined || value === null) return undefined
+  if (typeof value !== 'string' || !allowed.includes(value as T)) {
+    throw fail('invalid_input', `"${key}" must be one of ${allowed.join(', ')}.`)
+  }
+  return value as T
+}
+
+/** Read proposal code as written: never trimmed, capped at the contract limit. */
+function readOptionalCode(args: Args): string | undefined {
+  const value = args.code
+  if (value === undefined || value === null) return undefined
+  if (typeof value !== 'string') throw fail('invalid_input', '"code" must be a string.')
+  if (value.length > MAX_CODE) {
+    throw fail('invalid_input', `"code" must be at most ${MAX_CODE} characters.`)
+  }
+  return value
+}
+
+/** Read the proposal kind, refusing anything but new or version. */
+function readKind(args: Args): ProposeToolInput['kind'] {
+  const value = args.kind
+  if (value !== 'new' && value !== 'version') {
+    throw fail('invalid_input', '"kind" must be "new" or "version".')
+  }
+  return value
+}
+
+/** Read a proposed tool id and refuse anything that is not a slug. */
+function readToolID(args: Args): string {
+  const id = readString(args, 'id', 64)
+  if (!TOOL_ID_RULE.test(id)) {
+    throw fail('invalid_input', '"id" must be a lowercase slug of 2-64 letters, digits or dashes.')
+  }
+  return id
+}
+
 /** The message of an unknown error, without a stack trace. */
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
@@ -200,7 +302,31 @@ async function checkProposal(toolbox: BridgeToolbox, args: Args): Promise<Client
   return text(checkPayload(await toolbox.check({ name, description, category })))
 }
 
-/** The four Toolbox tools, each with one job and a bounded response. */
+/** Queue a proposal for review, recording the calling session but never the code. */
+async function proposeTool(
+  toolbox: BridgeToolbox,
+  args: Args,
+  ctx: { sessionID?: string }
+): Promise<ClientMcpToolResult> {
+  const input: ProposeToolInput = {
+    kind: readKind(args),
+    id: readToolID(args),
+    name: readOptionalString(args, 'name', 120),
+    description: readOptionalString(args, 'description', 1_000),
+    category: readOptionalString(args, 'category', 120),
+    tags: readOptionalTags(args),
+    runtime: readOptionalEnum(args, 'runtime', ['node', 'shell'] as const),
+    entry: readOptionalString(args, 'entry', 120),
+    code: readOptionalCode(args),
+    inputs: readOptionalInputs(args),
+    output: readOptionalEnum(args, 'output', ['text', 'json'] as const),
+    reason: readOptionalString(args, 'reason', 1_000),
+    sessionID: ctx.sessionID
+  }
+  return text(proposePayload(await toolbox.propose(input)))
+}
+
+/** The five Toolbox tools, each with one job and a bounded response. */
 export function buildBridgeTools(toolbox: BridgeToolbox): ClientMcpTool[] {
   return [
     {
@@ -227,6 +353,13 @@ export function buildBridgeTools(toolbox: BridgeToolbox): ClientMcpTool[] {
         'Check whether a tool already exists before creating one; suggests category and tags.',
       inputSchema: CHECK_INPUT,
       handler: (args) => checkProposal(toolbox, args)
+    },
+    {
+      name: 'propose',
+      description:
+        'Propose a new tool or a new version for the user to review. Nothing is created until approved.',
+      inputSchema: PROPOSE_INPUT,
+      handler: (args, ctx) => proposeTool(toolbox, args, ctx)
     }
   ]
 }
