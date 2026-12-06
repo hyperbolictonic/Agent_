@@ -39,8 +39,17 @@ export function registerToolHandlers(services: Services): void {
     const parsed = updateToolInputSchema.parse(input)
     return services.toolbox.update(parsed)
   })
-  ipcMain.handle('tool:archive', (_event, input: unknown) => {
+  ipcMain.handle('tool:archive', async (_event, input: unknown) => {
     const parsed = toolIDSchema.parse(input)
+    // An enabled tool schedule pins this tool; deleting it must not silently
+    // break a recurring job. A paused schedule does not block.
+    const users = await services.scheduler.usingTool(parsed.id)
+    if (users.length > 0) {
+      const names = users.map((schedule) => `"${schedule.name}"`).join(', ')
+      throw new Error(
+        `Tool "${parsed.id}" is used by ${names}. Repoint or pause the schedule first.`
+      )
+    }
     return services.toolbox.archive(parsed.id)
   })
   ipcMain.handle('tool:restore', (_event, input: unknown) => {

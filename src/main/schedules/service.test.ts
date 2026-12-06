@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { CreateScheduleInput, ScheduleRecord } from '../../shared/schedule-types'
+import { ScheduleLog } from './log'
 import type { SchedulePatch, ScheduleStore } from './registry'
 import type { ScheduleRunResult, ScheduleRunnerPort } from './runner'
+import type { ScheduleToolRunnerPort, ToolRunOutcome } from './tool-runner'
 import { SchedulerService } from './service'
 
 /** An in-memory schedule store with the same contract as the JSON registry. */
@@ -22,7 +24,11 @@ class MemoryStore implements ScheduleStore {
     const record: ScheduleRecord = {
       id: `id-${this.records.length + 1}`,
       name: input.name,
-      botID: input.botID,
+      botID: input.botID ?? '',
+      runKind: input.runKind ?? 'agent',
+      toolID: input.toolID ?? null,
+      toolVersion: input.toolVersion ?? null,
+      toolInput: input.toolInput ?? null,
       projectID: input.projectID ?? null,
       reportSessionID: input.reportSessionID ?? null,
       reportMode: input.reportMode ?? (input.reportSessionID ? 'notify' : 'none'),
@@ -33,7 +39,7 @@ class MemoryStore implements ScheduleStore {
       sessionStartedAt: null,
       retiredSessionIDs: [],
       sessionRetention: input.sessionRetention ?? 3,
-      prompt: input.prompt,
+      prompt: input.prompt ?? '',
       cron: input.cron,
       enabled: input.enabled ?? true,
       createdAt: now,
@@ -83,11 +89,30 @@ class GatedRunner implements ScheduleRunnerPort {
 
 const NOW = new Date(2026, 11, 4, 10, 30, 0).getTime()
 
+/** A successful tool outcome, so a ticker test can assert the row it writes. */
+function toolOutcome(patch: Partial<ToolRunOutcome> = {}): ToolRunOutcome {
+  return {
+    status: 'succeeded',
+    summary: 'resized one image',
+    output: 'resized one image',
+    exitCode: 0,
+    toolID: 'image-resize',
+    toolVersion: 1,
+    toolHash: 'sha256:abc',
+    error: null,
+    ...patch
+  }
+}
+
 function seed(store: MemoryStore, patch: Partial<ScheduleRecord> = {}): ScheduleRecord {
   const record: ScheduleRecord = {
     id: 'due',
     name: 'Hourly review',
     botID: 'bot-1',
+    runKind: 'agent',
+    toolID: null,
+    toolVersion: null,
+    toolInput: null,
     projectID: null,
     reportSessionID: null,
     reportMode: 'none',
@@ -272,9 +297,267 @@ describe('scheduler service', () => {
     seed(store, { id: 'other', projectID: 'project-2' })
     const service = new SchedulerService(store, new GatedRunner(), () => NOW)
 
-    await service.detachProject('project-1')
+    await service.removeProject('project-1')
 
     expect((await store.get('due'))?.projectID).toBeNull()
     expect((await store.get('other'))?.projectID).toBe('project-2')
+  })
+
+  it('creates a tool schedule without an agent and requires one to switch back', async () => {
+    const store = new MemoryStore()
+    const service = new SchedulerService(store, new GatedRunner(), () => NOW)
+
+    const created = await service.create({
+      name: 'Nightly',
+      runKind: 'tool',
+      toolID: 'image-resize',
+      toolVersion: 2,
+      cron: '0 3 * * *'
+    })
+
+    expect(created).toMatchObject({ botID: '', runKind: 'tool', toolID: 'image-resize' })
+
+    await expect(
+      service.update({ id: created.id, runKind: 'agent', prompt: 'Review nightly.' })
+    ).rejects.toThrow('An agent schedule needs an agent')
+
+    const agent = await service.update({
+      id: created.id,
+      runKind: 'agent',
+      botID: 'bot-2',
+      prompt: 'Review nightly.'
+    })
+
+    expect(agent).toMatchObject({
+      runKind: 'agent',
+      botID: 'bot-2',
+      toolID: null,
+      toolVersion: null,
+      prompt: 'Review nightly.'
+    })
+  })
+
+  it('refuses an agent schedule without an agent', async () => {
+    const store = new MemoryStore()
+    const service = new SchedulerService(store, new GatedRunner(), () => NOW)
+
+    await expect(
+      service.create({ name: 'Agent', prompt: 'Review.', cron: '0 9 * * *' })
+    ).rejects.toThrow('An agent schedule needs an agent')
+  })
+
+  it('validates tool mode on create and stores an empty prompt', async () => {
+    const store = new MemoryStore()
+    const service = new SchedulerService(store, new GatedRunner(), () => NOW)
+
+    await expect(
+      service.create({
+        name: 'Nightly',
+        botID: 'bot-1',
+        runKind: 'tool',
+        toolID: 'image-resize',
+        cron: '0 3 * * *'
+      })
+    ).rejects.toThrow(/pinned tool version/)
+
+    await expect(
+      service.create({
+        name: 'Nightly',
+        botID: 'bot-1',
+        runKind: 'tool',
+        toolVersion: 1,
+        cron: '0 3 * * *'
+      })
+    ).rejects.toThrow(/needs a tool/)
+
+    await expect(
+      service.create({ name: 'Nightly', botID: 'bot-1', cron: '0 3 * * *' })
+    ).rejects.toThrow(/Prompt is required/)
+
+    await expect(
+      service.create({
+        name: 'Nightly',
+        botID: 'bot-1',
+        runKind: 'tool',
+        toolID: 'image-resize',
+        toolVersion: 2,
+        toolInput: { width: 64 },
+        cron: '0 3 * * *'
+      })
+    ).resolves.toMatchObject({
+      runKind: 'tool',
+      toolID: 'image-resize',
+      toolVersion: 2,
+      toolInput: { width: 64 },
+      prompt: ''
+    })
+  })
+
+  it('retires the session when the run mode or tool changes', async () => {
+    const store = new MemoryStore()
+    seed(store, { lastSessionID: 'agent-session', sessionStartedAt: NOW })
+    const service = new SchedulerService(store, new GatedRunner(), () => NOW)
+
+    const tool = await service.update({
+      id: 'due',
+      runKind: 'tool',
+      toolID: 'image-resize',
+      toolVersion: 1
+    })
+
+    expect(tool).toMatchObject({
+      runKind: 'tool',
+      botID: '',
+      toolID: 'image-resize',
+      toolVersion: 1,
+      prompt: '',
+      lastSessionID: null,
+      retiredSessionIDs: ['agent-session']
+    })
+
+    await expect(service.update({ id: 'due', runKind: 'agent' })).rejects.toThrow(/needs an agent/)
+
+    const agent = await service.update({
+      id: 'due',
+      runKind: 'agent',
+      botID: 'bot-2',
+      prompt: 'Review nightly.'
+    })
+
+    expect(agent).toMatchObject({
+      runKind: 'agent',
+      botID: 'bot-2',
+      prompt: 'Review nightly.',
+      toolID: null,
+      toolVersion: null,
+      lastSessionID: null
+    })
+  })
+
+  it('retires the session when a tool schedule points at a different tool', async () => {
+    const store = new MemoryStore()
+    seed(store, {
+      runKind: 'tool',
+      toolID: 'image-resize',
+      toolVersion: 1,
+      prompt: '',
+      lastSessionID: 'old-session',
+      sessionStartedAt: NOW
+    })
+    const service = new SchedulerService(store, new GatedRunner(), () => NOW)
+
+    const updated = await service.update({ id: 'due', toolID: 'image-crop', toolVersion: 1 })
+
+    expect(updated).toMatchObject({
+      toolID: 'image-crop',
+      lastSessionID: null,
+      retiredSessionIDs: ['old-session']
+    })
+  })
+
+  it('lists enabled tool schedules that reference a tool', async () => {
+    const store = new MemoryStore()
+    seed(store, {
+      id: 'on',
+      name: 'Nightly',
+      runKind: 'tool',
+      toolID: 'image-resize',
+      toolVersion: 1
+    })
+    seed(store, {
+      id: 'off',
+      name: 'Paused',
+      runKind: 'tool',
+      toolID: 'image-resize',
+      toolVersion: 1,
+      enabled: false
+    })
+    seed(store, { id: 'agent', name: 'Agent' })
+    const service = new SchedulerService(store, new GatedRunner(), () => NOW)
+
+    await expect(service.usingTool('image-resize')).resolves.toEqual([
+      { id: 'on', name: 'Nightly' }
+    ])
+  })
+
+  it('runs a tool schedule and writes a run row without a session', async () => {
+    const store = new MemoryStore()
+    seed(store, {
+      runKind: 'tool',
+      toolID: 'image-resize',
+      toolVersion: 1,
+      prompt: '',
+      lastSessionID: null
+    })
+    const log = new ScheduleLog(':memory:')
+    const seen: ScheduleRecord[] = []
+    const toolRunner: ScheduleToolRunnerPort = {
+      run: async (record) => {
+        seen.push(record)
+        return toolOutcome()
+      },
+      report: () => undefined
+    }
+    const service = new SchedulerService(
+      store,
+      new GatedRunner(),
+      () => NOW,
+      log,
+      undefined,
+      toolRunner
+    )
+
+    await service.runNow('due')
+
+    expect(seen).toHaveLength(1)
+    expect(await store.get('due')).toMatchObject({
+      lastStatus: 'succeeded',
+      lastRunAt: NOW,
+      lastError: null,
+      lastSessionID: null
+    })
+    expect(log.runs('due')[0]).toMatchObject({
+      kind: 'tool',
+      status: 'succeeded',
+      summary: 'resized one image',
+      sessionID: null,
+      toolID: 'image-resize',
+      toolVersion: 1,
+      exitCode: 0,
+      output: 'resized one image'
+    })
+  })
+
+  it('records a thrown tool run as a failed run', async () => {
+    const store = new MemoryStore()
+    seed(store, { runKind: 'tool', toolID: 'image-resize', toolVersion: 1, prompt: '' })
+    const log = new ScheduleLog(':memory:')
+    const toolRunner: ScheduleToolRunnerPort = {
+      run: async () => {
+        throw new Error('spawn failed')
+      },
+      report: () => undefined
+    }
+    const service = new SchedulerService(
+      store,
+      new GatedRunner(),
+      () => NOW,
+      log,
+      undefined,
+      toolRunner
+    )
+
+    await service.runNow('due')
+
+    expect(await store.get('due')).toMatchObject({
+      lastStatus: 'failed',
+      lastError: 'spawn failed'
+    })
+    expect(log.runs('due')[0]).toMatchObject({
+      kind: 'tool',
+      status: 'failed',
+      summary: 'spawn failed',
+      error: 'spawn failed'
+    })
   })
 })

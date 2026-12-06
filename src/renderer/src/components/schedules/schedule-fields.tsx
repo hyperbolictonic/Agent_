@@ -1,6 +1,6 @@
 import { label } from '../../../../shared/labels'
 import type { Project } from '../../../../shared/project-types'
-import type { ReportMode } from '../../../../shared/schedule-types'
+import type { ReportMode, ScheduleRunKind } from '../../../../shared/schedule-types'
 import type { Bot } from '../../../../shared/types'
 import {
   EnumSelect,
@@ -16,13 +16,21 @@ import { Textarea } from '@/components/ui/textarea'
 import { CronBuilderField } from './cron-builder-field'
 import type { CronKind, CronShape } from './cron-builder'
 import { ScheduleEstimate } from './schedule-estimate'
+import { ScheduleToolFields } from './schedule-tool-fields'
 import type { CronPreviewState } from './use-schedules'
+import type { ScheduleToolsState } from './use-schedule-tools'
 
 /** The three report styles, shared by the report field and its hint. */
 const REPORT_MODE_OPTIONS: { value: ReportMode; label: string }[] = [
   { value: 'notify', label: label('schedules.reportMode.notify') },
   { value: 'message', label: label('schedules.reportMode.message') },
   { value: 'none', label: label('schedules.reportMode.none') }
+]
+
+/** Whether a run prompts an agent or executes a local tool. */
+const RUN_KIND_OPTIONS: { value: ScheduleRunKind; label: string }[] = [
+  { value: 'agent', label: label('schedules.form.runAgent') },
+  { value: 'tool', label: label('schedules.form.runTool') }
 ]
 
 function NameField({
@@ -40,6 +48,31 @@ function NameField({
         aria-required
         onChange={(event) => onChange(event.target.value)}
       />
+    </LabeledField>
+  )
+}
+
+/** Agent or tool; changing it keeps every other field as typed. */
+function RunKindField({
+  value,
+  onChange
+}: {
+  value: ScheduleRunKind
+  onChange: (value: ScheduleRunKind) => void
+}): React.JSX.Element {
+  return (
+    <LabeledField label={label('schedules.form.runKind')}>
+      <EnumSelect
+        value={value}
+        options={RUN_KIND_OPTIONS}
+        ariaLabel={label('schedules.form.runKind')}
+        describedBy="schedule-run-kind-hint"
+        onChange={onChange}
+        className="w-full"
+      />
+      <div id="schedule-run-kind-hint">
+        <HintText className="p-0">{label('schedules.form.runKindHint')}</HintText>
+      </div>
     </LabeledField>
   )
 }
@@ -291,6 +324,8 @@ export interface ScheduleForm {
   projects: Project[]
   name: string
   setName: (value: string) => void
+  runKind: ScheduleRunKind
+  setRunKind: (value: ScheduleRunKind) => void
   botID: string
   setBotID: (value: string) => void
   projectID: string
@@ -306,6 +341,15 @@ export interface ScheduleForm {
   setRetention: (value: string) => void
   prompt: string
   setPrompt: (value: string) => void
+  toolID: string
+  toolVersion: number | null
+  /** Pins a tool and the version it runs; null when the version is unknown. */
+  chooseTool: (id: string, version: number | null) => void
+  toolInputText: string
+  setToolInputText: (value: string) => void
+  /** Whether the typed tool input parses to a plain object. */
+  toolInputValid: boolean
+  toolSource: ScheduleToolsState
   cron: string
   kind: CronKind
   shape: CronShape
@@ -331,16 +375,30 @@ export function ScheduleFields({
   form: ScheduleForm
   bots: Bot[]
 }): React.JSX.Element {
+  const toolRun = form.runKind === 'tool'
   return (
     <Stack className="gap-4">
       <NameField name={form.name} onChange={form.setName} />
-      <AgentField botID={form.botID} bots={bots} onChange={form.setBotID} />
+      <RunKindField value={form.runKind} onChange={form.setRunKind} />
+      {toolRun ? (
+        <ScheduleToolFields
+          source={form.toolSource}
+          toolID={form.toolID}
+          version={form.toolVersion}
+          inputText={form.toolInputText}
+          inputValid={form.toolInputValid}
+          onSelect={form.chooseTool}
+          onInput={form.setToolInputText}
+        />
+      ) : (
+        <AgentField botID={form.botID} bots={bots} onChange={form.setBotID} />
+      )}
       <ProjectField
         projectID={form.projectID}
         projects={form.projects}
         onChange={(value) => form.setProjectID(value)}
       />
-      <PromptField prompt={form.prompt} onChange={form.setPrompt} />
+      {toolRun ? null : <PromptField prompt={form.prompt} onChange={form.setPrompt} />}
       <CronBuilderField
         kind={form.kind}
         shape={form.shape}
@@ -352,6 +410,7 @@ export function ScheduleFields({
         onRaw={form.changeRaw}
       />
       <ScheduleEstimate
+        runKind={form.runKind}
         botID={form.botID}
         prompt={form.prompt}
         cron={form.cron}
@@ -365,8 +424,12 @@ export function ScheduleFields({
         onChange={form.setReportSessionID}
         onMode={form.setReportMode}
       />
-      <RotationField value={form.rotation} onChange={form.setRotation} />
-      <RetentionField value={form.retention} onChange={form.setRetention} />
+      {toolRun ? null : (
+        <>
+          <RotationField value={form.rotation} onChange={form.setRotation} />
+          <RetentionField value={form.retention} onChange={form.setRetention} />
+        </>
+      )}
       <EnabledRow enabled={form.enabled} onToggle={() => form.setEnabled((value) => !value)} />
       {form.saveError ? (
         <div role="alert">

@@ -2,7 +2,11 @@
 export type ScheduleStatus = 'started' | 'succeeded' | 'failed' | 'interrupted' | 'skipped'
 
 /** How one recorded run ended; running covers a run that has not settled. */
-export type ScheduleRunStatus = 'running' | 'succeeded' | 'failed' | 'interrupted' | 'timeout'
+export type ScheduleRunStatus =
+  'running' | 'succeeded' | 'failed' | 'interrupted' | 'timeout' | 'skipped'
+
+/** Whether a run sends an agent prompt or executes a toolbox tool. */
+export type ScheduleRunKind = 'agent' | 'tool'
 
 /** How a finished run reaches the chosen report session. */
 export type ReportMode = 'notify' | 'message' | 'none'
@@ -29,6 +33,18 @@ export interface ScheduleRun {
   status: ScheduleRunStatus
   /** A short reply summary, bounded to one line. */
   summary: string
+  /** Whether this run prompted an agent or ran a tool. */
+  kind: ScheduleRunKind
+  /** The toolbox tool a tool run executed, or null for an agent run. */
+  toolID: string | null
+  /** The pinned version a tool run used, or null when unpinned. */
+  toolVersion: number | null
+  /** The entry hash a tool run executed, or null for an agent run. */
+  toolHash: string | null
+  /** The process exit code for a tool run, or null. */
+  exitCode: number | null
+  /** Combined stdout and stderr for a tool run, capped. */
+  output: string | null
   /** What the run spent, or null when nothing was reported. */
   usage: ScheduleRunUsage | null
   reportMode: ReportMode
@@ -52,11 +68,19 @@ export interface ScheduleNotification {
   readAt: number | null
 }
 
-/** One persisted schedule: an agent prompt on a five-field cron cadence. */
+/** One persisted schedule: an agent prompt or a toolbox tool on a five-field cron cadence. */
 export interface ScheduleRecord {
   id: string
   name: string
   botID: string
+  /** Whether a run prompts an agent or executes a toolbox tool. */
+  runKind: ScheduleRunKind
+  /** The toolbox tool a tool schedule runs, or null for an agent schedule. */
+  toolID: string | null
+  /** The tool version this schedule is pinned to, or null to run the latest. */
+  toolVersion: number | null
+  /** The JSON input passed to the tool, or null when it takes none. */
+  toolInput: unknown
   /** The project this schedule belongs to, or null for a standalone schedule. */
   projectID: string | null
   /** A session that receives the run's reply, or null to stay silent. */
@@ -103,10 +127,14 @@ export interface Schedule extends ScheduleRecord {
 
 /** What a pre-save estimate needs: who runs it, what it says, and how often. */
 export interface EstimateScheduleInput {
-  botID: string
+  /** The agent to price; omitted or empty means no model pricing. */
+  botID?: string
+  /** The agent prompt; empty for a tool schedule, which has none. */
   prompt: string
   cron: string
   reportMode?: ReportMode
+  /** Tool mode prices at zero; an agent run consults history and model pricing. */
+  runKind?: ScheduleRunKind
 }
 
 /** One projected run's tokens and cost, from history or the model's price. */
@@ -128,10 +156,18 @@ export interface ScheduleEstimate {
   assumptions: { outputTokens: number; baseInputTokens: number; cache: boolean }
 }
 
-/** Create a schedule; enabled defaults to true. */
-export interface CreateScheduleInput {
-  name: string
-  botID: string
+/** Settings a create and a change accept with the same meaning. */
+export interface ScheduleSettingsInput {
+  /** The agent a run prompts; required in agent mode, empty for a tool run. */
+  botID?: string
+  /** Prompt an agent (the default) or run a toolbox tool. */
+  runKind?: ScheduleRunKind
+  /** The tool a tool schedule runs; required in tool mode. */
+  toolID?: string | null
+  /** The tool version to pin; required and positive in tool mode. */
+  toolVersion?: number | null
+  /** JSON input for the tool, or omitted when it takes none. */
+  toolInput?: unknown
   /** A project to group this schedule under, or null/omitted for standalone. */
   projectID?: string | null
   /** A session that receives the run's reply, or null/omitted for no report. */
@@ -142,27 +178,21 @@ export interface CreateScheduleInput {
   sessionRotationDays?: number | null
   /** Rotated sessions to keep; omitted uses the default. */
   sessionRetention?: number
-  prompt: string
-  cron: string
+  /** Required in agent mode, empty for a tool schedule. */
+  prompt?: string
   enabled?: boolean
 }
 
+/** Create a schedule; enabled defaults to true. */
+export interface CreateScheduleInput extends ScheduleSettingsInput {
+  name: string
+  cron: string
+}
+
 /** Change one schedule; omitted fields keep their value. */
-export interface UpdateScheduleInput {
+export interface UpdateScheduleInput extends ScheduleSettingsInput {
   id: string
   name?: string
   botID?: string
-  /** A project ID, or null to detach the schedule from its project. */
-  projectID?: string | null
-  /** A session ID to send run reports to, or null to stop reporting. */
-  reportSessionID?: string | null
-  /** Notify quietly, post a message, or stop reporting. */
-  reportMode?: ReportMode
-  /** Start fresh every run (0, the default), keep one session (null), or rotate after N days. */
-  sessionRotationDays?: number | null
-  /** Rotated sessions to keep before the oldest is pruned. */
-  sessionRetention?: number
-  prompt?: string
   cron?: string
-  enabled?: boolean
 }

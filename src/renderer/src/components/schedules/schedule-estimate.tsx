@@ -1,14 +1,22 @@
 import { useEffect, useState } from 'react'
 import { label } from '../../../../shared/labels'
-import type { EstimateScheduleInput, ScheduleEstimate } from '../../../../shared/schedule-types'
+import type {
+  ReportMode,
+  ScheduleEstimate,
+  ScheduleRunKind
+} from '../../../../shared/schedule-types'
 import { HintText, MetaText } from '@/components/common'
 import { formatCost } from './schedule-format'
 
 /** How long typing keeps the estimate from firing. */
 const ESTIMATE_DEBOUNCE_MS = 400
 
-type EstimateState =
-  { kind: 'idle' } | { kind: 'pending' } | { kind: 'ready'; estimate: ScheduleEstimate }
+/** The last settled answer, tagged with the request it belongs to. */
+interface EstimateResult {
+  key: string
+  /** The projection, or null when the request failed and the line stays silent. */
+  estimate: ScheduleEstimate | null
+}
 
 /** The line a history-based estimate explains itself with. */
 function sourceHint(estimate: ScheduleEstimate): string | null {
@@ -32,65 +40,92 @@ function estimateText(estimate: ScheduleEstimate): string {
   ].join(' · ')
 }
 
+/** A tool run spends no model tokens, so only its cadence is worth stating. */
+function toolText(estimate: ScheduleEstimate): string {
+  return label('schedules.estimate.tool', { count: estimate.runsPerMonth })
+}
+
 /**
  * A pre-save projection of one schedule's cost, shown as muted meta text.
- * Debounced and self-fetching; renders nothing until bot, prompt and cron are usable.
+ * Debounced and self-fetching; renders nothing until the run and cron are usable.
+ * A tool run prices at zero and needs neither an agent nor a prompt.
  */
 export function ScheduleEstimate({
   botID,
   prompt,
   cron,
   reportMode,
+  runKind,
   enabled
-}: EstimateScheduleInput & { enabled: boolean }): React.JSX.Element | null {
-  const [state, setState] = useState<EstimateState>({ kind: 'idle' })
+}: {
+  botID: string
+  prompt: string
+  cron: string
+  reportMode: ReportMode
+  runKind: ScheduleRunKind
+  enabled: boolean
+}): React.JSX.Element | null {
+  const [result, setResult] = useState<EstimateResult | null>(null)
+  const toolRun = runKind === 'tool'
+  const valid = enabled && cron !== '' && (toolRun || (botID !== '' && prompt.trim() !== ''))
+  // One identity for "these inputs"; a settled answer only shows under its own key.
+  const key = valid
+    ? `${runKind}\u0000${botID}\u0000${prompt}\u0000${cron}\u0000${reportMode}`
+    : null
 
-  const valid = enabled && botID !== '' && prompt.trim() !== '' && cron !== ''
   useEffect(() => {
-    if (!valid) {
-      setState({ kind: 'idle' })
-      return
-    }
-    setState({ kind: 'pending' })
+    if (key === null) return
     let cancelled = false
     const timer = setTimeout(() => {
       window.api
-        .estimateSchedule({ botID, prompt, cron, reportMode })
+        .estimateSchedule({
+          // The schema rejects a present-but-empty id; tool runs have no agent.
+          botID: botID === '' ? undefined : botID,
+          prompt,
+          cron,
+          reportMode,
+          runKind
+        })
         .then((estimate) => {
-          if (!cancelled) setState({ kind: 'ready', estimate })
+          if (!cancelled) setResult({ key, estimate })
         })
         .catch(() => {
           // The form already surfaces cron and validation errors; stay silent.
-          if (!cancelled) setState({ kind: 'idle' })
+          if (!cancelled) setResult({ key, estimate: null })
         })
     }, ESTIMATE_DEBOUNCE_MS)
     return () => {
       cancelled = true
       clearTimeout(timer)
     }
-  }, [valid, botID, prompt, cron, reportMode])
+  }, [key, botID, prompt, cron, reportMode, runKind])
 
-  if (state.kind === 'idle') return null
+  if (key === null) return null
+  const estimate = result !== null && result.key === key ? result.estimate : null
+  // A failed request keeps the line silent instead of claiming a projection.
+  if (estimate === null && result !== null && result.key === key) return null
 
   return (
     <div aria-live="polite">
       <MetaText as="div">
-        {state.kind === 'pending'
+        {estimate === null
           ? label('schedules.estimate.pending')
-          : estimateText(state.estimate)}
+          : toolRun
+            ? toolText(estimate)
+            : estimateText(estimate)}
       </MetaText>
-      {state.kind === 'ready' ? (
+      {estimate !== null && !toolRun ? (
         <>
-          {sourceHint(state.estimate) ? (
-            <HintText className="p-0">{sourceHint(state.estimate)}</HintText>
+          {sourceHint(estimate) ? (
+            <HintText className="p-0">{sourceHint(estimate)}</HintText>
           ) : null}
-          {state.estimate.costPerRun == null ? (
+          {estimate.costPerRun == null ? (
             <HintText className="p-0">{label('schedules.estimate.noPricing')}</HintText>
           ) : null}
-          {reportMode === 'message' ? (
-            <HintText className="p-0">{label('schedules.estimate.message')}</HintText>
-          ) : null}
         </>
+      ) : null}
+      {estimate !== null && reportMode === 'message' ? (
+        <HintText className="p-0">{label('schedules.estimate.message')}</HintText>
       ) : null}
     </div>
   )

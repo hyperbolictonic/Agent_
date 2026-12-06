@@ -14,6 +14,10 @@ export type SchedulePatch = Partial<
     ScheduleRecord,
     | 'name'
     | 'botID'
+    | 'runKind'
+    | 'toolID'
+    | 'toolVersion'
+    | 'toolInput'
     | 'projectID'
     | 'reportSessionID'
     | 'reportMode'
@@ -49,6 +53,10 @@ function normalize(record: ScheduleRecord): ScheduleRecord {
     id: record.id,
     name: record.name,
     botID: record.botID,
+    runKind: record.runKind ?? 'agent',
+    toolID: record.toolID ?? null,
+    toolVersion: record.toolVersion ?? null,
+    toolInput: record.toolInput ?? null,
     projectID: record.projectID ?? null,
     reportSessionID: record.reportSessionID ?? null,
     reportMode: record.reportMode ?? (record.reportSessionID ? 'message' : 'none'),
@@ -63,7 +71,7 @@ function normalize(record: ScheduleRecord): ScheduleRecord {
     retiredSessionIDs: record.retiredSessionIDs ?? [],
     sessionRetention:
       record.sessionRetention != null && record.sessionRetention >= 0 ? record.sessionRetention : 3,
-    prompt: record.prompt,
+    prompt: record.prompt ?? '',
     cron: record.cron,
     enabled: record.enabled ?? true,
     createdAt: record.createdAt,
@@ -99,7 +107,11 @@ export class ScheduleRegistry implements ScheduleStore {
       const record: ScheduleRecord = {
         id: randomUUID(),
         name: input.name,
-        botID: input.botID,
+        botID: input.botID ?? '',
+        runKind: input.runKind ?? 'agent',
+        toolID: input.toolID ?? null,
+        toolVersion: input.toolVersion ?? null,
+        toolInput: input.toolInput ?? null,
         projectID: input.projectID ?? null,
         reportSessionID: input.reportSessionID ?? null,
         reportMode: input.reportMode ?? (input.reportSessionID ? 'notify' : 'none'),
@@ -110,7 +122,7 @@ export class ScheduleRegistry implements ScheduleStore {
         sessionStartedAt: null,
         retiredSessionIDs: [],
         sessionRetention: input.sessionRetention ?? 3,
-        prompt: input.prompt,
+        prompt: input.prompt ?? '',
         cron: input.cron,
         enabled: input.enabled ?? true,
         createdAt: now,

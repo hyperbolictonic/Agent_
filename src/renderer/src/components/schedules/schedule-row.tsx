@@ -2,7 +2,7 @@ import { MoreHorizontalIcon } from 'lucide-react'
 import { label } from '../../../../shared/labels'
 import type { Schedule } from '../../../../shared/schedule-types'
 import type { Bot } from '../../../../shared/types'
-import { Grow, HintText, MetaText, Title } from '@/components/common'
+import { Grow, HintText, MetaText, Row, Title } from '@/components/common'
 import { ToggleSwitch } from '@/components/common/toggle-switch'
 import { AgentAvatar } from '@/components/shell/agent-avatar'
 import { agentIconFor } from '@/lib/agent-icons'
@@ -82,7 +82,8 @@ function RowDetails({
   now,
   state,
   announceError,
-  onOpenLog
+  onOpenLog,
+  onEdit
 }: {
   schedule: Schedule
   projectName: string | null
@@ -92,9 +93,12 @@ function RowDetails({
   state: ScheduleRowState
   announceError: boolean
   onOpenLog: () => void
+  onEdit: () => void
 }): React.JSX.Element {
   const summary = summarizeCron(schedule.cron)
   const custom = summary === schedule.cron.trim()
+  // A tool run skipped on a stale pin is actionable: reviewing sets a new one.
+  const reviewable = schedule.runKind === 'tool' && schedule.lastStatus === 'skipped'
   return (
     <>
       <MetaText as="div" className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -115,20 +119,33 @@ function RowDetails({
       ) : null}
 
       {schedule.lastError ? (
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <span
-                tabIndex={0}
-                role={announceError ? 'alert' : undefined}
-                className="mt-1 block max-w-full truncate text-destructive underline-offset-2 outline-none focus-visible:underline"
-              />
-            }
-          >
-            {schedule.lastError}
-          </TooltipTrigger>
-          <TooltipContent>{schedule.lastError}</TooltipContent>
-        </Tooltip>
+        <Row className="mt-1" wrap>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <span
+                  tabIndex={0}
+                  role={announceError ? 'alert' : undefined}
+                  className="block min-w-0 max-w-full truncate text-destructive underline-offset-2 outline-none focus-visible:underline"
+                />
+              }
+            >
+              {schedule.lastError}
+            </TooltipTrigger>
+            <TooltipContent>{schedule.lastError}</TooltipContent>
+          </Tooltip>
+          {reviewable ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-6 shrink-0 px-2"
+              aria-label={`${label('schedules.reviewTool')}: ${schedule.name}`}
+              onClick={onEdit}
+            >
+              {label('schedules.reviewTool')}
+            </Button>
+          ) : null}
+        </Row>
       ) : null}
 
       {schedule.lastReportStatus === 'failed' ? (
@@ -150,6 +167,37 @@ function RowDetails({
         </p>
       ) : null}
     </>
+  )
+}
+
+/** Who a run drives: the agent with its avatar, or the tool a schedule pins. */
+function RunTarget({
+  schedule,
+  bot
+}: {
+  schedule: Schedule
+  bot: Bot | undefined
+}): React.JSX.Element {
+  if (schedule.runKind === 'tool') {
+    return (
+      <span className="max-w-40 truncate text-muted-foreground">
+        {`${label('schedules.form.runTool')} · ${schedule.toolID ?? ''}`}
+      </span>
+    )
+  }
+  if (!bot) {
+    return <MetaText className="text-destructive">{label('schedules.agentUnavailable')}</MetaText>
+  }
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      <AgentAvatar
+        name={bot.name}
+        color={bot.color}
+        src={agentIconFor(bot.avatar)}
+        background={bot.avatarBackground}
+      />
+      <span className="max-w-32 truncate text-muted-foreground">{bot.name}</span>
+    </span>
   )
 }
 
@@ -185,7 +233,8 @@ export function ScheduleRow({
   onOpenLog: () => void
   onDelete: () => void
 }): React.JSX.Element {
-  const runDisabled = state.runPending || schedule.running || !bot
+  const toolRun = schedule.runKind === 'tool'
+  const runDisabled = state.runPending || schedule.running || (!toolRun && !bot)
 
   return (
     <li className="rounded-lg border border-border p-3 text-sm">
@@ -211,19 +260,7 @@ export function ScheduleRow({
           labelText={label('schedules.enableFor', { name: schedule.name })}
           onChange={onToggle}
         />
-        {bot ? (
-          <span className="flex min-w-0 items-center gap-2">
-            <AgentAvatar
-              name={bot.name}
-              color={bot.color}
-              src={agentIconFor(bot.avatar)}
-              background={bot.avatarBackground}
-            />
-            <span className="max-w-32 truncate text-muted-foreground">{bot.name}</span>
-          </span>
-        ) : (
-          <MetaText className="text-destructive">{label('schedules.agentUnavailable')}</MetaText>
-        )}
+        <RunTarget schedule={schedule} bot={bot} />
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
@@ -260,6 +297,7 @@ export function ScheduleRow({
         state={state}
         announceError={announceError}
         onOpenLog={onOpenLog}
+        onEdit={onEdit}
       />
     </li>
   )

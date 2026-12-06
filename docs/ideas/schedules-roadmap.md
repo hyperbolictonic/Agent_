@@ -1,6 +1,7 @@
 # Schedules roadmap — report modes, pruning, and a run log
 
-Status: phases 1–4 shipped; phase 5 next. Last updated: 2026-12-04.
+Status: phases 1–4 shipped, tool-backed schedules (phase 6) shipped; agent-authored
+schedules (phase 5) next. Last updated: 2026-12-06.
 
 ## Goal
 
@@ -179,6 +180,19 @@ Acceptance:
 - Agent-authored schedules (phase 5) can propose a tool through the same confirmed
   path.
 
+**Implemented:** `runKind: 'tool'` with `toolID`, a pinned `toolVersion` and a
+JSON `toolInput`; a run creates no session, uses the project folder as its
+working directory, and records kind/tool/version/hash/exit/duration/output in
+`schedule_runs`. A pin that no longer matches the tool's version records
+`skipped` with both versions named and never executes; missing and archived tools
+fail the same way. The estimate returns `$0` and only states the cadence.
+Archiving an enabled schedule's tool is refused with the schedule names; a paused
+schedule does not block. Notify/message reports are unchanged.
+
+**Not yet:** the automatic “turn this prompt into a tool” conversion (steps 1–2)
+— the dialog picks an existing tool; creating one is a separate Toolbox flow —
+and a dedicated stale badge on the row beyond the `skipped` status and its error.
+
 ## Current state
 
 - [x] Schedules, cron, one persistent session per schedule, rotation.
@@ -193,8 +207,10 @@ Acceptance:
 - [x] Cost controls: per-run cost/tokens in `schedule_runs`, a pre-save
       per-run/per-month estimate, and fresh sessions by default.
 - [ ] Phase 5: agent-authored schedules, with confirmation.
-- [ ] Phase 6: tool-backed schedules — run a toolbox tool instead of the model;
-      depends on toolbox phases 1–3 (`docs/ideas/toolbox.md`).
+- [x] Phase 6: tool-backed schedules — a run executes a pinned toolbox tool with
+      no model call, logs tool id/version/hash/exit/output, skips on a moved pin,
+      and blocks archiving a referenced tool. The automatic “turn the prompt into
+      a tool” conversion is still manual.
 
 Also shipped outside the phase list: a human-friendly repeat builder
 (minutes / every-N-hours / hourly / daily / weekdays / weekly with several days

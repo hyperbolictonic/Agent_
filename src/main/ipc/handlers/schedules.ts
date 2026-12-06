@@ -9,6 +9,7 @@ import {
   updateScheduleSchema
 } from '../../../shared/schedule-contracts'
 import type { Services } from '../../composition'
+import { nextRunAfter } from '../../schedules/cron'
 
 /** Refuse a project the schedule cannot belong to. */
 async function assertProject(
@@ -42,11 +43,16 @@ export function registerScheduleHandlers(services: Services): void {
   })
   ipcMain.handle('schedule:next', (_event, input: unknown) => {
     const parsed = scheduleNextSchema.parse(input)
-    return services.scheduler.next(parsed.cron)
+    try {
+      return nextRunAfter(parsed.cron, Date.now())
+    } catch {
+      // An invalid expression is a null preview, not a transport failure.
+      return null
+    }
   })
   ipcMain.handle('schedule:estimate', async (_event, input: unknown) => {
     const parsed = estimateScheduleSchema.parse(input)
-    return services.scheduleEstimator.estimate(parsed)
+    return services.scheduleEstimator.estimate({ ...parsed, prompt: parsed.prompt ?? '' })
   })
   ipcMain.handle('schedule:runs', (_event, input: unknown) => {
     const parsed = scheduleIDSchema.parse(input)

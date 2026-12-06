@@ -3,41 +3,47 @@ import { z } from 'zod'
 /** A five-field cron expression; the main scheduler validates it further. */
 export const scheduleCronSchema = z.string().trim().min(1).max(100)
 
-/** Validate a new schedule before it reaches the registry. */
-export const createScheduleSchema = z.object({
-  name: z.string().trim().min(1).max(80),
-  botID: z.string().min(1),
+/** Whether a schedule prompts an agent or executes a toolbox tool. */
+export const scheduleRunKindSchema = z.enum(['agent', 'tool'])
+
+/** Fields a schedule keeps in both create and update, with one definition each. */
+const scheduleSettings = {
+  botID: z.string().min(1).optional(),
+  runKind: scheduleRunKindSchema.optional(),
+  toolID: z.string().min(1).nullable().optional(),
+  toolVersion: z.number().int().positive().nullable().optional(),
+  toolInput: z.unknown().optional(),
   projectID: z.string().min(1).nullable().optional(),
   reportSessionID: z.string().min(1).nullable().optional(),
   reportMode: z.enum(['notify', 'message', 'none']).optional(),
   sessionRotationDays: z.number().int().min(0).max(365).nullable().optional(),
   sessionRetention: z.number().int().min(0).max(20).optional(),
-  prompt: z.string().trim().min(1).max(20_000),
-  cron: scheduleCronSchema,
+  prompt: z.string().trim().max(20_000).optional(),
   enabled: z.boolean().optional()
+}
+
+/** Validate a new schedule before it reaches the registry. */
+export const createScheduleSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  ...scheduleSettings,
+  cron: scheduleCronSchema
 })
 
 /** Validate a schedule change; at least one field should differ. */
 export const updateScheduleSchema = z.object({
   id: z.string().min(1),
   name: z.string().trim().min(1).max(80).optional(),
-  botID: z.string().min(1).optional(),
-  projectID: z.string().min(1).nullable().optional(),
-  reportSessionID: z.string().min(1).nullable().optional(),
-  reportMode: z.enum(['notify', 'message', 'none']).optional(),
-  sessionRotationDays: z.number().int().min(0).max(365).nullable().optional(),
-  sessionRetention: z.number().int().min(0).max(20).optional(),
-  prompt: z.string().trim().min(1).max(20_000).optional(),
-  cron: scheduleCronSchema.optional(),
-  enabled: z.boolean().optional()
+  ...scheduleSettings,
+  cron: scheduleCronSchema.optional()
 })
 
 /** Validate a pre-save cost estimate for an unsaved schedule. */
 export const estimateScheduleSchema = z.object({
-  botID: z.string().min(1),
-  prompt: z.string().trim().min(1).max(20_000),
+  botID: z.string().min(1).optional(),
+  prompt: z.string().trim().max(20_000).optional(),
   cron: scheduleCronSchema,
-  reportMode: z.enum(['notify', 'message', 'none']).optional()
+  reportMode: z.enum(['notify', 'message', 'none']).optional(),
+  runKind: scheduleRunKindSchema.optional()
 })
 
 /** Validate a schedule identifier. */

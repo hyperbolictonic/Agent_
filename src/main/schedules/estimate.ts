@@ -88,6 +88,21 @@ function missingEstimate(runsPerMonth: number): ScheduleEstimate {
   }
 }
 
+/** A tool run makes no model call, so only its cadence is projected. */
+function toolEstimate(runsPerMonth: number): ScheduleEstimate {
+  return {
+    runsPerMonth,
+    costPerRun: 0,
+    monthlyCost: 0,
+    inputTokensPerRun: 0,
+    outputTokensPerRun: 0,
+    cachedTokensPerRun: 0,
+    model: null,
+    source: 'none',
+    assumptions: { outputTokens: 0, baseInputTokens: 0, cache: false }
+  }
+}
+
 /** Whether the cron's next two runs fall inside a provider's cache window. */
 function cachesNextRun(cron: string, now: number): boolean {
   const first = nextRunAfter(cron, now)
@@ -115,7 +130,8 @@ export class ScheduleEstimator {
   async estimate(input: EstimateScheduleInput): Promise<ScheduleEstimate> {
     const now = this.now()
     const runsPerMonth = countRunsInMonth(input.cron, now)
-    const bot = await this.bots.get(input.botID)
+    if (input.runKind === 'tool') return toolEstimate(runsPerMonth)
+    const bot = input.botID ? await this.bots.get(input.botID) : undefined
     if (!bot) return missingEstimate(runsPerMonth)
     const history = await this.fromHistory(bot.id, runsPerMonth)
     if (history) return history

@@ -1,29 +1,24 @@
 import { useState } from 'react'
 import { label } from '../../../../shared/labels'
-import type { Schedule, ReportMode } from '../../../../shared/schedule-types'
+import type { Schedule, ScheduleRunKind, ReportMode } from '../../../../shared/schedule-types'
 import { CreateDialog } from '@/components/common'
 import { useAppStore } from '@/stores/app-store'
 import { useProjectStore } from '@/stores/project-store'
 import { ScheduleFields, type ScheduleForm } from './schedule-fields'
 import { DEFAULT_CRON } from './schedule-presets'
 import { buildCron, parseCron, shapeForKind, type CronKind, type CronShape } from './cron-builder'
+import {
+  canSave,
+  payloadOf,
+  saveHintOf,
+  type ScheduleCheckInput,
+  type SchedulePayload
+} from './schedule-payload'
+import { parseToolInput, toolInputText } from './schedule-tool-input'
+import { useScheduleTools } from './use-schedule-tools'
 import { useNow } from './schedule-time'
 import { useCronPreview, type CronPreviewState } from './use-schedules'
 import type { Bot } from '../../../../shared/types'
-
-/** The fields sent to create or update a schedule. */
-interface SchedulePayload {
-  name: string
-  botID: string
-  projectID: string | null
-  reportSessionID: string | null
-  reportMode: ReportMode
-  sessionRotationDays: number | null
-  sessionRetention: number
-  prompt: string
-  cron: string
-  enabled: boolean
-}
 
 /** Send the create or update call for the form's payload. */
 async function persistSchedule(schedule: Schedule | null, payload: SchedulePayload): Promise<void> {
@@ -35,67 +30,6 @@ async function persistSchedule(schedule: Schedule | null, payload: SchedulePaylo
 function useEffectivePreview(cron: string): CronPreviewState {
   const result = useCronPreview(cron)
   return result.cron === cron.trim() ? result.state : { kind: 'pending' }
-}
-
-/** Required fields, known agent/project/report target, and valid cron. */
-function canSave(input: {
-  name: string
-  prompt: string
-  botID: string
-  bots: Bot[]
-  projectID: string
-  projects: { id: string }[]
-  reportSessionID: string
-  sessions: { id: string }[]
-  preview: CronPreviewState
-  saving: boolean
-}): boolean {
-  const projectsReady =
-    input.projectID === '' || input.projects.some((project) => project.id === input.projectID)
-  const reportReady =
-    input.reportSessionID === '' ||
-    input.sessions.some((session) => session.id === input.reportSessionID)
-  return (
-    input.name.trim() !== '' &&
-    input.prompt.trim() !== '' &&
-    input.bots.some((bot) => bot.id === input.botID) &&
-    projectsReady &&
-    reportReady &&
-    input.preview.kind === 'valid' &&
-    !input.saving
-  )
-}
-
-/** The first reason Save is unavailable, shown beside the footer buttons. */
-function saveHintOf(input: {
-  name: string
-  prompt: string
-  botID: string
-  bots: Bot[]
-  projectID: string
-  projects: { id: string }[]
-  reportSessionID: string
-  sessions: { id: string }[]
-  preview: CronPreviewState
-  saving: boolean
-}): string | null {
-  if (input.saving) return null
-  if (input.name.trim() === '') return label('schedules.form.needName')
-  if (!input.bots.some((bot) => bot.id === input.botID)) {
-    return label('schedules.form.needAgent')
-  }
-  if (input.prompt.trim() === '') return label('schedules.form.needPrompt')
-  if (input.projectID !== '' && !input.projects.some((p) => p.id === input.projectID)) {
-    return label('schedules.projectUnavailable')
-  }
-  if (
-    input.reportSessionID !== '' &&
-    !input.sessions.some((session) => session.id === input.reportSessionID)
-  ) {
-    return label('schedules.reportUnavailable')
-  }
-  if (input.preview.kind !== 'valid') return label('schedules.form.needCron')
-  return null
 }
 
 /** Saving state and the guarded create/update call. */
@@ -126,37 +60,12 @@ function useScheduleSave(
   return { saving, saveError, save }
 }
 
-/** Build the create/update payload from the current field values. */
-function payloadOf(input: {
-  name: string
-  botID: string
-  projectID: string
-  reportSessionID: string
-  reportMode: ReportMode
-  rotation: string
-  retention: string
-  prompt: string
-  cron: string
-  enabled: boolean
-}): SchedulePayload {
-  return {
-    name: input.name.trim(),
-    botID: input.botID,
-    projectID: input.projectID === '' ? null : input.projectID,
-    reportSessionID: input.reportSessionID === '' ? null : input.reportSessionID,
-    reportMode: input.reportMode,
-    sessionRotationDays: input.rotation === '' ? null : Number(input.rotation),
-    sessionRetention: input.retention === '' ? 3 : Number(input.retention),
-    prompt: input.prompt.trim(),
-    cron: input.cron.trim(),
-    enabled: input.enabled
-  }
-}
-
 /** The editable field state, kept separate from preview and save state. */
 interface ScheduleValues {
   name: string
   setName: (value: string) => void
+  runKind: ScheduleRunKind
+  setRunKind: (value: ScheduleRunKind) => void
   botID: string
   setBotID: (value: string) => void
   projectID: string
@@ -171,6 +80,11 @@ interface ScheduleValues {
   setRetention: (value: string) => void
   prompt: string
   setPrompt: (value: string) => void
+  toolID: string
+  toolVersion: number | null
+  chooseTool: (id: string, version: number | null) => void
+  toolInputText: string
+  setToolInputText: (value: string) => void
   cron: string
   kind: CronKind
   shape: CronShape
@@ -181,8 +95,36 @@ interface ScheduleValues {
   setEnabled: (update: (value: boolean) => boolean) => void
 }
 
+/** The tool fields, kept apart so the field hook stays within its size budget. */
+interface ToolValues {
+  toolID: string
+  toolVersion: number | null
+  chooseTool: (id: string, version: number | null) => void
+  toolInputText: string
+  setToolInputText: (value: string) => void
+}
+
+function useToolValues(schedule: Schedule | null): ToolValues {
+  const [toolID, setToolID] = useState(() => schedule?.toolID ?? '')
+  const [toolVersion, setToolVersion] = useState<number | null>(() => schedule?.toolVersion ?? null)
+  const [toolInput, setToolInput] = useState(() => toolInputText(schedule?.toolInput))
+  // Choosing a tool pins it to the version the list reported.
+  const chooseTool = (id: string, version: number | null): void => {
+    setToolID(id)
+    setToolVersion(version)
+  }
+  return {
+    toolID,
+    toolVersion,
+    chooseTool,
+    toolInputText: toolInput,
+    setToolInputText: setToolInput
+  }
+}
+
 function useScheduleValues(schedule: Schedule | null, bots: Bot[]): ScheduleValues {
   const [name, setName] = useState(() => schedule?.name ?? '')
+  const [runKind, setRunKind] = useState<ScheduleRunKind>(() => schedule?.runKind ?? 'agent')
   const [botID, setBotID] = useState(() => schedule?.botID ?? (bots.length === 1 ? bots[0].id : ''))
   const [projectID, setProjectID] = useState(() => schedule?.projectID ?? '')
   const [reportSessionID, setReportTarget] = useState(() =>
@@ -206,6 +148,7 @@ function useScheduleValues(schedule: Schedule | null, bots: Bot[]): ScheduleValu
   )
   const [retention, setRetention] = useState(() => String(schedule?.sessionRetention ?? 3))
   const [prompt, setPrompt] = useState(() => schedule?.prompt ?? '')
+  const tool = useToolValues(schedule)
   const [cron, setCron] = useState(() => schedule?.cron ?? DEFAULT_CRON)
   const [kind, setKindState] = useState<CronKind>(
     () => parseCron(schedule?.cron ?? DEFAULT_CRON).kind
@@ -227,6 +170,8 @@ function useScheduleValues(schedule: Schedule | null, bots: Bot[]): ScheduleValu
   return {
     name,
     setName,
+    runKind,
+    setRunKind,
     botID,
     setBotID,
     projectID,
@@ -241,6 +186,7 @@ function useScheduleValues(schedule: Schedule | null, bots: Bot[]): ScheduleValu
     setRetention,
     prompt,
     setPrompt,
+    ...tool,
     cron,
     kind,
     shape,
@@ -261,15 +207,19 @@ function useScheduleForm(
   const projects = useProjectStore((state) => state.projects)
   const sessions = useAppStore((state) => state.sessions)
   const values = useScheduleValues(schedule, bots)
+  const toolSource = useScheduleTools(values.toolID)
+  const toolInput = parseToolInput(values.toolInputText)
   const preview = useEffectivePreview(values.cron)
   const now = useNow()
-  const checkInput = {
+  const checkInput: ScheduleCheckInput = {
     ...values,
     bots,
     projects,
     sessions,
     preview,
-    saving: false
+    saving: false,
+    toolAvailable: toolSource.available,
+    toolInputValid: toolInput.ok
   }
   const allowed = canSave(checkInput)
   const saveHint = saveHintOf(checkInput)
@@ -282,6 +232,8 @@ function useScheduleForm(
     sessions: sessions
       .filter((session) => session.id !== schedule?.lastSessionID)
       .map((session) => ({ id: session.id, title: session.title })),
+    toolSource,
+    toolInputValid: toolInput.ok,
     saving: savingState.saving,
     saveError: savingState.saveError,
     preview,
@@ -293,7 +245,7 @@ function useScheduleForm(
 }
 
 /**
- * Create or edit a recurring schedule.  @surface dialog.schedule - Create or edit a recurring agent schedule.
+ * Create or edit a recurring schedule.  @surface dialog.schedule - Create or edit a recurring agent or tool schedule.
  */
 export function ScheduleDialog({
   open,
@@ -318,7 +270,9 @@ export function ScheduleDialog({
         if (!next && !form.saving) onClose()
       }}
       title={label(editing ? 'schedules.edit.title' : 'schedules.create.title')}
-      description={label('schedules.form.description')}
+      description={label(
+        form.runKind === 'tool' ? 'schedules.form.toolDescription' : 'schedules.form.description'
+      )}
       submitDisabled={!form.canSave}
       submitLabel={form.saving ? label('schedules.form.saving') : label('common.save')}
       submitHint={form.saveHint}

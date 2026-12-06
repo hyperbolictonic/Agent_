@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { label } from '../../../../shared/labels'
 import type { Schedule, ScheduleRun } from '../../../../shared/schedule-types'
-import { HintText, MetaText, Row } from '@/components/common'
+import { FieldLabel, HintText, MetaText, Row } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -46,6 +46,44 @@ function reportText(run: ScheduleRun, targetName: string | null): string {
   return label('schedules.log.reportPending', { name })
 }
 
+/** "Tool {id} v{version}", or the id alone when the run never pinned one. */
+function toolText(run: ScheduleRun): string {
+  if (run.toolID === null) return label('schedules.form.runTool')
+  if (run.toolVersion == null) return `${label('schedules.form.runTool')} ${run.toolID}`
+  return label('schedules.log.tool', { id: run.toolID, version: run.toolVersion })
+}
+
+/** A refusal writes its message to both the summary and the error; show it once. */
+function repeatsSummary(error: string | null, summary: string): boolean {
+  if (error === null) return false
+  const squash = (text: string): string => text.replace(/\s+/g, ' ').trim()
+  return squash(error) === squash(summary)
+}
+
+/** The combined tool output, scrollable and wrapped; absent when none was kept. */
+function OutputBlock({
+  id,
+  output
+}: {
+  id: string
+  output: string | null
+}): React.JSX.Element | null {
+  if (output === null) return null
+  const labelID = `${id}-output`
+  return (
+    <div className="mt-2 flex flex-col gap-1">
+      <FieldLabel id={labelID}>{label('schedules.log.output')}</FieldLabel>
+      <pre
+        tabIndex={0}
+        aria-labelledby={labelID}
+        className="max-h-40 overflow-auto rounded-md border border-border/60 bg-muted/30 p-2 font-mono text-xs whitespace-pre-wrap break-words"
+      >
+        {output}
+      </pre>
+    </div>
+  )
+}
+
 /** One recorded run: status, summary, timing, report outcome, and its session. */
 function RunEntry({
   run,
@@ -58,9 +96,11 @@ function RunEntry({
   targetName: string | null
   onOpenSession: (sessionID: string) => void
 }): React.JSX.Element {
-  const usage = run.usage
+  const toolRun = run.kind === 'tool'
+  const usage = toolRun ? null : run.usage
   const cost = usage?.cost != null && Number.isFinite(usage.cost) ? formatCost(usage.cost) : null
   const tokens = usage ? tokenLine(usage) : null
+  const errorText = repeatsSummary(run.error, run.summary) ? null : run.error
   return (
     <div className="rounded-lg border border-border p-3 text-sm">
       <Row className="justify-between gap-2">
@@ -78,17 +118,28 @@ function RunEntry({
             })}
           </span>
         ) : null}
+        {toolRun ? <span>{toolText(run)}</span> : null}
+        {toolRun && run.exitCode != null ? (
+          <span>{label('schedules.log.exit', { code: run.exitCode })}</span>
+        ) : null}
+        {toolRun ? <span>{label('schedules.log.noCost')}</span> : null}
         {cost ? <span>{`${label('schedules.log.cost')} ${cost}`}</span> : null}
         <span>{reportText(run, targetName)}</span>
       </MetaText>
+      {toolRun && run.toolHash ? (
+        <MetaText as="div" className="mt-1 font-mono break-all">
+          {label('schedules.log.hash', { hash: run.toolHash })}
+        </MetaText>
+      ) : null}
       {tokens ? (
         <MetaText as="div" className="mt-1">
           {tokens}
         </MetaText>
       ) : null}
-      {run.error ? (
+      {toolRun ? <OutputBlock id={run.id} output={run.output} /> : null}
+      {errorText ? (
         <HintText tone="danger" className="mt-1 p-0">
-          {run.error}
+          {errorText}
         </HintText>
       ) : null}
       {run.reportError ? (
@@ -100,10 +151,14 @@ function RunEntry({
         <Button
           variant="outline"
           size="sm"
-          disabled={!run.sessionID}
+          disabled={toolRun || !run.sessionID}
           onClick={() => (run.sessionID ? onOpenSession(run.sessionID) : undefined)}
         >
-          {run.sessionID ? label('schedules.log.openSession') : label('schedules.log.otherSession')}
+          {toolRun
+            ? label('schedules.log.noSession')
+            : run.sessionID
+              ? label('schedules.log.openSession')
+              : label('schedules.log.otherSession')}
         </Button>
       </div>
     </div>

@@ -38,6 +38,10 @@ function schedule(id: string, botID: string): ScheduleRecord {
     id,
     name: id,
     botID,
+    runKind: 'agent',
+    toolID: null,
+    toolVersion: null,
+    toolInput: null,
     projectID: null,
     reportSessionID: null,
     reportMode: 'none',
@@ -74,6 +78,12 @@ function run(
     finishedAt: startedAt + 1,
     status: 'succeeded',
     summary: '',
+    kind: 'agent',
+    toolID: null,
+    toolVersion: null,
+    toolHash: null,
+    exitCode: null,
+    output: null,
     usage,
     reportMode: 'none',
     reportTargetID: null,
@@ -344,6 +354,52 @@ describe('ScheduleEstimator', () => {
     expect(estimate.source).toBe('history')
     expect(estimate.costPerRun).toBe(0)
     expect(estimate.monthlyCost).toBe(0)
+  })
+
+  it('prices a tool schedule at zero without resolving a model', async () => {
+    const estimator = new ScheduleEstimator(
+      fakeBots(bot('bot-1')),
+      fakeSettings(),
+      fakePort([MODEL]),
+      fakeStore([]),
+      fakeLog({}),
+      () => NOW
+    )
+
+    const estimate = await estimator.estimate({
+      prompt: '',
+      cron: '0 9 * * *',
+      runKind: 'tool'
+    })
+
+    expect(estimate).toEqual({
+      runsPerMonth: 30,
+      costPerRun: 0,
+      monthlyCost: 0,
+      inputTokensPerRun: 0,
+      outputTokensPerRun: 0,
+      cachedTokensPerRun: 0,
+      model: null,
+      source: 'none',
+      assumptions: { outputTokens: 0, baseInputTokens: 0, cache: false }
+    })
+  })
+
+  it('returns a cadence-only estimate when no agent is chosen', async () => {
+    const estimator = new ScheduleEstimator(
+      fakeBots(bot('bot-1')),
+      fakeSettings(),
+      fakePort([MODEL]),
+      fakeStore([]),
+      fakeLog({}),
+      () => NOW
+    )
+
+    const estimate = await estimator.estimate({ prompt: 'prompt', cron: '0 9 * * *' })
+
+    expect(estimate.source).toBe('none')
+    expect(estimate.costPerRun).toBeNull()
+    expect(estimate.monthlyCost).toBeNull()
   })
 
   it('returns a cadence-only estimate when the bot is gone', async () => {

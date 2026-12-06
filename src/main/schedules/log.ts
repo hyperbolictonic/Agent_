@@ -5,6 +5,7 @@ import type {
   ReportMode,
   ScheduleNotification,
   ScheduleRun,
+  ScheduleRunKind,
   ScheduleRunStatus,
   ScheduleRunUsage
 } from '../../shared/schedule-types'
@@ -26,6 +27,12 @@ CREATE TABLE IF NOT EXISTS schedule_runs (
   finishedAt INTEGER,
   status TEXT NOT NULL,
   summary TEXT NOT NULL DEFAULT '',
+  kind TEXT NOT NULL DEFAULT 'agent',
+  toolID TEXT,
+  toolVersion INTEGER,
+  toolHash TEXT,
+  exitCode INTEGER,
+  output TEXT,
   cost REAL,
   inputTokens INTEGER,
   outputTokens INTEGER,
@@ -69,6 +76,11 @@ export interface RunStart {
   sessionStartedAt: number | null
   reportMode: ReportMode
   reportTargetID: string | null
+  /** Omitted means an agent run, matching rows written before tool mode. */
+  kind?: ScheduleRunKind
+  toolID?: string | null
+  toolVersion?: number | null
+  toolHash?: string | null
 }
 
 /** The persisted run log the scheduler writes and the log dialog reads. */
@@ -92,8 +104,9 @@ export class ScheduleLog {
     this.db
       .prepare(
         `INSERT INTO schedule_runs
-          (id, scheduleID, sessionID, startedAt, status, reportMode, reportTargetID)
-         VALUES (?, ?, ?, ?, 'running', ?, ?)`
+          (id, scheduleID, sessionID, startedAt, status, reportMode, reportTargetID,
+           kind, toolID, toolVersion, toolHash)
+         VALUES (?, ?, ?, ?, 'running', ?, ?, ?, ?, ?, ?)`
       )
       .run(
         id,
@@ -101,7 +114,11 @@ export class ScheduleLog {
         input.sessionID,
         input.startedAt,
         input.reportMode,
-        input.reportTargetID
+        input.reportTargetID,
+        input.kind ?? 'agent',
+        input.toolID ?? null,
+        input.toolVersion ?? null,
+        input.toolHash ?? null
       )
     if (input.sessionID) {
       this.db
@@ -121,13 +138,16 @@ export class ScheduleLog {
     status: ScheduleRunStatus,
     summary: string,
     error: string | null,
-    usage: ScheduleRunUsage | null = null
+    usage: ScheduleRunUsage | null = null,
+    output: string | null = null,
+    exitCode: number | null = null
   ): void {
     this.db
       .prepare(
         `UPDATE schedule_runs
          SET finishedAt = ?, status = ?, summary = ?, error = ?,
-             cost = ?, inputTokens = ?, outputTokens = ?, cachedTokens = ?
+             cost = ?, inputTokens = ?, outputTokens = ?, cachedTokens = ?,
+             output = ?, exitCode = ?
          WHERE id = ?`
       )
       .run(
@@ -139,6 +159,8 @@ export class ScheduleLog {
         usage?.inputTokens ?? 0,
         usage?.outputTokens ?? 0,
         usage?.cachedTokens ?? 0,
+        output,
+        exitCode,
         id
       )
     prune(this.db, 'schedule_runs', 'startedAt')
@@ -238,7 +260,7 @@ export class ScheduleLog {
   }
 }
 
-/** Add the run usage columns to a database created before they existed. */
+/** Add the run usage and tool columns to a database created before they existed. */
 function migrate(db: DatabaseSync): void {
   const columns = new Set(
     (db.prepare('PRAGMA table_info(schedule_runs)').all() as unknown as { name: string }[]).map(
@@ -249,7 +271,13 @@ function migrate(db: DatabaseSync): void {
     ['cost', 'REAL'],
     ['inputTokens', 'INTEGER'],
     ['outputTokens', 'INTEGER'],
-    ['cachedTokens', 'INTEGER']
+    ['cachedTokens', 'INTEGER'],
+    ['kind', "TEXT NOT NULL DEFAULT 'agent'"],
+    ['toolID', 'TEXT'],
+    ['toolVersion', 'INTEGER'],
+    ['toolHash', 'TEXT'],
+    ['exitCode', 'INTEGER'],
+    ['output', 'TEXT']
   ]
   for (const [name, type] of additions) {
     if (columns.has(name)) continue
@@ -392,6 +420,12 @@ interface RunRow {
   finishedAt: number | null
   status: ScheduleRunStatus
   summary: string
+  kind: ScheduleRunKind | null
+  toolID: string | null
+  toolVersion: number | null
+  toolHash: string | null
+  exitCode: number | null
+  output: string | null
   cost: number | null
   inputTokens: number | null
   outputTokens: number | null
@@ -423,6 +457,12 @@ function toRun(row: RunRow): ScheduleRun {
     finishedAt: row.finishedAt,
     status: row.status,
     summary: row.summary,
+    kind: row.kind ?? 'agent',
+    toolID: row.toolID ?? null,
+    toolVersion: row.toolVersion ?? null,
+    toolHash: row.toolHash ?? null,
+    exitCode: row.exitCode ?? null,
+    output: row.output ?? null,
     usage: toUsage(row),
     reportMode: row.reportMode,
     reportTargetID: row.reportTargetID,

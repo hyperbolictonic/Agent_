@@ -1,50 +1,16 @@
 import type { AppEvent } from '../../shared/events'
-import type { Schedule, ScheduleNotification, ScheduleRecord } from '../../shared/schedule-types'
+import type { Schedule, ScheduleRecord } from '../../shared/schedule-types'
 import { nextRunAfter } from './cron'
 import type { ScheduleLog } from './log'
 import type { ScheduleStore } from './registry'
+import { reportSinks } from './report-sinks'
 import type { RunRead, ScheduleRunnerPort, ScheduleRunResult } from './runner'
+import { runToolSchedule } from './tool-tick'
+import type { ScheduleToolRunnerPort } from './tool-runner'
 import type { RunWaitResult } from './watcher'
 
 /** How often enabled schedules are checked; cron has minute precision. */
 const TICK_MS = 20_000
-
-/** Store sinks for a report: append a notification, then record delivery. */
-function reportSinks(
-  store: ScheduleStore,
-  scheduleID: string,
-  log: ScheduleLog | undefined,
-  runID: string | undefined,
-  notify: () => void
-): {
-  record: (notification: ScheduleNotification) => Promise<void>
-  status: (outcome: 'sent' | 'failed', error?: string) => Promise<void>
-} {
-  return {
-    async record(notification) {
-      if (log && runID) log.addNotification(scheduleID, runID, notification)
-      else {
-        const latest = await store.get(scheduleID)
-        if (!latest) return
-        await store.update(scheduleID, {
-          notifications: [...latest.notifications, notification].slice(-100)
-        })
-      }
-      notify()
-    },
-    async status(outcome, error) {
-      const latest = await store.get(scheduleID)
-      if (latest) {
-        await store.update(scheduleID, {
-          lastReportStatus: outcome,
-          lastReportError: error ?? null
-        })
-      }
-      if (log && runID) log.setReportStatus(runID, outcome, error ?? null)
-      notify()
-    }
-  }
-}
 
 /** This run's reply and usage, bounded to one line; empty when unreadable. */
 async function readRun(runner: ScheduleRunnerPort, result: ScheduleRunResult): Promise<RunRead> {
@@ -141,7 +107,8 @@ export class SchedulerTicker {
     private readonly runner: ScheduleRunnerPort,
     private readonly now: () => number = () => Date.now(),
     private readonly tickMs = TICK_MS,
-    private readonly log?: ScheduleLog
+    private readonly log?: ScheduleLog,
+    private readonly toolRunner?: ScheduleToolRunnerPort
   ) {}
 
   /** Begin the tick; safe to call twice. */
@@ -217,6 +184,21 @@ export class SchedulerTicker {
     this.onChanged?.()
     let held = false
     try {
+      // A tool schedule never opens a session, so it bypasses the whole agent
+      // path: no adoption, no watcher, no pruning.
+      if (record.runKind === 'tool') {
+        await runToolSchedule(
+          {
+            store: this.store,
+            log: this.log,
+            runner: this.toolRunner,
+            changed: () => this.onChanged?.()
+          },
+          record,
+          startedAt
+        )
+        return
+      }
       const result = await this.runner.run(record)
       const runID = this.log?.startRun({
         scheduleID: record.id,

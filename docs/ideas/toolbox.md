@@ -367,15 +367,25 @@ connection, several guarded actions.
 
 ## Schedule integration
 
-- A schedule's run kind becomes `tool`, with `toolID` and a pinned version or
-  `latest`.
+- A schedule's run kind becomes `tool`, with `toolID`, a **pinned version** and
+  the JSON `toolInput` a run passes. Pinning, rather than "latest", is what makes
+  a silent version change impossible.
 - The schedule stores no code. The toolbox owns versions, hashes and edits.
-- A run log records tool id, version, hash, exit code, duration and output.
-- The estimate is ~`$0/run`; the one-time creation/test cost is separate.
+- A tool run creates no session and makes no model call. It loads the manifest,
+  refuses when the tool is missing, archived or no longer at the pinned version
+  (recorded as `skipped`, with the pin and the current version named), and
+  otherwise runs the tool with the project folder as its working directory.
+- The run log records kind, tool id, version, hash, exit code, duration and the
+  combined output, so a tool run is auditable beside an agent run.
+- The estimate is `$0/run` and only states the cadence; the one-time
+  creation/test cost is separate.
+- Notify and message reports work unchanged; a tool notification carries the
+  output line and no session.
+- Archiving an enabled schedule's tool is refused with the schedule names; pausing
+  the schedule unblocks it.
 - A prompt can be “compiled” into a tool: discover, propose, confirm, test, then
-  point the schedule at it.
-- A schedule whose tool is archived, deleted or updated shows a stale marker and
-  asks for review; it does not silently run a different version.
+  point the schedule at it. (This conversion flow is not automated yet; the
+  schedule dialog only picks an existing tool.)
 
 ## UI
 

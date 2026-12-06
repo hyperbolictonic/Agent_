@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-399 modules, 958 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+408 modules, 986 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -64,10 +64,13 @@
 | `main/schedules/estimate.ts` | 3: countRunsInMonth, modelCost, ScheduleEstimator |
 | `main/schedules/log.ts` | 2: ScheduleLog, RunStart |
 | `main/schedules/registry.ts` | 3: ScheduleRegistry, SchedulePatch, ScheduleStore |
+| `main/schedules/report-sinks.ts` | 2: reportTarget, reportSinks |
 | `main/schedules/runner.ts` | 4: ScheduleRunner, ScheduleRunResult, RunRead, ScheduleRunnerPort |
 | `main/schedules/service.ts` | 1: SchedulerService |
 | `main/schedules/session-policy.ts` | 1: startsFresh |
 | `main/schedules/ticker.ts` | 1: SchedulerTicker |
+| `main/schedules/tool-runner.ts` | 5: toolRunStatus, ScheduleToolRunner, ToolboxRunPort, ToolRunOutcome, ScheduleToolRunnerPort |
+| `main/schedules/tool-tick.ts` | 2: runToolSchedule, ToolTickDeps |
 | `main/schedules/usage.ts` | 1: sumUsage |
 | `main/schedules/watcher.ts` | 3: RunWatcher, RunOutcome, RunWaitResult |
 | `main/settings.ts` | 1: SettingsService |
@@ -123,11 +126,8 @@
 | `renderer/src/components/chat/session-candidates.ts` | 6: sessionHandle, addressedMessage, resolveSubmission, sessionCandidates, SessionCandidate, Submission |
 | `renderer/src/components/chat/session-config-panel.tsx` | 1: SessionConfigPanel |
 | `renderer/src/components/chat/session-handoff.ts` | 9: matchHandoff, handoffBrief, planHandoff, startHandoff, handoffFromComposer, HandoffRequest, HandoffResult, HandoffPlan, … (9) |
-| `renderer/src/components/chat/turn-diff.tsx` | 1: TurnDiff |
-| `renderer/src/components/chat/turn-speaker.ts` | 3: turnSpeaker, TurnSpeaker, TurnSpeakerContext |
-| `renderer/src/components/chat/turn-view.tsx` | 1: TurnView |
 
-… and 262 more module(s) — grep the full index.
+… and 271 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

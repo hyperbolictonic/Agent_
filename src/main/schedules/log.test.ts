@@ -27,7 +27,7 @@ function note(id: string, readAt: number | null = null): ScheduleNotification {
   }
 }
 
-function start(log: ScheduleLog, scheduleID = 'schedule') {
+function start(log: ScheduleLog, scheduleID = 'schedule'): string {
   return log.startRun({
     scheduleID,
     sessionID: 'session',
@@ -108,6 +108,68 @@ describe('ScheduleLog', () => {
     expect(log.runs('schedule')[0].usage).toBeNull()
     log.finishRun('old', 'succeeded', 'Done.', null, USAGE)
     expect(log.runs('schedule')[0].usage).toEqual(USAGE)
+  })
+
+  it('migrates the tool columns and round-trips a tool run', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'schedule-log-tool-'))
+    const file = join(folder, 'schedules.db')
+    const db = new DatabaseSync(file)
+    db.exec(`
+      CREATE TABLE schedule_runs (
+        id TEXT PRIMARY KEY,
+        scheduleID TEXT NOT NULL,
+        sessionID TEXT,
+        startedAt INTEGER NOT NULL,
+        finishedAt INTEGER,
+        status TEXT NOT NULL,
+        summary TEXT NOT NULL DEFAULT '',
+        reportMode TEXT NOT NULL DEFAULT 'none',
+        reportTargetID TEXT,
+        reportStatus TEXT,
+        reportError TEXT,
+        error TEXT
+      );
+    `)
+    db.close()
+
+    const log = new ScheduleLog(file)
+    const runID = log.startRun({
+      scheduleID: 'schedule',
+      sessionID: null,
+      startedAt: NOW,
+      sessionStartedAt: null,
+      reportMode: 'notify',
+      reportTargetID: 'target',
+      kind: 'tool',
+      toolID: 'image-resize',
+      toolVersion: 2,
+      toolHash: 'sha256:abc'
+    })
+    log.finishRun(runID, 'succeeded', 'resized one image', null, null, 'resized one image', 0)
+
+    expect(log.runs('schedule')[0]).toMatchObject({
+      kind: 'tool',
+      toolID: 'image-resize',
+      toolVersion: 2,
+      exitCode: 0,
+      output: 'resized one image',
+      usage: null
+    })
+  })
+
+  it('reads a row written without a kind as an agent run', () => {
+    const log = new ScheduleLog(':memory:')
+    const runID = start(log)
+
+    log.finishRun(runID, 'succeeded', 'Done.', null)
+
+    expect(log.runs('schedule')[0]).toMatchObject({
+      kind: 'agent',
+      toolID: null,
+      toolVersion: null,
+      exitCode: null,
+      output: null
+    })
   })
 
   it('keeps the run error apart from a report error', () => {

@@ -22,6 +22,7 @@ import { ScheduleRegistry } from './schedules/registry'
 import { ScheduleLog } from './schedules/log'
 import { ScheduleRunner } from './schedules/runner'
 import { SchedulerService } from './schedules/service'
+import { ScheduleToolRunner } from './schedules/tool-runner'
 import { ScheduleEstimator } from './schedules/estimate'
 import { RunWatcher } from './schedules/watcher'
 import { ToolboxBridge, withToolboxBridge } from './tools/bridge'
@@ -104,11 +105,16 @@ export function createServices(): Services {
   const schedulesFile = join(app.getPath('userData'), 'schedules.json')
   const scheduleLog = new ScheduleLog(join(app.getPath('userData'), 'schedules.db'), schedulesFile)
   const scheduleStore = new ScheduleRegistry(schedulesFile)
+  const scheduleToolRunner = new ScheduleToolRunner(toolbox, projects, (sessionID, text) =>
+    port.prompt(sessionID, text)
+  )
   const scheduler = new SchedulerService(
     scheduleStore,
     new ScheduleRunner(registry, settings, port, chats, projects, roles, teams, new RunWatcher()),
     () => Date.now(),
-    scheduleLog
+    scheduleLog,
+    undefined,
+    scheduleToolRunner
   )
   const scheduleEstimator = new ScheduleEstimator(
     registry,

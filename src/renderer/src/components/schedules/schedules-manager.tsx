@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { label } from '../../../../shared/labels'
 import type { Schedule } from '../../../../shared/schedule-types'
 import type { Bot } from '../../../../shared/types'
@@ -21,23 +21,25 @@ import {
   type ScheduleRowState
 } from '@/stores/schedule-store'
 import { useProjectStore } from '@/stores/project-store'
+import { useToolPresenceStore } from '@/stores/tool-presence-store'
 import { ScheduleDialog } from './schedule-dialog'
 import { ScheduleLogDialog } from './schedule-log-dialog'
 import { ScheduleRow } from './schedule-row'
 import { useNow } from './schedule-time'
+import { useScheduleDeleteFlow } from './use-schedule-delete'
 
 function SchedulesHeader({
-  hasBots,
+  canCreate,
   newButtonRef,
   onNew
 }: {
-  hasBots: boolean
+  canCreate: boolean
   newButtonRef: React.RefObject<HTMLButtonElement | null>
   onNew: () => void
 }): React.JSX.Element {
   return (
     <PageHeader title={label('schedules.title')} description={label('schedules.description')}>
-      <Button onClick={onNew} disabled={!hasBots} ref={newButtonRef}>
+      <Button onClick={onNew} disabled={!canCreate} ref={newButtonRef}>
         {label('schedules.new')}
       </Button>
     </PageHeader>
@@ -49,14 +51,14 @@ function SchedulesStatus({
   schedules,
   loading,
   loadFailed,
-  hasBots,
+  canCreate,
   onRetry,
   onNew
 }: {
   schedules: Schedule[] | null
   loading: boolean
   loadFailed: boolean
-  hasBots: boolean
+  canCreate: boolean
   onRetry: () => void
   onNew: () => void
 }): React.JSX.Element | null {
@@ -78,7 +80,7 @@ function SchedulesStatus({
       <div className="flex flex-col gap-1">
         <Title as="h2">{label('schedules.empty.title')}</Title>
         <MetaText>{label('schedules.empty.description')}</MetaText>
-        <Button className="mt-2 w-fit" onClick={onNew} disabled={!hasBots}>
+        <Button className="mt-2 w-fit" onClick={onNew} disabled={!canCreate}>
           {label('schedules.new')}
         </Button>
       </div>
@@ -147,91 +149,6 @@ function ScheduleList({
       ))}
     </ul>
   )
-}
-
-/** What the page needs from the delete flow. */
-interface DeleteFlow {
-  deleteTarget: Schedule | null
-  deleteName: string
-  deleteSessions: boolean
-  setDeleteSessions: (value: boolean) => void
-  deletePending: boolean
-  deleteError: string | null
-  openDelete(schedule: Schedule): void
-  closeDelete(): void
-  confirmDelete(): Promise<void>
-}
-
-/**
- * The delete confirmation flow: pending/error state, focus restore to the
- * neighbouring row's actions or the New schedule button after the refetch.
- */
-function useScheduleDeleteFlow(
-  schedules: Schedule[] | null,
-  actionButtonsRef: React.RefObject<Map<string, HTMLButtonElement>>,
-  newButtonRef: React.RefObject<HTMLButtonElement | null>
-): DeleteFlow {
-  const [deleteTarget, setDeleteTarget] = useState<Schedule | null>(null)
-  const [deleteName, setDeleteName] = useState('')
-  const [deleteSessions, setDeleteSessions] = useState(false)
-  const [focusTick, setFocusTick] = useState(0)
-  const focusAfterDeleteRef = useRef<{ id: string; index: number } | null>(null)
-  const deletePending = useScheduleStore((state) => state.deletePending)
-  const deleteError = useScheduleStore((state) => state.deleteError)
-  const clearDeleteError = useScheduleStore((state) => state.clearDeleteError)
-
-  useEffect(() => {
-    const request = focusAfterDeleteRef.current
-    if (!request || !schedules || deletePending) return
-    // Wait for the authoritative list to drop the deleted row, otherwise this
-    // would focus the action button that is about to disappear.
-    if (schedules.some((schedule) => schedule.id === request.id)) return
-    focusAfterDeleteRef.current = null
-    const target =
-      request.index < schedules.length ? schedules[request.index] : schedules[schedules.length - 1]
-    if (target) actionButtonsRef.current.get(target.id)?.focus()
-    else newButtonRef.current?.focus()
-  }, [schedules, deletePending, focusTick, actionButtonsRef, newButtonRef])
-
-  const openDelete = (schedule: Schedule): void => {
-    setDeleteName(schedule.name)
-    setDeleteSessions(false)
-    setDeleteTarget(schedule)
-  }
-
-  const closeDelete = (): void => {
-    setDeleteTarget(null)
-    setDeleteName('')
-    setDeleteSessions(false)
-    clearDeleteError()
-  }
-
-  const confirmDelete = async (): Promise<void> => {
-    const target = deleteTarget
-    if (!target) return
-    const index = schedules?.findIndex((item) => item.id === target.id) ?? -1
-    const removed = await useScheduleStore.getState().remove(target.id, target.name, deleteSessions)
-    if (!removed) return
-    setDeleteTarget(null)
-    setDeleteName('')
-    setDeleteSessions(false)
-    if (index >= 0) {
-      focusAfterDeleteRef.current = { id: target.id, index }
-      setFocusTick((tick) => tick + 1)
-    }
-  }
-
-  return {
-    deleteTarget,
-    deleteName,
-    deleteSessions,
-    setDeleteSessions,
-    deletePending,
-    deleteError,
-    openDelete,
-    closeDelete,
-    confirmDelete
-  }
 }
 
 /** The create/edit dialog plus the delete confirmation, both page-owned. */
@@ -309,7 +226,7 @@ function SchedulesContent({
   schedules,
   loading,
   loadFailed,
-  hasBots,
+  canCreate,
   rowState,
   announcedErrorIDs,
   bots,
@@ -328,7 +245,7 @@ function SchedulesContent({
   schedules: Schedule[] | null
   loading: boolean
   loadFailed: boolean
-  hasBots: boolean
+  canCreate: boolean
   rowState: Record<string, ScheduleRowState>
   announcedErrorIDs: ReadonlySet<string>
   bots: Bot[]
@@ -347,12 +264,12 @@ function SchedulesContent({
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-6 py-6">
-        {!hasBots ? <MetaText>{label('schedules.noAgents')}</MetaText> : null}
+        {!canCreate ? <MetaText>{label('schedules.needAgentOrTool')}</MetaText> : null}
         <SchedulesStatus
           schedules={schedules}
           loading={loading}
           loadFailed={loadFailed}
-          hasBots={hasBots}
+          canCreate={canCreate}
           onRetry={onRetry}
           onNew={onNew}
         />
@@ -448,20 +365,23 @@ export function SchedulesManager(): React.JSX.Element {
   const newButtonRef = useRef<HTMLButtonElement | null>(null)
   const actionButtonsRef = useRef(new Map<string, HTMLButtonElement>())
   const now = useNow()
-  const hasBots = bots.length > 0
+  const toolCount = useToolPresenceStore((state) => state.toolCount)
+  // A tool run needs no agent, so either kind of runner unlocks creation.
+  const canCreate = bots.length > 0 || (toolCount ?? 0) > 0
   const reportTitles = new Map(sessions.map((session) => [session.id, session.title]))
   const dialogs = useScheduleDialogs(schedules, bots, actionButtonsRef, newButtonRef)
 
   // Load once on mount and keep the shared subscription alive.
   useEffect(() => {
     useScheduleStore.getState().refresh()
+    void useToolPresenceStore.getState().load()
     return () => useScheduleStore.getState().clearAnnouncements()
   }, [])
 
   return (
     <PageColumn>
       <SchedulesHeader
-        hasBots={hasBots}
+        canCreate={canCreate}
         newButtonRef={newButtonRef}
         onNew={() => useScheduleStore.getState().setCreateOpen(true)}
       />
@@ -470,7 +390,7 @@ export function SchedulesManager(): React.JSX.Element {
         schedules={schedules}
         loading={!loaded && !loadError}
         loadFailed={loadError}
-        hasBots={hasBots}
+        canCreate={canCreate}
         rowState={rowState}
         announcedErrorIDs={announcedErrorIDs}
         bots={bots}
@@ -486,7 +406,10 @@ export function SchedulesManager(): React.JSX.Element {
         onOpenLog={(schedule) => useScheduleStore.getState().openLog(schedule.id)}
         onDelete={dialogs.openDelete}
         onNew={() => useScheduleStore.getState().setCreateOpen(true)}
-        onRetry={() => useScheduleStore.getState().refresh()}
+        onRetry={() => {
+          useScheduleStore.getState().refresh()
+          void useToolPresenceStore.getState().load()
+        }}
       />
 
       {dialogs.dialogs}

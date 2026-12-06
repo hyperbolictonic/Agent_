@@ -53,8 +53,8 @@ export function registerProjectHandlers(services: Services): void {
     if (project) {
       await removeProjectConfig(project).catch(() => {})
     }
-    if (parsed.deleteSchedules) await services.scheduler.removeForProject(id)
-    else await services.scheduler.detachProject(id)
+    if (parsed.deleteSchedules) await services.scheduler.removeProject(id, true)
+    else await services.scheduler.removeProject(id)
     return services.projects.remove(id)
   })
 

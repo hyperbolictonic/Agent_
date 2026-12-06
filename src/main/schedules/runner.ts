@@ -16,6 +16,7 @@ import type { ProjectRegistry } from '../projects/registry'
 import type { RoleRegistry } from '../roles/registry'
 import type { SettingsService } from '../settings'
 import type { TeamRegistry } from '../teams/registry'
+import { reportTarget } from './report-sinks'
 import { startsFresh } from './session-policy'
 import { sumUsage } from './usage'
 import type { RunWaitResult, RunWatcher } from './watcher'
@@ -203,8 +204,8 @@ export class ScheduleRunner implements ScheduleRunnerPort {
     record: (notification: ScheduleNotification) => Promise<void>,
     status: (outcome: 'sent' | 'failed', error?: string) => Promise<void>
   ): void {
-    const target = schedule.reportSessionID
-    if (schedule.reportMode === 'none' || !target || target === result.sessionID) return
+    const target = reportTarget(schedule, result.sessionID)
+    if (!target) return
     void this.forward(schedule, result, target, record, status)
   }
 

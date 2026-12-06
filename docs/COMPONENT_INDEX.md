@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 399 files, 958 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 408 files, 986 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -21,7 +21,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-layout-store.ts` | `rememberLayout` | Persist a workspace's groups for a reload or crash, if storage allows. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (191)
+## Components (192)
 
 | File | Export | When to use |
 |---|---|---|
@@ -78,15 +78,16 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/projects/project-schedules.tsx` | `ProjectSchedules` | The schedules attached to one project, shown beneath its sessions. Rows are |
 | `renderer/src/components/projects/projects-view.tsx` | `ProjectsView` | Project folders with their sessions nested, plus project management.  * @surface view.projects - Project folders, nested sessions, and management actions. |
 | `renderer/src/components/schedules/cron-builder-field.tsx` | `CronBuilderField` | Human-friendly repeat controls that still produce one five-field cron. |
-| `renderer/src/components/schedules/schedule-dialog.tsx` | `ScheduleDialog` | Create or edit a recurring schedule.  @surface dialog.schedule - Create or edit a recurring agent schedule. |
+| `renderer/src/components/schedules/schedule-dialog.tsx` | `ScheduleDialog` | Create or edit a recurring schedule.  @surface dialog.schedule - Create or edit a recurring agent or tool schedule. |
 | `renderer/src/components/schedules/schedule-estimate.tsx` | `ScheduleEstimate` | A pre-save projection of one schedule's cost, shown as muted meta text. |
 | `renderer/src/components/schedules/schedule-fields.tsx` | `ScheduleFields` | The dialog's field stack, driven entirely by the form hook. |
 | `renderer/src/components/schedules/schedule-fields.tsx` | `ScheduleForm` *(type)* | What the dialog renders from the form hook. |
 | `renderer/src/components/schedules/schedule-log-dialog.tsx` | `ScheduleLogDialog` | The database-backed run log for one schedule: every run, its status, |
 | `renderer/src/components/schedules/schedule-row.tsx` | `RelativeTime` | A relative time whose tooltip carries the absolute local time; the trigger |
 | `renderer/src/components/schedules/schedule-row.tsx` | `ScheduleRow` | One schedule: name, enable switch, agent, cadence, run status, and actions. |
+| `renderer/src/components/schedules/schedule-tool-fields.tsx` | `ScheduleToolFields` | Tool picker and JSON input for a tool-backed schedule: search, category |
 | `renderer/src/components/schedules/schedules-manager.tsx` | `SchedulesManager` | The full schedules page: header, list, row actions, and dialogs. |
-| `renderer/src/components/schedules/schedules-view.tsx` | `SchedulesView` | Schedules nav entry: a create action and a hint when there are no agents. |
+| `renderer/src/components/schedules/schedules-view.tsx` | `SchedulesView` | Schedules nav entry: a create action and a hint when there is no agent or |
 | `renderer/src/components/settings/agent-settings.tsx` | `AgentSettings` | Roles, avatar styles, teams, and projects for the agent system. |
 | `renderer/src/components/settings/agent-settings.tsx` | `AgentSection` *(type)* | The agent-system settings sections. |
 | `renderer/src/components/settings/avatar-packs-settings.tsx` | `AvatarPacksSettings` | Enable or disable avatar styles, and choose the default style and background. |
@@ -294,7 +295,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/view-options.ts` | `Mode` *(type)* | Which body the viewer shows for the selected file. |
 | `renderer/src/lib/view-options.ts` | `ViewOption` *(type)* | When to use: one switch chip in the file viewer header (Rendered, Source, Diff). |
 
-## Types (490)
+## Types (513)
 
 | File | Export | When to use |
 |---|---|---|
@@ -339,6 +340,13 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/schedules/runner.ts` | `ScheduleRunResult` *(type)* | The session a run used; `fresh` tells the service to record its start. |
 | `main/schedules/runner.ts` | `RunRead` *(type)* | What a run left behind: its last reply and what it spent. |
 | `main/schedules/runner.ts` | `ScheduleRunnerPort` *(type)* | What the scheduler service needs from a run. |
+| `main/schedules/tool-runner.ts` | `toolRunStatus` | The run status a tool outcome maps to in the log row. |
+| `main/schedules/tool-runner.ts` | `ScheduleToolRunner` | When to use: execute a schedule that runs a toolbox tool instead of an agent. |
+| `main/schedules/tool-runner.ts` | `ToolboxRunPort` *(type)* | The Toolbox calls a scheduled run needs; the service satisfies this shape. |
+| `main/schedules/tool-runner.ts` | `ToolRunOutcome` *(type)* | What one scheduled tool run produced, whether it ran or was refused. |
+| `main/schedules/tool-runner.ts` | `ScheduleToolRunnerPort` *(type)* | What the ticker needs from a tool runner. |
+| `main/schedules/tool-tick.ts` | `runToolSchedule` | When to use: run one due tool schedule. It records the run row, updates the |
+| `main/schedules/tool-tick.ts` | `ToolTickDeps` *(type)* | What one tool tick needs from the scheduler. |
 | `main/schedules/watcher.ts` | `RunWatcher` | Tracks run completion events so a schedule can wait for its own session to |
 | `main/schedules/watcher.ts` | `RunOutcome` *(type)* | How a scheduled session's run ended. |
 | `main/schedules/watcher.ts` | `RunWaitResult` *(type)* | What a waiting report learned: an outcome, or that the wait expired. |
@@ -436,6 +444,20 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/schedules/cron-builder.ts` | `summarizeCron` | A plain-language summary of a cron, or the raw expression for custom. |
 | `renderer/src/components/schedules/cron-builder.ts` | `CronKind` *(type)* | The shapes the human-friendly cron builder can produce. |
 | `renderer/src/components/schedules/cron-builder.ts` | `CronShape` *(type)* | A structured cron expression; only the fields for `kind` are meaningful. |
+| `renderer/src/components/schedules/schedule-payload.ts` | `canSave` | Required fields, a runnable payload, known project/report target, valid cron. |
+| `renderer/src/components/schedules/schedule-payload.ts` | `saveHintOf` | The first reason Save is unavailable, shown beside the footer buttons. |
+| `renderer/src/components/schedules/schedule-payload.ts` | `payloadOf` | Build the create/update payload from the current field values. |
+| `renderer/src/components/schedules/schedule-payload.ts` | `SchedulePayload` *(type)* | The fields sent to create or update a schedule. |
+| `renderer/src/components/schedules/schedule-payload.ts` | `SchedulePayloadInput` *(type)* | Everything the form holds that the payload reads. |
+| `renderer/src/components/schedules/schedule-payload.ts` | `ScheduleCheckInput` *(type)* | Everything the Save checks read, assembled from the form state. |
+| `renderer/src/components/schedules/schedule-tool-input.ts` | `parseToolInput` | When to use: read the tool-input textarea, treating blank as an empty object |
+| `renderer/src/components/schedules/schedule-tool-input.ts` | `toolInputText` | When to use: turn a saved tool input back into textarea text, pretty-printed. |
+| `renderer/src/components/schedules/schedule-tool-input.ts` | `filterTools` | When to use: narrow the tool picker by category and a case-insensitive search |
+| `renderer/src/components/schedules/schedule-tool-input.ts` | `ToolInputParse` *(type)* | A parsed tool input: a plain JSON object, or a rejection the form explains. |
+| `renderer/src/components/schedules/use-schedule-delete.ts` | `useScheduleDeleteFlow` | When to use: run the delete confirmation flow for one schedule list, with the |
+| `renderer/src/components/schedules/use-schedule-delete.ts` | `DeleteFlow` *(type)* | What the page needs from the delete flow. |
+| `renderer/src/components/schedules/use-schedule-tools.ts` | `useScheduleTools` | When to use: load the toolbox and the selected tool for the schedule dialog, |
+| `renderer/src/components/schedules/use-schedule-tools.ts` | `ScheduleToolsState` *(type)* | The toolbox as the schedule dialog reads it: the list plus the chosen tool. |
 | `renderer/src/components/schedules/use-schedules.ts` | `useCronPreview` | Validate a cron expression through the scheduler's own parser, debounced so |
 | `renderer/src/components/schedules/use-schedules.ts` | `CronPreviewState` *(type)* | How the cron preview resolved for the dialog. |
 | `renderer/src/components/schedules/use-schedules.ts` | `CronPreview` *(type)* | The preview plus the exact expression it describes. |
@@ -689,14 +711,16 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/roles.ts` | `RoleTool` *(type)* | A capability that a role can expose to its agents by default. |
 | `shared/schedule-types.ts` | `ScheduleStatus` *(type)* | How the last run ended, or that it is still under way. |
 | `shared/schedule-types.ts` | `ScheduleRunStatus` *(type)* | How one recorded run ended; running covers a run that has not settled. |
+| `shared/schedule-types.ts` | `ScheduleRunKind` *(type)* | Whether a run sends an agent prompt or executes a toolbox tool. |
 | `shared/schedule-types.ts` | `ReportMode` *(type)* | How a finished run reaches the chosen report session. |
 | `shared/schedule-types.ts` | `ScheduleRunUsage` *(type)* | What one run spent, summed from the turns it produced. |
 | `shared/schedule-types.ts` | `ScheduleRun` *(type)* | One database-backed run, independent of the session transcript. |
 | `shared/schedule-types.ts` | `ScheduleNotification` *(type)* | One finished-run notification attached to a schedule and a target session. |
-| `shared/schedule-types.ts` | `ScheduleRecord` *(type)* | One persisted schedule: an agent prompt on a five-field cron cadence. |
+| `shared/schedule-types.ts` | `ScheduleRecord` *(type)* | One persisted schedule: an agent prompt or a toolbox tool on a five-field cron cadence. |
 | `shared/schedule-types.ts` | `Schedule` *(type)* | A schedule as the renderer sees it: persisted fields plus live timing. |
 | `shared/schedule-types.ts` | `EstimateScheduleInput` *(type)* | What a pre-save estimate needs: who runs it, what it says, and how often. |
 | `shared/schedule-types.ts` | `ScheduleEstimate` *(type)* | One projected run's tokens and cost, from history or the model's price. |
+| `shared/schedule-types.ts` | `ScheduleSettingsInput` *(type)* | Settings a create and a change accept with the same meaning. |
 | `shared/schedule-types.ts` | `CreateScheduleInput` *(type)* | Create a schedule; enabled defaults to true. |
 | `shared/schedule-types.ts` | `UpdateScheduleInput` *(type)* | Change one schedule; omitted fields keep their value. |
 | `shared/settings.ts` | `settingsSchema` | Validate persisted user settings read from disk. |
@@ -789,7 +813,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `FileInfo` *(type)* | Metadata about one workspace file, without its contents. |
 | `shared/workspace.ts` | `WorkspaceFileRef` *(type)* | One workspace-relative path scoped to an agent or a chat. |
 
-## Modules (200)
+## Modules (204)
 
 | File | Export | When to use |
 |---|---|---|
@@ -844,6 +868,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/schedules/estimate.ts` | `countRunsInMonth` | When to use: count how often a cron expression fires in the next 30 days. |
 | `main/schedules/estimate.ts` | `modelCost` | When to use: price one run from its token counts and USD-per-million prices. |
 | `main/schedules/estimate.ts` | `ScheduleEstimator` | When to use: project what a schedule will cost per run and per month before |
+| `main/schedules/report-sinks.ts` | `reportTarget` | The session a finished run reports to, or null when reporting is off or self. |
+| `main/schedules/report-sinks.ts` | `reportSinks` | Store sinks for a report: append a notification, then record delivery. |
 | `main/schedules/service.ts` | `SchedulerService` | The schedule CRUD surface. The run loop lives in `SchedulerTicker`; the |
 | `main/schedules/session-policy.ts` | `startsFresh` | When to use: decide whether the next run should start a new session. A zero |
 | `main/schedules/ticker.ts` | `SchedulerTicker` | The clock and run loop behind the scheduler: a light tick that starts due |
@@ -951,11 +977,13 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/stores/store-utils.ts` | `localID` | Generate a temporary id for an optimistic local row. |
 | `renderer/src/stores/store-utils.ts` | `settle` | Run one store mutation and fold its result into state. |
 | `renderer/src/stores/team-store.ts` | `useTeamStore` | Reusable teams: a named roster plus the brief it works from. |
+| `renderer/src/stores/tool-presence-store.ts` | `useToolPresenceStore` | How much the schedule entry points need from the toolbox: whether a tool |
 | `renderer/src/stores/toolbox-store.ts` | `useToolboxStore` | The one piece of Toolbox state the sidebar and the page both need. Tool data |
 | `renderer/src/stores/view-actions.ts` | `createViewActions` | Navigation, panel and selection setters; no IO, no model turns. |
 | `shared/config.ts` | `appConfig` | Build-time configuration: user-facing labels and module defaults. |
 | `shared/links.ts` | `openExternalSchema` | Validate a web link before handing it to the operating system. |
 | `shared/schedule-contracts.ts` | `scheduleCronSchema` | A five-field cron expression; the main scheduler validates it further. |
+| `shared/schedule-contracts.ts` | `scheduleRunKindSchema` | Whether a schedule prompts an agent or executes a toolbox tool. |
 | `shared/schedule-contracts.ts` | `createScheduleSchema` | Validate a new schedule before it reaches the registry. |
 | `shared/schedule-contracts.ts` | `updateScheduleSchema` | Validate a schedule change; at least one field should differ. |
 | `shared/schedule-contracts.ts` | `estimateScheduleSchema` | Validate a pre-save cost estimate for an unsaved schedule. |
