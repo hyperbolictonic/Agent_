@@ -9,6 +9,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem
 } from '@/components/ui/sidebar'
+import { useAgentRoster } from '@/hooks/use-agent-roster'
 import { useAppStore } from '@/stores/app-store'
 import { botCandidate, openCodeCandidate } from './chat-candidates'
 import { AgentIdentity } from './agent-identity'
@@ -17,9 +18,7 @@ import { CreateAgentDialog } from './create-agent-dialog'
 /** List the app agents for management and show OpenCode agents read-only.  * @surface view.agents - Roster of app agents and OpenCode agents.
  */
 export function AgentsView(): React.JSX.Element {
-  const bots = useAppStore((state) => state.bots)
-  const agents = useAppStore((state) => state.agents)
-  const showOpenCodeAgents = useAppStore((state) => state.showOpenCodeAgents)
+  const { bots, agents, showOpenCodeAgents } = useAgentRoster()
   const selectedAgentID = useAppStore((state) => state.selectedAgentID)
   const setSelectedAgentID = useAppStore((state) => state.setSelectedAgentID)
   const [creating, setCreating] = useState(false)

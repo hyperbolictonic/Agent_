@@ -17,26 +17,21 @@
       "main/ipc/handlers/mcp.ts": 13,
       "main/ipc/handlers/workspace.ts": 5,
       "main/projects/registry.ts": 11,
-      "renderer/src/components/chat/chat-participants.tsx": 5,
       "renderer/src/components/chat/session-candidates.ts": 6,
       "renderer/src/components/explorer/explorer-view.tsx": 8,
       "renderer/src/components/projects/project-group.tsx": 16,
       "renderer/src/components/projects/projects-view.tsx": 19,
       "renderer/src/components/schedules/schedule-dialog.tsx": 31,
       "renderer/src/components/schedules/schedule-fields.tsx": 90,
-      "renderer/src/components/schedules/schedule-row.tsx": 9,
-      "renderer/src/components/schedules/schedules-manager.tsx": 12,
       "renderer/src/components/settings/general-settings.tsx": 31,
       "renderer/src/components/settings/projects-settings.tsx": 38,
       "renderer/src/components/settings/role-browser.tsx": 6,
       "renderer/src/components/settings/roles-settings.tsx": 38,
-      "renderer/src/components/settings/team-editor.tsx": 5,
       "renderer/src/components/settings/teams-settings.tsx": 37,
-      "renderer/src/components/shell/agents-view.tsx": 14,
       "renderer/src/components/shell/new-session-dialog.tsx": 23,
       "renderer/src/components/shell/session-actions.tsx": 16,
       "renderer/src/components/shell/session-empty.tsx": 13,
-      "renderer/src/components/shell/session-filter-panel.tsx": 23,
+      "renderer/src/components/shell/session-filter-panel.tsx": 14,
       "renderer/src/components/shell/session-move-dialog.tsx": 5,
       "renderer/src/components/shell/sessions-view.tsx": 6,
       "renderer/src/components/tools/mcp-pane.tsx": 8,
@@ -55,6 +50,6 @@
       "shared/team-contracts.ts": 4,
       "shared/terminal-contracts.ts": 20
     },
-    "totalDuplicatedLines": 1008
+    "totalDuplicatedLines": 954
   }
 }

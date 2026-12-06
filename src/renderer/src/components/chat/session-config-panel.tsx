@@ -11,6 +11,7 @@ import { TeamCreateDialog } from '@/components/teams/team-create-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useActiveSession } from '@/hooks/use-active-session'
+import { useAgentRoster } from '@/hooks/use-agent-roster'
 import { useMountedAfter } from '@/hooks/use-mounted-after'
 import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
@@ -103,12 +104,10 @@ function PromoteParticipant({
   onBusy: (busy: boolean) => void
 }): React.JSX.Element | null {
   const session = useActiveSession()
-  const bots = useAppStore((state) => state.bots)
-  const agents = useAppStore((state) => state.agents)
-  const showOpenCodeAgents = useAppStore((state) => state.showOpenCodeAgents)
+  const roster = useAgentRoster()
   const convert = useChatStore((state) => state.convert)
   if (!session) return null
-  const available = chatCandidates(bots, agents, showOpenCodeAgents).filter(
+  const available = chatCandidates(roster.bots, roster.agents, roster.showOpenCodeAgents).filter(
     (candidate) => !(candidate.kind === 'agent' && candidate.id === session.botID)
   )
 

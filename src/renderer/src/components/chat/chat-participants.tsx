@@ -16,6 +16,7 @@ import { chatCandidates, type ChatCandidate } from '@/components/shell/chat-cand
 import { RosterParticipantRow, RosterTable } from '@/components/shell/chat-participant-picker'
 import { ModelSelect, ReasoningSelect } from '@/components/shell/model-control'
 import { useActiveSession } from '@/hooks/use-active-session'
+import { useAgentRoster } from '@/hooks/use-agent-roster'
 import { useAgentSettingsStore } from '@/stores/agent-settings-store'
 import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
@@ -72,11 +73,9 @@ export function AddParticipantMenu({
 
 /** Add one candidate the chat does not already have. */
 function AddParticipant({ chat }: { chat: Chat }): React.JSX.Element {
-  const bots = useAppStore((state) => state.bots)
-  const agents = useAppStore((state) => state.agents)
-  const showOpenCodeAgents = useAppStore((state) => state.showOpenCodeAgents)
+  const roster = useAgentRoster()
   const update = useChatStore((state) => state.updateParticipants)
-  const available = chatCandidates(bots, agents, showOpenCodeAgents).filter(
+  const available = chatCandidates(roster.bots, roster.agents, roster.showOpenCodeAgents).filter(
     (candidate) => !chat.participants.some((item) => `${item.kind}:${item.id}` === candidate.key)
   )
 

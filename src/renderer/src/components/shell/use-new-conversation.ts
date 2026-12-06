@@ -4,6 +4,7 @@ import type { Team } from '../../../../shared/team-types'
 import type { Project } from '../../../../shared/project-types'
 import { combineTeamBriefs, teamMemberKeys } from '../../../../shared/team-merge'
 import { chatCandidates, type ChatCandidate } from './chat-candidates'
+import { useAgentRoster } from '@/hooks/use-agent-roster'
 import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
 import { useProjectStore } from '@/stores/project-store'
@@ -42,10 +43,8 @@ export function useNewConversation(): {
   reset: () => void
   submit: () => Promise<void>
 } {
-  const bots = useAppStore((state) => state.bots)
-  const agents = useAppStore((state) => state.agents)
+  const roster = useAgentRoster()
   const activeBotID = useAppStore((state) => state.activeBotID)
-  const showOpenCodeAgents = useAppStore((state) => state.showOpenCodeAgents)
   const createSession = useAppStore((state) => state.createSession)
   const createChat = useChatStore((state) => state.create)
   const openSession = useAppStore((state) => state.openSession)
@@ -61,7 +60,11 @@ export function useNewConversation(): {
   const [workspaceParent, setWorkspaceParent] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const candidates: ChatCandidate[] = chatCandidates(bots, agents, showOpenCodeAgents)
+  const candidates: ChatCandidate[] = chatCandidates(
+    roster.bots,
+    roster.agents,
+    roster.showOpenCodeAgents
+  )
   const applied = teamIDs
     .map((id) => teams.find((item) => item.id === id))
     .filter((item): item is Team => Boolean(item))
@@ -90,10 +93,10 @@ export function useNewConversation(): {
       : []
   )
 
-  const defaultHostKey = bots.some((bot) => bot.id === activeBotID)
+  const defaultHostKey = roster.bots.some((bot) => bot.id === activeBotID)
     ? `agent:${activeBotID}`
-    : bots[0]
-      ? `agent:${bots[0].id}`
+    : roster.bots[0]
+      ? `agent:${roster.bots[0].id}`
       : null
   const initial = defaultHostKey ? new Set([defaultHostKey]) : new Set<string>()
   const selected = project

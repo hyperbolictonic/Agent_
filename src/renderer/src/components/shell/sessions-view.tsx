@@ -1,5 +1,6 @@
 import type { Bot, SessionSummary } from '../../../../shared/types'
 import { SidebarGroup, SidebarGroupContent, SidebarMenu } from '@/components/ui/sidebar'
+import { useAgentRoster } from '@/hooks/use-agent-roster'
 import { useAppStore } from '@/stores/app-store'
 import { EMPTY_SESSION_FACETS } from '@/stores/app-state'
 import { useChatStore } from '@/stores/chat-store'
@@ -49,9 +50,7 @@ function SessionRows({
  */
 export function SessionsView(): React.JSX.Element {
   const sessions = useAppStore((state) => state.sessions)
-  const bots = useAppStore((state) => state.bots)
-  const agents = useAppStore((state) => state.agents)
-  const showOpenCodeAgents = useAppStore((state) => state.showOpenCodeAgents)
+  const roster = useAgentRoster()
   const activeSessionID = useAppStore((state) => state.activeSessionID)
   const run = useAppStore((state) => state.run)
   const approvals = useAppStore((state) => state.approvals)
@@ -94,10 +93,10 @@ export function SessionsView(): React.JSX.Element {
   return (
     <SidebarGroup>
       <SessionFilters
-        bots={bots}
-        agents={agents}
+        bots={roster.bots}
+        agents={roster.agents}
         projects={projects}
-        showOpenCodeAgents={showOpenCodeAgents}
+        showOpenCodeAgents={roster.showOpenCodeAgents}
         query={query}
         facets={facets}
         sort={sort}
@@ -109,7 +108,7 @@ export function SessionsView(): React.JSX.Element {
       <SidebarGroupContent>
         <SessionRows
           sessions={visible}
-          bots={bots}
+          bots={roster.bots}
           activeSessionID={activeSessionID}
           attention={attention}
           projectNameOf={projectNameOf}

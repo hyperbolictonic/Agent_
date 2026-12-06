@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 429 files, 1049 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 430 files, 1050 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -864,7 +864,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `FileInfo` *(type)* | Metadata about one workspace file, without its contents. |
 | `shared/workspace.ts` | `WorkspaceFileRef` *(type)* | One workspace-relative path scoped to an agent or a chat. |
 
-## Modules (216)
+## Modules (217)
 
 | File | Export | When to use |
 |---|---|---|
@@ -1012,6 +1012,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/use-terminal-path.ts` | `useTerminalPath` | Whether one terminal's bar shows its working directory, toggled per terminal. |
 | `renderer/src/hooks/use-active-session.ts` | `useActiveSession` | The session the app is currently showing, if any. |
 | `renderer/src/hooks/use-active-session.ts` | `useActiveTurns` | The active session's chat turns, empty when nothing is open. |
+| `renderer/src/hooks/use-agent-roster.ts` | `useAgentRoster` | When to use: read the agent roster in a picker that needs the app agents, the |
 | `renderer/src/hooks/use-inbox.ts` | `useInbox` | Poll how many messages a session has queued but not delivered yet. |
 | `renderer/src/hooks/use-mounted-after.ts` | `useMountedAfter` | Report `true` only after the open transition has run for `delay` ms. |
 | `renderer/src/hooks/use-workspace-target.ts` | `useWorkspaceTarget` | The workspace the active session runs in: its chat workspace when the session |

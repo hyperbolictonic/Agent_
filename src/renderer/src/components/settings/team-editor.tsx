@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { ChatParticipantPicker } from '@/components/shell/chat-participant-picker'
 import { chatCandidates, type ChatCandidate } from '@/components/shell/chat-candidates'
-import { useAppStore } from '@/stores/app-store'
+import { useAgentRoster } from '@/hooks/use-agent-roster'
 
 /** The editable fields of a team. */
 export interface TeamPatch {
@@ -61,10 +61,8 @@ export function TeamEditor({
   onDelete: () => void
   onDirtyChange: (dirty: boolean) => void
 }): React.JSX.Element {
-  const bots = useAppStore((state) => state.bots)
-  const agents = useAppStore((state) => state.agents)
-  const showOpenCodeAgents = useAppStore((state) => state.showOpenCodeAgents)
-  const candidates = chatCandidates(bots, agents, showOpenCodeAgents)
+  const roster = useAgentRoster()
+  const candidates = chatCandidates(roster.bots, roster.agents, roster.showOpenCodeAgents)
   const [name, setName] = useState(team.name)
   const [brief, setBrief] = useState(team.brief)
   const [selected, setSelected] = useState(
