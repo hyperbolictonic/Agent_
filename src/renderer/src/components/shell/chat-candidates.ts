@@ -14,31 +14,36 @@ export interface ChatCandidate {
   badge?: string
 }
 
+/** One app agent as a picker candidate. */
+export function botCandidate(bot: Bot): ChatCandidate {
+  return {
+    key: `agent:${bot.id}`,
+    kind: 'agent',
+    id: bot.id,
+    name: bot.name,
+    color: bot.color,
+    src: agentIconFor(bot.avatar),
+    background: bot.avatarBackground
+  }
+}
+
+/** One OpenCode agent as a picker candidate. */
+export function openCodeCandidate(agent: AgentOption): ChatCandidate {
+  return {
+    key: `opencode:${agent.id}`,
+    kind: 'opencode',
+    id: agent.id,
+    name: agent.name,
+    color: OPEN_CODE_COLOR,
+    badge: 'OC'
+  }
+}
+
 /** Build picker candidates from app agents and OpenCode agents. */
 export function chatCandidates(
   bots: Bot[],
   agents: AgentOption[],
   includeOpenCode = true
 ): ChatCandidate[] {
-  return [
-    ...bots.map((bot) => ({
-      key: `agent:${bot.id}`,
-      kind: 'agent' as const,
-      id: bot.id,
-      name: bot.name,
-      color: bot.color,
-      src: agentIconFor(bot.avatar),
-      background: bot.avatarBackground
-    })),
-    ...(includeOpenCode
-      ? agents.map((agent) => ({
-          key: `opencode:${agent.id}`,
-          kind: 'opencode' as const,
-          id: agent.id,
-          name: agent.name,
-          color: OPEN_CODE_COLOR,
-          badge: 'OC'
-        }))
-      : [])
-  ]
+  return [...bots.map(botCandidate), ...(includeOpenCode ? agents.map(openCodeCandidate) : [])]
 }

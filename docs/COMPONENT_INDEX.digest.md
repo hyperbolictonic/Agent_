@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-421 modules, 1023 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+429 modules, 1049 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -67,17 +67,19 @@
 | `main/schedules/estimate.ts` | 3: countRunsInMonth, modelCost, ScheduleEstimator |
 | `main/schedules/log.ts` | 2: ScheduleLog, RunStart |
 | `main/schedules/proposals-store.ts` | 1: ScheduleProposalStore |
-| `main/schedules/proposals.ts` | 5: ScheduleProposalService, ProposalAgents, ProposalProjects, ProposalChats, CreateSchedule |
+| `main/schedules/proposals.ts` | 7: ScheduleProposalService, ProposalAgents, ProposalProjects, ProposalTool, ProposalTools, ProposalSessionAgent, CreateSchedule |
 | `main/schedules/registry.ts` | 3: ScheduleRegistry, SchedulePatch, ScheduleStore |
 | `main/schedules/report-sinks.ts` | 2: reportTarget, reportSinks |
 | `main/schedules/runner.ts` | 4: ScheduleRunner, ScheduleRunResult, RunRead, ScheduleRunnerPort |
 | `main/schedules/service.ts` | 1: SchedulerService |
+| `main/schedules/session-agent.ts` | 2: SessionAgentResolver, SessionAgentSources |
 | `main/schedules/session-policy.ts` | 1: startsFresh |
 | `main/schedules/ticker.ts` | 1: SchedulerTicker |
 | `main/schedules/tool-runner.ts` | 5: toolRunStatus, ScheduleToolRunner, ToolboxRunPort, ToolRunOutcome, ScheduleToolRunnerPort |
 | `main/schedules/tool-tick.ts` | 2: runToolSchedule, ToolTickDeps |
 | `main/schedules/usage.ts` | 1: sumUsage |
 | `main/schedules/watcher.ts` | 3: RunWatcher, RunOutcome, RunWaitResult |
+| `main/sessions/owned.ts` | 3: sessionDirectories, listSessions, SessionWorkspace |
 | `main/settings.ts` | 1: SettingsService |
 | `main/storage/json-store.ts` | 1: JsonStore |
 | `main/storage/sqlite.ts` | 1: openDatabase |
@@ -90,7 +92,7 @@
 | `main/terminal/shell.ts` | 6: clamp, defaultShell, shellTitle, nextTitle, shellEnv, appendBuffer |
 | `main/terminal/tabs.ts` | 1: TerminalTabs |
 | `main/terminal/workspace.ts` | 2: workspaceFor, TerminalServices |
-| `main/tools/bridge-args.ts` | 5: readString, readOptionalString, readOptionalInteger, readOptionalEnum, BridgeArgs |
+| `main/tools/bridge-args.ts` | 6: readString, readOptionalString, readOptionalInteger, readOptionalEnum, readOptionalObject, BridgeArgs |
 | `main/tools/bridge-format.ts` | 9: searchPayload, checkPayload, proposePayload, describePayload, runPayload, messageOf, text, fail, … (9) |
 | `main/tools/bridge-tools.ts` | 2: buildBridgeTools, BridgeToolbox |
 | `main/tools/bridge.ts` | 1: ToolboxBridge |
@@ -124,11 +126,9 @@
 | `renderer/src/components/chat/composer-error.tsx` | 1: ComposerError |
 | `renderer/src/components/chat/composer-hint.tsx` | 1: ComposerHint |
 | `renderer/src/components/chat/composer.tsx` | 1: Composer |
-| `renderer/src/components/chat/linked-session.tsx` | 1: LinkedSession |
-| `renderer/src/components/chat/mention-menu.tsx` | 1: MentionMenu |
 
-… and 284 more module(s) — grep the full index.
+… and 292 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 
-> 27 user-facing surface(s) (+26 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).
+> 28 user-facing surface(s) (+26 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).

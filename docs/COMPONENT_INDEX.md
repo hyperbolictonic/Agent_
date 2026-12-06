@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 421 files, 1023 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 429 files, 1049 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -21,7 +21,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-layout-store.ts` | `rememberLayout` | Persist a workspace's groups for a reload or crash, if storage allows. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (198)
+## Components (202)
 
 | File | Export | When to use |
 |---|---|---|
@@ -91,7 +91,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/schedules/schedule-proposals-list.tsx` | `ScheduleProposalsListProps` *(type)* | What the queue list needs to draw one row and its states. |
 | `renderer/src/components/schedules/schedule-row.tsx` | `RelativeTime` | A relative time whose tooltip carries the absolute local time; the trigger |
 | `renderer/src/components/schedules/schedule-row.tsx` | `ScheduleRow` | One schedule: name, enable switch, agent, cadence, run status, and actions. |
+| `renderer/src/components/schedules/schedule-tool-convert.tsx` | `ScheduleToolConvert` | Turn an agent schedule into a tool schedule: the toolbox create form runs its |
 | `renderer/src/components/schedules/schedule-tool-fields.tsx` | `ScheduleToolFields` | Tool picker and JSON input for a tool-backed schedule: search, category |
+| `renderer/src/components/schedules/schedule-tool-inputs.tsx` | `ScheduleToolInputs` | The declared inputs of a tool: name, type, and whether it is required. |
 | `renderer/src/components/schedules/schedules-manager.tsx` | `SchedulesManager` | The full schedules page: header, list, row actions, and dialogs. |
 | `renderer/src/components/schedules/schedules-view.tsx` | `SchedulesView` | Schedules nav entry: a create action and a hint when there is no agent or |
 | `renderer/src/components/settings/agent-settings.tsx` | `AgentSettings` | Roles, avatar styles, teams, and projects for the agent system. |
@@ -125,6 +127,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/settings/teams-settings.tsx` | `TeamsSettings` | Team presets: browse the cards, then edit one team at a time. |
 | `renderer/src/components/shell/agent-avatar.tsx` | `AgentAvatar` | Agent identity: a role icon on a background, or the Agent_ mascot by default. |
 | `renderer/src/components/shell/agent-avatar.tsx` | `OPEN_CODE_COLOR` | Neutral colour used for OpenCode agents. |
+| `renderer/src/components/shell/agent-identity.tsx` | `AgentIdentity` | When to use: one agent's avatar and name as a single row, inside a sidebar |
+| `renderer/src/components/shell/agent-identity.tsx` | `AgentLook` *(type)* | The fields one avatar row needs; a Bot or a ChatCandidate both satisfy it. |
 | `renderer/src/components/shell/agent-picker.tsx` | `AgentPicker` | Change the active session's OpenCode agent. |
 | `renderer/src/components/shell/agent-preset-picker.tsx` | `AgentPresetPicker` | Preset chooser for the create-agent dialog. |
 | `renderer/src/components/shell/agents-view.tsx` | `AgentsView` | List the app agents for management and show OpenCode agents read-only.  * @surface view.agents - Roster of app agents and OpenCode agents. |
@@ -303,7 +307,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/view-options.ts` | `Mode` *(type)* | Which body the viewer shows for the selected file. |
 | `renderer/src/lib/view-options.ts` | `ViewOption` *(type)* | When to use: one switch chip in the file viewer header (Rendered, Source, Diff). |
 
-## Types (536)
+## Types (552)
 
 | File | Export | When to use |
 |---|---|---|
@@ -339,14 +343,16 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/projects/registry.ts` | `ProjectPatch` *(type)* | A partial update to a project. |
 | `main/roles/registry.ts` | `RoleRegistry` | Store the role library, seeding the shipped roles on first read. |
 | `main/roles/registry.ts` | `RolePatch` *(type)* | A partial update to a role. |
-| `main/schedules/bridge-tools.ts` | `buildScheduleTools` | The one schedule tool: queue a recurring job for a person to approve. |
+| `main/schedules/bridge-tools.ts` | `buildScheduleTools` | The one schedule tool: queue a recurring agent or tool job for approval. |
 | `main/schedules/bridge-tools.ts` | `ScheduleProposePort` *(type)* | The queue the schedule bridge writes to: one proposal, nothing scheduled. |
 | `main/schedules/log.ts` | `ScheduleLog` | The persisted run log the scheduler writes and the log dialog reads. |
 | `main/schedules/log.ts` | `RunStart` *(type)* | What a started run needs written before it settles. |
 | `main/schedules/proposals.ts` | `ScheduleProposalService` | The stored review queue for agent-authored schedules. A proposal never |
 | `main/schedules/proposals.ts` | `ProposalAgents` *(type)* | The agent lookup a proposal needs: name one, or infer the only one. |
 | `main/schedules/proposals.ts` | `ProposalProjects` *(type)* | The project lookup a proposal needs, so it cannot name a deleted project. |
-| `main/schedules/proposals.ts` | `ProposalChats` *(type)* | The chat lookup a proposal needs, to infer the agent from the asking session. |
+| `main/schedules/proposals.ts` | `ProposalTool` *(type)* | The toolbox facts a tool proposal needs, without depending on the toolbox. |
+| `main/schedules/proposals.ts` | `ProposalTools` *(type)* | The tool lookup a tool proposal needs. |
+| `main/schedules/proposals.ts` | `ProposalSessionAgent` *(type)* | Resolve the bot that owns a session, or null when it cannot be told. |
 | `main/schedules/proposals.ts` | `CreateSchedule` *(type)* | The schedule create path an approval goes through; the scheduler owns it. |
 | `main/schedules/registry.ts` | `ScheduleRegistry` | Persist schedules atomically and serialize overlapping writes. |
 | `main/schedules/registry.ts` | `SchedulePatch` *(type)* | A change to a persisted schedule; the service validates cron and ids. |
@@ -355,6 +361,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/schedules/runner.ts` | `ScheduleRunResult` *(type)* | The session a run used; `fresh` tells the service to record its start. |
 | `main/schedules/runner.ts` | `RunRead` *(type)* | What a run left behind: its last reply and what it spent. |
 | `main/schedules/runner.ts` | `ScheduleRunnerPort` *(type)* | What the scheduler service needs from a run. |
+| `main/schedules/session-agent.ts` | `SessionAgentResolver` | Resolve the bot that owns a session. A chat record is the cheap, authoritative |
+| `main/schedules/session-agent.ts` | `SessionAgentSources` *(type)* | What the resolver needs: the chat link first, then a session enumeration. |
 | `main/schedules/tool-runner.ts` | `toolRunStatus` | The run status a tool outcome maps to in the log row. |
 | `main/schedules/tool-runner.ts` | `ScheduleToolRunner` | When to use: execute a schedule that runs a toolbox tool instead of an agent. |
 | `main/schedules/tool-runner.ts` | `ToolboxRunPort` *(type)* | The Toolbox calls a scheduled run needs; the service satisfies this shape. |
@@ -365,6 +373,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/schedules/watcher.ts` | `RunWatcher` | Tracks run completion events so a schedule can wait for its own session to |
 | `main/schedules/watcher.ts` | `RunOutcome` *(type)* | How a scheduled session's run ended. |
 | `main/schedules/watcher.ts` | `RunWaitResult` *(type)* | What a waiting report learned: an outcome, or that the wait expired. |
+| `main/sessions/owned.ts` | `sessionDirectories` | Every workspace the app can ask for sessions, bots first then chats. |
+| `main/sessions/owned.ts` | `listSessions` | List sessions across every workspace, de-duplicated and newest first. A chat |
+| `main/sessions/owned.ts` | `SessionWorkspace` *(type)* | One workspace that may own sessions: a bot's, or a chat's. |
 | `main/teams/registry.ts` | `TeamRegistry` | Store reusable teams: a named roster plus the brief it works from. |
 | `main/teams/registry.ts` | `TeamPatch` *(type)* | A partial update to a team. |
 | `main/terminal/runtime.ts` | `createTerminal` | Build the tab registry and its input surface. |
@@ -375,6 +386,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/tools/bridge-args.ts` | `readOptionalString` | Read an optional string argument within a character budget. |
 | `main/tools/bridge-args.ts` | `readOptionalInteger` | Read an optional integer within an inclusive range. |
 | `main/tools/bridge-args.ts` | `readOptionalEnum` | Read an optional string argument from a fixed enum. |
+| `main/tools/bridge-args.ts` | `readOptionalObject` | Read an optional plain JSON object argument; arrays are not objects here. |
 | `main/tools/bridge-args.ts` | `BridgeArgs` *(type)* | One tool call's arguments, as the MCP client sends them. |
 | `main/tools/bridge-format.ts` | `searchPayload` | Shape ranked matches into brief rows; `truncated` means more may exist. |
 | `main/tools/bridge-format.ts` | `checkPayload` | Shape a reuse check, keeping only the closest three candidates. |
@@ -476,6 +488,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/schedules/schedule-tool-input.ts` | `toolInputText` | When to use: turn a saved tool input back into textarea text, pretty-printed. |
 | `renderer/src/components/schedules/schedule-tool-input.ts` | `filterTools` | When to use: narrow the tool picker by category and a case-insensitive search |
 | `renderer/src/components/schedules/schedule-tool-input.ts` | `ToolInputParse` *(type)* | A parsed tool input: a plain JSON object, or a rejection the form explains. |
+| `renderer/src/components/schedules/use-proposal-tool.ts` | `useProposalTool` | When to use: show the tool behind a tool proposal, including its current |
+| `renderer/src/components/schedules/use-proposal-tool.ts` | `ProposalToolError` *(type)* | Why a proposal's tool could not be read: gone, archived, or unreadable. |
+| `renderer/src/components/schedules/use-proposal-tool.ts` | `ProposalToolState` *(type)* | The tool a proposal pins, loaded for its name, current version and inputs. |
+| `renderer/src/components/schedules/use-schedule-convert.ts` | `useScheduleConvert` | When to use: own the "turn an agent schedule into a tool schedule" flow, |
+| `renderer/src/components/schedules/use-schedule-convert.ts` | `ConvertFlow` *(type)* | The conversion target and the ways its dialog can settle. |
 | `renderer/src/components/schedules/use-schedule-delete.ts` | `useScheduleDeleteFlow` | When to use: run the delete confirmation flow for one schedule list, with the |
 | `renderer/src/components/schedules/use-schedule-delete.ts` | `DeleteFlow` *(type)* | What the page needs from the delete flow. |
 | `renderer/src/components/schedules/use-schedule-proposals.ts` | `useScheduleProposals` | The review dialog's data: the pending queue, the selected proposal, and the |
@@ -490,6 +507,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/schedules/use-schedules.ts` | `CronPreview` *(type)* | The preview plus the exact expression it describes. |
 | `renderer/src/components/settings/role-filter.ts` | `filterRoles` | Filter roles by a case-insensitive name/summary query and built-in/custom origin. |
 | `renderer/src/components/settings/role-filter.ts` | `RoleKind` *(type)* | Which role origins a filter keeps. |
+| `renderer/src/components/shell/chat-candidates.ts` | `botCandidate` | One app agent as a picker candidate. |
+| `renderer/src/components/shell/chat-candidates.ts` | `openCodeCandidate` | One OpenCode agent as a picker candidate. |
 | `renderer/src/components/shell/chat-candidates.ts` | `chatCandidates` | Build picker candidates from app agents and OpenCode agents. |
 | `renderer/src/components/shell/chat-candidates.ts` | `ChatCandidate` *(type)* | One conversation candidate: an app agent or an OpenCode agent. |
 | `renderer/src/components/shell/session-attention.ts` | `sessionAttention` | Derive running, unread, failed, and recency from the stores' event state. |
@@ -739,6 +758,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/schedule-proposal-types.ts` | `ScheduleProposalStatus` *(type)* | Where an agent's request to create a schedule stands after review. |
 | `shared/schedule-proposal-types.ts` | `ScheduleProposal` *(type)* | An agent's request to create a schedule, waiting for a person to approve it. |
 | `shared/schedule-proposal-types.ts` | `ProposeScheduleInput` *(type)* | An agent's request to create a schedule, before the review queue stores it. |
+| `shared/schedule-proposal-types.ts` | `RepinScheduleProposalInput` *(type)* | A reviewer's request to move a pending tool proposal onto the current version. |
 | `shared/schedule-proposal-types.ts` | `DecideScheduleProposalInput` *(type)* | A reviewer's approve or reject decision on one pending schedule proposal. |
 | `shared/schedule-types.ts` | `ScheduleStatus` *(type)* | How the last run ended, or that it is still under way. |
 | `shared/schedule-types.ts` | `ScheduleRunStatus` *(type)* | How one recorded run ended; running covers a run that has not settled. |
@@ -844,7 +864,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `FileInfo` *(type)* | Metadata about one workspace file, without its contents. |
 | `shared/workspace.ts` | `WorkspaceFileRef` *(type)* | One workspace-relative path scoped to an agent or a chat. |
 
-## Modules (210)
+## Modules (216)
 
 | File | Export | When to use |
 |---|---|---|
@@ -1014,6 +1034,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/stores/view-actions.ts` | `createViewActions` | Navigation, panel and selection setters; no IO, no model turns. |
 | `shared/config.ts` | `appConfig` | Build-time configuration: user-facing labels and module defaults. |
 | `shared/links.ts` | `openExternalSchema` | Validate a web link before handing it to the operating system. |
+| `shared/proposal-contracts.ts` | `proposalStatusSchema` | Where a proposal stands after review. |
+| `shared/proposal-contracts.ts` | `proposalIDField` | The id an agent or the review UI uses to address one proposal. |
+| `shared/proposal-contracts.ts` | `listProposalsSchema` | The optional status filter for a proposal list. |
+| `shared/proposal-contracts.ts` | `proposalIDSchema` | One proposal id carried by a detail request. |
+| `shared/proposal-contracts.ts` | `decideProposalSchema` | An approve or reject decision on one pending proposal. |
 | `shared/schedule-contracts.ts` | `scheduleCronSchema` | A five-field cron expression; the main scheduler validates it further. |
 | `shared/schedule-contracts.ts` | `scheduleRunKindSchema` | Whether a schedule prompts an agent or executes a toolbox tool. |
 | `shared/schedule-contracts.ts` | `createScheduleSchema` | Validate a new schedule before it reaches the registry. |
@@ -1025,6 +1050,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/schedule-contracts.ts` | `scheduleNextSchema` | Validate a cron-preview request. |
 | `shared/schedule-contracts.ts` | `scheduleProposalStatusSchema` | Where an agent's schedule request stands after review. |
 | `shared/schedule-contracts.ts` | `proposeScheduleSchema` | Validate an agent's request to create a schedule before it is stored. |
+| `shared/schedule-contracts.ts` | `repinScheduleProposalSchema` | Validate a request to move a pending tool proposal onto the current version. |
 | `shared/schedule-contracts.ts` | `listScheduleProposalsSchema` | Validate a proposal list request; pending is the default. |
 | `shared/schedule-contracts.ts` | `scheduleProposalIDSchema` | Validate a schedule proposal identifier. |
 | `shared/schedule-contracts.ts` | `decideScheduleProposalSchema` | Validate a reviewer's approve or reject decision on one proposal. |

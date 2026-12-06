@@ -5,8 +5,8 @@ import type { Bot } from '../../../../shared/types'
 import { Grow, HintText, MetaText, Row, Title } from '@/components/common'
 import { ToggleSwitch } from '@/components/common/toggle-switch'
 import { Badge } from '@/components/ui/badge'
-import { AgentAvatar } from '@/components/shell/agent-avatar'
-import { agentIconFor } from '@/lib/agent-icons'
+import { AgentIdentity } from '@/components/shell/agent-identity'
+import { botCandidate } from '@/components/shell/chat-candidates'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -195,17 +195,7 @@ function RunTarget({
   if (!bot) {
     return <MetaText className="text-destructive">{label('schedules.agentUnavailable')}</MetaText>
   }
-  return (
-    <span className="flex min-w-0 items-center gap-2">
-      <AgentAvatar
-        name={bot.name}
-        color={bot.color}
-        src={agentIconFor(bot.avatar)}
-        background={bot.avatarBackground}
-      />
-      <span className="max-w-32 truncate text-muted-foreground">{bot.name}</span>
-    </span>
-  )
+  return <AgentIdentity look={botCandidate(bot)} nameClassName="max-w-32 text-muted-foreground" />
 }
 
 /** One schedule: name, enable switch, agent, cadence, run status, and actions. */

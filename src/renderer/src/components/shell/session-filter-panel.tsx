@@ -3,9 +3,9 @@ import { label } from '../../../../shared/labels'
 import type { AgentOption, Bot } from '../../../../shared/types'
 import type { Project } from '../../../../shared/project-types'
 import type { SessionFacets, SessionStatusFilter } from '@/stores/app-state'
-import { agentIconFor } from '@/lib/agent-icons'
 import { Button } from '@/components/ui/button'
-import { AgentAvatar, OPEN_CODE_COLOR } from '@/components/shell/agent-avatar'
+import { botCandidate, openCodeCandidate } from './chat-candidates'
+import { AgentIdentity } from './agent-identity'
 import { botFilter, NO_PROJECT, openCodeFilter } from './session-filter'
 
 const STATUSES: SessionStatusFilter[] = ['all', 'running', 'attention', 'unread']
@@ -119,13 +119,7 @@ function AgentFacet({
           active={selected.includes(botFilter(bot.id))}
           onClick={() => onChange(toggle(selected, botFilter(bot.id)))}
         >
-          <AgentAvatar
-            name={bot.name}
-            color={bot.color}
-            src={agentIconFor(bot.avatar)}
-            background={bot.avatarBackground}
-          />
-          <span className="max-w-32 truncate">{bot.name}</span>
+          <AgentIdentity look={botCandidate(bot)} nameClassName="max-w-32" />
         </Chip>
       ))}
       {showOpenCodeAgents
@@ -135,8 +129,7 @@ function AgentFacet({
               active={selected.includes(openCodeFilter(agent.id))}
               onClick={() => onChange(toggle(selected, openCodeFilter(agent.id)))}
             >
-              <AgentAvatar name={agent.name} color={OPEN_CODE_COLOR} badge="OC" />
-              <span className="max-w-32 truncate">{agent.name}</span>
+              <AgentIdentity look={openCodeCandidate(agent)} nameClassName="max-w-32" />
             </Chip>
           ))
         : null}

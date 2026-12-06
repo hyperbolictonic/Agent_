@@ -9,9 +9,9 @@ import {
   SidebarMenuButton,
   SidebarMenuItem
 } from '@/components/ui/sidebar'
-import { agentIconFor } from '@/lib/agent-icons'
 import { useAppStore } from '@/stores/app-store'
-import { AgentAvatar, OPEN_CODE_COLOR } from './agent-avatar'
+import { botCandidate, openCodeCandidate } from './chat-candidates'
+import { AgentIdentity } from './agent-identity'
 import { CreateAgentDialog } from './create-agent-dialog'
 
 /** List the app agents for management and show OpenCode agents read-only.  * @surface view.agents - Roster of app agents and OpenCode agents.
@@ -43,13 +43,7 @@ export function AgentsView(): React.JSX.Element {
                   onClick={() => setSelectedAgentID(bot.id)}
                   tooltip={bot.name}
                 >
-                  <AgentAvatar
-                    name={bot.name}
-                    color={bot.color}
-                    src={agentIconFor(bot.avatar)}
-                    background={bot.avatarBackground}
-                  />
-                  <span className="truncate">{bot.name}</span>
+                  <AgentIdentity look={botCandidate(bot)} />
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
@@ -65,8 +59,7 @@ export function AgentsView(): React.JSX.Element {
               {agents.map((agent) => (
                 <SidebarMenuItem key={agent.id}>
                   <div className="flex h-8 min-w-0 items-center gap-2 rounded-md px-2 text-sm">
-                    <AgentAvatar name={agent.name} color={OPEN_CODE_COLOR} badge="OC" />
-                    <span className="truncate">{agent.name}</span>
+                    <AgentIdentity look={openCodeCandidate(agent)} />
                   </div>
                 </SidebarMenuItem>
               ))}
