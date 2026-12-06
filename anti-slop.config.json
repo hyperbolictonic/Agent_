@@ -49,5 +49,10 @@
       { "from": "src/preload/**", "forbid": "src/renderer/**" },
       { "from": "src/shared/**", "forbid": "electron" }
     ]
+  },
+  "reuse": {
+    "embedding": {
+      "enabled": true
+    }
   }
 }
