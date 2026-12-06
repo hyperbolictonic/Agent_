@@ -21,7 +21,11 @@ import { broadcastTerminalActivity } from './terminal/activity'
 import { ScheduleRegistry } from './schedules/registry'
 import { ScheduleLog } from './schedules/log'
 import { ScheduleProposalStore } from './schedules/proposals-store'
-import { ScheduleProposalService, type ProposalSessionAgent } from './schedules/proposals'
+import {
+  ScheduleProposalService,
+  type ProposalSessionAgent,
+  type ProposalTools
+} from './schedules/proposals'
 import { ScheduleBridge } from './schedules/bridge'
 import { SessionAgentResolver } from './schedules/session-agent'
 import { ScheduleRunner } from './schedules/runner'
@@ -139,6 +143,7 @@ interface ReviewDeps {
   database: string
   registry: BotRegistry
   projects: ProjectRegistry
+  tools: ProposalTools
   sessionAgent: ProposalSessionAgent
 }
 
@@ -161,6 +166,7 @@ function createScheduleReview(deps: ReviewDeps): {
     },
     deps.registry,
     deps.projects,
+    deps.tools,
     deps.sessionAgent,
     () => Date.now()
   )
@@ -193,6 +199,24 @@ function createSessionAgent(deps: {
   return (sessionID) => resolver.resolve(sessionID)
 }
 
+/**
+ * Adapt the toolbox to the proposal queue's small lookup, so schedules do not
+ * depend on the toolbox's storage or manifest types.
+ */
+function proposalTools(toolbox: ToolboxService): ProposalTools {
+  return {
+    get: async (id) => {
+      const detail = await toolbox.get(id)
+      if (!detail) return null
+      return {
+        name: detail.manifest.name,
+        version: detail.manifest.version,
+        archived: detail.manifest.archivedAt !== null
+      }
+    }
+  }
+}
+
 /** Construct the main-process services once at app startup. */
 export function createServices(): Services {
   const root = join(app.getPath('userData'), 'bots')
@@ -216,6 +240,7 @@ export function createServices(): Services {
     database: schedulesDb,
     registry,
     projects,
+    tools: proposalTools(toolbox),
     sessionAgent
   })
   const scheduleBridge = new ScheduleBridge(review.scheduleProposals, adapterPort)

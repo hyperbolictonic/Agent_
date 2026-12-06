@@ -51,3 +51,16 @@ export function readOptionalEnum<T extends string>(
   }
   return value as T
 }
+
+/** Read an optional plain JSON object argument; arrays are not objects here. */
+export function readOptionalObject(
+  args: BridgeArgs,
+  key: string
+): Record<string, unknown> | undefined {
+  const value = args[key]
+  if (value === undefined || value === null) return undefined
+  if (typeof value !== 'object' || Array.isArray(value)) {
+    throw fail('invalid_input', `"${key}" must be a JSON object.`)
+  }
+  return value as Record<string, unknown>
+}

@@ -5,6 +5,7 @@ import {
   estimateScheduleSchema,
   listScheduleProposalsSchema,
   removeScheduleSchema,
+  repinScheduleProposalSchema,
   scheduleIDSchema,
   scheduleNextSchema,
   scheduleProposalIDSchema,
@@ -72,6 +73,10 @@ export function registerScheduleHandlers(services: Services): void {
   ipcMain.handle('schedule:proposal', (_event, input: unknown) => {
     const parsed = scheduleProposalIDSchema.parse(input)
     return services.scheduleProposals.get(parsed.id)
+  })
+  ipcMain.handle('schedule:repinProposal', async (_event, input: unknown) => {
+    const parsed = repinScheduleProposalSchema.parse(input)
+    return services.scheduleProposals.repin(parsed)
   })
   ipcMain.handle('schedule:decideProposal', async (_event, input: unknown) => {
     const parsed = decideScheduleProposalSchema.parse(input)

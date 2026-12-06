@@ -4,6 +4,7 @@ import {
   type BridgeArgs,
   readOptionalEnum,
   readOptionalInteger,
+  readOptionalObject,
   readOptionalString,
   readString
 } from './bridge-args'
@@ -167,16 +168,6 @@ function readOptionalTags(args: Args): string[] | undefined {
     throw fail('invalid_input', '"tags" must be an array of strings.')
   }
   return value.map((tag) => tag.trim()).filter(Boolean)
-}
-
-/** Read an optional plain-object argument for a tool's input. */
-function readOptionalObject(args: Args, key: string): Record<string, unknown> | undefined {
-  const value = args[key]
-  if (value === undefined || value === null) return undefined
-  if (typeof value !== 'object' || Array.isArray(value)) {
-    throw fail('invalid_input', `"${key}" must be a JSON object.`)
-  }
-  return value as Record<string, unknown>
 }
 
 /** Read a proposal's inputs object; the service checks its JSON-schema shape. */

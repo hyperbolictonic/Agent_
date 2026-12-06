@@ -19,6 +19,10 @@ function proposal(patch: Partial<ScheduleProposal> = {}): ScheduleProposal {
     id: 'prop_1',
     name: 'Nightly review',
     botID: 'bot-1',
+    runKind: 'agent',
+    toolID: null,
+    toolVersion: null,
+    toolInput: null,
     projectID: null,
     prompt: 'Review the workspace.',
     cron: '0 9 * * *',
@@ -69,11 +73,11 @@ describe('buildScheduleTools', () => {
 
     expect(tools.map((tool) => tool.name)).toEqual(['propose'])
     expect(tools[0].description).toBe(
-      'Propose a recurring schedule for the user to review. Nothing is created until approved.'
+      'Propose a recurring agent or tool schedule for the user to review. Nothing is created until approved.'
     )
     expect(tools[0].inputSchema).toMatchObject({
       type: 'object',
-      required: ['name', 'prompt', 'cron', 'reason']
+      required: ['name', 'cron', 'reason']
     })
   })
 })
@@ -90,6 +94,10 @@ describe('propose', () => {
       prompt: 'Review the workspace.',
       cron: '0 9 * * *',
       reason: 'A morning check.',
+      runKind: undefined,
+      toolID: undefined,
+      toolVersion: undefined,
+      toolInput: undefined,
       projectID: undefined,
       reportSessionID: undefined,
       reportMode: undefined,
@@ -104,9 +112,49 @@ describe('propose', () => {
       name: 'Nightly review',
       cron: '0 9 * * *',
       nextRunAt: nextRunAfter('0 9 * * *', Date.now()),
+      runKind: 'agent',
       botID: 'bot-1'
     })
     expect(JSON.stringify(payload)).not.toContain('Review the workspace.')
+  })
+
+  it('queues a tool proposal and returns its pin without the input', async () => {
+    const propose = vi.fn(async () =>
+      proposal({
+        runKind: 'tool',
+        botID: '',
+        prompt: '',
+        toolID: 'tool-1',
+        toolVersion: 4,
+        toolInput: { path: 'README.md' }
+      })
+    )
+    const tools = buildScheduleTools(fakeProposals({ propose }))
+
+    const payload = await call(tools, 'propose', {
+      name: 'Digest',
+      cron: '0 9 * * *',
+      reason: 'Run the digest as a tool.',
+      runKind: 'tool',
+      toolID: 'tool-1',
+      toolInput: { path: 'README.md' }
+    })
+
+    expect(propose).toHaveBeenCalledWith(
+      expect.objectContaining({
+        runKind: 'tool',
+        toolID: 'tool-1',
+        toolInput: { path: 'README.md' },
+        prompt: undefined
+      })
+    )
+    expect(payload).toMatchObject({
+      runKind: 'tool',
+      toolID: 'tool-1',
+      toolVersion: 4,
+      botID: ''
+    })
+    expect(JSON.stringify(payload)).not.toContain('README.md')
   })
 
   it('passes the optional report, project and session settings through', async () => {
@@ -148,13 +196,10 @@ describe('propose', () => {
     expect(propose).not.toHaveBeenCalled()
   })
 
-  it('refuses a missing name, prompt or reason', async () => {
+  it('refuses a missing name, cron or reason', async () => {
     const tools = buildScheduleTools(fakeProposals())
 
     await expect(call(tools, 'propose', { ...VALID, name: '' })).rejects.toThrow('invalid_input:')
-    await expect(call(tools, 'propose', { ...VALID, prompt: undefined })).rejects.toThrow(
-      'invalid_input:'
-    )
     await expect(call(tools, 'propose', { ...VALID, reason: '   ' })).rejects.toThrow(
       'invalid_input:'
     )

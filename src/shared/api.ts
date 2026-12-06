@@ -39,6 +39,7 @@ import type {
 } from './schedule-types'
 import type {
   DecideScheduleProposalInput,
+  RepinScheduleProposalInput,
   ScheduleProposal,
   ScheduleProposalStatus
 } from './schedule-proposal-types'
@@ -102,6 +103,8 @@ export interface DesktopApi {
   listScheduleProposals(status?: ScheduleProposalStatus): Promise<ScheduleProposal[]>
   /** One proposal, for the review dialog. */
   getScheduleProposal(id: string): Promise<ScheduleProposal | null>
+  /** Move a pending tool proposal onto the tool's current version. */
+  repinScheduleProposal(input: RepinScheduleProposalInput): Promise<ScheduleProposal>
   /** Approve through the scheduler's create path, or reject without scheduling. */
   decideScheduleProposal(input: DecideScheduleProposalInput): Promise<Schedule | null>
   listTools(includeArchived?: boolean): Promise<ToolSummary[]>

@@ -2,6 +2,7 @@ import { z } from 'zod'
 import {
   decideProposalSchema,
   listProposalsSchema,
+  proposalIDField,
   proposalIDSchema,
   proposalStatusSchema
 } from './proposal-contracts'
@@ -21,13 +22,18 @@ const scheduleTarget = {
   sessionRetention: z.number().int().min(0).max(20).optional()
 }
 
-/** Fields a schedule keeps in both create and update, with one definition each. */
-const scheduleSettings = {
-  botID: z.string().min(1).optional(),
+/** The tool half a schedule write and an agent proposal share. */
+const scheduleToolSettings = {
   runKind: scheduleRunKindSchema.optional(),
   toolID: z.string().min(1).nullable().optional(),
   toolVersion: z.number().int().positive().nullable().optional(),
-  toolInput: z.unknown().optional(),
+  toolInput: z.unknown().optional()
+}
+
+/** Fields a schedule keeps in both create and update, with one definition each. */
+const scheduleSettings = {
+  botID: z.string().min(1).optional(),
+  ...scheduleToolSettings,
   ...scheduleTarget,
   prompt: z.string().trim().max(20_000).optional(),
   enabled: z.boolean().optional()
@@ -78,12 +84,20 @@ export const scheduleProposalStatusSchema = proposalStatusSchema
 /** Validate an agent's request to create a schedule before it is stored. */
 export const proposeScheduleSchema = z.object({
   name: z.string().trim().min(1).max(80),
-  prompt: z.string().trim().min(1).max(20_000),
+  /** Required in agent mode; empty in tool mode, where the service checks it. */
+  prompt: z.string().trim().max(20_000).optional(),
   cron: scheduleCronSchema,
   reason: z.string().trim().min(1).max(2_000),
+  ...scheduleToolSettings,
   botID: z.string().min(1).optional(),
   ...scheduleTarget,
   sessionID: z.string().min(1).optional()
+})
+
+/** Validate a request to move a pending tool proposal onto the current version. */
+export const repinScheduleProposalSchema = z.object({
+  id: proposalIDField,
+  toolVersion: z.number().int().positive()
 })
 
 /** Validate a proposal list request; pending is the default. */

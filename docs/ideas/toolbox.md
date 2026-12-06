@@ -384,8 +384,10 @@ connection, several guarded actions.
 - Archiving an enabled schedule's tool is refused with the schedule names; pausing
   the schedule unblocks it.
 - A prompt can be “compiled” into a tool: discover, propose, confirm, test, then
-  point the schedule at it. (This conversion flow is not automated yet; the
-  schedule dialog only picks an existing tool.)
+  point the schedule at it. An agent can propose a schedule that runs an existing
+  tool through `schedules_propose`, but creating the tool itself stays a separate
+  `toolbox_propose` approval. (Automatic prompt-to-tool conversion is not
+  automated yet; the schedule dialog only picks an existing tool.)
 
 ## UI
 

@@ -5,7 +5,8 @@ import {
   ScheduleProposalService,
   type ProposalAgents,
   type ProposalProjects,
-  type ProposalSessionAgent
+  type ProposalSessionAgent,
+  type ProposalTools
 } from './proposals'
 import { ScheduleProposalStore } from './proposals-store'
 
@@ -24,6 +25,19 @@ function projects(ids: string[]): ProposalProjects {
   return { get: async (id) => (ids.includes(id) ? { id } : undefined) }
 }
 
+/** Tools the proposal path can pin, keyed by id. */
+function tools(
+  entries: Record<string, { name?: string; version: number; archived?: boolean }> = {}
+): ProposalTools {
+  return {
+    get: async (id) => {
+      const entry = entries[id]
+      if (!entry) return null
+      return { name: entry.name ?? id, version: entry.version, archived: entry.archived ?? false }
+    }
+  }
+}
+
 /** Session ownership links from a session to the agent that owns it. */
 function owners(links: Record<string, string> = {}): ProposalSessionAgent {
   return async (sessionID) => links[sessionID] ?? null
@@ -40,16 +54,27 @@ function request(patch: Partial<ProposeScheduleInput> = {}): ProposeScheduleInpu
   }
 }
 
+/** A tool proposal that pins a named tool instead of prompting an agent. */
+function toolRequest(patch: Partial<ProposeScheduleInput> = {}): ProposeScheduleInput {
+  return request({
+    runKind: 'tool',
+    prompt: '',
+    toolID: 'tool-1',
+    reason: 'The same job should run as a tool.',
+    ...patch
+  })
+}
+
 /** The schedule the fake create returns, shaped like the scheduler's view. */
 function createdFrom(input: CreateScheduleInput): Schedule {
   return {
     id: 'schedule-1',
     name: input.name,
     botID: input.botID ?? '',
-    runKind: 'agent',
-    toolID: null,
-    toolVersion: null,
-    toolInput: null,
+    runKind: input.runKind ?? 'agent',
+    toolID: input.toolID ?? null,
+    toolVersion: input.toolVersion ?? null,
+    toolInput: input.toolInput ?? null,
     projectID: input.projectID ?? null,
     reportSessionID: input.reportSessionID ?? null,
     reportMode: input.reportMode ?? 'none',
@@ -80,6 +105,7 @@ function build(
   options: {
     agents?: ProposalAgents
     projects?: ProposalProjects
+    tools?: ProposalTools
     sessionAgent?: ProposalSessionAgent
     fail?: string
   } = {}
@@ -99,6 +125,7 @@ function build(
     },
     options.agents ?? agents(['bot-1']),
     options.projects ?? projects([]),
+    options.tools ?? tools(),
     options.sessionAgent ?? owners(),
     () => NOW
   )
@@ -186,6 +213,7 @@ describe('ScheduleProposalService', () => {
       {
         name: 'Nightly review',
         botID: 'bot-1',
+        runKind: 'agent',
         projectID: null,
         prompt: 'Review the workspace.',
         cron: '0 9 * * *',
@@ -220,5 +248,106 @@ describe('ScheduleProposalService', () => {
       'cron refused'
     )
     expect(store.get(proposal.id)).toMatchObject({ status: 'pending', decidedAt: null })
+  })
+
+  it('stores a tool proposal at the current pin without resolving an agent', async () => {
+    const { service, store } = build({
+      agents: agents(['bot-1', 'bot-2']),
+      tools: tools({ 'tool-1': { name: 'Digest', version: 4 } })
+    })
+
+    const proposal = await service.propose(toolRequest({ toolInput: { path: 'README.md' } }))
+
+    expect(proposal).toMatchObject({
+      runKind: 'tool',
+      botID: '',
+      prompt: '',
+      toolID: 'tool-1',
+      toolVersion: 4,
+      toolInput: { path: 'README.md' }
+    })
+    expect(store.get(proposal.id)).toEqual(proposal)
+  })
+
+  it('refuses a missing, archived or moved tool before storing', async () => {
+    const missing = build({ tools: tools() })
+    await expect(missing.service.propose(toolRequest())).rejects.toThrow(
+      'Propose the tool first through toolbox_propose.'
+    )
+
+    const archived = build({ tools: tools({ 'tool-1': { version: 2, archived: true } }) })
+    await expect(archived.service.propose(toolRequest())).rejects.toThrow(/archived/)
+
+    const moved = build({ tools: tools({ 'tool-1': { version: 4 } }) })
+    await expect(moved.service.propose(toolRequest({ toolVersion: 3 }))).rejects.toThrow(
+      /at version 4/
+    )
+  })
+
+  it('refuses a tool prompt or a non-object input', async () => {
+    const { service } = build({ tools: tools({ 'tool-1': { version: 1 } }) })
+
+    await expect(service.propose(toolRequest({ prompt: 'Do the work.' }))).rejects.toThrow(
+      'A tool schedule cannot carry a prompt.'
+    )
+    await expect(service.propose(toolRequest({ toolInput: [1, 2] }))).rejects.toThrow(
+      'Tool input must be a JSON object.'
+    )
+  })
+
+  it('creates a tool schedule with the pin and input on approval', async () => {
+    const { service, store, drafts } = build({
+      tools: tools({ 'tool-1': { name: 'Digest', version: 4 } })
+    })
+    const proposal = await service.propose(toolRequest({ toolInput: { path: 'README.md' } }))
+
+    await service.decide({ id: proposal.id, decision: 'approve' })
+
+    expect(drafts[0]).toMatchObject({
+      name: 'Nightly review',
+      botID: '',
+      runKind: 'tool',
+      toolID: 'tool-1',
+      toolVersion: 4,
+      toolInput: { path: 'README.md' },
+      prompt: '',
+      createdBy: { sessionID: undefined }
+    })
+    expect(store.get(proposal.id)).toMatchObject({ status: 'approved' })
+  })
+
+  it('blocks approval when the tool moved and lets a repin update the pending pin', async () => {
+    let version = 4
+    const current: ProposalTools = {
+      get: async () => ({ name: 'Digest', version, archived: false })
+    }
+    const { service, store, drafts } = build({ tools: current })
+    const proposal = await service.propose(toolRequest())
+
+    version = 5
+    await expect(service.decide({ id: proposal.id, decision: 'approve' })).rejects.toThrow(
+      /moved to version 5/
+    )
+    expect(store.get(proposal.id)).toMatchObject({ status: 'pending' })
+    await expect(service.repin({ id: proposal.id, toolVersion: 4 })).rejects.toThrow(
+      /at version 5/
+    )
+
+    const updated = await service.repin({ id: proposal.id, toolVersion: 5 })
+    expect(updated.toolVersion).toBe(5)
+    await service.decide({ id: proposal.id, decision: 'approve' })
+    expect(drafts[0].toolVersion).toBe(5)
+  })
+
+  it('refuses to repin an agent proposal or a decided one', async () => {
+    const { service } = build()
+    const agent = await service.propose(request())
+    await expect(service.repin({ id: agent.id, toolVersion: 2 })).rejects.toThrow(
+      'Only a tool proposal has a pin'
+    )
+    await service.decide({ id: agent.id, decision: 'reject' })
+    await expect(service.repin({ id: agent.id, toolVersion: 2 })).rejects.toThrow(
+      'Schedule proposal already decided'
+    )
   })
 })

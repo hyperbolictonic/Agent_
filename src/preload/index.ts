@@ -38,6 +38,7 @@ const api: DesktopApi = {
   estimateSchedule: (input) => ipcRenderer.invoke('schedule:estimate', input),
   listScheduleProposals: (status) => ipcRenderer.invoke('schedule:proposals', { status }),
   getScheduleProposal: (id) => ipcRenderer.invoke('schedule:proposal', { id }),
+  repinScheduleProposal: (input) => ipcRenderer.invoke('schedule:repinProposal', input),
   decideScheduleProposal: (input) => ipcRenderer.invoke('schedule:decideProposal', input),
   listTools: (includeArchived) => ipcRenderer.invoke('tool:list', { includeArchived }),
   searchTools: (input) => ipcRenderer.invoke('tool:search', input),

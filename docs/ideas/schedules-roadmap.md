@@ -142,17 +142,22 @@ Acceptance:
 - Nothing is scheduled without confirmation.
 - Manual and agent-created schedules share one store and one runner.
 
-**Implemented:** the `schedules` client-MCP server exposes one tool, `propose`
-(agent mode: name, prompt, cron, reason, optional project/report/rotation/bot).
-It validates name, prompt, reason and cron, resolves the agent from an explicit
-`botID`, then the asking chat, then the session's own workspace, then the only agent, and stores a pending row in
-`schedules.db`; it never writes a schedule and never echoes the prompt. The
-Schedules header's counted **Proposals** button opens a `review` dialog with the
-agent, project, cadence and next run, report style, the full prompt and reason,
-the calling session and the cost estimate. Approve runs the scheduler's own
-create with `createdBy.sessionID`; reject writes nothing. Both go through the
-shared confirm shell, and the schedule list refreshes on the decision. Proposal
-rows keep the audit trail after either outcome.
+**Implemented:** the `schedules` client-MCP server exposes one tool, `propose`,
+for an agent prompt or a toolbox tool. It validates the name, cron and reason,
+resolves the agent from an explicit `botID`, then the asking chat, then the
+session's own workspace, then the only agent, and stores a pending row in
+`schedules.db`; it never writes a schedule and never echoes the prompt or tool
+input. The tool mode pins an existing, non-archived tool to its current version
+(or a matching explicit pin), keeps the JSON input, skips agent resolution and
+refuses a missing tool with a pointer to `toolbox_propose`. A pending pin can be
+moved to the current version through `repin`; approval blocks while the pin is
+stale. The Schedules header's counted **Proposals** button opens a `review`
+dialog with the agent or tool, project, cadence and next run, report style, the
+full prompt or tool input and reason, the calling session and the cost estimate.
+Approve runs the scheduler's own create with `createdBy.sessionID`; reject
+writes nothing. Both go through the shared confirm shell, and the schedule list
+refreshes on the decision. Proposal rows keep the audit trail after either
+outcome.
 
 ## Phase 6 — tool-backed schedules (later)
 
