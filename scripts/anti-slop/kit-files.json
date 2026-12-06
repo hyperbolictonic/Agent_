@@ -1,5 +1,5 @@
 {
-  "version": "0.7.3",
+  "version": "0.7.7",
   "files": {
     ".github/workflows/anti-slop.yml": "sha256:a8ae92d0e1fdd769ac240d73e0caf0c5109c1c9b078a004c6e564ee21095553a",
     ".opencode/agents/code-reviewer.md": "sha256:f78826b0070542cce39d3a0b96eede70551eed51e33c79a024d6e87aacd4f1e5",
@@ -48,8 +48,8 @@
     "scripts/anti-slop/check-modularity.test.mjs": "sha256:5cf938c7593c63b98425e7e78111521258f0da4cd26e54076cbbd7f26118d3ec",
     "scripts/anti-slop/check-surfaces.mjs": "sha256:098878333af59e53f7d026acc3a944f16b2f77d0b355677dba7edcb86e317031",
     "scripts/anti-slop/check-surfaces.test.mjs": "sha256:0edce4adea5867e6c7ad30d46e813e30f7919085cad31011be6ba373ba581762",
-    "scripts/anti-slop/check-ui-guidelines.mjs": "sha256:6eb1ea7f55b85e6cdc46fba7807ee07247e3d6a6f49e04601e57cd83bf4d87f8",
-    "scripts/anti-slop/check-ui-guidelines.test.mjs": "sha256:ec51df014a026f3bd0289d8da0f8de241582357fc206d389f240c975f38e4216",
+    "scripts/anti-slop/check-ui-guidelines.mjs": "sha256:926206443280442d1d43f3fb45061de676d3d2492e5ed2f4fe54c15e1f2318d2",
+    "scripts/anti-slop/check-ui-guidelines.test.mjs": "sha256:75fbef76eebb7733e9dce0de7b7ddd8cad62cb3b2f9420104dd208d93cdb2a28",
     "scripts/anti-slop/cli.mjs": "sha256:6fbcfef946edcd504173b6e807c04655397da232bbc2ec199ae8322a4d68a6d3",
     "scripts/anti-slop/cli.test.mjs": "sha256:3f431f59d5be51ba2c8efb4ef27d3310efe42e54622cdad70a1033efb64429b8",
     "scripts/anti-slop/config.mjs": "sha256:000742323638ac236543c80020fe1e3d5866b7da72c5b295c7f722a273ffc178",
@@ -72,14 +72,14 @@
     "scripts/anti-slop/generate-component-index.mjs": "sha256:9a94a949a84017c7373ffb6953cb612e0504b2e2463891ad17d384dea2f2bdf8",
     "scripts/anti-slop/generate-component-index.test.mjs": "sha256:c6e68d2f552a33b81a36e4fa3a3a59094e8cde41eb261077f37600bd62c208ff",
     "scripts/anti-slop/install-gitignore.test.mjs": "sha256:6153e88eef3311ebe4d94d20274985fb48b89c3b4cc3db3fe96e0f1f822d67b3",
-    "scripts/anti-slop/install-hooks.mjs": "sha256:10655073b6981218f8be322b68ee8236c1f4c02862ceb39230dc0803d64bfc1d",
+    "scripts/anti-slop/install-hooks.mjs": "sha256:19991e658b0e1d21e15d787a94236f04134fac58b55136b81c63025e6aec3b2d",
     "scripts/anti-slop/install-hooks.test.mjs": "sha256:fe82c6728fa90ebd79970760f27f856e0ae897ba1ad15f9770de5aebf2751c57",
-    "scripts/anti-slop/install-kit-files.test.mjs": "sha256:661381e0aaa23504a24b0d600f1cc6ad8f3f553c1b9b1d6b05bbbeb6491a0eab",
+    "scripts/anti-slop/install-kit-files.test.mjs": "sha256:12dffc5b5042bd2a0724f257187b8027aea21285131819bad42e98c9cc3eaa2c",
     "scripts/anti-slop/lib.mjs": "sha256:e9fae0368dcae9b686464f5f355338b809841d3e965e48d440a9d8e474dad421",
     "scripts/anti-slop/lib.test.mjs": "sha256:5c3ed31e64ad11758c4346351897e0017915735c613c1f1f8c676ffc699ccf14",
-    "scripts/anti-slop/measure-context.mjs": "sha256:b5806ce2b380683d61b43ed582b5f046386b66af8e7b8136ad6dc9d4ab79c87f",
-    "scripts/anti-slop/measure-context.test.mjs": "sha256:95ebd6dc007c7fb03d8e4145af4ccda1b6bfffad41beaab28b5ec47f92fd3702",
-    "scripts/anti-slop/package-files.test.mjs": "sha256:8b0923278ca8c4219296e3854043191092f0c19eb57c3db58a7292e33de3061b",
+    "scripts/anti-slop/measure-context.mjs": "sha256:77044b26bd7781834fa8616d2f1053bde91ed53797c1f8d3ad81d5bfa928b8ce",
+    "scripts/anti-slop/measure-context.test.mjs": "sha256:6f97920b0ddb1a015f4f0550f6e1cf73f48d6ffca947c885bd73cd8c17f9502d",
+    "scripts/anti-slop/package-files.test.mjs": "sha256:259ba30aba1deb0f674ca920908cb3ba084a4c3d2507fc653940e763beca01df",
     "scripts/anti-slop/reuse-arms.mjs": "sha256:f055ce8ba81df329ca15ab36d9d9d35c77c49f4bc1d588aac28acbdffb1dadef",
     "scripts/anti-slop/reuse-decision.mjs": "sha256:1b0e2f50f26910819614f7c4ea527ed8c0fefaedf8ead743b13e91e3858f1553",
     "scripts/anti-slop/reuse-registry.mjs": "sha256:4d2c4d2c59a6ced85db03e5ebbcf4e02ce6ab1f74d6a48d552121b10a96f4010",
@@ -112,8 +112,8 @@
     "scripts/anti-slop/surface-screens.test.mjs": "sha256:6bd51cb9436ad3f1f341636635dfc6103813af8028c526b74172fa3ba11fac3f",
     "scripts/anti-slop/test-manifest.test.mjs": "sha256:379952765135705a748e721a61d6c45f6e3b5e00b6f0edc73aecec67ca60078c",
     "scripts/anti-slop/ui-rules.mjs": "sha256:255ada014d976266280dacf29277b58c5227d2bf9921654b4441d81ab6863d98",
-    "scripts/anti-slop/upgrade-check.mjs": "sha256:bf51285050623daee6e50c2f80d9e369afd72df608bf6abf32686466b9ff305e",
-    "scripts/anti-slop/upgrade-check.test.mjs": "sha256:3c27abb142357e8318577bdf8fdf77ce78f029a2d863d9970677d7fcd0edd40f",
+    "scripts/anti-slop/upgrade-check.mjs": "sha256:18417d544320a8546f148998d429a032a07c2d84e588d372a56f5838c30e8e52",
+    "scripts/anti-slop/upgrade-check.test.mjs": "sha256:39021e78922da2b18b3f10b0f6c926c238ad4eb137a008d7c5761b577bb0019a",
     "scripts/anti-slop/workflow-hardening.test.mjs": "sha256:465f4ee33e0cad843c00615d96a35975348a9d96187d453bc537c86c35e6b695"
   }
 }
