@@ -149,16 +149,21 @@ edit are user-visible decisions.
 The design, phases and acceptance criteria are in `docs/ideas/toolbox.md`; the
 schedule side is phase 6 of `docs/ideas/schedules-roadmap.md`.
 
-## Baseline for the 0.7.0 comparison
+## Baseline comparison (re-priced)
 
-Captured 2026-12-04, before upgrading. Re-run the same join over the next 39
-commits and compare, because a cheaper turn that needs more turns shows up in
-`$/commit`, not `$/turn`:
+The 39-commit pre-0.7.0 window, priced from the export's own daily rate rather
+than the old assumed rates:
 
-```
-39 commits   $57.09   5,296 turns   $1.46/commit   136 turns/commit
-```
+| | old model | measured |
+| --- | --- | --- |
+| total, 39 commits | $61.63 | **$19.10** |
+| per commit | $1.58 | **$0.49** |
+| per turn | $0.0103 | **$0.0032** |
 
-JSON: `%LOCALAPPDATA%\Temp\opencode\baseline-0.7.0.json` (temp — re-capture if
-it is gone). Watch first-run gate failures, `turns/commit`, and rework (the next
-commit touching the same files) alongside cost.
+Post-0.7.0, the same join over 34 commits: **$6.80**, 4,522 turns — **$0.20 per
+commit**, **$0.0015 per turn**. About 2.1x cheaper per turn and 2.4x per commit,
+but the post window also contains the GLM-to-DeepSeek switch and the 480k
+ceiling, so treat it as the combined effect, not the kit alone.
+
+Cross-check: the export totals $25.30 for 2-4 December across all usage. This
+window covers part of those days and prices at $19.10, so the two reconcile.
