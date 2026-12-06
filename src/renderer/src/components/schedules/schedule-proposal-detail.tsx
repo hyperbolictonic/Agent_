@@ -6,7 +6,9 @@ import { useAppStore } from '@/stores/app-store'
 import { useProjectStore } from '@/stores/project-store'
 import { summarizeCron } from './cron-builder'
 import { ScheduleEstimate } from './schedule-estimate'
+import { ScheduleToolInputs } from './schedule-tool-inputs'
 import { relativeTime, useNow } from './schedule-time'
+import type { ProposalToolState } from './use-proposal-tool'
 import { useCronPreview, type CronPreview } from './use-schedules'
 import type { ProposalDetailError } from './use-schedule-proposals'
 
@@ -123,35 +125,89 @@ function DetailStates({
   )
 }
 
+/** The agent a run prompts, with its id when the record is gone. */
+function AgentFact({ botID }: { botID: string }): React.JSX.Element {
+  const bot = useAppStore((state) => state.bots).find((candidate) => candidate.id === botID)
+  return (
+    <FactRow term={label('schedules.proposals.agent')}>
+      {bot ? (
+        bot.name
+      ) : (
+        <span className="flex min-w-0 flex-wrap items-baseline gap-2">
+          <span className="min-w-0 break-all font-mono">{botID}</span>
+          <span className="text-destructive">{label('schedules.agentUnavailable')}</span>
+        </span>
+      )}
+    </FactRow>
+  )
+}
+
+/** Which tool a run executes, the pin, and the version the toolbox has now. */
+function ToolFacts({
+  detail,
+  tool
+}: {
+  detail: ScheduleProposal
+  tool: ProposalToolState
+}): React.JSX.Element {
+  const toolName = tool.tool?.manifest.name ?? null
+  return (
+    <>
+      <FactRow term={label('schedules.form.tool')}>
+        {toolName ? (
+          <span className="flex min-w-0 flex-wrap items-baseline gap-2">
+            <span className="min-w-0 break-words">{toolName}</span>
+            <span className="font-mono text-muted-foreground">{detail.toolID}</span>
+          </span>
+        ) : (
+          <span className="flex min-w-0 flex-wrap items-baseline gap-2">
+            <span className="min-w-0 break-all font-mono">{detail.toolID}</span>
+            {tool.loading ? null : (
+              <span className="text-destructive">{label('schedules.form.toolMissing')}</span>
+            )}
+          </span>
+        )}
+      </FactRow>
+      <FactRow term={label('schedules.proposals.toolVersion')}>
+        {detail.toolVersion === null
+          ? label('schedules.proposals.notProvided')
+          : `v${detail.toolVersion}`}
+      </FactRow>
+      <FactRow term={label('schedules.proposals.toolCurrent')}>
+        {tool.loading
+          ? label('toolbox.loading')
+          : tool.tool
+            ? `v${tool.tool.manifest.version}`
+            : label('schedules.proposals.notProvided')}
+      </FactRow>
+    </>
+  )
+}
+
 /** Who runs it, which project it joins, and where its runs are reported. */
 function ProposalFacts({
   detail,
-  preview
+  preview,
+  tool
 }: {
   detail: ScheduleProposal
   preview: CronPreview
+  tool: ProposalToolState
 }): React.JSX.Element {
-  const bots = useAppStore((state) => state.bots)
   const sessions = useAppStore((state) => state.sessions)
   const projects = useProjectStore((state) => state.projects)
   const now = useNow()
-  const bot = bots.find((candidate) => candidate.id === detail.botID)
   const project = projects.find((candidate) => candidate.id === detail.projectID)
   const reportTitle = detail.reportSessionID
     ? sessions.find((session) => session.id === detail.reportSessionID)?.title
     : null
+  const toolRun = detail.runKind === 'tool'
   return (
     <div className="flex flex-col gap-1 text-xs">
-      <FactRow term={label('schedules.proposals.agent')}>
-        {bot ? (
-          bot.name
-        ) : (
-          <span className="flex min-w-0 flex-wrap items-baseline gap-2">
-            <span className="min-w-0 break-all font-mono">{detail.botID}</span>
-            <span className="text-destructive">{label('schedules.agentUnavailable')}</span>
-          </span>
-        )}
+      <FactRow term={label('schedules.proposals.run')}>
+        {label(toolRun ? 'schedules.proposals.runTool' : 'schedules.proposals.runAgent')}
       </FactRow>
+      {toolRun ? <ToolFacts detail={detail} tool={tool} /> : <AgentFact botID={detail.botID} />}
       <FactRow term={label('schedules.proposals.project')}>
         {project?.name ?? label('schedules.standalone')}
       </FactRow>
@@ -177,27 +233,111 @@ function ProposalFacts({
   )
 }
 
-/** The prompt exactly as the agent wrote it, scrolled inside its own box. */
-function PromptBlock({ prompt }: { prompt: string }): React.JSX.Element {
+/** Long free text (a prompt or JSON) scrolled inside its own box. */
+function TextBlock({ text }: { text: string }): React.JSX.Element {
   return (
     <div
       tabIndex={0}
       className="max-h-64 overflow-y-auto rounded-lg border border-border/60 bg-muted/40 p-3 text-xs whitespace-pre-wrap break-words outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >
-      {prompt}
+      {text}
     </div>
   )
 }
 
+/** The moved, missing or archived tool, with the one action that unblocks approval. */
+function ToolPinNotice({
+  detail,
+  tool,
+  repinPending,
+  repinError,
+  onRepin
+}: {
+  detail: ScheduleProposal
+  tool: ProposalToolState
+  repinPending: boolean
+  repinError: string | null
+  onRepin: (version: number) => void
+}): React.JSX.Element | null {
+  if (tool.loading) return <MetaText>{label('toolbox.loading')}</MetaText>
+  if (tool.error === 'unreadable') {
+    return <Problem>{label('schedules.proposals.toolUnreadable')}</Problem>
+  }
+  if (tool.tool === null) return <Problem>{label('schedules.form.toolMissing')}</Problem>
+  if (tool.tool.manifest.archivedAt !== null) {
+    return <Problem>{label('schedules.proposals.toolArchived')}</Problem>
+  }
+  const current = tool.tool.manifest.version
+  if (detail.toolVersion === null || current === detail.toolVersion) return null
+  return (
+    <Stack gap={2}>
+      <div role="status">
+        <Problem>{label('schedules.proposals.toolMoved', { version: current })}</Problem>
+      </div>
+      <Button
+        variant="outline"
+        size="sm"
+        className="w-fit"
+        disabled={repinPending}
+        onClick={() => onRepin(current)}
+      >
+        {label('schedules.form.toolUseCurrent', { version: current })}
+      </Button>
+      {repinError === null ? null : (
+        <div role="alert">
+          <Problem>{repinError}</Problem>
+        </div>
+      )}
+    </Stack>
+  )
+}
+
 /** Everything a reviewer needs before deciding one pending schedule proposal. */
-function ProposalDetailBody({ detail }: { detail: ScheduleProposal }): React.JSX.Element {
+function ProposalDetailBody({
+  detail,
+  tool,
+  repinPending,
+  repinError,
+  onRepin
+}: {
+  detail: ScheduleProposal
+  tool: ProposalToolState
+  repinPending: boolean
+  repinError: string | null
+  onRepin: (version: number) => void
+}): React.JSX.Element {
   const preview = useCronPreview(detail.cron)
+  const toolRun = detail.runKind === 'tool'
+  const inputText = detail.toolInput === null ? null : JSON.stringify(detail.toolInput, null, 2)
   return (
     <Stack gap={5} className="min-w-0">
-      <ProposalFacts detail={detail} preview={preview} />
-      <Section title={label('schedules.proposals.prompt')}>
-        <PromptBlock prompt={detail.prompt} />
-      </Section>
+      <ProposalFacts detail={detail} preview={preview} tool={tool} />
+      {toolRun ? (
+        <ToolPinNotice
+          detail={detail}
+          tool={tool}
+          repinPending={repinPending}
+          repinError={repinError}
+          onRepin={onRepin}
+        />
+      ) : null}
+      {toolRun ? (
+        <Section title={label('schedules.form.toolInput')}>
+          {tool.tool ? <ScheduleToolInputs inputs={tool.tool.manifest.inputs} /> : null}
+          {inputText === null ? (
+            <MetaText>{label('schedules.proposals.noToolInput')}</MetaText>
+          ) : (
+            <>
+              <MetaText>{label('schedules.proposals.toolInputPassed')}</MetaText>
+              <TextBlock text={inputText} />
+            </>
+          )}
+        </Section>
+      ) : (
+        <Section title={label('schedules.proposals.prompt')}>
+          <TextBlock text={detail.prompt} />
+        </Section>
+      )}
       <Section title={label('schedules.proposals.reason')}>
         {detail.reason.trim() === '' ? (
           <MetaText>{label('schedules.proposals.notProvided')}</MetaText>
@@ -211,7 +351,7 @@ function ProposalDetailBody({ detail }: { detail: ScheduleProposal }): React.JSX
           prompt={detail.prompt}
           cron={detail.cron}
           reportMode={detail.reportMode}
-          runKind="agent"
+          runKind={detail.runKind}
           enabled
         />
       </Section>
@@ -233,9 +373,13 @@ export function ScheduleProposalDetail({
   loading,
   error,
   errorMessage,
+  tool,
+  repinPending,
+  repinError,
   headingRef,
   onRefresh,
-  onRetry
+  onRetry,
+  onRepin
 }: {
   selectedID: string | null
   summary: ScheduleProposal | null
@@ -243,9 +387,13 @@ export function ScheduleProposalDetail({
   loading: boolean
   error: ProposalDetailError | null
   errorMessage: string | null
+  tool: ProposalToolState
+  repinPending: boolean
+  repinError: string | null
   headingRef: React.RefObject<HTMLHeadingElement | null>
   onRefresh: () => void
   onRetry: () => void
+  onRepin: (version: number) => void
 }): React.JSX.Element {
   if (selectedID === null) return <></>
   return (
@@ -262,7 +410,15 @@ export function ScheduleProposalDetail({
         onRefresh={onRefresh}
         onRetry={onRetry}
       />
-      {detail ? <ProposalDetailBody detail={detail} /> : null}
+      {detail ? (
+        <ProposalDetailBody
+          detail={detail}
+          tool={tool}
+          repinPending={repinPending}
+          repinError={repinError}
+          onRepin={onRepin}
+        />
+      ) : null}
     </Stack>
   )
 }

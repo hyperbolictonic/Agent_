@@ -150,8 +150,9 @@ session's own workspace, then the only agent, and stores a pending row in
 input. The tool mode pins an existing, non-archived tool to its current version
 (or a matching explicit pin), keeps the JSON input, skips agent resolution and
 refuses a missing tool with a pointer to `toolbox_propose`. A pending pin can be
-moved to the current version through `repin`; approval blocks while the pin is
-stale. The Schedules header's counted **Proposals** button opens a `review`
+moved to the current version through `repin`; the review shows the pinned and
+current versions, and Create stays disabled with a **Use vN** action until the
+pin is updated. Approval blocks while the pin is stale. The Schedules header's counted **Proposals** button opens a `review`
 dialog with the agent or tool, project, cadence and next run, report style, the
 full prompt or tool input and reason, the calling session and the cost estimate.
 Approve runs the scheduler's own create with `createdBy.sessionID`; reject

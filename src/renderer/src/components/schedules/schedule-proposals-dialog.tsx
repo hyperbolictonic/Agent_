@@ -15,6 +15,8 @@ import {
 import { ScheduleProposalDetail } from './schedule-proposal-detail'
 import { ScheduleProposalsConfirm } from './schedule-proposals-confirm'
 import { ScheduleProposalsList } from './schedule-proposals-list'
+import { useProposalTool } from './use-proposal-tool'
+import type { ProposalToolState } from './use-proposal-tool'
 import {
   useScheduleProposals,
   type ProposalDecision,
@@ -83,8 +85,12 @@ function ProposalsBody({
   view,
   frameRef,
   focus,
+  tool,
+  repinPending,
+  repinError,
   pick,
-  leave
+  leave,
+  onRepin
 }: {
   view: ScheduleProposals
   frameRef: React.RefObject<HTMLDivElement | null>
@@ -92,8 +98,12 @@ function ProposalsBody({
     rowRefs: React.RefObject<Map<string, HTMLButtonElement>>
     headingRef: React.RefObject<HTMLHeadingElement | null>
   }
+  tool: ProposalToolState
+  repinPending: boolean
+  repinError: string | null
   pick: (id: string) => void
   leave: () => void
+  onRepin: (version: number) => void
 }): React.JSX.Element {
   const empty = view.proposals !== null && view.proposals.length === 0
   return (
@@ -139,9 +149,13 @@ function ProposalsBody({
                   loading={view.detailLoading}
                   error={view.detailError}
                   errorMessage={view.detailErrorMessage}
+                  tool={tool}
+                  repinPending={repinPending}
+                  repinError={repinError}
                   headingRef={focus.headingRef}
                   onRefresh={() => void view.refresh()}
                   onRetry={view.retryDetail}
+                  onRepin={onRepin}
                 />
               </div>
             </div>
@@ -264,9 +278,23 @@ export function ScheduleProposalsDialog({
   const titleRef = useRef<HTMLHeadingElement | null>(null)
   const compact = (): boolean => isNarrow(bodyRef.current)
   const view = useScheduleProposals(() => !compact())
+  const tool = useProposalTool(view.detail?.runKind === 'tool' ? view.detail.toolID : null)
   const review = useReviewActions({ view, compact, put: focus.put, onClose, onDecided })
-  const canDecide =
+  const toolReady =
+    view.detail?.runKind !== 'tool' ||
+    (!tool.loading &&
+      tool.error === null &&
+      tool.tool !== null &&
+      tool.tool.manifest.archivedAt === null &&
+      view.detail.toolVersion === tool.tool.manifest.version)
+  const stalePin =
+    view.detail?.runKind === 'tool' &&
+    tool.tool !== null &&
+    tool.error === null &&
+    view.detail.toolVersion !== tool.tool.manifest.version
+  const canReject =
     view.detail !== null && !view.detailLoading && view.detailError === null && !view.pending
+  const canApprove = canReject && toolReady
 
   useEntryFocus(view, focus.put, titleRef)
 
@@ -288,14 +316,23 @@ export function ScheduleProposalsDialog({
           view={view}
           frameRef={bodyRef}
           focus={focus}
+          tool={tool}
+          repinPending={view.repinPending}
+          repinError={view.repinError}
           pick={review.selectRow}
           leave={review.back}
+          onRepin={(version) => void view.repin(version)}
         />
         <DialogFooter className="mx-0 mb-0 shrink-0 flex-col-reverse gap-2 rounded-none border-t bg-muted px-4 py-3 sm:flex-row sm:items-center sm:justify-end">
-          <Button variant="outline" disabled={!canDecide} onClick={() => review.request('reject')}>
+          {stalePin ? (
+            <MetaText className="sm:me-auto">
+              {label('schedules.proposals.pinBlocksCreate')}
+            </MetaText>
+          ) : null}
+          <Button variant="outline" disabled={!canReject} onClick={() => review.request('reject')}>
             {label('schedules.proposals.reject')}
           </Button>
-          <Button disabled={!canDecide} onClick={() => review.request('approve')}>
+          <Button disabled={!canApprove} onClick={() => review.request('approve')}>
             {label('schedules.proposals.create')}
           </Button>
         </DialogFooter>
@@ -304,6 +341,7 @@ export function ScheduleProposalsDialog({
         <ScheduleProposalsConfirm
           decision={review.ask}
           proposal={view.detail}
+          tool={tool.tool}
           pending={view.pending}
           error={view.error}
           onConfirm={() => void review.confirm()}

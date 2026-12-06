@@ -45,7 +45,9 @@ function ProposalRow({
       >
         <span className="min-w-0 truncate text-sm font-medium">{proposal.name}</span>
         <MetaText as="span" className="truncate">
-          {summarizeCron(proposal.cron)}
+          {proposal.runKind === 'tool'
+            ? `${label('schedules.proposals.toolBadge')} · ${summarizeCron(proposal.cron)}`
+            : summarizeCron(proposal.cron)}
         </MetaText>
         <MetaText as="span">{relativeTime(proposal.createdAt, now)}</MetaText>
       </button>

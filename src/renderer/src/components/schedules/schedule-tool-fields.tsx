@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { label } from '../../../../shared/labels'
 import { SEED_CATEGORIES } from '../../../../shared/tool-categories'
-import type { ToolInputs, ToolSummary } from '../../../../shared/tool-types'
+import type { ToolSummary } from '../../../../shared/tool-types'
 import { EnumSelect, HintText, LabeledField, MetaText, Row, Stack } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { filterTools } from './schedule-tool-input'
+import { ScheduleToolInputs } from './schedule-tool-inputs'
 import type { ScheduleToolsState } from './use-schedule-tools'
 
 /** The category filter, the blank value standing for "all categories". */
@@ -140,26 +141,6 @@ function PinStatus({
 }
 
 /** The pinned tool's declared inputs, so the JSON shape is visible before saving. */
-function InputsMeta({ inputs }: { inputs: ToolInputs }): React.JSX.Element {
-  const names = Object.keys(inputs.properties)
-  return (
-    <Stack gap={1}>
-      <MetaText>{label('schedules.form.toolInputs')}</MetaText>
-      {names.length === 0 ? (
-        <MetaText>{label('schedules.form.toolNoInputs')}</MetaText>
-      ) : (
-        names.map((name) => (
-          <MetaText as="div" key={name}>
-            <span className="font-mono">
-              {name}: {inputs.properties[name].type}
-            </span>
-            {inputs.required.includes(name) ? ` · ${label('schedules.form.toolRequired')}` : ''}
-          </MetaText>
-        ))
-      )}
-    </Stack>
-  )
-}
 
 /** The JSON object handed to the tool, with its error announced when it is not one. */
 function ToolInput({
@@ -241,7 +222,7 @@ export function ScheduleToolFields({
         loading={source.loading}
         onUseCurrent={(current) => onSelect(toolID, current)}
       />
-      {source.detail ? <InputsMeta inputs={source.detail.manifest.inputs} /> : null}
+      {source.detail ? <ScheduleToolInputs inputs={source.detail.manifest.inputs} /> : null}
       <ToolInput value={inputText} valid={inputValid} onChange={onInput} />
     </Stack>
   )

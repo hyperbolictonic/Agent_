@@ -32,6 +32,11 @@ export interface ScheduleProposals {
   error: string | null
   clearError(): void
   decide(decision: ProposalDecision): Promise<DecisionOutcome>
+  /** Whether a repin is in flight, and the last failure. */
+  repinPending: boolean
+  repinError: string | null
+  /** Move a pending tool proposal onto the current version; false on failure. */
+  repin(toolVersion: number): Promise<boolean>
 }
 
 /** The queue as one reducer: a read in flight, the rows, or the failure. */
@@ -276,6 +281,51 @@ function useProposalDecision({
   return { pending, error, clearError, decide }
 }
 
+/** Move a pending tool proposal onto the current version after validating it. */
+function useProposalRepin({
+  proposal,
+  refresh,
+  retryDetail
+}: {
+  proposal: ScheduleProposal | null
+  refresh(): Promise<ScheduleProposal[] | null>
+  retryDetail(): void
+}): {
+  repinPending: boolean
+  repinError: string | null
+  repin(toolVersion: number): Promise<boolean>
+} {
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const inFlight = useRef(false)
+
+  const repin = useCallback(
+    async (toolVersion: number): Promise<boolean> => {
+      if (proposal === null || proposal.runKind !== 'tool' || inFlight.current) return false
+      const failure = label('schedules.proposals.repinError')
+      inFlight.current = true
+      setPending(true)
+      setError(null)
+      try {
+        await window.api.repinScheduleProposal({ id: proposal.id, toolVersion })
+        retryDetail()
+        await refresh()
+        return true
+      } catch (caught) {
+        const message = apiMessage(caught)
+        setError(message ? `${failure} ${message}` : failure)
+        return false
+      } finally {
+        inFlight.current = false
+        setPending(false)
+      }
+    },
+    [proposal, refresh, retryDetail]
+  )
+
+  return { repinPending: pending, repinError: error, repin }
+}
+
 /**
  * The review dialog's data: the pending queue, the selected proposal, and the
  * one decision that writes it. A wide dialog opens on the oldest proposal.
@@ -287,6 +337,11 @@ export function useScheduleProposals(isWide: () => boolean): ScheduleProposals {
     refresh: view.refresh,
     retryDetail: view.retryDetail,
     remove: view.remove
+  })
+  const repins = useProposalRepin({
+    proposal: view.selection.proposal,
+    refresh: view.refresh,
+    retryDetail: view.retryDetail
   })
 
   return {
@@ -305,6 +360,9 @@ export function useScheduleProposals(isWide: () => boolean): ScheduleProposals {
     pending: decisions.pending,
     error: decisions.error,
     clearError: decisions.clearError,
-    decide: decisions.decide
+    decide: decisions.decide,
+    repinPending: repins.repinPending,
+    repinError: repins.repinError,
+    repin: repins.repin
   }
 }
