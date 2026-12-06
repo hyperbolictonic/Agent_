@@ -83,3 +83,16 @@ A reviewer returns a verdict, not a change: `plan-reviewer`, `code-reviewer`,
 `secure-triage` and `reuse-guru` deny edits and shell. This session keeps edit
 rights — forcing every edit through a subagent costs more than it saves on
 one-file changes, and one-file changes are most changes.
+
+## Concurrent sessions
+
+More than one session can share this folder, so the tree moves under you.
+
+- **A gate run needs a settled tree.** Run `pnpm run gates` only on a clean tree,
+  as the last action before committing. While another session is editing, the
+  staged-file hook is the check — it sees only what you are committing.
+- **A kit upgrade is its own commit, immediately.** Upgrade, run the gates, commit
+  the kit files and nothing else. An upgraded kit left uncommitted looks like
+  adopter edits to the next upgrade's manifest.
+- **One writer per area.** Say which paths your session owns before editing. If
+  two sessions must edit the same area, use a worktree rather than the folder.
