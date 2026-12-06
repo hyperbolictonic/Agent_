@@ -181,6 +181,7 @@ function saveGuard({
  * the user edits it, and an edit always sends every editable field. Creating
  * checks for similar tools first and requires an explicit override for a
  * close match; the reason travels with the request.
+ * @chrome form - Write a tool's manifest, files and check result before saving.
  * @surface toolbox.edit - Create or edit one local tool.
  */
 export function ToolboxDialog({

@@ -15,6 +15,7 @@ export interface TeamSeed {
 /**
  * Name a new team, then hand it to the editor. A seed turns it into "save this
  * roster as a team" without a second dialog.
+ * @chrome form - Name a new team before its roster and brief are chosen.
  * @surface team.create - Name a new team before choosing its roster and brief.
  */
 export function TeamCreateDialog({

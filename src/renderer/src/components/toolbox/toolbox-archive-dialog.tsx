@@ -4,6 +4,7 @@ import { ConfirmDialog } from '@/components/settings/confirm-dialog'
 /**
  * The archive or restore confirmation, with its own pending and error state so
  * a failure leaves every field and button where the user left them.
+ * @chrome confirm - Confirm archiving or restoring one tool.
  * @surface toolbox.archive - Confirm archiving or restoring one tool.
  */
 export function ToolboxArchiveDialog({

@@ -352,7 +352,9 @@ function useScheduleDialogs(
   }
 }
 
-/** The full schedules page: header, list, row actions, and dialogs. */
+/**
+ * The full schedules page: header, list, row actions, and dialogs.
+ */
 export function SchedulesManager(): React.JSX.Element {
   const bots = useAppStore((state) => state.bots)
   const sessions = useAppStore((state) => state.sessions)

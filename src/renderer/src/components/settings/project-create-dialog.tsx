@@ -186,6 +186,7 @@ function ProjectFields({ draft }: { draft: ProjectDraft }): React.JSX.Element {
 
 /**
  * Name a new project and choose an existing or new folder.
+ * @chrome form - Name a new project and choose its folder and teams.
  * @surface project.create - Choose a folder and name for a new project.
  */
 export function ProjectCreateDialog({

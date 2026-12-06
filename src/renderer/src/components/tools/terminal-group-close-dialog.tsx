@@ -12,6 +12,7 @@ import type { TabGroup } from './terminal-groups'
 
 /**
  * The three-way choice when closing a group with running shells.
+ * @chrome custom - Three ways out (cancel, detach, close all) instead of a yes/no confirm.
  * @primitive Confirmation dialog inside the terminal panel.
  */
 export function TerminalGroupCloseDialog({

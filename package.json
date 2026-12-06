@@ -30,6 +30,7 @@
     "check:modularity": "node scripts/anti-slop/check-modularity.mjs",
     "check:docs": "node scripts/anti-slop/check-docs.mjs",
     "check:class-literals": "node scripts/anti-slop/check-class-literals.mjs",
+    "check:ui-contract": "node scripts/checks/check-ui-contract.mjs",
     "check:ipc": "node scripts/checks/check-ipc.mjs",
     "gates": "node scripts/anti-slop/run-gates.mjs",
     "check:surfaces": "node scripts/anti-slop/check-surfaces.mjs",

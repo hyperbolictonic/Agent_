@@ -54,5 +54,8 @@
     "embedding": {
       "enabled": true
     }
+  },
+  "gates": {
+    "extra": [{ "name": "ui-contract", "script": "scripts/checks/check-ui-contract.mjs" }]
   }
 }

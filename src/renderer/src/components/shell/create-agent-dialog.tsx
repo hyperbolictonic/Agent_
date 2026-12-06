@@ -6,7 +6,10 @@ import { useAgentPresets } from '@/plugins/use-modules'
 import { useAppStore } from '@/stores/app-store'
 import { AgentPresetPicker } from './agent-preset-picker'
 
-/** Create a new agent with its own workspace.  * @surface agent.create - Create a new agent with its own workspace.
+/**
+ * Create a new agent with its own workspace.
+ * @chrome form - Name a new agent and pick its starting preset.
+ * @surface agent.create - Create a new agent with its own workspace.
  */
 export function CreateAgentDialog({
   open,

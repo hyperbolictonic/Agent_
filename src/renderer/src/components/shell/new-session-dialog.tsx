@@ -191,6 +191,7 @@ function StartFooter({
 
 /**
  * Choose one or many agents for a new conversation.
+ * @chrome custom - Host, teams, project and workspace are chosen in one composing pass.
  * @surface conversation.start - Choose one or many agents; one of yours hosts, extras make it a chat.
  */
 export function NewSessionDialog(): React.JSX.Element {

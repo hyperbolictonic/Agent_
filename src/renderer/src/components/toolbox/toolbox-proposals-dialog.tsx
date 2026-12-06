@@ -289,6 +289,7 @@ function useProposalReview({
 /**
  * Review and decide one agent proposal: the pending queue beside the full
  * proposal, with approve and reject each confirming what they write.
+ * @chrome review - Read a proposal and decide to approve or reject it.
  * @surface toolbox.proposals - Review and decide an agent's tool proposal.
  */
 export function ToolboxProposalsDialog({

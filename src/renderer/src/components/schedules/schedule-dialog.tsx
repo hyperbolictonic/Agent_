@@ -245,7 +245,9 @@ function useScheduleForm(
 }
 
 /**
- * Create or edit a recurring schedule.  @surface dialog.schedule - Create or edit a recurring agent or tool schedule.
+ * Create or edit a recurring schedule.
+ * @chrome form - Build the cron, payload and report mode of one schedule.
+ * @surface dialog.schedule - Create or edit a recurring agent or tool schedule.
  */
 export function ScheduleDialog({
   open,

@@ -319,7 +319,10 @@ function AvatarPickerForm({
   )
 }
 
-/** Pick the icon style, role, and background for an agent avatar.  * @surface agent.avatar - Choose an agent icon style, role, and background.
+/**
+ * Pick the icon style, role, and background for an agent avatar.
+ * @chrome custom - Options repaint a live avatar preview instead of a submit form.
+ * @surface agent.avatar - Choose an agent icon style, role, and background.
  */
 export function AgentAvatarDialog({
   bot,

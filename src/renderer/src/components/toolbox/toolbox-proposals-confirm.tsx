@@ -5,7 +5,9 @@ import { MetaText, WrapText } from '@/components/common'
 import { ConfirmDialog } from '@/components/settings/confirm-dialog'
 import type { ProposalDecision } from './use-toolbox-proposals'
 
-/** The approve or reject confirmation, naming the proposal and what it writes. */
+/**
+ * The approve or reject confirmation, naming the proposal and what it writes.
+ */
 export function ToolboxProposalsConfirm({
   decision,
   detail,

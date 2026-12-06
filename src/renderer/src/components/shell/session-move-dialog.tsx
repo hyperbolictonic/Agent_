@@ -1,16 +1,7 @@
 import { useState } from 'react'
 import { label } from '../../../../shared/labels'
 import type { SessionSummary } from '../../../../shared/types'
-import { HintText } from '@/components/common'
-import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle
-} from '@/components/ui/dialog'
+import { CreateDialog, HintText, Stack } from '@/components/common'
 import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
 import { useProjectStore } from '@/stores/project-store'
@@ -62,6 +53,7 @@ function MoveTargets({
 
 /**
  * Move a session to a project, keeping its transcript.
+ * @chrome form - Choose the project a session moves into.
  * @surface session.move - Move a session into a project.
  */
 export function SessionMoveDialog({
@@ -111,13 +103,18 @@ export function SessionMoveDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{label('sessions.move.title')}</DialogTitle>
-          <DialogDescription>{label('sessions.move.description')}</DialogDescription>
-        </DialogHeader>
-
+    <CreateDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={label('sessions.move.title')}
+      description={label('sessions.move.description')}
+      submitLabel={label('sessions.move.confirm')}
+      submitDisabled={
+        projectID === 'none' || busy || (projectTeams.length > 0 && teamID === 'none')
+      }
+      onSubmit={move}
+    >
+      <Stack gap={4}>
         <MoveTargets
           projects={projects}
           projectTeams={projectTeams}
@@ -128,21 +125,7 @@ export function SessionMoveDialog({
         />
 
         {error ? <HintText tone="danger">{error}</HintText> : null}
-
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {label('common.cancel')}
-          </Button>
-          <Button
-            disabled={
-              projectID === 'none' || busy || (projectTeams.length > 0 && teamID === 'none')
-            }
-            onClick={() => void move()}
-          >
-            {label('sessions.move.confirm')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      </Stack>
+    </CreateDialog>
   )
 }

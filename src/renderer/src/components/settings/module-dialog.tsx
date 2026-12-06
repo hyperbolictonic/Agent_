@@ -9,7 +9,10 @@ import {
 import type { ModuleDefinition } from '@/plugins/types'
 import { MetaText, Row, ToggleSwitch } from '@/components/common'
 
-/** Explain one module and let the user toggle it.  * @surface module.details - Show one module summary and its toggle.
+/**
+ * Explain one module and let the user toggle it.
+ * @chrome detail - Read one module's summary and toggle it.
+ * @surface module.details - Show one module summary and its toggle.
  */
 export function ModuleDialog({
   module,

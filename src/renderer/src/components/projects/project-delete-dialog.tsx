@@ -2,15 +2,7 @@ import { useState } from 'react'
 import { label } from '../../../../shared/labels'
 import type { Project } from '../../../../shared/project-types'
 import { EnumSelect, HintText } from '@/components/common'
-import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle
-} from '@/components/ui/dialog'
+import { ConfirmDialog } from '@/components/settings/confirm-dialog'
 
 /** What to do with a project's sessions and schedules when it is deleted. */
 export interface ProjectDeleteChoice {
@@ -118,6 +110,7 @@ function DeleteChoices({
 /**
  * Delete a project and choose, in one place, what happens to its sessions and
  * schedules. Keeping either leaves it as a standalone record.
+ * @chrome confirm - Choose what a deleted project keeps, then confirm the delete.
  * @surface project.delete - Delete a project and choose what happens to its sessions and schedules.
  */
 export function ProjectDeleteDialog({
@@ -161,46 +154,28 @@ export function ProjectDeleteDialog({
   }
 
   return (
-    <Dialog open={Boolean(project)} onOpenChange={close}>
-      <DialogContent showCloseButton={false}>
-        <DialogHeader>
-          <DialogTitle>{label('projects.delete.title')}</DialogTitle>
-          <DialogDescription>
-            {project ? label('projects.delete.description', { name: project.name }) : ''}
-          </DialogDescription>
-        </DialogHeader>
-
-        <DeleteChoices
-          sessionCount={sessionCount}
-          scheduleCount={scheduleCount}
-          schedulesLoading={schedulesLoading}
-          sessions={sessions}
-          schedules={schedules}
-          onSessions={setSessions}
-          onSchedules={setSchedules}
-        />
-
-        {error ? (
-          <div role="alert">
-            <HintText tone="danger" className="p-0">
-              {error}
-            </HintText>
-          </div>
-        ) : null}
-
-        <DialogFooter>
-          <Button variant="outline" disabled={pending} onClick={() => onOpenChange(false)}>
-            {label('common.cancel')}
-          </Button>
-          <Button
-            variant="destructive"
-            disabled={pending || scheduleCount === null}
-            onClick={() => void confirm()}
-          >
-            {label('projects.delete.confirm')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      open={Boolean(project)}
+      title={label('projects.delete.title')}
+      description={project ? label('projects.delete.description', { name: project.name }) : ''}
+      confirmLabel={label('projects.delete.confirm')}
+      cancelLabel={label('common.cancel')}
+      destructive
+      pending={pending}
+      confirmDisabled={scheduleCount === null}
+      error={error}
+      onOpenChange={close}
+      onConfirm={() => void confirm()}
+    >
+      <DeleteChoices
+        sessionCount={sessionCount}
+        scheduleCount={scheduleCount}
+        schedulesLoading={schedulesLoading}
+        sessions={sessions}
+        schedules={schedules}
+        onSessions={setSessions}
+        onSchedules={setSchedules}
+      />
+    </ConfirmDialog>
   )
 }

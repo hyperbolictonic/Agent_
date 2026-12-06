@@ -197,6 +197,7 @@ function totalCostText(entries: ScheduleRun[]): string | null {
 /**
  * The database-backed run log for one schedule: every run, its status,
  * summary, report outcome, and a link to the session.
+ * @chrome detail - Read one schedule's run history.
  * @surface schedule.log - Read a schedule's finished-run log and open its session.
  */
 export function ScheduleLogDialog({
