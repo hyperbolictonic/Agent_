@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { ToolDetail, ToolSummary } from '../../../../shared/tool-types'
 
 /** The toolbox as the schedule dialog reads it: the list plus the chosen tool. */
@@ -14,6 +14,8 @@ export interface ScheduleToolsState {
   available: boolean
   /** The chosen tool's current version, or null when it is unknown. */
   currentVersion: number | null
+  /** Re-read the list after a nested create, so the new tool is offered. */
+  refresh(): void
 }
 
 /** A detail response tagged with the id it belongs to, so a stale one is ignored. */
@@ -31,6 +33,9 @@ export function useScheduleTools(toolID: string): ScheduleToolsState {
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
   const [detail, setDetail] = useState<DetailState | null>(null)
+  const [version, setVersion] = useState(0)
+
+  const refresh = useCallback((): void => setVersion((current) => current + 1), [])
 
   useEffect(() => {
     let cancelled = false
@@ -49,7 +54,7 @@ export function useScheduleTools(toolID: string): ScheduleToolsState {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [version])
 
   useEffect(() => {
     if (toolID === '') return
@@ -76,6 +81,7 @@ export function useScheduleTools(toolID: string): ScheduleToolsState {
     // A list that could not be read must not invalidate a saved pin, so only a
     // successful list can prove a tool is gone.
     available: failed ? toolID !== '' : summary !== undefined,
-    currentVersion: summary?.version ?? null
+    currentVersion: summary?.version ?? null,
+    refresh
   }
 }

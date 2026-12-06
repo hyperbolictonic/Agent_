@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { label } from '../../../../shared/labels'
 import type { Schedule, ScheduleRunKind, ReportMode } from '../../../../shared/schedule-types'
+import type { ToolManifest } from '../../../../shared/tool-types'
 import { CreateDialog } from '@/components/common'
+import { ToolboxDialog } from '@/components/toolbox'
 import { useAppStore } from '@/stores/app-store'
 import { useProjectStore } from '@/stores/project-store'
 import { ScheduleFields, type ScheduleForm } from './schedule-fields'
@@ -263,25 +265,74 @@ export function ScheduleDialog({
 }): React.JSX.Element {
   const editing = schedule !== null
   const form = useScheduleForm(schedule, bots, onClose)
+  const [creatingTool, setCreatingTool] = useState<string | null>(null)
+  const toolFocus = useRef<'select' | 'create' | null>(null)
+
+  // The nested create dialog has no Radix trigger: hand focus back after its
+  // own close restore has run, so the field is the final focus target.
+  useEffect(() => {
+    if (creatingTool !== null) return
+    const target = toolFocus.current
+    if (target === null) return
+    toolFocus.current = null
+    const frame = requestAnimationFrame(() => {
+      document
+        .getElementById(target === 'select' ? 'schedule-tool-select' : 'schedule-tool-create')
+        ?.focus()
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [creatingTool])
+
+  const finishTool = (manifest: ToolManifest): void => {
+    toolFocus.current = 'select'
+    form.toolSource.refresh()
+    form.chooseTool(manifest.id, manifest.version)
+    setCreatingTool(null)
+  }
+
+  const openToolMatch = async (id: string): Promise<void> => {
+    const detail = await window.api.getTool(id).catch(() => null)
+    if (detail !== null) {
+      toolFocus.current = 'select'
+      form.chooseTool(detail.manifest.id, detail.manifest.version)
+    }
+    setCreatingTool(null)
+  }
 
   return (
-    <CreateDialog
-      open={open}
-      onOpenChange={(next) => {
-        // A save in flight keeps the dialog open, Escape included.
-        if (!next && !form.saving) onClose()
-      }}
-      title={label(editing ? 'schedules.edit.title' : 'schedules.create.title')}
-      description={label(
-        form.runKind === 'tool' ? 'schedules.form.toolDescription' : 'schedules.form.description'
-      )}
-      submitDisabled={!form.canSave}
-      submitLabel={form.saving ? label('schedules.form.saving') : label('common.save')}
-      submitHint={form.saveHint}
-      onSubmit={() => void form.save()}
-      contentClassName="sm:max-w-lg"
-    >
-      <ScheduleFields form={form} bots={bots} />
-    </CreateDialog>
+    <>
+      <CreateDialog
+        open={open}
+        onOpenChange={(next) => {
+          // A save in flight keeps the dialog open, Escape included.
+          if (!next && !form.saving) onClose()
+        }}
+        title={label(editing ? 'schedules.edit.title' : 'schedules.create.title')}
+        description={label(
+          form.runKind === 'tool' ? 'schedules.form.toolDescription' : 'schedules.form.description'
+        )}
+        submitDisabled={!form.canSave}
+        submitLabel={form.saving ? label('schedules.form.saving') : label('common.save')}
+        submitHint={form.saveHint}
+        onSubmit={() => void form.save()}
+        contentClassName="sm:max-w-lg"
+      >
+        <ScheduleFields form={form} bots={bots} onCreateTool={setCreatingTool} />
+      </CreateDialog>
+      <ToolboxDialog
+        key={creatingTool ?? 'closed'}
+        open={creatingTool !== null}
+        editing={null}
+        initialName={creatingTool ?? ''}
+        onClose={() => {
+          toolFocus.current = 'create'
+          setCreatingTool(null)
+        }}
+        onCreate={(input) => window.api.createTool(input)}
+        onUpdate={(input) => window.api.updateTool(input)}
+        onSaved={finishTool}
+        onOpenMatch={(id) => void openToolMatch(id)}
+      />
+    </>
   )
 }

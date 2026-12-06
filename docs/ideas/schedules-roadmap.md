@@ -207,9 +207,11 @@ fail the same way. The estimate returns `$0` and only states the cadence.
 Archiving an enabled schedule's tool is refused with the schedule names; a paused
 schedule does not block. Notify/message reports are unchanged.
 
-**Not yet:** the automatic “turn this prompt into a tool” conversion (steps 1–2)
-— the dialog picks an existing tool; creating one is a separate Toolbox flow —
-and a dedicated stale badge on the row beyond the `skipped` status and its error.
+**Not yet:** the automatic “turn this prompt into a tool” conversion (steps 1-2)
+— the picker can now open the toolbox create form in a nested dialog and select
+the new tool, but turning an existing agent prompt into a tool is still a manual
+edit — and a dedicated stale badge on the row beyond the `skipped` status and
+its error.
 
 ## Current state
 

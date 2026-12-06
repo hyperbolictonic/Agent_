@@ -21,15 +21,39 @@ function toolLabel(tool: ToolSummary): string {
   return `${tool.name} (${tool.id})`
 }
 
+/** The escape hatch when the search has no result: create the missing tool. */
+function CreateToolButton({
+  search,
+  onCreate
+}: {
+  search: string
+  onCreate: (name: string) => void
+}): React.JSX.Element {
+  return (
+    <Button
+      id="schedule-tool-create"
+      type="button"
+      variant="link"
+      size="xs"
+      className="h-auto w-fit px-0"
+      onClick={() => onCreate(search.trim())}
+    >
+      {label('schedules.form.toolCreate')}
+    </Button>
+  )
+}
+
 /** Search, category, and the tool itself; the two filters are local to this view. */
 function ToolPicker({
   source,
   toolID,
-  onSelect
+  onSelect,
+  onCreate
 }: {
   source: ScheduleToolsState
   toolID: string
   onSelect: (id: string, version: number | null) => void
+  onCreate: (name: string) => void
 }): React.JSX.Element {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('')
@@ -63,6 +87,7 @@ function ToolPicker({
       </LabeledField>
       <LabeledField label={label('schedules.form.tool')}>
         <EnumSelect
+          id="schedule-tool-select"
           value={options.some((option) => option.value === toolID) ? toolID : ''}
           options={options}
           ariaLabel={label('schedules.form.tool')}
@@ -87,6 +112,7 @@ function ToolPicker({
       {!source.loading && !source.failed && filtered.length === 0 && toolID === '' ? (
         <MetaText>{label('schedules.form.toolNoMatch')}</MetaText>
       ) : null}
+      <CreateToolButton search={search} onCreate={onCreate} />
     </Stack>
   )
 }
@@ -195,7 +221,8 @@ export function ScheduleToolFields({
   inputText,
   inputValid,
   onSelect,
-  onInput
+  onInput,
+  onCreate
 }: {
   source: ScheduleToolsState
   toolID: string
@@ -206,14 +233,21 @@ export function ScheduleToolFields({
   /** Pins a tool and the version to run; null when the version is unknown. */
   onSelect: (id: string, version: number | null) => void
   onInput: (value: string) => void
+  /** Opens the toolbox create form, seeded with the picker's search. */
+  onCreate: (name: string) => void
 }): React.JSX.Element {
   if (!source.loading && !source.failed && source.tools.length === 0) {
-    return <HintText className="p-0">{label('schedules.form.toolEmpty')}</HintText>
+    return (
+      <Stack gap={2}>
+        <HintText className="p-0">{label('schedules.form.toolEmpty')}</HintText>
+        <CreateToolButton search="" onCreate={onCreate} />
+      </Stack>
+    )
   }
 
   return (
     <Stack gap={2}>
-      <ToolPicker source={source} toolID={toolID} onSelect={onSelect} />
+      <ToolPicker source={source} toolID={toolID} onSelect={onSelect} onCreate={onCreate} />
       <PinStatus
         toolID={toolID}
         version={version}

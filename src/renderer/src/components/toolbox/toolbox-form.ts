@@ -54,10 +54,11 @@ export interface ToolboxFieldErrors {
 }
 
 /** A draft for a new tool: every text field blank, nothing pre-filled as a guess. */
-export function emptyDraft(): ToolDraft {
+export function emptyDraft(seed: { name?: string } = {}): ToolDraft {
+  const name = seed.name ?? ''
   return {
-    name: '',
-    id: '',
+    name,
+    id: slugFromName(name),
     description: '',
     category: '',
     tags: '',

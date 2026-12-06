@@ -387,7 +387,8 @@ connection, several guarded actions.
   point the schedule at it. An agent can propose a schedule that runs an existing
   tool through `schedules_propose`, but creating the tool itself stays a separate
   `toolbox_propose` approval. (Automatic prompt-to-tool conversion is not
-  automated yet; the schedule dialog only picks an existing tool.)
+  automated yet; the schedule dialog picks an existing tool or creates one from
+  the picker.)
 
 ## UI
 

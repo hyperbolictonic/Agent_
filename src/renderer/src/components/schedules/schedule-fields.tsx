@@ -370,10 +370,13 @@ export interface ScheduleForm {
 /** The dialog's field stack, driven entirely by the form hook. */
 export function ScheduleFields({
   form,
-  bots
+  bots,
+  onCreateTool
 }: {
   form: ScheduleForm
   bots: Bot[]
+  /** Open the toolbox create form, seeded with the picker's search. */
+  onCreateTool: (name: string) => void
 }): React.JSX.Element {
   const toolRun = form.runKind === 'tool'
   return (
@@ -389,6 +392,7 @@ export function ScheduleFields({
           inputValid={form.toolInputValid}
           onSelect={form.chooseTool}
           onInput={form.setToolInputText}
+          onCreate={onCreateTool}
         />
       ) : (
         <AgentField botID={form.botID} bots={bots} onChange={form.setBotID} />

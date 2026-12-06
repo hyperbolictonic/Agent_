@@ -42,12 +42,15 @@ function focusFirstError(errors: ToolboxFieldErrors): void {
 /** Draft state, local validation, the derived id, and the guarded save call. */
 function useToolboxSave({
   editing,
+  initialName,
   onCreate,
   onUpdate,
   onSaved,
   errorRef
 }: {
   editing: ToolDetail | null
+  /** Seed for a new tool, so the schedule picker can carry its search over. */
+  initialName?: string
   onCreate: (input: CreateToolInput) => Promise<ToolManifest>
   onUpdate: (input: UpdateToolInput) => Promise<ToolManifest>
   onSaved: (manifest: ToolManifest) => void
@@ -61,7 +64,7 @@ function useToolboxSave({
   submit: (override?: ToolReuseOverride) => Promise<void>
 } {
   const [draft, setDraft] = useState<ToolDraft>(() =>
-    editing ? draftFromDetail(editing) : emptyDraft()
+    editing ? draftFromDetail(editing) : emptyDraft({ name: initialName })
   )
   const [idTouched, setIdTouched] = useState(editing !== null)
   const [errors, setErrors] = useState<ToolboxFieldErrors>({})
@@ -187,6 +190,7 @@ function saveGuard({
 export function ToolboxDialog({
   open,
   editing,
+  initialName,
   onClose,
   onCreate,
   onUpdate,
@@ -195,6 +199,8 @@ export function ToolboxDialog({
 }: {
   open: boolean
   editing: ToolDetail | null
+  /** Seeds a new tool's name and id, e.g. from the schedule picker's search. */
+  initialName?: string
   onClose: () => void
   onCreate: (input: CreateToolInput) => Promise<ToolManifest>
   onUpdate: (input: UpdateToolInput) => Promise<ToolManifest>
@@ -203,7 +209,7 @@ export function ToolboxDialog({
   onOpenMatch: (id: string) => void
 }): React.JSX.Element {
   const errorRef = useRef<HTMLDivElement>(null)
-  const form = useToolboxSave({ editing, onCreate, onUpdate, onSaved, errorRef })
+  const form = useToolboxSave({ editing, initialName, onCreate, onUpdate, onSaved, errorRef })
   const creating = editing === null
   const check = useToolCheck(
     { name: form.draft.name, description: form.draft.description, category: form.draft.category },
