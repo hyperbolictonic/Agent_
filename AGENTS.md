@@ -47,23 +47,24 @@ iteration instead of overwriting one file.
 The rule is in the global `AGENTS.md`; the numbers behind it are here, measured on
 the week of 2026-11-30:
 
-- 1,294 of 1,460 UI file edits ran in this session at $0.0134 each, versus $0.0044
-  each inside `ui-builder`.
-- 1,084 gate runs were manual turns at ~$0.013 each, versus ~$0 in the pre-commit
-  hook.
-- Of those gate runs, 58% ran with nothing changed since the previous check.
+- 1,294 of 1,460 UI file edits ran in this session rather than a subagent — about
+  3x the per-turn cost for the same edit at equal context.
+- 1,084 gate runs were manual turns, 58% of them on a tree unchanged since the
+  previous check.
 
 So: hand mechanical work to `ui-builder`, `general`, `tester` or `explore`, and
 review the diff here.
 
-### Concurrency is the multiplier
+### Cost order
 
-Measured 2026-12-04: a 105-minute burst cost $10.25 across 7 sessions, because
-three long chats (`Agent_`, `H-Gateway`, the anti-slop chat) were running at the
-same time — 91% of it in those three. The scheduled-session feature being built
-in that window cost $0.91. Cost scales with how many long chats are live at once:
-one chat at 400k costs a third of three chats at 400k, so finish or park a chat
-before opening another, and do not run two long chats on the same job.
+First order: the model's cached-read price, then the context per request. Those
+two decide the bill; everything else is small beside them. Third order: gate runs,
+output flags and delegation tweaks — single-digit dollars a month at the measured
+rate (~$0.0025 per turn).
+
+Concurrency is a burst effect, not a monthly one. Three long chats in one
+afternoon cost the same as three chats on three days; they just land at once.
+Plan cash flow around it, not savings.
 
 ### Scheduled sessions
 

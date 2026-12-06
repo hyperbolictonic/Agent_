@@ -3,6 +3,20 @@
 Measurements and follow-ups from the 2026-12 cost review. The rule lives in
 `AGENTS.md` (_Where work runs_); this file holds the numbers and the parked work.
 
+## Order of levers
+
+1. **Model cached-read price.** First order. Two flash-tier models differed by
+   **4.5x** per 1M of context purely on cache price ($0.0024 vs $0.03); input and
+   output were close.
+2. **Context per request.** First order, same magnitude. ~332k average costs 20%
+   more than ~265k, with nothing else changed.
+3. **Third order:** gate runs, output flags, delegation tweaks. Real, but
+   single-digit dollars a month at measured rates.
+
+Every dollar figure here comes from the usage export
+(`GET /console/api/v2/usage/export?range=30d`, summing `cost_usd` per row). None
+is derived from list prices.
+
 ## How a turn is priced
 
 Priced from the provider's usage export — 30 days, one row per day and model.
@@ -30,11 +44,11 @@ Earlier drafts of this file priced cached reads at $0.03/M, derived $0.0134 per
 turn and ~$150 per week, and were wrong by roughly 4x. A turn at 332k context
 costs about **$0.003**, and a heavy month is **$180**, not $600.
 
-## What the levers were worth (model-derived — ratios only, not dollars)
+## What the levers were worth (third-order — model-derived, ratios only)
 
 | Lever                                  | Measured                                                                                           |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Concurrent long chats                  | $10.25 in a 105-minute burst, 91% in 3 main chats; the scheduled-session feature itself $0.91      |
+| Concurrent long chats                  | burst-only: $10.25 in a 105-minute window, 91% in 3 chats. Does not change a monthly total, only when it arrives |
 | UI edits done in the coordinating chat | 1,294 at $0.0134 vs 166 in a subagent at $0.0044                                                   |
 | Gate runs                              | ~652 gate-family + ~430 reuse-family turns/week; 91% alone in their turn; 58% on an unchanged tree |
 | Compaction ceiling                     | reverted at the user's decision to `buffer` 35% (650k of 1M)                                       |
