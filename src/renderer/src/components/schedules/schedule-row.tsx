@@ -4,6 +4,7 @@ import type { Schedule } from '../../../../shared/schedule-types'
 import type { Bot } from '../../../../shared/types'
 import { Grow, HintText, MetaText, Row, Title } from '@/components/common'
 import { ToggleSwitch } from '@/components/common/toggle-switch'
+import { Badge } from '@/components/ui/badge'
 import { AgentAvatar } from '@/components/shell/agent-avatar'
 import { agentIconFor } from '@/lib/agent-icons'
 import { Button } from '@/components/ui/button'
@@ -126,7 +127,7 @@ function RowDetails({
                 <span
                   tabIndex={0}
                   role={announceError ? 'alert' : undefined}
-                  className="block min-w-0 max-w-full truncate text-destructive underline-offset-2 outline-none focus-visible:underline"
+                  className="block min-w-0 max-w-full break-words text-destructive underline-offset-2 outline-none focus-visible:underline"
                 />
               }
             >
@@ -173,15 +174,21 @@ function RowDetails({
 /** Who a run drives: the agent with its avatar, or the tool a schedule pins. */
 function RunTarget({
   schedule,
-  bot
+  bot,
+  stale
 }: {
   schedule: Schedule
   bot: Bot | undefined
+  /** The last run was skipped because the pinned tool version moved. */
+  stale: boolean
 }): React.JSX.Element {
   if (schedule.runKind === 'tool') {
     return (
-      <span className="max-w-40 truncate text-muted-foreground">
-        {`${label('schedules.form.runTool')} · ${schedule.toolID ?? ''}`}
+      <span className="flex min-w-0 flex-wrap items-center gap-2">
+        <span className="max-w-40 truncate text-muted-foreground">
+          {`${label('schedules.form.runTool')} · ${schedule.toolID ?? ''}`}
+        </span>
+        {stale ? <Badge variant="destructive">{label('schedules.pinMoved')}</Badge> : null}
       </span>
     )
   }
@@ -215,6 +222,7 @@ export function ScheduleRow({
   onToggle,
   onRun,
   onEdit,
+  onConvert,
   onOpenLog,
   onDelete
 }: {
@@ -230,11 +238,13 @@ export function ScheduleRow({
   onToggle: () => void
   onRun: () => void
   onEdit: () => void
+  onConvert: () => void
   onOpenLog: () => void
   onDelete: () => void
 }): React.JSX.Element {
   const toolRun = schedule.runKind === 'tool'
   const runDisabled = state.runPending || schedule.running || (!toolRun && !bot)
+  const stale = toolRun && schedule.lastStatus === 'skipped'
 
   return (
     <li className="rounded-lg border border-border p-3 text-sm">
@@ -260,7 +270,7 @@ export function ScheduleRow({
           labelText={label('schedules.enableFor', { name: schedule.name })}
           onChange={onToggle}
         />
-        <RunTarget schedule={schedule} bot={bot} />
+        <RunTarget schedule={schedule} bot={bot} stale={stale} />
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
@@ -279,6 +289,9 @@ export function ScheduleRow({
               {label('schedules.runNow')}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={onEdit}>{label('schedules.edit')}</DropdownMenuItem>
+            {toolRun ? null : (
+              <DropdownMenuItem onClick={onConvert}>{label('schedules.convert')}</DropdownMenuItem>
+            )}
             <DropdownMenuItem onClick={onOpenLog}>
               {label('schedules.actions.viewLog')}
             </DropdownMenuItem>

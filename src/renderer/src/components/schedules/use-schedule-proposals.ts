@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { label } from '../../../../shared/labels'
 import type { ScheduleProposal } from '../../../../shared/schedule-proposal-types'
+import { safeErrorMessage } from '@/components/toolbox/toolbox-form'
 
 /** Why a proposal's detail could not be shown: gone, or unreadable. */
 export type ProposalDetailError = 'missing' | 'unreadable'
@@ -111,15 +112,9 @@ function oldestFirst(rows: ScheduleProposal[]): ScheduleProposal[] {
   return [...rows].sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id))
 }
 
-/** The API's own message, without Electron's IPC wrapper. */
-function apiMessage(caught: unknown): string {
-  const message = caught instanceof Error ? caught.message : String(caught)
-  return message.replace(/^Error invoking remote method '[^']+': (?:Error: )?/, '')
-}
-
 /** True when the backend says someone else already decided this proposal. */
 function alreadyDecided(caught: unknown): boolean {
-  return /already decided/i.test(apiMessage(caught))
+  return /already decided/i.test(safeErrorMessage(caught))
 }
 
 /** The pending rows plus the one selected proposal, each read race-guarded. */
@@ -159,7 +154,7 @@ function useQueueAndSelection(isWide: () => boolean): {
       })
       .catch((caught: unknown) => {
         if (token !== detailToken.current) return
-        detailEvent({ type: 'unreadable', message: apiMessage(caught) })
+        detailEvent({ type: 'unreadable', message: safeErrorMessage(caught) })
       })
   }, [])
 
@@ -259,7 +254,7 @@ function useProposalDecision({
         return { kind: decision === 'approve' ? 'approved' : 'rejected' }
       } catch (caught) {
         // "Already decided" is not a failed write: verify before reporting it.
-        const message = apiMessage(caught)
+        const message = safeErrorMessage(caught)
         if (alreadyDecided(caught)) {
           const fresh = await window.api.getScheduleProposal(proposal.id).catch(() => undefined)
           if (fresh !== undefined && (fresh === null || fresh.status !== 'pending')) {
@@ -312,7 +307,7 @@ function useProposalRepin({
         await refresh()
         return true
       } catch (caught) {
-        const message = apiMessage(caught)
+        const message = safeErrorMessage(caught)
         setError(message ? `${failure} ${message}` : failure)
         return false
       } finally {

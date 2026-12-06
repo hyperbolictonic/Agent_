@@ -26,7 +26,9 @@ import { ScheduleDialog } from './schedule-dialog'
 import { ScheduleLogDialog } from './schedule-log-dialog'
 import { ScheduleProposalsEntry } from './schedule-proposals-entry'
 import { ScheduleRow } from './schedule-row'
+import { ScheduleToolConvert } from './schedule-tool-convert'
 import { useNow } from './schedule-time'
+import { useScheduleConvert } from './use-schedule-convert'
 import { useScheduleDeleteFlow } from './use-schedule-delete'
 
 function SchedulesHeader({
@@ -93,6 +95,16 @@ function SchedulesStatus({
   return null
 }
 
+/** The row actions every list layer passes through unchanged. */
+interface ScheduleActions {
+  onToggle: (schedule: Schedule) => void
+  onRun: (schedule: Schedule) => void
+  onEdit: (schedule: Schedule) => void
+  onConvert: (schedule: Schedule) => void
+  onOpenLog: (schedule: Schedule) => void
+  onDelete: (schedule: Schedule) => void
+}
+
 function ScheduleList({
   schedules,
   bots,
@@ -102,11 +114,7 @@ function ScheduleList({
   rowState,
   announcedErrorIDs,
   actionButtonsRef,
-  onToggle,
-  onRun,
-  onEdit,
-  onOpenLog,
-  onDelete
+  actions
 }: {
   schedules: Schedule[]
   bots: Bot[]
@@ -116,11 +124,7 @@ function ScheduleList({
   rowState: Record<string, ScheduleRowState>
   announcedErrorIDs: ReadonlySet<string>
   actionButtonsRef: React.RefObject<Map<string, HTMLButtonElement>>
-  onToggle: (schedule: Schedule) => void
-  onRun: (schedule: Schedule) => void
-  onEdit: (schedule: Schedule) => void
-  onOpenLog: (schedule: Schedule) => void
-  onDelete: (schedule: Schedule) => void
+  actions: ScheduleActions
 }): React.JSX.Element {
   return (
     <ul className="flex flex-col space-y-2">
@@ -144,11 +148,12 @@ function ScheduleList({
             if (element) buttons.set(schedule.id, element)
             else buttons.delete(schedule.id)
           }}
-          onToggle={() => onToggle(schedule)}
-          onRun={() => onRun(schedule)}
-          onEdit={() => onEdit(schedule)}
-          onOpenLog={() => onOpenLog(schedule)}
-          onDelete={() => onDelete(schedule)}
+          onToggle={() => actions.onToggle(schedule)}
+          onRun={() => actions.onRun(schedule)}
+          onEdit={() => actions.onEdit(schedule)}
+          onConvert={() => actions.onConvert(schedule)}
+          onOpenLog={() => actions.onOpenLog(schedule)}
+          onDelete={() => actions.onDelete(schedule)}
         />
       ))}
     </ul>
@@ -238,11 +243,7 @@ function SchedulesContent({
   reportTitles,
   now,
   actionButtonsRef,
-  onToggle,
-  onRun,
-  onEdit,
-  onOpenLog,
-  onDelete,
+  actions,
   onNew,
   onRetry
 }: {
@@ -257,11 +258,7 @@ function SchedulesContent({
   reportTitles: Map<string, string>
   now: number
   actionButtonsRef: React.RefObject<Map<string, HTMLButtonElement>>
-  onToggle: (schedule: Schedule) => void
-  onRun: (schedule: Schedule) => void
-  onEdit: (schedule: Schedule) => void
-  onOpenLog: (schedule: Schedule) => void
-  onDelete: (schedule: Schedule) => void
+  actions: ScheduleActions
   onNew: () => void
   onRetry: () => void
 }): React.JSX.Element {
@@ -287,11 +284,7 @@ function SchedulesContent({
             rowState={rowState}
             announcedErrorIDs={announcedErrorIDs}
             actionButtonsRef={actionButtonsRef}
-            onToggle={onToggle}
-            onRun={onRun}
-            onEdit={onEdit}
-            onOpenLog={onOpenLog}
-            onDelete={onDelete}
+            actions={actions}
           />
         ) : null}
       </div>
@@ -376,6 +369,16 @@ export function SchedulesManager(): React.JSX.Element {
   const canCreate = bots.length > 0 || (toolCount ?? 0) > 0
   const reportTitles = new Map(sessions.map((session) => [session.id, session.title]))
   const dialogs = useScheduleDialogs(schedules, bots, actionButtonsRef, newButtonRef)
+  const conversion = useScheduleConvert(actionButtonsRef)
+  const actions: ScheduleActions = {
+    onToggle: (schedule) =>
+      void useScheduleStore.getState().setEnabled(schedule, !schedule.enabled),
+    onRun: (schedule) => void useScheduleStore.getState().runNow(schedule),
+    onEdit: (schedule) => useScheduleStore.getState().openEdit(schedule.id),
+    onConvert: conversion.open,
+    onOpenLog: (schedule) => useScheduleStore.getState().openLog(schedule.id),
+    onDelete: dialogs.openDelete
+  }
 
   // Load once on mount and keep the shared subscription alive.
   useEffect(() => {
@@ -404,13 +407,7 @@ export function SchedulesManager(): React.JSX.Element {
         reportTitles={reportTitles}
         now={now}
         actionButtonsRef={actionButtonsRef}
-        onToggle={(schedule) =>
-          void useScheduleStore.getState().setEnabled(schedule, !schedule.enabled)
-        }
-        onRun={(schedule) => void useScheduleStore.getState().runNow(schedule)}
-        onEdit={(schedule) => useScheduleStore.getState().openEdit(schedule.id)}
-        onOpenLog={(schedule) => useScheduleStore.getState().openLog(schedule.id)}
-        onDelete={dialogs.openDelete}
+        actions={actions}
         onNew={() => useScheduleStore.getState().setCreateOpen(true)}
         onRetry={() => {
           useScheduleStore.getState().refresh()
@@ -419,6 +416,12 @@ export function SchedulesManager(): React.JSX.Element {
       />
 
       {dialogs.dialogs}
+      <ScheduleToolConvert
+        schedule={conversion.target}
+        onClose={conversion.close}
+        onConverted={conversion.converted}
+        onFailed={conversion.failed}
+      />
     </PageColumn>
   )
 }

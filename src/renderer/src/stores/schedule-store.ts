@@ -80,6 +80,8 @@ interface ScheduleStoreState {
   setEnabled(schedule: Schedule, enabled: boolean): Promise<void>
   /** Delete one schedule; resolves false (keeping the dialog open) on failure. */
   remove(id: string, name: string, deleteSessions?: boolean): Promise<boolean>
+  /** Show a named failure on one row, without a fetch. */
+  fail(id: string, message: string): void
 }
 
 /**
@@ -295,5 +297,6 @@ export const useScheduleStore = create<ScheduleStoreState>()((set, get) => ({
 
   runNow: (schedule) => runNow(set, get, schedule),
   setEnabled: (schedule, enabled) => setEnabled(set, get, schedule, enabled),
-  remove: (id, name, deleteSessions) => remove(set, get, id, name, deleteSessions)
+  remove: (id, name, deleteSessions) => remove(set, get, id, name, deleteSessions),
+  fail: (id, message) => patchRow(set, get, id, { error: message })
 }))

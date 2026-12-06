@@ -8,7 +8,7 @@ import type {
   ToolReuseOverride,
   UpdateToolInput
 } from '../../../../shared/tool-types'
-import { CreateDialog, Stack } from '@/components/common'
+import { CreateDialog, MetaText, Stack } from '@/components/common'
 import {
   createPayload,
   draftFromDetail,
@@ -43,6 +43,7 @@ function focusFirstError(errors: ToolboxFieldErrors): void {
 function useToolboxSave({
   editing,
   initialName,
+  initialDescription,
   onCreate,
   onUpdate,
   onSaved,
@@ -51,6 +52,8 @@ function useToolboxSave({
   editing: ToolDetail | null
   /** Seed for a new tool, so the schedule picker can carry its search over. */
   initialName?: string
+  /** Seed description for a new tool, e.g. the prompt being converted. */
+  initialDescription?: string
   onCreate: (input: CreateToolInput) => Promise<ToolManifest>
   onUpdate: (input: UpdateToolInput) => Promise<ToolManifest>
   onSaved: (manifest: ToolManifest) => void
@@ -64,7 +67,9 @@ function useToolboxSave({
   submit: (override?: ToolReuseOverride) => Promise<void>
 } {
   const [draft, setDraft] = useState<ToolDraft>(() =>
-    editing ? draftFromDetail(editing) : emptyDraft({ name: initialName })
+    editing
+      ? draftFromDetail(editing)
+      : emptyDraft({ name: initialName, description: initialDescription })
   )
   const [idTouched, setIdTouched] = useState(editing !== null)
   const [errors, setErrors] = useState<ToolboxFieldErrors>({})
@@ -191,6 +196,10 @@ export function ToolboxDialog({
   open,
   editing,
   initialName,
+  initialDescription,
+  title,
+  submitLabel,
+  context,
   onClose,
   onCreate,
   onUpdate,
@@ -201,6 +210,14 @@ export function ToolboxDialog({
   editing: ToolDetail | null
   /** Seeds a new tool's name and id, e.g. from the schedule picker's search. */
   initialName?: string
+  /** Seeds a new tool's description, e.g. from a schedule prompt being converted. */
+  initialDescription?: string
+  /** Overrides the dialog title when the form is opened for a specific job. */
+  title?: string
+  /** Overrides the submit label when saving also performs another action. */
+  submitLabel?: string
+  /** A line above the form explaining why it was opened, e.g. a conversion. */
+  context?: string
   onClose: () => void
   onCreate: (input: CreateToolInput) => Promise<ToolManifest>
   onUpdate: (input: UpdateToolInput) => Promise<ToolManifest>
@@ -209,7 +226,15 @@ export function ToolboxDialog({
   onOpenMatch: (id: string) => void
 }): React.JSX.Element {
   const errorRef = useRef<HTMLDivElement>(null)
-  const form = useToolboxSave({ editing, initialName, onCreate, onUpdate, onSaved, errorRef })
+  const form = useToolboxSave({
+    editing,
+    initialName,
+    initialDescription,
+    onCreate,
+    onUpdate,
+    onSaved,
+    errorRef
+  })
   const creating = editing === null
   const check = useToolCheck(
     { name: form.draft.name, description: form.draft.description, category: form.draft.category },
@@ -231,15 +256,18 @@ export function ToolboxDialog({
       onOpenChange={(next) => {
         if (!next && !form.pending) onClose()
       }}
-      title={editing ? label('toolbox.editTitle') : label('toolbox.createTitle')}
-      description={label('toolbox.warning')}
-      submitLabel={editing ? label('toolbox.editSubmit') : label('toolbox.createSubmit')}
+      title={title ?? (editing ? label('toolbox.editTitle') : label('toolbox.createTitle'))}
+      description={label('toolbox.dialogDescription')}
+      submitLabel={
+        submitLabel ?? (editing ? label('toolbox.editSubmit') : label('toolbox.createSubmit'))
+      }
       submitDisabled={guard.disabled}
       submitHint={guard.hint}
       contentClassName="sm:max-w-3xl"
       onSubmit={() => form.submit(override.result)}
     >
       <Stack gap={4}>
+        {context ? <MetaText>{context}</MetaText> : null}
         <DialogNotices saveError={form.saveError} errorRef={errorRef} />
         <ToolboxFormFields
           draft={form.draft}

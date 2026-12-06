@@ -202,16 +202,17 @@ Acceptance:
 JSON `toolInput`; a run creates no session, uses the project folder as its
 working directory, and records kind/tool/version/hash/exit/duration/output in
 `schedule_runs`. A pin that no longer matches the tool's version records
-`skipped` with both versions named and never executes; missing and archived tools
-fail the same way. The estimate returns `$0` and only states the cadence.
+`skipped` with both versions named and never executes; the row carries a
+**Pin moved** badge, the full reason, and a Review action. Missing and archived
+tools fail the same way. The estimate returns `$0` and only states the cadence.
 Archiving an enabled schedule's tool is refused with the schedule names; a paused
-schedule does not block. Notify/message reports are unchanged.
+schedule does not block. Notify/message reports are unchanged. An agent schedule
+has a **Turn into a tool…** action: it opens the toolbox create form with the
+schedule's name and prompt, runs the reuse check, and only a saved or matched
+tool repoints the schedule to a pinned tool run.
 
-**Not yet:** the automatic “turn this prompt into a tool” conversion (steps 1-2)
-— the picker can now open the toolbox create form in a nested dialog and select
-the new tool, but turning an existing agent prompt into a tool is still a manual
-edit — and a dedicated stale badge on the row beyond the `skipped` status and
-its error.
+**Not yet:** automatic code generation from the prompt (the form still needs the
+entry code) and a test-run step inside the conversion before it repoints.
 
 ## Current state
 
@@ -232,8 +233,9 @@ its error.
       without writing anything.
 - [x] Phase 6: tool-backed schedules — a run executes a pinned toolbox tool with
       no model call, logs tool id/version/hash/exit/output, skips on a moved pin,
-      and blocks archiving a referenced tool. The automatic “turn the prompt into
-      a tool” conversion is still manual.
+      and blocks archiving a referenced tool. A guided **Turn into a tool**
+      action prefills the create form and repoints on save; writing the entry
+      code is still manual.
 
 Also shipped outside the phase list: a human-friendly repeat builder
 (minutes / every-N-hours / hourly / daily / weekdays / weekly with several days
