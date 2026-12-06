@@ -1,6 +1,7 @@
 # Tool proposals — review dialog spec
 
-Status: specified; implementation next. Last updated: 2026-12-06.
+Status: implemented and live-verified (propose → review → approve creates or
+bumps, reject writes nothing). Last updated: 2026-12-06.
 
 Surface: `@surface toolbox.proposals - Review and decide an agent's tool proposal.`
 
@@ -21,7 +22,9 @@ Compose the primitives in `src/renderer/src/components/ui/dialog.tsx` directly;
 `CreateDialog` is a submit form and does not fit a two-decision review surface.
 
 - `DialogContent`: `flex max-h-[calc(100vh-2rem)] flex-col overflow-hidden p-0 sm:max-w-5xl`
-  with `h-[min(80vh,52rem)]`.
+  with `h-[min(88vh,56rem)]`. At the app's real window height the body is only
+  ~385px at 80vh, which left the code below the fold; the extra height is for
+  the code, not the metadata.
 - Header and footer do not scroll: `px-4 pt-4 pb-2 pe-10`, footer
   `border-t bg-muted px-4 py-3`.
 - Body: `@container flex min-h-0 flex-1`. At 860px container width or more, a
@@ -53,10 +56,16 @@ age and code size (bytes, or one-decimal KiB at 1024+). Use `relativeTime`,
 `flex flex-col gap-5`; sections use `border-t border-border/60 pt-4` and
 `FieldLabel`.
 
-1. **Destination:** textual kind, name, id, description. For a version, base and
-   current version when available.
-2. **Agent's reason:** full text, `break-words`; **Not provided** when null.
-3. **Code:** `ToolboxCode`, labelled **Proposed code**.
+1. **Destination:** one compact bordered callout under the heading: the
+   destination line (**Create new tool** / **Save new version**) and the
+   description; for a version, one line with base and current version. The
+   heading already carries the name, kind and id, so the callout does not repeat
+   them. Keeping it under ~70px is deliberate: the code is the review material
+   and must be visible on open.
+2. **Code:** `ToolboxCode`, labelled **Proposed code**. Directly after the
+   destination, because it is the material being approved and its visibility must
+   not depend on how long the reason is. Never truncated or collapsed.
+3. **Agent's reason:** full text, `break-words`; **Not provided** when null.
 4. **Manifest:** id, category, all tags, runtime, entry, output, proposed time,
    using the `dl` grid from `toolbox-detail.tsx`.
 5. **Inputs:** mirror `toolbox-detail.tsx`, including **Required**, enums,
@@ -69,14 +78,16 @@ age and code size (bytes, or one-decimal KiB at 1024+). Use `relativeTime`,
 For a version proposal, load `getTool(toolID)` alongside the detail. If the
 current version differs from `baseVersion`, show above the code:
 
-> Based on v{base}; the tool is now v{current}. Approving will save a new version
-> on top of the current version.
+> Based on v{base}; the tool is now v{current}. Approving saves the proposed
+> code as the next version.
 
-Do not claim to know what changed, and do not block approval. If the current
-tool cannot be read or is missing, show **Current tool version could not be
-verified. Retry before approving.** and disable approval; rejection stays
-available. Refresh the current version when confirmation opens; the API remains
-authoritative.
+Do not claim to know what changed, and do not block approval for staleness. If
+the current tool cannot be read or is missing, show **Current tool version could
+not be verified. Retry before approving.** and disable approval; rejection stays
+available. Refresh the current version when confirmation opens. While that
+recheck is in flight or failed, the confirmation's approve control is disabled
+and explains why (Cancel and Reject stay usable); the decision also refuses to
+call the API unverified. The API remains authoritative.
 
 ## Decisions
 
@@ -133,7 +144,7 @@ Use default-height `Button`s; outline **Reject**, primary **Approve**.
 - `toolbox-proposals-dialog.tsx`: composition, footer, confirmation wiring; owns
   `@surface toolbox.proposals - Review and decide an agent's tool proposal.`
 - `toolbox-proposals-list.tsx`: list, rows, list states.
-- `toolbox-proposal-detail.tsx`: destination, reason, discovery, metadata.
+- `toolbox-proposal-detail.tsx`: destination, code, reason, discovery, metadata.
 - `use-toolbox-proposals.ts`: pending list/detail/current-version reads,
   decisions, refresh, race-safe selection.
 - `toolbox-code.tsx`: only extend the label if needed.
@@ -169,7 +180,7 @@ Reuse `toolbox.id`, `toolbox.inputs`, `toolbox.noInputs`, `toolbox.required`,
 | `toolbox.proposals.versionDestination` | Save new version |
 | `toolbox.proposals.baseVersion` | Based on version |
 | `toolbox.proposals.currentVersion` | Current version |
-| `toolbox.proposals.stale` | Based on v{base}; the tool is now v{current}. Approving will save a new version on top of the current version. |
+| `toolbox.proposals.stale` | Based on v{base}; the tool is now v{current}. Approving saves the proposed code as the next version. |
 | `toolbox.proposals.versionUnverified` | Current tool version could not be verified. Retry before approving. |
 | `toolbox.proposals.reason` | Agent's reason |
 | `toolbox.proposals.notProvided` | Not provided |
@@ -188,8 +199,8 @@ Reuse `toolbox.id`, `toolbox.inputs`, `toolbox.noInputs`, `toolbox.required`,
 | `toolbox.proposals.codeSize` | Code size |
 | `toolbox.proposals.approveCreate` | Approve and create tool |
 | `toolbox.proposals.approveVersion` | Approve and save version |
-| `toolbox.proposals.approveCreateDescription` | Create {name} ({id}) from this proposal? |
-| `toolbox.proposals.approveVersionDescription` | Save a new version of {name} ({id}) from this proposal? |
+| `toolbox.proposals.approveCreateDescription` | Create {name} ({id}) with the proposed code? |
+| `toolbox.proposals.approveVersionDescription` | Save the proposed code as a new version of {name} ({id})? |
 | `toolbox.proposals.approveOverrideDescription` | The recorded override will be used. |
 | `toolbox.proposals.reject` | Reject proposal |
 | `toolbox.proposals.rejectDescription` | Reject the proposal for {name} ({id})? No tool or version will be created. |

@@ -1,5 +1,4 @@
-import { ArrowLeftIcon } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
 import type { ToolDetail, ToolManifest } from '../../../../shared/tool-types'
@@ -8,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { useToolboxStore } from '@/stores/toolbox-store'
 import { ToolboxArchiveDialog } from './toolbox-archive-dialog'
 import { ToolboxDetail } from './toolbox-detail'
+import { ToolboxDetailBack } from './toolbox-detail-states'
 import { ToolboxDialog } from './toolbox-dialog'
 import {
   isNarrowSplit,
@@ -91,12 +91,7 @@ function ToolboxDetailPane({
         !selected && 'hidden @min-[860px]:flex'
       )}
     >
-      <div className="flex shrink-0 items-center px-6 pt-4 @min-[860px]:hidden">
-        <Button variant="ghost" size="sm" onClick={onBack}>
-          <ArrowLeftIcon />
-          {label('toolbox.back')}
-        </Button>
-      </div>
+      <ToolboxDetailBack text={label('toolbox.back')} onBack={onBack} />
       <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
         <ToolboxDetail
           selectedID={toolbox.selectedID}
@@ -241,16 +236,38 @@ function ToolboxDialogs({
   )
 }
 
+/** An approved tool must appear in the list and an approved version must
+ * refresh the open detail; the mount run already loads both, so the first token
+ * value is skipped. */
+function useWorkspaceRefresh(
+  refreshToken: number,
+  refresh: () => Promise<unknown>,
+  reloadDetail: () => void
+): void {
+  const seenToken = useRef(refreshToken)
+  useEffect(() => {
+    if (seenToken.current === refreshToken) return
+    seenToken.current = refreshToken
+    void refresh().then(reloadDetail)
+  }, [refreshToken, refresh, reloadDetail])
+}
+
+/** The workspace's props: its New tool button, and the refresh token. */
+interface ToolboxWorkspaceProps {
+  newToolRef: React.RefObject<HTMLButtonElement | null>
+  refreshToken?: number
+}
+
 /**
  * The Toolbox itself: list, detail, dialogs and focus, with no page header.
  * Both its homes (Settings and the optional shortcut view) render this, and
  * pass their own New tool button so a disappearing row can hand focus back.
+ * A changed `refreshToken` re-reads the list and the open detail.
  */
 export function ToolboxWorkspace({
-  newToolRef
-}: {
-  newToolRef: React.RefObject<HTMLButtonElement | null>
-}): React.JSX.Element {
+  newToolRef,
+  refreshToken = 0
+}: ToolboxWorkspaceProps): React.JSX.Element {
   const toolbox = useToolbox()
   const setCreateOpen = useToolboxStore((state) => state.setCreateOpen)
   const createOpen = useToolboxStore((state) => state.createOpen)
@@ -273,6 +290,7 @@ export function ToolboxWorkspace({
     requestFocus
   )
   const editing = editOpen ? toolbox.detail : null
+  useWorkspaceRefresh(refreshToken, toolbox.refresh, toolbox.reloadDetail)
 
   const closeDialogs = (): void => {
     setCreateOpen(false)

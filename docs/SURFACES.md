@@ -26,6 +26,7 @@ One row per user-facing entry point. A capability owns exactly one surface.
 | `team.create` | `TeamCreateDialog` | Name a new team before choosing its roster and brief. |
 | `toolbox.archive` | `ToolboxArchiveDialog` | Confirm archiving or restoring one tool. |
 | `toolbox.edit` | `ToolboxDialog` | Create or edit one local tool. |
+| `toolbox.proposals` | `ToolboxProposalsDialog` | Review and decide an agent's tool proposal. |
 | `view.agents` | `AgentsView` | Roster of app agents and OpenCode agents. |
 | `view.projects` | `ProjectsView` | Project folders, nested sessions, and management actions. |
 | `view.schedules` | `SchedulesView` | Manage recurring agent prompts and their run status. |

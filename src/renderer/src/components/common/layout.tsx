@@ -4,13 +4,19 @@ import { cn } from 'cn'
 function Box({
   as: Tag,
   className,
+  role,
   children
 }: {
   as: React.ElementType
   className: string
+  role?: React.AriaRole
   children: React.ReactNode
 }): React.JSX.Element {
-  return <Tag className={className}>{children}</Tag>
+  return (
+    <Tag className={className} role={role}>
+      {children}
+    </Tag>
+  )
 }
 
 /**
@@ -23,7 +29,7 @@ export function Title({
   className,
   children
 }: {
-  as?: 'span' | 'div' | 'h1' | 'h2' | 'h3'
+  as?: 'span' | 'p' | 'div' | 'h1' | 'h2' | 'h3'
   truncate?: boolean
   className?: string
   children: React.ReactNode
@@ -58,6 +64,26 @@ export function Grow({
 }): React.JSX.Element {
   return (
     <Box as={Tag} className={cn('flex-1 basis-0 min-w-0', className)}>
+      {children}
+    </Box>
+  )
+}
+
+/** A flex child whose long text wraps instead of widening the row. */
+export function WrapText({
+  as: Tag = 'span',
+  role,
+  className,
+  children
+}: {
+  as?: 'span' | 'p' | 'div'
+  /** Keeps a live region on a wrapping status line. */
+  role?: React.AriaRole
+  className?: string
+  children: React.ReactNode
+}): React.JSX.Element {
+  return (
+    <Box as={Tag} className={cn('min-w-0 break-words', className)} role={role}>
       {children}
     </Box>
   )

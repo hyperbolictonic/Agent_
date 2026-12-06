@@ -2,17 +2,18 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 392 files, 937 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 399 files, 958 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
-## Layouts (9)
+## Layouts (10)
 
 | File | Export | When to use |
 |---|---|---|
 | `renderer/src/components/common/layout.tsx` | `Title` | One-line title in a row, card, or pane header. |
 | `renderer/src/components/common/layout.tsx` | `MetaText` | Small muted line under a title or beside a row. |
 | `renderer/src/components/common/layout.tsx` | `Grow` | Takes the leftover width of a flex row and clips its content. |
+| `renderer/src/components/common/layout.tsx` | `WrapText` | A flex child whose long text wraps instead of widening the row. |
 | `renderer/src/components/common/layout.tsx` | `Stack` | Vertical stack; the 12px rhythm is the default. |
 | `renderer/src/components/common/layout.tsx` | `PageColumn` | Full-height page column whose inner area owns the scrolling. |
 | `renderer/src/components/common/layout.tsx` | `Row` | Inline group whose children sit side by side, vertically centred. |
@@ -20,7 +21,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-layout-store.ts` | `rememberLayout` | Persist a workspace's groups for a reload or crash, if storage allows. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (182)
+## Components (191)
 
 | File | Export | When to use |
 |---|---|---|
@@ -158,6 +159,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/teams/team-create-dialog.tsx` | `TeamSeed` *(type)* | Values a caller can prefill when saving an existing roster as a team. |
 | `renderer/src/components/toolbox/toolbox-archive-dialog.tsx` | `ToolboxArchiveDialog` | The archive or restore confirmation, with its own pending and error state so |
 | `renderer/src/components/toolbox/toolbox-code.tsx` | `ToolboxCode` | Read-only tool code, highlighted for its runtime. The content is a focusable, |
+| `renderer/src/components/toolbox/toolbox-detail-states.tsx` | `ToolboxDetailStates` | The loading, missing and unreadable states both detail panes show. |
+| `renderer/src/components/toolbox/toolbox-detail-states.tsx` | `ToolboxDetailBack` | The narrow-width Back control that returns from a detail pane to its list. |
+| `renderer/src/components/toolbox/toolbox-detail-states.tsx` | `ToolboxDetailStatesCopy` *(type)* | The copy one detail pane uses for the shared loading and failure states. |
+| `renderer/src/components/toolbox/toolbox-detail.tsx` | `Fact` | One manifest fact: a quiet term and its value. |
+| `renderer/src/components/toolbox/toolbox-detail.tsx` | `Inputs` | Every declared input with its type, description, enum values and required mark. |
 | `renderer/src/components/toolbox/toolbox-detail.tsx` | `ToolboxDetail` | The heading, manifest facts, inputs, code and run panel for one tool. |
 | `renderer/src/components/toolbox/toolbox-dialog.tsx` | `ToolboxDialog` | One create/edit form for both modes. The id is derived from the name until |
 | `renderer/src/components/toolbox/toolbox-form-fields.tsx` | `ToolboxFormFields` | The grouped create/edit fields, in the contract's order. |
@@ -167,6 +173,10 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/toolbox/toolbox-list.tsx` | `ToolboxListProps` *(type)* | Everything the list renders and calls back with; the pane reuses it. |
 | `renderer/src/components/toolbox/toolbox-manager.tsx` | `ToolboxWorkspace` | The Toolbox itself: list, detail, dialogs and focus, with no page header. |
 | `renderer/src/components/toolbox/toolbox-manager.tsx` | `ToolboxManager` | The optional far-left shortcut view: the page header over the workspace. |
+| `renderer/src/components/toolbox/toolbox-proposal-detail.tsx` | `ToolboxProposalDetail` | Everything a reviewer needs about one pending proposal: where it lands, the |
+| `renderer/src/components/toolbox/toolbox-proposals-confirm.tsx` | `ToolboxProposalsConfirm` | The approve or reject confirmation, naming the proposal and what it writes. |
+| `renderer/src/components/toolbox/toolbox-proposals-dialog.tsx` | `ToolboxProposalsDialog` | Review and decide one agent proposal: the pending queue beside the full |
+| `renderer/src/components/toolbox/toolbox-proposals-list.tsx` | `ToolboxProposalsList` | The pending proposals as a labelled list of native buttons, oldest first. The |
 | `renderer/src/components/toolbox/toolbox-run.tsx` | `ToolboxRun` | The explicit run action: validated JSON in, then the page-owned run state. |
 | `renderer/src/components/toolbox/toolbox-settings.tsx` | `ToolboxSettings` | The Toolbox's home in Settings: a compact section header with the nav |
 | `renderer/src/components/toolbox/toolbox-similar.tsx` | `ToolboxSimilar` | What the toolbox already has under this name: the matches, an Open action |
@@ -284,7 +294,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/view-options.ts` | `Mode` *(type)* | Which body the viewer shows for the selected file. |
 | `renderer/src/lib/view-options.ts` | `ViewOption` *(type)* | When to use: one switch chip in the file viewer header (Rendered, Source, Diff). |
 
-## Types (482)
+## Types (490)
 
 | File | Export | When to use |
 |---|---|---|
@@ -486,6 +496,14 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/toolbox/use-tool-check.ts` | `ToolCheckRequest` *(type)* | The proposed tool's fields; only a non-empty name triggers a request. |
 | `renderer/src/components/toolbox/use-tool-check.ts` | `ToolCheckControls` *(type)* | The check and its retry action. |
 | `renderer/src/components/toolbox/use-tool-check.ts` | `ToolOverrideState` *(type)* | The deliberate-override block's state, derived from the current check. |
+| `renderer/src/components/toolbox/use-toolbox-proposals.ts` | `useToolboxProposals` | The review dialog's data: the pending list, the selected proposal with its |
+| `renderer/src/components/toolbox/use-toolbox-proposals.ts` | `ProposalDetailError` *(type)* | Why a proposal's detail could not be shown: gone, or unreadable. |
+| `renderer/src/components/toolbox/use-toolbox-proposals.ts` | `ProposalList` *(type)* | The pending queue, oldest first, with its reload. |
+| `renderer/src/components/toolbox/use-toolbox-proposals.ts` | `ProposalSelection` *(type)* | One selected proposal, its code, and the current tool a version would sit on. |
+| `renderer/src/components/toolbox/use-toolbox-proposals.ts` | `ProposalDecision` *(type)* | One reviewer decision on the selected proposal. |
+| `renderer/src/components/toolbox/use-toolbox-proposals.ts` | `DecisionOutcome` *(type)* | What a decision did: it landed, it vanished elsewhere, or it failed. |
+| `renderer/src/components/toolbox/use-toolbox-proposals.ts` | `ProposalDecisions` *(type)* | The in-flight decision and its retained error. |
+| `renderer/src/components/toolbox/use-toolbox-proposals.ts` | `ToolboxProposals` *(type)* | Everything the review dialog reads and calls. |
 | `renderer/src/components/toolbox/use-toolbox.ts` | `useToolSearch` | Ranked discovery for a non-empty query. The service decides the order and |
 | `renderer/src/components/toolbox/use-toolbox.ts` | `useToolbox` | One home for Toolbox data: the list loads once on mount, and every request |
 | `renderer/src/components/toolbox/use-toolbox.ts` | `useToolRuns` | Read the module-scope run store. Run state lives outside React so a slow run |
@@ -771,7 +789,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `FileInfo` *(type)* | Metadata about one workspace file, without its contents. |
 | `shared/workspace.ts` | `WorkspaceFileRef` *(type)* | One workspace-relative path scoped to an agent or a chat. |
 
-## Modules (197)
+## Modules (200)
 
 | File | Export | When to use |
 |---|---|---|
@@ -882,6 +900,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/settings/role-icon.ts` | `roleIcon` | Resolve a role's icon role to the default pack asset and colour. |
 | `renderer/src/components/settings/use-panel-flow.ts` | `usePanelFlow` | Track which item in a collection is open in a detail panel, and hand focus |
 | `renderer/src/components/shell/use-new-conversation.ts` | `useNewConversation` | The conversation roster: pick one or many, and one of your agents hosts it. |
+| `renderer/src/components/toolbox/toolbox-proposal-format.ts` | `kindLabel` | "New tool" or "New version" in words, for a row chip or a detail heading. |
+| `renderer/src/components/toolbox/toolbox-proposal-format.ts` | `verdictLabel` | The discovery verdict in words; the UI never relies on colour alone. |
+| `renderer/src/components/toolbox/toolbox-proposal-format.ts` | `formatCodeSize` | A code size in bytes, or one decimal of KiB from 1024 up. |
 | `renderer/src/components/tools/terminal-drag.ts` | `readGroupDrag` | Read the group id from a chip drag. |
 | `renderer/src/components/tools/terminal-drag.ts` | `readTabDrag` | Read the tab ids from a drag, falling back to the newline plain-text payload. |
 | `renderer/src/components/tools/terminal-drag.ts` | `dragIDsFor` | The ids a tab drag carries: the whole selection when the tab is part of it. |

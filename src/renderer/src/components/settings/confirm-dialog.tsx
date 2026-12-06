@@ -19,6 +19,7 @@ export function ConfirmDialog({
   cancelLabel,
   destructive = false,
   pending = false,
+  confirmDisabled = false,
   error = null,
   children,
   onConfirm,
@@ -32,6 +33,11 @@ export function ConfirmDialog({
   destructive?: boolean
   /** While a confirm request is in flight neither button can submit again. */
   pending?: boolean
+  /**
+   * A precondition is still being checked, or failed: the confirm action is
+   * blocked while Cancel stays available so the dialog can still be left.
+   */
+  confirmDisabled?: boolean
   /** A named failure shown inside the dialog; it stays open on failure. */
   error?: string | null
   /** Extra choices rendered above the actions. */
@@ -60,7 +66,7 @@ export function ConfirmDialog({
           </Button>
           <Button
             variant={destructive ? 'destructive' : 'default'}
-            disabled={pending}
+            disabled={pending || confirmDisabled}
             onClick={onConfirm}
           >
             {confirmLabel}

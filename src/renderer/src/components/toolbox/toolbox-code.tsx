@@ -14,16 +14,19 @@ function languageOf(runtime: ToolRuntime): string {
  */
 export function ToolboxCode({
   code,
-  runtime
+  runtime,
+  ariaLabel = label('toolbox.code')
 }: {
   code: string
   runtime: ToolRuntime
+  /** Names the code region where "Code" would be ambiguous, e.g. in a dialog. */
+  ariaLabel?: string
 }): React.JSX.Element {
   const lines = useHighlightedCode(code, languageOf(runtime))
 
   return (
     <CodeBlock>
-      <CodeBlockContent aria-label={label('toolbox.code')} className="max-h-80">
+      <CodeBlockContent aria-label={ariaLabel} className="max-h-80">
         {lines.map((line, index) => (
           <span key={index} className="block min-h-lh whitespace-pre">
             {line || ' '}

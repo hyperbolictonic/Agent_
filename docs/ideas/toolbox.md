@@ -1,7 +1,8 @@
 # Toolbox — reusable agent-created tools
 
-Status: phases 1–2 and the client-MCP bridge (phase 4a) implemented; propose/
-approval and schedule integration next. Last updated: 2026-12-05.
+Status: phases 1–2 and the agent bridge (`search`, `describe`, `run`, `check`,
+`propose`) implemented; the proposal review dialog and schedule integration
+follow. Last updated: 2026-12-06.
 
 ## Goal
 
@@ -268,6 +269,13 @@ taxonomy changes.
 - The agent may propose, but a person confirms the tool, its version and its
   taxonomy. Nothing enters the registry silently.
 - Creation itself is a tool call (`tool_propose`), not file editing.
+- A proposal is a stored row in `tools.db`, never a write. Approval delegates to
+  the same create/update the UI uses, recomputing the check first and recording
+  the proposal's reason as the override when the verdict is `reuse`/`ambiguous`.
+- A version proposal records the version it was based on. If the tool moved on
+  before approval, the proposal still applies on top of the current version
+  (last-write-wins, announced in the review dialog) rather than silently
+  overwriting a version number. A failed approval leaves the proposal pending.
 
 ## Lifecycle: no hoard
 
@@ -335,10 +343,10 @@ conversation, so both are bounded.
 | Call               | Default response                                                                              | Cap                         |
 | ------------------ | --------------------------------------------------------------------------------------------- | --------------------------- |
 | `toolbox_search`   | 5 rows: id, name (≤60), one-line summary (≤140), category, ≤3 tags, version, last used, score | 10 rows                     |
-| `toolbox_describe` | Manifest + input schema + one stored test input; **no code**                                  | ~400 tokens                 |
-| `toolbox_run`      | `ok`, exit, duration, stdout, stderr, truncated                                               | 8 KiB stdout + 2 KiB stderr |
+| `toolbox_describe` | Contract (id, name, description, category, tags, runtime, inputs, output, dependencies, secrets, version) + usage; **no code** | ~400 tokens                 |
+| `toolbox_run`      | `ok`, exit, duration, `timedOut`, stdout, stderr, truncated, byte counts                      | 8 KiB stdout + 2 KiB stderr |
 | `toolbox_check`    | Verdict, score, best match, ≤3 matches, suggested category/tags                               | ~250 tokens                 |
-| `toolbox_propose`  | Proposal id, status, next version, reuse verdict                                              | ~100 tokens                 |
+| `toolbox_propose`  | Proposal id, status, kind, id, next version, verdict, candidate                               | ~100 tokens                 |
 
 - Code is only returned by `describe` with `includeCode: true`, capped at 8k
   characters, because editing is the only reason to carry it.
@@ -378,6 +386,13 @@ connection, several guarded actions.
 - **New tool** flow: describe the job, run the reuse check, then either open the
   candidate or confirm a new proposal with its suggested category and tags. A
   close match needs an explicit override, and the reason is recorded.
+- **Proposals** queue in the Toolbox header: an agent's pending proposal shows
+  its full code, destination (create vs new version), manifest, inputs, discovery
+  verdict and reason, and the calling session. Approving is the only write;
+  rejecting records the decision and leaves the registry untouched. A proposal
+  based on an older version says so before approval, without blocking it. The
+  pending count rides on the header button so a waiting proposal is visible
+  without opening anything.
 - **Taxonomy review** inside the Toolbox: new tags, near-duplicate tags, unused
   categories, uncategorised tools, with merge and alias actions.
 - **Schedule dialog**: Run as **Agent** or **Tool**; tool picker with search,
@@ -410,7 +425,10 @@ connection, several guarded actions.
    orthogonal tools (`search`, `describe`, `run`, `check`, `propose`) with bounded
    responses and no code unless asked; this also unlocks agent-authored schedules.
    **Implemented (4a):** `search`, `describe`, `run`, `check` over one client-MCP
-   registration per session directory. `propose` and its approval surface remain.
+   registration per session directory.
+   **Implemented (4b):** `propose`, the `tool_proposals` queue, approval via the
+   create/update path, rejection, and the review dialog (list + full code,
+   destination, discovery verdict, stale-version warning, guarded confirmation).
 5. **Semantic discovery** — concept vectors, tool vectors, cached decisions,
    runtime routing, and the eval harness.
 6. **Lifecycle** — unused/duplicate/failing reviews, tag and category merge,

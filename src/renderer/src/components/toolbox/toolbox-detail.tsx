@@ -1,6 +1,7 @@
 import { label } from '../../../../shared/labels'
 import type {
   ToolDetail,
+  ToolInputs,
   ToolManifest,
   ToolRunResult,
   ToolSummary,
@@ -9,6 +10,7 @@ import type {
 import { FieldLabel, HintText, MetaText, Row, Stack } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { ToolboxCode } from './toolbox-code'
+import { ToolboxDetailStates, type ToolboxDetailStatesCopy } from './toolbox-detail-states'
 import { categoryLabel, runtimeLabel } from './toolbox-taxonomy'
 import { ToolboxRun } from './toolbox-run'
 import type { ToolboxDetailError } from './use-toolbox'
@@ -37,7 +39,7 @@ function UsageFacts({ usage }: { usage: ToolUsage | null }): React.JSX.Element {
 }
 
 /** One manifest fact: a quiet term and its value. */
-function Fact({
+export function Fact({
   term,
   mono = false,
   children
@@ -99,9 +101,9 @@ function ManifestFacts({
 }
 
 /** Every declared input with its type, description, enum values and required mark. */
-function Inputs({ manifest }: { manifest: ToolManifest }): React.JSX.Element {
-  const properties = Object.entries(manifest.inputs.properties)
-  const required = new Set(manifest.inputs.required)
+export function Inputs({ inputs }: { inputs: ToolInputs }): React.JSX.Element {
+  const properties = Object.entries(inputs.properties)
+  const required = new Set(inputs.required)
   return (
     <section
       aria-label={label('toolbox.inputs')}
@@ -223,57 +225,13 @@ function DetailHeader({
   )
 }
 
-/** Detail loading, missing tool, and unreadable manifest, each with its action. */
-function DetailStates({
-  loading,
-  error,
-  errorMessage,
-  onRefresh,
-  onRetry
-}: {
-  loading: boolean
-  error: ToolboxDetailError | null
-  errorMessage: string | null
-  onRefresh: () => void
-  onRetry: () => void
-}): React.JSX.Element {
-  if (loading) {
-    return (
-      <div role="status">
-        <MetaText>{label('toolbox.detailLoading')}</MetaText>
-      </div>
-    )
-  }
-  if (error === 'missing') {
-    return (
-      <Stack gap={2}>
-        <HintText tone="danger" className="p-0">
-          {label('toolbox.missing')}
-        </HintText>
-        <Button variant="outline" size="sm" className="w-fit" onClick={onRefresh}>
-          {label('toolbox.refresh')}
-        </Button>
-      </Stack>
-    )
-  }
-  if (error !== 'unreadable') return <></>
-  return (
-    <div role="alert">
-      <Stack gap={2}>
-        <HintText tone="danger" className="p-0">
-          {label('toolbox.unreadable')}
-        </HintText>
-        {errorMessage ? (
-          <HintText tone="danger" className="break-words p-0">
-            {errorMessage}
-          </HintText>
-        ) : null}
-        <Button variant="outline" size="sm" className="w-fit" onClick={onRetry}>
-          {label('toolbox.retry')}
-        </Button>
-      </Stack>
-    </div>
-  )
+/** The Toolbox detail pane's copy for the shared state block. */
+const TOOL_DETAIL_STATES: ToolboxDetailStatesCopy = {
+  loading: label('toolbox.detailLoading'),
+  missing: label('toolbox.missing'),
+  missingAction: label('toolbox.refresh'),
+  unreadable: label('toolbox.unreadable'),
+  retry: label('toolbox.retry')
 }
 
 /** The heading, manifest facts, inputs, code and run panel for one tool. */
@@ -328,17 +286,18 @@ export function ToolboxDetail({
         onArchive={onArchive}
         onRestore={onRestore}
       />
-      <DetailStates
+      <ToolboxDetailStates
         loading={loading}
         error={error}
         errorMessage={errorMessage}
+        labels={TOOL_DETAIL_STATES}
         onRefresh={onRefresh}
         onRetry={onRetry}
       />
       {detail ? (
         <>
           <ManifestFacts manifest={detail.manifest} usage={summary?.usage ?? null} />
-          <Inputs manifest={detail.manifest} />
+          <Inputs inputs={detail.manifest.inputs} />
           <section
             aria-label={label('toolbox.code')}
             className="flex flex-col gap-2 border-t border-border/60 pt-4"
