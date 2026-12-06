@@ -60,6 +60,17 @@ The `ui-contract` gate enforces:
 5. A component using a shell wrapper does not also render `DialogContent`.
 6. `custom` has a summary.
 7. Untagged modal components fail with their file and export line.
+8. The form shell keeps a fixed `DialogHeader`, a fixed `DialogFooter` and one
+   scrolling `overflow-y-auto` body.
+9. A modal does not nest a bordered, rounded surface inside another one; code
+   and output blocks are exempt, and dividers carry grouping.
+
+The `class-families` gate complements the kit's exact class-literal counter:
+it drops opacity suffixes (`border-border/60` becomes `border-border`), sorts the
+tokens, and ratchets repeated families in `scripts/checks/class-families.baseline.json`.
+The `check:jsx-skeletons` script is an advisory 8-tag window across files; it
+reports shared page/dialog skeletons without blocking, because that arm is
+false-positive-prone until a second repo tunes it.
 
 ## Row patterns
 
@@ -122,9 +133,14 @@ sidebar sheet.
 
 ## Follow-ups
 
-- Upstream the generic half to `opencode-anti-slop`: `@chrome` (or an extension
-  of `@affordance`), a JSX-skeleton duplicate arm, near-duplicate class literals,
-  and `ui.dialog-shell` / `ui.nested-surface` rules.
+- The generic `@chrome` mechanism is upstream in `opencode-anti-slop` 0.7.9;
+  this repo keeps its stricter vocabulary and gate because it also enforces the
+  five-role shell mapping, exactly one tag and the wrapper-only exemption.
+- The JSX-skeleton arm, opacity-normalised class families and
+  `ui.dialog-shell` / `ui.nested-surface` remain repo-owned: upstream deliberately
+  defers them until a second repo tunes the false-positive rate.
 - If terminal group close gains a fourth action, extend `ConfirmDialog` with a
   secondary action rather than growing the custom role.
 - Do not grow `anti-slop.baseline.json`; the `baseline-growth` gate now fails it.
+- Re-baseline `scripts/checks/class-families.baseline.json` only after a cleanup,
+  never to absorb a new family.

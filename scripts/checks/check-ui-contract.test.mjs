@@ -9,9 +9,11 @@ import { describe, expect, it } from 'vitest'
 import {
   CHROME_ROLES,
   checkChrome,
+  checkShellSource,
   chromeCounts,
   detectModals,
   formatList,
+  nestedSurfaceIssues,
   parseChromeTags,
   readModal
 } from './check-ui-contract.mjs'
@@ -240,5 +242,45 @@ export function SchedulesManager() {
     expect(output).toContain('untagged (1)')
     expect(output).toContain('BarDialog - Split-pane review shell')
     expect(CHROME_ROLES).toEqual(['confirm', 'form', 'detail', 'review', 'custom'])
+  })
+})
+
+describe('checkShellSource', () => {
+  it('passes a shell with a fixed header, fixed footer and one scrolling body', () => {
+    const source = '<DialogHeader /><div className="overflow-y-auto" /><DialogFooter />'
+    expect(checkShellSource('form', source)).toEqual([])
+  })
+
+  it('names every missing shell marker', () => {
+    const issues = checkShellSource('form', '<div />')
+    expect(issues).toHaveLength(3)
+    expect(issues.join(' ')).toContain('fixed header')
+    expect(issues.join(' ')).toContain('fixed footer')
+    expect(issues.join(' ')).toContain('scrolling body')
+  })
+})
+
+describe('nestedSurfaceIssues', () => {
+  it('flags a bordered surface inside another bordered surface', () => {
+    const source = [
+      '<div className="rounded-lg border border-border p-3">',
+      '  <div className="rounded-lg border border-border p-2" />',
+      '</div>'
+    ].join('\n')
+    expect(nestedSurfaceIssues(source, 'demo.tsx')).toHaveLength(1)
+  })
+
+  it('allows a code block and sibling surfaces', () => {
+    const code = [
+      '<div className="rounded-lg border border-border p-3">',
+      '  <pre className="rounded-md border border-border/60 font-mono" />',
+      '</div>'
+    ].join('\n')
+    const siblings = [
+      '<div className="rounded-lg border border-border p-3" />',
+      '<div className="rounded-lg border border-border p-3" />'
+    ].join('\n')
+    expect(nestedSurfaceIssues(code, 'demo.tsx')).toEqual([])
+    expect(nestedSurfaceIssues(siblings, 'demo.tsx')).toEqual([])
   })
 })

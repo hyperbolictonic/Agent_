@@ -21,7 +21,9 @@
  * `confirm` must use ConfirmDialog, and detail/review/custom must use the raw
  * `<DialogContent>` primitive. `custom` also needs a reason after " - ".
  * Importing a shell and rendering `<DialogContent>` in the same file is the
- * copy-paste this gate exists to catch, so it fails.
+ * copy-paste this gate exists to catch, so it fails. The form shell must keep a
+ * fixed header, fixed footer and one scrolling body; a modal may not nest one
+ * bordered, rounded surface inside another (code blocks are exempt).
  *
  * Zero dependencies. Reuses the kit's `walk` and `stripComments`.
  *
@@ -56,6 +58,16 @@ const EXEMPT = [
 
 const SHELL_ROOTS = ['@/components/common', '@/components/settings']
 const SHELL_NAMES = new Set(['CreateDialog', 'ConfirmDialog'])
+
+/** The shell implementation that owns a scrolling body; a confirm is short by design. */
+const SHELL_FILES = [
+  { path: 'src/renderer/src/components/common/create-dialog.tsx', role: 'form' }
+]
+const SHELL_MARKERS = [
+  ['DialogHeader', 'fixed header'],
+  ['DialogFooter', 'fixed footer'],
+  ['overflow-y-auto', 'scrolling body']
+]
 const MODAL_NAME_RE = /(?:Dialog|Modal)$/
 const MODAL_FILE_RE = /(dialog|modal)/i
 const IMPORT_RE = /import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+(['"])([^'"]+)\2/g
@@ -256,6 +268,76 @@ export function checkChrome(records) {
   return records.flatMap(checkRecord)
 }
 
+/** Missing structure markers in one shell source, as human-readable findings. */
+export function checkShellSource(role, source) {
+  const text = stripComments(source)
+  return SHELL_MARKERS.filter(([marker]) => !text.includes(marker)).map(
+    ([marker, label]) => `${role} shell is missing ${label} (${marker})`
+  )
+}
+
+/** The two shells must keep a fixed header, a fixed footer and one scroll body. */
+export function checkShells(base = process.cwd()) {
+  const issues = []
+  for (const shell of SHELL_FILES) {
+    const full = path.join(base, shell.path)
+    if (!existsSync(full)) {
+      issues.push(`${shell.path}:1 the ${shell.role} shell file was not found`)
+      continue
+    }
+    for (const message of checkShellSource(shell.role, readFileSync(full, 'utf8'))) {
+      issues.push(`${shell.path}:1 ${message}`)
+    }
+  }
+  return issues
+}
+
+/** The classes on one JSX line, when it has a static className literal. */
+function classTokens(line) {
+  const match = /className\s*=\s*(["'])([^"']*)\1/.exec(line)
+  return match ? match[2].trim().split(/\s+/).filter(Boolean) : []
+}
+
+/** A bordered, rounded surface; side borders and code blocks do not count. */
+function isSurface(tokens) {
+  if (!tokens.some((token) => /^rounded(?:-|$)/.test(token))) return false
+  return tokens.some(
+    (token) => token === 'border' || /^border-(?!b$|t$|l$|r$|x$|y$|s$|e$)/.test(token)
+  )
+}
+
+/**
+ * Nested bordered surfaces inside a modal: an inner rounded border wrapped by
+ * another one is a card-in-card, not a grouping. Code/output blocks are exempt.
+ */
+export function nestedSurfaceIssues(source, file) {
+  const lines = stripComments(source).split(/\r?\n/)
+  const issues = []
+  let codeDepth = 0
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index]
+    if (/<(?:pre|code)\b/.test(line)) codeDepth += 1
+    if (/<\/(?:pre|code)>/.test(line)) codeDepth = Math.max(0, codeDepth - 1)
+    const outerTokens = classTokens(line)
+    if (codeDepth > 0 || !isSurface(outerTokens)) continue
+    const outerIndent = line.match(/^\s*/)[0].length
+    for (let next = index + 1; next < lines.length; next += 1) {
+      const candidate = lines[next]
+      if (candidate.trim() === '') continue
+      const indent = candidate.match(/^\s*/)[0].length
+      if (indent <= outerIndent) break
+      if (/<(?:pre|code)\b/.test(candidate)) break
+      const tokens = classTokens(candidate)
+      if (tokens.includes('font-mono') || !isSurface(tokens)) continue
+      issues.push(
+        `${file}:${next + 1}  nested surface: a bordered surface already starts at line ${index + 1}; use dividers inside it.`
+      )
+      break
+    }
+  }
+  return issues
+}
+
 /** Inventory counts per role; files without a recognised role count as
  * `untagged` so the list accounts for every modal it scanned. */
 export function chromeCounts(records) {
@@ -337,8 +419,15 @@ function main() {
     process.exit(0)
   }
 
-  const issues = checkChrome(records)
-  if (records.length === 0) {
+  const modalFiles = new Set(records.map((record) => record.file))
+  const issues = [
+    ...checkChrome(records),
+    ...checkShells(),
+    ...files
+      .filter(({ file }) => modalFiles.has(file))
+      .flatMap(({ file, source }) => nestedSurfaceIssues(source, file))
+  ]
+  if (records.length === 0 && issues.length === 0) {
     console.log(`[ok] UI contract check passed (0 modal components under ${args.src}).`)
     process.exit(0)
   }

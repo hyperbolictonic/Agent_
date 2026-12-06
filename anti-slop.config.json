@@ -56,6 +56,9 @@
     }
   },
   "gates": {
-    "extra": [{ "name": "ui-contract", "script": "scripts/checks/check-ui-contract.mjs" }]
+    "extra": [
+      { "name": "ui-contract", "script": "scripts/checks/check-ui-contract.mjs" },
+      { "name": "class-families", "script": "scripts/checks/check-class-families.mjs" }
+    ]
   }
 }
