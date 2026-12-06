@@ -4,8 +4,8 @@ import type { CreateScheduleInput, Schedule } from '../../shared/schedule-types'
 import {
   ScheduleProposalService,
   type ProposalAgents,
-  type ProposalChats,
-  type ProposalProjects
+  type ProposalProjects,
+  type ProposalSessionAgent
 } from './proposals'
 import { ScheduleProposalStore } from './proposals-store'
 
@@ -24,11 +24,9 @@ function projects(ids: string[]): ProposalProjects {
   return { get: async (id) => (ids.includes(id) ? { id } : undefined) }
 }
 
-/** Chat links from a session to the agent that owns it. */
-function chats(links: Record<string, string> = {}): ProposalChats {
-  return {
-    list: async () => Object.entries(links).map(([sessionID, botID]) => ({ sessionID, botID }))
-  }
+/** Session ownership links from a session to the agent that owns it. */
+function owners(links: Record<string, string> = {}): ProposalSessionAgent {
+  return async (sessionID) => links[sessionID] ?? null
 }
 
 /** An agent request with the required fields filled in. */
@@ -82,7 +80,7 @@ function build(
   options: {
     agents?: ProposalAgents
     projects?: ProposalProjects
-    chats?: ProposalChats
+    sessionAgent?: ProposalSessionAgent
     fail?: string
   } = {}
 ): {
@@ -101,7 +99,7 @@ function build(
     },
     options.agents ?? agents(['bot-1']),
     options.projects ?? projects([]),
-    options.chats ?? chats(),
+    options.sessionAgent ?? owners(),
     () => NOW
   )
   return { service, store, drafts }
@@ -123,10 +121,10 @@ describe('ScheduleProposalService', () => {
     expect(store.list('pending')).toHaveLength(1)
   })
 
-  it('lets an explicit agent win over the asking chat', async () => {
+  it('lets an explicit agent win over the asking session', async () => {
     const { service } = build({
       agents: agents(['bot-1', 'bot-2']),
-      chats: chats({ 'session-1': 'bot-1' })
+      sessionAgent: owners({ 'session-1': 'bot-1' })
     })
 
     const proposal = await service.propose(request({ botID: 'bot-2', sessionID: 'session-1' }))
@@ -134,10 +132,10 @@ describe('ScheduleProposalService', () => {
     expect(proposal.botID).toBe('bot-2')
   })
 
-  it('falls back to the agent that owns the asking chat', async () => {
+  it('falls back to the agent that owns the asking session', async () => {
     const { service } = build({
       agents: agents(['bot-1', 'bot-2']),
-      chats: chats({ 'session-2': 'bot-2' })
+      sessionAgent: owners({ 'session-2': 'bot-2' })
     })
 
     const proposal = await service.propose(request({ sessionID: 'session-2' }))
@@ -151,10 +149,10 @@ describe('ScheduleProposalService', () => {
     await expect(service.propose(request())).rejects.toThrow(/pass botID/)
   })
 
-  it('refuses several agents when neither the request nor the chat names one', async () => {
+  it('refuses several agents when neither the request nor the session names one', async () => {
     const { service } = build({
       agents: agents(['bot-1', 'bot-2']),
-      chats: chats({ 'session-9': 'deleted-agent' })
+      sessionAgent: owners({ 'session-9': 'deleted-agent' })
     })
 
     await expect(service.propose(request({ sessionID: 'session-9' }))).rejects.toThrow(/pass botID/)
@@ -178,7 +176,7 @@ describe('ScheduleProposalService', () => {
   it('creates the schedule on approval, with the asking session as author', async () => {
     const { service, store, drafts } = build({
       agents: agents(['bot-1']),
-      chats: chats({ 'session-1': 'bot-1' })
+      sessionAgent: owners({ 'session-1': 'bot-1' })
     })
     const proposal = await service.propose(request({ sessionID: 'session-1' }))
 

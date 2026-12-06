@@ -13,29 +13,12 @@ import { resolveModel } from '../../../shared/agent-config'
 import type { SessionSummary } from '../../../shared/types'
 import type { Services } from '../../composition'
 import { requireBot } from '../require-bot'
+import { listSessions, sessionDirectories } from '../../sessions/owned'
 
-/** List every workspace, keeping project folders from duplicating sessions. */
-async function listSessions(services: Services): Promise<SessionSummary[]> {
+/** List every workspace's sessions, so the sidebar sees one entry per session. */
+async function allSessions(services: Services): Promise<SessionSummary[]> {
   const [bots, chats] = await Promise.all([services.registry.list(), services.chats.list()])
-  const directories = [
-    ...bots.map((bot) => ({ directory: bot.workspace, botID: bot.id })),
-    ...chats.map((chat) => ({ directory: chat.workspace, botID: chat.botID }))
-  ]
-  const results = await Promise.allSettled(
-    directories.map((item) => services.port.sessions(item.directory, item.botID))
-  )
-  if (directories.length > 0 && results.every((result) => result.status === 'rejected')) {
-    throw results[0].reason
-  }
-  const seen = new Set<string>()
-  return results
-    .flatMap((result) => (result.status === 'fulfilled' ? result.value : []))
-    .filter((session) => {
-      if (seen.has(session.id)) return false
-      seen.add(session.id)
-      return true
-    })
-    .sort((a, b) => b.updatedAt - a.updatedAt)
+  return listSessions(services.port, sessionDirectories(bots, chats))
 }
 
 /** Read-only session reads: the transcript, and one reply's file changes. */
@@ -56,7 +39,7 @@ function registerReadHandlers(services: Services): void {
 /** Register session lifecycle and prompt handlers. */
 export function registerSessionHandlers(services: Services): void {
   registerReadHandlers(services)
-  ipcMain.handle('session:list', () => listSessions(services))
+  ipcMain.handle('session:list', () => allSessions(services))
 
   ipcMain.handle('session:create', async (_event, input: unknown) => {
     const parsed = createSessionSchema.parse(input)

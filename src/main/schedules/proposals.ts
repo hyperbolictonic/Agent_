@@ -20,10 +20,8 @@ export interface ProposalProjects {
   get(id: string): Promise<{ id: string } | undefined>
 }
 
-/** The chat lookup a proposal needs, to infer the agent from the asking session. */
-export interface ProposalChats {
-  list(): Promise<{ sessionID: string; botID: string }[]>
-}
+/** Resolve the bot that owns a session, or null when it cannot be told. */
+export type ProposalSessionAgent = (sessionID: string) => Promise<string | null>
 
 /** The schedule create path an approval goes through; the scheduler owns it. */
 export type CreateSchedule = (input: CreateScheduleInput) => Promise<Schedule>
@@ -35,16 +33,16 @@ function required(value: string, field: string): string {
   return text
 }
 
-/** The agent to run: explicit, then the asking chat's, then the only agent. */
+/** The agent to run: explicit, then the asking session's owner, then the only agent. */
 async function resolveBot(
   input: ProposeScheduleInput,
   agents: ProposalAgents,
-  chats: ProposalChats
+  sessionAgent: ProposalSessionAgent
 ): Promise<string> {
   if (input.botID) return input.botID
   if (input.sessionID) {
-    const chat = (await chats.list()).find((item) => item.sessionID === input.sessionID)
-    if (chat && (await agents.get(chat.botID))) return chat.botID
+    const botID = await sessionAgent(input.sessionID)
+    if (botID && (await agents.get(botID))) return botID
   }
   const bots = await agents.list()
   if (bots.length === 1) return bots[0].id
@@ -79,7 +77,7 @@ export class ScheduleProposalService {
     private readonly create: CreateSchedule,
     private readonly agents: ProposalAgents,
     private readonly projects: ProposalProjects,
-    private readonly chats: ProposalChats,
+    private readonly sessionAgent: ProposalSessionAgent,
     private readonly now: () => number = () => Date.now()
   ) {}
 
@@ -89,7 +87,7 @@ export class ScheduleProposalService {
     const prompt = required(input.prompt, 'Prompt')
     const reason = required(input.reason, 'Reason')
     assertCron(input.cron)
-    const botID = await resolveBot(input, this.agents, this.chats)
+    const botID = await resolveBot(input, this.agents, this.sessionAgent)
     if (!(await this.agents.get(botID))) throw new Error('Agent not found')
     if (input.projectID && !(await this.projects.get(input.projectID))) {
       throw new Error('Project not found')

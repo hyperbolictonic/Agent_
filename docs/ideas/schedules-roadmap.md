@@ -145,7 +145,7 @@ Acceptance:
 **Implemented:** the `schedules` client-MCP server exposes one tool, `propose`
 (agent mode: name, prompt, cron, reason, optional project/report/rotation/bot).
 It validates name, prompt, reason and cron, resolves the agent from an explicit
-`botID`, then the asking chat, then the only agent, and stores a pending row in
+`botID`, then the asking chat, then the session's own workspace, then the only agent, and stores a pending row in
 `schedules.db`; it never writes a schedule and never echoes the prompt. The
 Schedules header's counted **Proposals** button opens a `review` dialog with the
 agent, project, cadence and next run, report style, the full prompt and reason,

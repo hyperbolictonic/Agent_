@@ -21,14 +21,16 @@ import { broadcastTerminalActivity } from './terminal/activity'
 import { ScheduleRegistry } from './schedules/registry'
 import { ScheduleLog } from './schedules/log'
 import { ScheduleProposalStore } from './schedules/proposals-store'
-import { ScheduleProposalService } from './schedules/proposals'
+import { ScheduleProposalService, type ProposalSessionAgent } from './schedules/proposals'
 import { ScheduleBridge } from './schedules/bridge'
+import { SessionAgentResolver } from './schedules/session-agent'
 import { ScheduleRunner } from './schedules/runner'
 import { SchedulerService } from './schedules/service'
 import { ScheduleToolRunner } from './schedules/tool-runner'
 import { ScheduleEstimator } from './schedules/estimate'
 import { RunWatcher } from './schedules/watcher'
 import { withMcpBridges } from './opencode/adapter/directory-bridge'
+import { listSessions, sessionDirectories } from './sessions/owned'
 import { ToolboxBridge } from './tools/bridge'
 import { ToolboxService } from './tools/service'
 
@@ -132,12 +134,12 @@ function createScheduling(deps: SchedulingDeps): {
   return { scheduler, scheduleEstimator, scheduleLog }
 }
 
-/** What the agent proposal queue needs to resolve an agent, project and chat. */
+/** What the agent proposal queue needs to resolve an agent, project and session. */
 interface ReviewDeps {
   database: string
   registry: BotRegistry
   projects: ProjectRegistry
-  chats: ChatRegistry
+  sessionAgent: ProposalSessionAgent
 }
 
 /**
@@ -159,7 +161,7 @@ function createScheduleReview(deps: ReviewDeps): {
     },
     deps.registry,
     deps.projects,
-    deps.chats,
+    deps.sessionAgent,
     () => Date.now()
   )
   return {
@@ -168,6 +170,27 @@ function createScheduleReview(deps: ReviewDeps): {
       scheduler = ready
     }
   }
+}
+
+/**
+ * Wire the session-owner resolver: a chat record answers first, then the bot
+ * workspaces are listed so a session created outside the chat flow still names
+ * its agent.
+ */
+function createSessionAgent(deps: {
+  registry: BotRegistry
+  chats: ChatRegistry
+  port: Pick<OpenCodePort, 'sessions'>
+}): ProposalSessionAgent {
+  const resolver = new SessionAgentResolver({
+    chatBot: async (sessionID) =>
+      (await deps.chats.list()).find((chat) => chat.sessionID === sessionID)?.botID ?? null,
+    sessions: async () => {
+      const [bots, chatRows] = await Promise.all([deps.registry.list(), deps.chats.list()])
+      return listSessions(deps.port, sessionDirectories(bots, chatRows))
+    }
+  })
+  return (sessionID) => resolver.resolve(sessionID)
 }
 
 /** Construct the main-process services once at app startup. */
@@ -188,7 +211,13 @@ export function createServices(): Services {
   const toolboxBridge = new ToolboxBridge(toolbox, adapterPort)
   const schedulesFile = join(app.getPath('userData'), 'schedules.json')
   const schedulesDb = join(app.getPath('userData'), 'schedules.db')
-  const review = createScheduleReview({ database: schedulesDb, registry, projects, chats })
+  const sessionAgent = createSessionAgent({ registry, chats, port: adapterPort })
+  const review = createScheduleReview({
+    database: schedulesDb,
+    registry,
+    projects,
+    sessionAgent
+  })
   const scheduleBridge = new ScheduleBridge(review.scheduleProposals, adapterPort)
   const port = withMcpBridges(adapterPort, [toolboxBridge, scheduleBridge])
   const chatRunner = new ChatRunner(
