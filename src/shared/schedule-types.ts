@@ -108,6 +108,8 @@ export interface ScheduleRecord {
   cron: string
   enabled: boolean
   createdAt: number
+  /** Who asked for the schedule: an approved proposal's session, else null. */
+  createdBy: { sessionID?: string } | null
   updatedAt: number
   lastRunAt: number | null
   lastStatus: ScheduleStatus | null
@@ -187,6 +189,8 @@ export interface ScheduleSettingsInput {
 export interface CreateScheduleInput extends ScheduleSettingsInput {
   name: string
   cron: string
+  /** The session that asked for it, recorded when an agent proposal is approved. */
+  createdBy?: { sessionID?: string } | null
 }
 
 /** Change one schedule; omitted fields keep their value. */

@@ -1,12 +1,21 @@
 import type { ClientMcpTool, ClientMcpToolResult } from '@opencode/client/mcp'
 import type { ProposeToolInput, ToolManifest } from '../../shared/tool-types'
 import {
+  type BridgeArgs,
+  readOptionalEnum,
+  readOptionalInteger,
+  readOptionalString,
+  readString
+} from './bridge-args'
+import {
   checkPayload,
   describePayload,
   fail,
+  messageOf,
   proposePayload,
   runPayload,
-  searchPayload
+  searchPayload,
+  text
 } from './bridge-format'
 import type { ToolboxService } from './service'
 
@@ -17,7 +26,7 @@ export type BridgeToolbox = Pick<
 >
 
 /** One tool call's arguments, as the MCP client sends them. */
-type Args = Record<string, unknown>
+type Args = BridgeArgs
 
 /** Rows a search returns when the caller does not choose. */
 const DEFAULT_ROWS = 5
@@ -139,42 +148,11 @@ const PROPOSE_INPUT = {
   required: ['kind', 'id']
 }
 
-/** Read a required string argument within a character budget. */
-function readString(args: Args, key: string, max: number): string {
-  const value = args[key]
-  if (typeof value !== 'string') throw fail('invalid_input', `"${key}" must be a string.`)
-  const text = value.trim()
-  if (!text) throw fail('invalid_input', `"${key}" must not be empty.`)
-  if (value.length > max) throw fail('invalid_input', `"${key}" must be at most ${max} characters.`)
-  return text
-}
-
-/** Read an optional string argument within a character budget. */
-function readOptionalString(args: Args, key: string, max: number): string | undefined {
-  if (args[key] === undefined || args[key] === null) return undefined
-  return readString(args, key, max)
-}
-
 /** Read an optional boolean argument. */
 function readOptionalBoolean(args: Args, key: string): boolean | undefined {
   const value = args[key]
   if (value === undefined || value === null) return undefined
   if (typeof value !== 'boolean') throw fail('invalid_input', `"${key}" must be a boolean.`)
-  return value
-}
-
-/** Read an optional integer within an inclusive range. */
-function readOptionalInteger(
-  args: Args,
-  key: string,
-  min: number,
-  max: number
-): number | undefined {
-  const value = args[key]
-  if (value === undefined || value === null) return undefined
-  if (typeof value !== 'number' || !Number.isInteger(value) || value < min || value > max) {
-    throw fail('invalid_input', `"${key}" must be an integer from ${min} to ${max}.`)
-  }
   return value
 }
 
@@ -206,20 +184,6 @@ function readOptionalInputs(args: Args): ToolManifest['inputs'] | undefined {
   return readOptionalObject(args, 'inputs') as ToolManifest['inputs'] | undefined
 }
 
-/** Read an optional string argument from a fixed enum. */
-function readOptionalEnum<T extends string>(
-  args: Args,
-  key: string,
-  allowed: readonly T[]
-): T | undefined {
-  const value = args[key]
-  if (value === undefined || value === null) return undefined
-  if (typeof value !== 'string' || !allowed.includes(value as T)) {
-    throw fail('invalid_input', `"${key}" must be one of ${allowed.join(', ')}.`)
-  }
-  return value as T
-}
-
 /** Read proposal code as written: never trimmed, capped at the contract limit. */
 function readOptionalCode(args: Args): string | undefined {
   const value = args.code
@@ -247,16 +211,6 @@ function readToolID(args: Args): string {
     throw fail('invalid_input', '"id" must be a lowercase slug of 2-64 letters, digits or dashes.')
   }
   return id
-}
-
-/** The message of an unknown error, without a stack trace. */
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
-}
-
-/** Wrap a payload as the single text part an MCP result carries. */
-function text(payload: unknown): ClientMcpToolResult {
-  return { content: [{ type: 'text', text: JSON.stringify(payload) }] }
 }
 
 /** Rank tools for a task and return brief rows only. */

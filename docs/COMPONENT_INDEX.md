@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 408 files, 986 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 421 files, 1023 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -21,13 +21,13 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-layout-store.ts` | `rememberLayout` | Persist a workspace's groups for a reload or crash, if storage allows. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (192)
+## Components (198)
 
 | File | Export | When to use |
 |---|---|---|
 | `renderer/src/App.tsx` | `App` | Render the application shell. |
 | `renderer/src/components/activity/activity-list.tsx` | `ActivityList` | Show the active session's tool calls in the activity tab. |
-| `renderer/src/components/agents/agent-avatar-dialog.tsx` | `AgentAvatarDialog` | Pick the icon style, role, and background for an agent avatar.  * @surface agent.avatar - Choose an agent icon style, role, and background. |
+| `renderer/src/components/agents/agent-avatar-dialog.tsx` | `AgentAvatarDialog` | Pick the icon style, role, and background for an agent avatar. |
 | `renderer/src/components/agents/agent-definition.tsx` | `AgentDefinition` | Routing line, voice, method, output contract, and step budget for one agent. |
 | `renderer/src/components/agents/agent-manager.tsx` | `AgentManager` | Manage the selected agent's profile and appearance. |
 | `renderer/src/components/agents/agent-setup.tsx` | `AgentSetup` | Role, model slots, definition, and extra skills for one agent. |
@@ -78,11 +78,17 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/projects/project-schedules.tsx` | `ProjectSchedules` | The schedules attached to one project, shown beneath its sessions. Rows are |
 | `renderer/src/components/projects/projects-view.tsx` | `ProjectsView` | Project folders with their sessions nested, plus project management.  * @surface view.projects - Project folders, nested sessions, and management actions. |
 | `renderer/src/components/schedules/cron-builder-field.tsx` | `CronBuilderField` | Human-friendly repeat controls that still produce one five-field cron. |
-| `renderer/src/components/schedules/schedule-dialog.tsx` | `ScheduleDialog` | Create or edit a recurring schedule.  @surface dialog.schedule - Create or edit a recurring agent or tool schedule. |
+| `renderer/src/components/schedules/schedule-dialog.tsx` | `ScheduleDialog` | Create or edit a recurring schedule. |
 | `renderer/src/components/schedules/schedule-estimate.tsx` | `ScheduleEstimate` | A pre-save projection of one schedule's cost, shown as muted meta text. |
 | `renderer/src/components/schedules/schedule-fields.tsx` | `ScheduleFields` | The dialog's field stack, driven entirely by the form hook. |
 | `renderer/src/components/schedules/schedule-fields.tsx` | `ScheduleForm` *(type)* | What the dialog renders from the form hook. |
 | `renderer/src/components/schedules/schedule-log-dialog.tsx` | `ScheduleLogDialog` | The database-backed run log for one schedule: every run, its status, |
+| `renderer/src/components/schedules/schedule-proposal-detail.tsx` | `ScheduleProposalDetail` | The selected proposal: name above every state, then who runs it, its cadence |
+| `renderer/src/components/schedules/schedule-proposals-confirm.tsx` | `ScheduleProposalsConfirm` | The create or reject confirmation, naming the job and what it does. |
+| `renderer/src/components/schedules/schedule-proposals-dialog.tsx` | `ScheduleProposalsDialog` | Review and decide one agent's proposed schedule: the pending queue beside the |
+| `renderer/src/components/schedules/schedule-proposals-entry.tsx` | `ScheduleProposalsEntry` | The Schedules header's review entry: a counted Proposals button that opens |
+| `renderer/src/components/schedules/schedule-proposals-list.tsx` | `ScheduleProposalsList` | The pending schedule proposals as a labelled list of native buttons, oldest |
+| `renderer/src/components/schedules/schedule-proposals-list.tsx` | `ScheduleProposalsListProps` *(type)* | What the queue list needs to draw one row and its states. |
 | `renderer/src/components/schedules/schedule-row.tsx` | `RelativeTime` | A relative time whose tooltip carries the absolute local time; the trigger |
 | `renderer/src/components/schedules/schedule-row.tsx` | `ScheduleRow` | One schedule: name, enable switch, agent, cadence, run status, and actions. |
 | `renderer/src/components/schedules/schedule-tool-fields.tsx` | `ScheduleToolFields` | Tool picker and JSON input for a tool-backed schedule: search, category |
@@ -94,7 +100,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/settings/confirm-dialog.tsx` | `ConfirmDialog` | Confirm a destructive or discard action without leaving the current panel.  * @primitive Shared yes/no confirmation dialog. |
 | `renderer/src/components/settings/detail-section.tsx` | `SettingsDetailSection` | Shared list/detail chrome for settings editors with discard and delete dialogs. |
 | `renderer/src/components/settings/general-settings.tsx` | `GeneralSettings` | Read-only app and connection details. |
-| `renderer/src/components/settings/module-dialog.tsx` | `ModuleDialog` | Explain one module and let the user toggle it.  * @surface module.details - Show one module summary and its toggle. |
+| `renderer/src/components/settings/module-dialog.tsx` | `ModuleDialog` | Explain one module and let the user toggle it. |
 | `renderer/src/components/settings/modules-settings.tsx` | `ModulesSettings` | Settings tab listing every bundled module and its toggle. |
 | `renderer/src/components/settings/panel-flow.tsx` | `PanelFlow` | Show a list until an item is selected, then its detail. |
 | `renderer/src/components/settings/panel-flow.tsx` | `DetailHeader` | Back control at the top of a detail panel; focuses itself on open. |
@@ -104,7 +110,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/settings/project-editor.tsx` | `ProjectPatch` *(type)* | The editable fields of a project. |
 | `renderer/src/components/settings/projects-settings.tsx` | `ProjectsSettings` | Project folders: browse the cards, then edit one project at a time. |
 | `renderer/src/components/settings/role-browser.tsx` | `RoleBrowser` | Search and filter the role cards, with a New role card first. |
-| `renderer/src/components/settings/role-create-dialog.tsx` | `RoleCreateDialog` | Name a new role, then hand it to the editor.  * @surface role.create - Name a new role before editing it. |
+| `renderer/src/components/settings/role-create-dialog.tsx` | `RoleCreateDialog` | Name a new role, then hand it to the editor. |
 | `renderer/src/components/settings/role-editor.tsx` | `RoleEditor` | Edit one role and report whether it differs from the saved role. |
 | `renderer/src/components/settings/role-editor.tsx` | `RolePatch` *(type)* | Editable role fields. |
 | `renderer/src/components/settings/roles-settings.tsx` | `RolesSettings` | Role library: browse the grid, then edit one role at a time. |
@@ -132,7 +138,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/chat-workspace.tsx` | `ChatWorkspace` | Chat column plus the tools column and their shared edge handle. |
 | `renderer/src/components/shell/column-handle.tsx` | `ColumnHandle` | One shared edge for a column: drag to resize, tab to show or hide it. |
 | `renderer/src/components/shell/connection-badge.tsx` | `ConnectionBadge` | Show whether the OpenCode service is connected. |
-| `renderer/src/components/shell/create-agent-dialog.tsx` | `CreateAgentDialog` | Create a new agent with its own workspace.  * @surface agent.create - Create a new agent with its own workspace. |
+| `renderer/src/components/shell/create-agent-dialog.tsx` | `CreateAgentDialog` | Create a new agent with its own workspace. |
 | `renderer/src/components/shell/model-control.tsx` | `ModelSelect` | The model picker alone, for callers that place model and reasoning in separate slots. |
 | `renderer/src/components/shell/model-control.tsx` | `ReasoningSelect` | The reasoning picker alone, or nothing when the selected model has no |
 | `renderer/src/components/shell/model-control.tsx` | `ModelControl` | A themed model picker with the model's reasoning variants beside it. |
@@ -142,12 +148,12 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/select-field.tsx` | `SelectField` | Render a compact native select used by the session controls. |
 | `renderer/src/components/shell/select-field.tsx` | `SelectOption` *(type)* | One option in a compact select control. |
 | `renderer/src/components/shell/session-actions.tsx` | `SessionActions` | Offer rename, move, and delete actions for a session. |
-| `renderer/src/components/shell/session-delete-dialog.tsx` | `SessionDeleteDialog` | Confirm and delete a session.  * @surface session.delete - Confirm deleting a session. |
+| `renderer/src/components/shell/session-delete-dialog.tsx` | `SessionDeleteDialog` | Confirm deleting a session, naming the transcript that goes with it and what |
 | `renderer/src/components/shell/session-empty.tsx` | `SessionEmptyState` | Empty state for the sessions navigator, with a way out of active filters. |
 | `renderer/src/components/shell/session-filter-panel.tsx` | `SessionFilterPanel` | Faceted filters for projects, agents, and session status. |
 | `renderer/src/components/shell/session-filters.tsx` | `SessionFilters` | Search, faceted filters, sort, and new-session actions for the session list. |
 | `renderer/src/components/shell/session-move-dialog.tsx` | `SessionMoveDialog` | Move a session to a project, keeping its transcript. |
-| `renderer/src/components/shell/session-rename-dialog.tsx` | `SessionRenameDialog` | Edit a session's title in a dialog.  * @surface session.rename - Rename a session. |
+| `renderer/src/components/shell/session-rename-dialog.tsx` | `SessionRenameDialog` | Edit a session's title, keeping the previous title until the dialog reopens. |
 | `renderer/src/components/shell/session-row.tsx` | `SessionRow` | One session row with its agent icon and hover actions. |
 | `renderer/src/components/shell/sessions-view.tsx` | `SessionsView` | Every session in one list, with its project, sort, and faceted filters.  * @surface view.sessions - Sessions with project subtitles, sorting, and filters. |
 | `renderer/src/components/shell/sidebar-action-group.tsx` | `SidebarActionGroup` | A sidebar group holding one action, with an optional hint underneath. |
@@ -218,7 +224,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/viewer/pdf-view.tsx` | `PdfView` | When to use: preview a workspace PDF as one centered page with page |
 | `renderer/src/components/viewer/table-view.tsx` | `TableView` | A parsed CSV or TSV as a scrollable table with a sticky header. |
 
-## Services (17)
+## Services (19)
 
 | File | Export | When to use |
 |---|---|---|
@@ -226,6 +232,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/adapter/connection.ts` | `OpenCodeConnection` | Discover or start the service and hold one authenticated client. |
 | `main/opencode/adapter/connection.ts` | `Client` *(type)* | The generated OpenCode client type shared by the adapters. |
 | `main/opencode/adapter/diff.ts` | `sessionDiff` | The files a session changed between two snapshots. Without a range OpenCode |
+| `main/opencode/adapter/directory-bridge.ts` | `withMcpBridges` | Wrap a port so every bridge's tools are registered for a session's directory |
+| `main/opencode/adapter/directory-bridge.ts` | `DirectoryBridge` | Exposes one named set of tools to OpenCode with a client-MCP registration per |
 | `main/opencode/adapter/events.ts` | `OpenCodeEvents` | Turn the OpenCode SSE stream into normalized app events. |
 | `main/opencode/adapter/fork.ts` | `forkSession` | Fork a session, copying its history into a child that can run separately. |
 | `main/opencode/adapter/inbox.ts` | `inbox` | Count the messages a session has queued but not delivered yet. |
@@ -295,7 +303,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/view-options.ts` | `Mode` *(type)* | Which body the viewer shows for the selected file. |
 | `renderer/src/lib/view-options.ts` | `ViewOption` *(type)* | When to use: one switch chip in the file viewer header (Rendered, Source, Diff). |
 
-## Types (513)
+## Types (536)
 
 | File | Export | When to use |
 |---|---|---|
@@ -331,8 +339,15 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/projects/registry.ts` | `ProjectPatch` *(type)* | A partial update to a project. |
 | `main/roles/registry.ts` | `RoleRegistry` | Store the role library, seeding the shipped roles on first read. |
 | `main/roles/registry.ts` | `RolePatch` *(type)* | A partial update to a role. |
+| `main/schedules/bridge-tools.ts` | `buildScheduleTools` | The one schedule tool: queue a recurring job for a person to approve. |
+| `main/schedules/bridge-tools.ts` | `ScheduleProposePort` *(type)* | The queue the schedule bridge writes to: one proposal, nothing scheduled. |
 | `main/schedules/log.ts` | `ScheduleLog` | The persisted run log the scheduler writes and the log dialog reads. |
 | `main/schedules/log.ts` | `RunStart` *(type)* | What a started run needs written before it settles. |
+| `main/schedules/proposals.ts` | `ScheduleProposalService` | The stored review queue for agent-authored schedules. A proposal never |
+| `main/schedules/proposals.ts` | `ProposalAgents` *(type)* | The agent lookup a proposal needs: name one, or infer the only one. |
+| `main/schedules/proposals.ts` | `ProposalProjects` *(type)* | The project lookup a proposal needs, so it cannot name a deleted project. |
+| `main/schedules/proposals.ts` | `ProposalChats` *(type)* | The chat lookup a proposal needs, to infer the agent from the asking session. |
+| `main/schedules/proposals.ts` | `CreateSchedule` *(type)* | The schedule create path an approval goes through; the scheduler owns it. |
 | `main/schedules/registry.ts` | `ScheduleRegistry` | Persist schedules atomically and serialize overlapping writes. |
 | `main/schedules/registry.ts` | `SchedulePatch` *(type)* | A change to a persisted schedule; the service validates cron and ids. |
 | `main/schedules/registry.ts` | `ScheduleStore` *(type)* | The schedule storage the scheduler service depends on. |
@@ -356,11 +371,18 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/terminal/runtime.ts` | `TerminalRuntime` *(type)* | The terminal services the IPC layer and app shutdown consume. |
 | `main/terminal/workspace.ts` | `workspaceFor` | The folder a workspace's shells run in. |
 | `main/terminal/workspace.ts` | `TerminalServices` *(type)* | What a terminal needs to find its workspace. |
+| `main/tools/bridge-args.ts` | `readString` | Read a required string argument within a character budget. |
+| `main/tools/bridge-args.ts` | `readOptionalString` | Read an optional string argument within a character budget. |
+| `main/tools/bridge-args.ts` | `readOptionalInteger` | Read an optional integer within an inclusive range. |
+| `main/tools/bridge-args.ts` | `readOptionalEnum` | Read an optional string argument from a fixed enum. |
+| `main/tools/bridge-args.ts` | `BridgeArgs` *(type)* | One tool call's arguments, as the MCP client sends them. |
 | `main/tools/bridge-format.ts` | `searchPayload` | Shape ranked matches into brief rows; `truncated` means more may exist. |
 | `main/tools/bridge-format.ts` | `checkPayload` | Shape a reuse check, keeping only the closest three candidates. |
 | `main/tools/bridge-format.ts` | `proposePayload` | Shape a queued proposal: the next version and verdict, without the code. |
 | `main/tools/bridge-format.ts` | `describePayload` | Shape one tool for `describe`, capping code and never exposing its hash. |
 | `main/tools/bridge-format.ts` | `runPayload` | Shape one finished run, capping each stream and reporting its full size. |
+| `main/tools/bridge-format.ts` | `messageOf` | The message of an unknown error, without a stack trace. |
+| `main/tools/bridge-format.ts` | `text` | Wrap a payload as the single text part an MCP result carries. |
 | `main/tools/bridge-format.ts` | `fail` | A bridge failure whose message names the code first, so callers can branch. |
 | `main/tools/bridge-format.ts` | `BridgeFailure` *(type)* | The failure codes a bridge caller can recover from. |
 | `main/tools/bridge-tools.ts` | `buildBridgeTools` | The five Toolbox tools, each with one job and a bounded response. |
@@ -456,6 +478,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/schedules/schedule-tool-input.ts` | `ToolInputParse` *(type)* | A parsed tool input: a plain JSON object, or a rejection the form explains. |
 | `renderer/src/components/schedules/use-schedule-delete.ts` | `useScheduleDeleteFlow` | When to use: run the delete confirmation flow for one schedule list, with the |
 | `renderer/src/components/schedules/use-schedule-delete.ts` | `DeleteFlow` *(type)* | What the page needs from the delete flow. |
+| `renderer/src/components/schedules/use-schedule-proposals.ts` | `useScheduleProposals` | The review dialog's data: the pending queue, the selected proposal, and the |
+| `renderer/src/components/schedules/use-schedule-proposals.ts` | `ProposalDetailError` *(type)* | Why a proposal's detail could not be shown: gone, or unreadable. |
+| `renderer/src/components/schedules/use-schedule-proposals.ts` | `ProposalDecision` *(type)* | One reviewer decision on the selected proposal. |
+| `renderer/src/components/schedules/use-schedule-proposals.ts` | `DecisionOutcome` *(type)* | What a decision did: it landed, it vanished elsewhere, or it failed. |
+| `renderer/src/components/schedules/use-schedule-proposals.ts` | `ScheduleProposals` *(type)* | The pending queue, the selection, and the one guarded decision. |
 | `renderer/src/components/schedules/use-schedule-tools.ts` | `useScheduleTools` | When to use: load the toolbox and the selected tool for the schedule dialog, |
 | `renderer/src/components/schedules/use-schedule-tools.ts` | `ScheduleToolsState` *(type)* | The toolbox as the schedule dialog reads it: the list plus the chosen tool. |
 | `renderer/src/components/schedules/use-schedules.ts` | `useCronPreview` | Validate a cron expression through the scheduler's own parser, debounced so |
@@ -709,6 +736,10 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/roles.ts` | `AGENT_ROLES` | The canonical icon role slugs, in display order. |
 | `shared/roles.ts` | `DEFAULT_ROLE_ID` | The role used when an agent has no explicit role. |
 | `shared/roles.ts` | `RoleTool` *(type)* | A capability that a role can expose to its agents by default. |
+| `shared/schedule-proposal-types.ts` | `ScheduleProposalStatus` *(type)* | Where an agent's request to create a schedule stands after review. |
+| `shared/schedule-proposal-types.ts` | `ScheduleProposal` *(type)* | An agent's request to create a schedule, waiting for a person to approve it. |
+| `shared/schedule-proposal-types.ts` | `ProposeScheduleInput` *(type)* | An agent's request to create a schedule, before the review queue stores it. |
+| `shared/schedule-proposal-types.ts` | `DecideScheduleProposalInput` *(type)* | A reviewer's approve or reject decision on one pending schedule proposal. |
 | `shared/schedule-types.ts` | `ScheduleStatus` *(type)* | How the last run ended, or that it is still under way. |
 | `shared/schedule-types.ts` | `ScheduleRunStatus` *(type)* | How one recorded run ended; running covers a run that has not settled. |
 | `shared/schedule-types.ts` | `ScheduleRunKind` *(type)* | Whether a run sends an agent prompt or executes a toolbox tool. |
@@ -813,7 +844,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `FileInfo` *(type)* | Metadata about one workspace file, without its contents. |
 | `shared/workspace.ts` | `WorkspaceFileRef` *(type)* | One workspace-relative path scoped to an agent or a chat. |
 
-## Modules (204)
+## Modules (210)
 
 | File | Export | When to use |
 |---|---|---|
@@ -862,12 +893,14 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/projects/config.ts` | `writeProjectConfig` | Write the project's AGENTS.md block and managed subagent files in place. |
 | `main/projects/config.ts` | `writeManagedAgents` | Write the subagent files for a roster without deleting anything: a project |
 | `main/projects/handoff.ts` | `writeHandoffBrief` | Write HANDOFF.md into a project folder, touching nothing else. |
+| `main/schedules/bridge.ts` | `ScheduleBridge` | Exposes the schedule proposal tool to OpenCode beside the Toolbox bridge, so an |
 | `main/schedules/cron.ts` | `assertCron` | Refuse an invalid cron before it is saved. |
 | `main/schedules/cron.ts` | `nextRunAfter` | The next occurrence strictly after `from`, or null when there is none. |
 | `main/schedules/cron.ts` | `nextRunFromNow` | The next run from now, for form previews and list rows. |
 | `main/schedules/estimate.ts` | `countRunsInMonth` | When to use: count how often a cron expression fires in the next 30 days. |
 | `main/schedules/estimate.ts` | `modelCost` | When to use: price one run from its token counts and USD-per-million prices. |
 | `main/schedules/estimate.ts` | `ScheduleEstimator` | When to use: project what a schedule will cost per run and per month before |
+| `main/schedules/proposals-store.ts` | `ScheduleProposalStore` | The review queue for agent-authored schedules. It shares `schedules.db` |
 | `main/schedules/report-sinks.ts` | `reportTarget` | The session a finished run reports to, or null when reporting is off or self. |
 | `main/schedules/report-sinks.ts` | `reportSinks` | Store sinks for a report: append a notification, then record delivery. |
 | `main/schedules/service.ts` | `SchedulerService` | The schedule CRUD surface. The run loop lives in `SchedulerTicker`; the |
@@ -888,7 +921,6 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/terminal/shell.ts` | `shellEnv` | The environment a shell should see, without Electron's own switches. |
 | `main/terminal/shell.ts` | `appendBuffer` | Keep the tail of a session's output, cut at a line boundary where possible. |
 | `main/terminal/tabs.ts` | `TerminalTabs` | One PTY per tab. Tabs belong to a workspace; the shell and its scrollback |
-| `main/tools/bridge.ts` | `withToolboxBridge` | Wrap a port so the Toolbox tools are registered for a session's directory |
 | `main/tools/bridge.ts` | `ToolboxBridge` | Exposes the Toolbox to OpenCode with one client-MCP registration per session |
 | `main/tools/check.ts` | `checkTool` | Decide whether a proposed tool already exists: rank the offline lexical hits, |
 | `main/tools/proposals.ts` | `ToolProposals` | The stored review queue for agent-authored tools. A proposal never creates or |
@@ -991,6 +1023,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/schedule-contracts.ts` | `removeScheduleSchema` | Validate deleting a schedule and whether its sessions go too. |
 | `shared/schedule-contracts.ts` | `scheduleReadSchema` | Validate a request to mark a schedule's notifications read. |
 | `shared/schedule-contracts.ts` | `scheduleNextSchema` | Validate a cron-preview request. |
+| `shared/schedule-contracts.ts` | `scheduleProposalStatusSchema` | Where an agent's schedule request stands after review. |
+| `shared/schedule-contracts.ts` | `proposeScheduleSchema` | Validate an agent's request to create a schedule before it is stored. |
+| `shared/schedule-contracts.ts` | `listScheduleProposalsSchema` | Validate a proposal list request; pending is the default. |
+| `shared/schedule-contracts.ts` | `scheduleProposalIDSchema` | Validate a schedule proposal identifier. |
+| `shared/schedule-contracts.ts` | `decideScheduleProposalSchema` | Validate a reviewer's approve or reject decision on one proposal. |
 | `shared/team-merge.ts` | `teamMemberKey` | The roster key for a team member, matching how chat candidates are keyed. |
 | `shared/team-merge.ts` | `teamMemberKeys` | Every member of the given teams as roster keys, de-duplicated. |
 | `shared/team-merge.ts` | `combineTeamBriefs` | Combine several team briefs under their own headings, in the order applied. |

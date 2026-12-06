@@ -146,6 +146,7 @@ app.on('before-quit', () => {
   services.scheduler.ticker.stop()
   services.terminal.tabs.disposeAll()
   void services.toolboxBridge.close()
+  void services.scheduleBridge.close()
   void services.supervisor.stop()
 })
 

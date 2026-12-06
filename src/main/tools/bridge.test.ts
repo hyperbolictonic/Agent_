@@ -11,8 +11,9 @@ import type {
   ToolSummary
 } from '../../shared/tool-types'
 import type { CreateSessionRequest, OpenCodePort } from '../opencode/port'
+import { withMcpBridges } from '../opencode/adapter/directory-bridge'
 import { buildBridgeTools, type BridgeToolbox } from './bridge-tools'
-import { ToolboxBridge, withToolboxBridge } from './bridge'
+import { ToolboxBridge } from './bridge'
 import { toSummary } from './manifest'
 import type { ToolboxService } from './service'
 
@@ -467,7 +468,7 @@ describe('ToolboxBridge', () => {
       }
     } as unknown as OpenCodePort
     const bridge = bridgeFor(port, () => clock)
-    const wrapped = withToolboxBridge(port, bridge)
+    const wrapped = withMcpBridges(port, [bridge])
 
     await wrapped.createSession({ botID: 'bot-1', directory: ROOT })
     await wrapped.prompt('ses_1', 'hello')
@@ -484,10 +485,10 @@ describe('ToolboxBridge', () => {
   })
 })
 
-describe('withToolboxBridge', () => {
+describe('withMcpBridges', () => {
   it('registers the created session directory and caches it for the prompt', async () => {
     const { port, events, sessionDirectory } = fakePort()
-    const wrapped = withToolboxBridge(port, bridgeFor(port))
+    const wrapped = withMcpBridges(port, [bridgeFor(port)])
 
     await wrapped.createSession({ botID: 'bot-1', directory: ROOT })
     await wrapped.prompt('ses_1', 'hello')
@@ -498,7 +499,7 @@ describe('withToolboxBridge', () => {
 
   it('resolves an uncached session directory before prompting', async () => {
     const { port, events, sessionDirectory, clientMcp } = fakePort()
-    const wrapped = withToolboxBridge(port, bridgeFor(port))
+    const wrapped = withMcpBridges(port, [bridgeFor(port)])
 
     await wrapped.prompt('ses_9', 'hello')
 
@@ -517,7 +518,7 @@ describe('withToolboxBridge', () => {
         throw new Error('service offline')
       }
     })
-    const wrapped = withToolboxBridge(port, bridgeFor(port))
+    const wrapped = withMcpBridges(port, [bridgeFor(port)])
 
     await wrapped.prompt('ses_1', 'hello')
     await wrapped.prompt('ses_1', 'again')
@@ -529,7 +530,7 @@ describe('withToolboxBridge', () => {
 
   it('registers the new directory after a move', async () => {
     const { port, events, sessionDirectory } = fakePort()
-    const wrapped = withToolboxBridge(port, bridgeFor(port))
+    const wrapped = withMcpBridges(port, [bridgeFor(port)])
     const moved = join(ROOT, 'moved')
 
     await wrapped.moveSession('ses_1', moved)
@@ -541,7 +542,7 @@ describe('withToolboxBridge', () => {
 
   it('gives a forked session its parent directory', async () => {
     const { port, events, sessionDirectory, clientMcp } = fakePort()
-    const wrapped = withToolboxBridge(port, bridgeFor(port))
+    const wrapped = withMcpBridges(port, [bridgeFor(port)])
 
     await wrapped.createSession({ botID: 'bot-1', directory: ROOT })
     await wrapped.forkSession('ses_1')

@@ -20,12 +20,16 @@ import { createTerminal, type TerminalRuntime } from './terminal/runtime'
 import { broadcastTerminalActivity } from './terminal/activity'
 import { ScheduleRegistry } from './schedules/registry'
 import { ScheduleLog } from './schedules/log'
+import { ScheduleProposalStore } from './schedules/proposals-store'
+import { ScheduleProposalService } from './schedules/proposals'
+import { ScheduleBridge } from './schedules/bridge'
 import { ScheduleRunner } from './schedules/runner'
 import { SchedulerService } from './schedules/service'
 import { ScheduleToolRunner } from './schedules/tool-runner'
 import { ScheduleEstimator } from './schedules/estimate'
 import { RunWatcher } from './schedules/watcher'
-import { ToolboxBridge, withToolboxBridge } from './tools/bridge'
+import { withMcpBridges } from './opencode/adapter/directory-bridge'
+import { ToolboxBridge } from './tools/bridge'
 import { ToolboxService } from './tools/service'
 
 /** The wired services that IPC and the supervisor depend on. */
@@ -44,9 +48,13 @@ export interface Services {
   scheduler: SchedulerService
   scheduleEstimator: ScheduleEstimator
   scheduleLog: ScheduleLog
+  /** The review queue for agent-authored schedules. */
+  scheduleProposals: ScheduleProposalService
   toolbox: ToolboxService
   /** Registers the Toolbox tools with OpenCode; closed on quit. */
   toolboxBridge: ToolboxBridge
+  /** Registers the schedule proposal tool with OpenCode; closed on quit. */
+  scheduleBridge: ScheduleBridge
   workspaceFor(bot: Bot): WorkspaceProvider
   /** Chat workspaces expose `.opencode` so generated subagents can be inspected. */
   workspaceForChat(chat: Chat): WorkspaceProvider
@@ -69,6 +77,99 @@ const osFiles: OsFileApi = {
   }
 }
 
+/** What the scheduling subsystem needs from the services above it. */
+interface SchedulingDeps {
+  files: { definitions: string; database: string }
+  registry: BotRegistry
+  settings: SettingsService
+  port: OpenCodePort
+  chats: ChatRegistry
+  projects: ProjectRegistry
+  roles: RoleRegistry
+  teams: TeamRegistry
+  toolbox: ToolboxService
+}
+
+/**
+ * Wire the scheduler and its run log. Approval of an agent proposal goes through
+ * the scheduler's own create, so cron, name and agent validation stay in one
+ * place rather than being repeated by the review queue.
+ */
+function createScheduling(deps: SchedulingDeps): {
+  scheduler: SchedulerService
+  scheduleEstimator: ScheduleEstimator
+  scheduleLog: ScheduleLog
+} {
+  const scheduleLog = new ScheduleLog(deps.files.database, deps.files.definitions)
+  const store = new ScheduleRegistry(deps.files.definitions)
+  const toolRunner = new ScheduleToolRunner(deps.toolbox, deps.projects, (sessionID, text) =>
+    deps.port.prompt(sessionID, text)
+  )
+  const scheduler = new SchedulerService(
+    store,
+    new ScheduleRunner(
+      deps.registry,
+      deps.settings,
+      deps.port,
+      deps.chats,
+      deps.projects,
+      deps.roles,
+      deps.teams,
+      new RunWatcher()
+    ),
+    () => Date.now(),
+    scheduleLog,
+    undefined,
+    toolRunner
+  )
+  const scheduleEstimator = new ScheduleEstimator(
+    deps.registry,
+    deps.settings,
+    deps.port,
+    store,
+    scheduleLog
+  )
+  return { scheduler, scheduleEstimator, scheduleLog }
+}
+
+/** What the agent proposal queue needs to resolve an agent, project and chat. */
+interface ReviewDeps {
+  database: string
+  registry: BotRegistry
+  projects: ProjectRegistry
+  chats: ChatRegistry
+}
+
+/**
+ * Wire the agent proposal queue. It is built before the port so its bridge can
+ * join the other client-MCP registrations, while approval has to go through the
+ * scheduler, which needs that port first; `bind` supplies the scheduler once it
+ * exists, so the queue never validates a schedule on its own.
+ */
+function createScheduleReview(deps: ReviewDeps): {
+  scheduleProposals: ScheduleProposalService
+  bind(scheduler: SchedulerService): void
+} {
+  let scheduler: SchedulerService | null = null
+  const scheduleProposals = new ScheduleProposalService(
+    new ScheduleProposalStore(deps.database),
+    async (input) => {
+      if (!scheduler) throw new Error('The scheduler is not ready')
+      return scheduler.create(input)
+    },
+    deps.registry,
+    deps.projects,
+    deps.chats,
+    () => Date.now()
+  )
+  return {
+    scheduleProposals,
+    bind: (ready) => {
+      scheduler = ready
+    }
+  }
+}
+
 /** Construct the main-process services once at app startup. */
 export function createServices(): Services {
   const root = join(app.getPath('userData'), 'bots')
@@ -85,7 +186,11 @@ export function createServices(): Services {
     join(app.getPath('userData'), 'tools.db')
   )
   const toolboxBridge = new ToolboxBridge(toolbox, adapterPort)
-  const port = withToolboxBridge(adapterPort, toolboxBridge)
+  const schedulesFile = join(app.getPath('userData'), 'schedules.json')
+  const schedulesDb = join(app.getPath('userData'), 'schedules.db')
+  const review = createScheduleReview({ database: schedulesDb, registry, projects, chats })
+  const scheduleBridge = new ScheduleBridge(review.scheduleProposals, adapterPort)
+  const port = withMcpBridges(adapterPort, [toolboxBridge, scheduleBridge])
   const chatRunner = new ChatRunner(
     registry,
     chats,
@@ -102,27 +207,18 @@ export function createServices(): Services {
     chats,
     notifyActivity: broadcastTerminalActivity
   })
-  const schedulesFile = join(app.getPath('userData'), 'schedules.json')
-  const scheduleLog = new ScheduleLog(join(app.getPath('userData'), 'schedules.db'), schedulesFile)
-  const scheduleStore = new ScheduleRegistry(schedulesFile)
-  const scheduleToolRunner = new ScheduleToolRunner(toolbox, projects, (sessionID, text) =>
-    port.prompt(sessionID, text)
-  )
-  const scheduler = new SchedulerService(
-    scheduleStore,
-    new ScheduleRunner(registry, settings, port, chats, projects, roles, teams, new RunWatcher()),
-    () => Date.now(),
-    scheduleLog,
-    undefined,
-    scheduleToolRunner
-  )
-  const scheduleEstimator = new ScheduleEstimator(
+  const scheduling = createScheduling({
+    files: { definitions: schedulesFile, database: schedulesDb },
     registry,
     settings,
     port,
-    scheduleStore,
-    scheduleLog
-  )
+    chats,
+    projects,
+    roles,
+    teams,
+    toolbox
+  })
+  review.bind(scheduling.scheduler)
   return {
     registry,
     roles,
@@ -135,11 +231,13 @@ export function createServices(): Services {
     settings,
     locations,
     terminal,
-    scheduler,
-    scheduleEstimator,
-    scheduleLog,
+    scheduler: scheduling.scheduler,
+    scheduleEstimator: scheduling.scheduleEstimator,
+    scheduleLog: scheduling.scheduleLog,
+    scheduleProposals: review.scheduleProposals,
     toolbox,
     toolboxBridge,
+    scheduleBridge,
     workspaceFor: (bot) => new WorkspaceProvider(bot.workspace, osFiles),
     workspaceForChat: (chat) => new WorkspaceProvider(chat.workspace, osFiles)
   }

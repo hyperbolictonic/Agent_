@@ -38,6 +38,11 @@ import type {
   UpdateScheduleInput
 } from './schedule-types'
 import type {
+  DecideScheduleProposalInput,
+  ScheduleProposal,
+  ScheduleProposalStatus
+} from './schedule-proposal-types'
+import type {
   AgentIconRef,
   AgentRole,
   ApprovalPart,
@@ -93,6 +98,12 @@ export interface DesktopApi {
   nextScheduleRun(cron: string): Promise<number | null>
   /** Project a schedule's per-run and monthly cost before it is saved. */
   estimateSchedule(input: EstimateScheduleInput): Promise<ScheduleEstimate>
+  /** Agent schedule proposals waiting for review, newest first. */
+  listScheduleProposals(status?: ScheduleProposalStatus): Promise<ScheduleProposal[]>
+  /** One proposal, for the review dialog. */
+  getScheduleProposal(id: string): Promise<ScheduleProposal | null>
+  /** Approve through the scheduler's create path, or reject without scheduling. */
+  decideScheduleProposal(input: DecideScheduleProposalInput): Promise<Schedule | null>
   listTools(includeArchived?: boolean): Promise<ToolSummary[]>
   /** Weighted lexical discovery over tool metadata; no model call. */
   searchTools(input: SearchToolsInput): Promise<ToolMatch[]>

@@ -1,3 +1,4 @@
+import type { ClientMcpToolResult } from '@opencode/client/mcp'
 import type {
   ToolCheck,
   ToolDetail,
@@ -264,6 +265,16 @@ export function runPayload(result: ToolRunResult): RunPayload {
     stdoutBytes: stdout.bytes,
     stderrBytes: stderr.bytes
   }
+}
+
+/** The message of an unknown error, without a stack trace. */
+export function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
+/** Wrap a payload as the single text part an MCP result carries. */
+export function text(payload: unknown): ClientMcpToolResult {
+  return { content: [{ type: 'text', text: JSON.stringify(payload) }] }
 }
 
 /** A bridge failure whose message names the code first, so callers can branch. */

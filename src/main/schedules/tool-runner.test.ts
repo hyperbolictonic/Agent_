@@ -30,6 +30,7 @@ function record(patch: Partial<ScheduleRecord> = {}): ScheduleRecord {
     cron: '0 3 * * *',
     enabled: true,
     createdAt: NOW,
+    createdBy: null,
     updatedAt: NOW,
     lastRunAt: null,
     lastStatus: null,

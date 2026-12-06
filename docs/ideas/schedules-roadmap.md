@@ -122,7 +122,7 @@ Acceptance:
 - Queries do not scan JSON files.
 - No schema or database code reaches the renderer.
 
-## Phase 5 — agent-authored schedules (later)
+## Phase 5 — agent-authored schedules
 
 **Outcome:** an agent can create or adjust a schedule through the same guarded
 path the UI uses, like agents creating agents or projects.
@@ -141,6 +141,18 @@ Acceptance:
 - An agent can request a schedule and the UI shows the validated proposal.
 - Nothing is scheduled without confirmation.
 - Manual and agent-created schedules share one store and one runner.
+
+**Implemented:** the `schedules` client-MCP server exposes one tool, `propose`
+(agent mode: name, prompt, cron, reason, optional project/report/rotation/bot).
+It validates name, prompt, reason and cron, resolves the agent from an explicit
+`botID`, then the asking chat, then the only agent, and stores a pending row in
+`schedules.db`; it never writes a schedule and never echoes the prompt. The
+Schedules header's counted **Proposals** button opens a `review` dialog with the
+agent, project, cadence and next run, report style, the full prompt and reason,
+the calling session and the cost estimate. Approve runs the scheduler's own
+create with `createdBy.sessionID`; reject writes nothing. Both go through the
+shared confirm shell, and the schedule list refreshes on the decision. Proposal
+rows keep the audit trail after either outcome.
 
 ## Phase 6 — tool-backed schedules (later)
 
@@ -206,7 +218,10 @@ and a dedicated stale badge on the row beyond the `skipped` status and its error
       database-backed log dialog. Schedule definitions stay in JSON.
 - [x] Cost controls: per-run cost/tokens in `schedule_runs`, a pre-save
       per-run/per-month estimate, and fresh sessions by default.
-- [ ] Phase 5: agent-authored schedules, with confirmation.
+- [x] Phase 5: agent-authored schedules — the `schedules_propose` bridge tool
+      queues a validated proposal, and the Schedules review dialog approves it
+      through the scheduler's create (with `createdBy.sessionID`) or rejects it
+      without writing anything.
 - [x] Phase 6: tool-backed schedules — a run executes a pinned toolbox tool with
       no model call, logs tool id/version/hash/exit/output, skips on a moved pin,
       and blocks archiving a referenced tool. The automatic “turn the prompt into

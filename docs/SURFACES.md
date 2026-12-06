@@ -9,7 +9,7 @@ One row per user-facing entry point. A capability owns exactly one surface.
 | `agent.avatar` | `AgentAvatarDialog` | Choose an agent icon style, role, and background. |
 | `agent.create` | `CreateAgentDialog` | Create a new agent with its own workspace. |
 | `conversation.start` | `NewSessionDialog` | Choose one or many agents; one of yours hosts, extras make it a chat. |
-| `dialog.schedule` | `ScheduleDialog` | Create or edit a recurring agent schedule. |
+| `dialog.schedule` | `ScheduleDialog` | Create or edit a recurring agent or tool schedule. |
 | `module.details` | `ModuleDialog` | Show one module summary and its toggle. |
 | `panel.browser` | `BrowserPane` | In-app browser tool panel. |
 | `panel.explorer` | `ExplorerView` | Browse the active agent or chat workspace files. |
@@ -19,6 +19,7 @@ One row per user-facing entry point. A capability owns exactly one surface.
 | `project.delete` | `ProjectDeleteDialog` | Delete a project and choose what happens to its sessions and schedules. |
 | `role.create` | `RoleCreateDialog` | Name a new role before editing it. |
 | `schedule.log` | `ScheduleLogDialog` | Read a schedule's finished-run log and open its session. |
+| `schedules.proposals` | `ScheduleProposalsDialog` | Review and decide an agent's proposed schedule. |
 | `session.configure` | `SessionConfigPanel` | Configure the active session's participants and models. |
 | `session.delete` | `SessionDeleteDialog` | Confirm deleting a session. |
 | `session.move` | `SessionMoveDialog` | Move a session into a project. |
@@ -29,7 +30,7 @@ One row per user-facing entry point. A capability owns exactly one surface.
 | `toolbox.proposals` | `ToolboxProposalsDialog` | Review and decide an agent's tool proposal. |
 | `view.agents` | `AgentsView` | Roster of app agents and OpenCode agents. |
 | `view.projects` | `ProjectsView` | Project folders, nested sessions, and management actions. |
-| `view.schedules` | `SchedulesView` | Manage recurring agent prompts and their run status. |
+| `view.schedules` | `SchedulesView` | Manage recurring agent prompts or tool runs and their run status. |
 | `view.sessions` | `SessionsView` | Sessions with project subtitles, sorting, and filters. |
 | `view.settings` | `SettingsPane` | Settings surface with General, Toolbox, Agents, and Modules. |
 | `view.toolbox` | `ToolboxView` | Browse, inspect, create, run, and archive local tools. |

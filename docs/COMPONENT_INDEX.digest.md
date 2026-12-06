@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-408 modules, 986 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+421 modules, 1023 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -40,6 +40,7 @@
 | `main/opencode/adapter/catalog.ts` | 1: OpenCodeCatalog |
 | `main/opencode/adapter/connection.ts` | 2: OpenCodeConnection, Client |
 | `main/opencode/adapter/diff.ts` | 1: sessionDiff |
+| `main/opencode/adapter/directory-bridge.ts` | 2: withMcpBridges, DirectoryBridge |
 | `main/opencode/adapter/events.ts` | 1: OpenCodeEvents |
 | `main/opencode/adapter/fork.ts` | 1: forkSession |
 | `main/opencode/adapter/inbox.ts` | 1: inbox |
@@ -60,9 +61,13 @@
 | `main/projects/handoff.ts` | 1: writeHandoffBrief |
 | `main/projects/registry.ts` | 3: requireProjectFolder, ProjectRegistry, ProjectPatch |
 | `main/roles/registry.ts` | 2: RoleRegistry, RolePatch |
+| `main/schedules/bridge-tools.ts` | 2: buildScheduleTools, ScheduleProposePort |
+| `main/schedules/bridge.ts` | 1: ScheduleBridge |
 | `main/schedules/cron.ts` | 3: assertCron, nextRunAfter, nextRunFromNow |
 | `main/schedules/estimate.ts` | 3: countRunsInMonth, modelCost, ScheduleEstimator |
 | `main/schedules/log.ts` | 2: ScheduleLog, RunStart |
+| `main/schedules/proposals-store.ts` | 1: ScheduleProposalStore |
+| `main/schedules/proposals.ts` | 5: ScheduleProposalService, ProposalAgents, ProposalProjects, ProposalChats, CreateSchedule |
 | `main/schedules/registry.ts` | 3: ScheduleRegistry, SchedulePatch, ScheduleStore |
 | `main/schedules/report-sinks.ts` | 2: reportTarget, reportSinks |
 | `main/schedules/runner.ts` | 4: ScheduleRunner, ScheduleRunResult, RunRead, ScheduleRunnerPort |
@@ -85,9 +90,10 @@
 | `main/terminal/shell.ts` | 6: clamp, defaultShell, shellTitle, nextTitle, shellEnv, appendBuffer |
 | `main/terminal/tabs.ts` | 1: TerminalTabs |
 | `main/terminal/workspace.ts` | 2: workspaceFor, TerminalServices |
-| `main/tools/bridge-format.ts` | 7: searchPayload, checkPayload, proposePayload, describePayload, runPayload, fail, BridgeFailure |
+| `main/tools/bridge-args.ts` | 5: readString, readOptionalString, readOptionalInteger, readOptionalEnum, BridgeArgs |
+| `main/tools/bridge-format.ts` | 9: searchPayload, checkPayload, proposePayload, describePayload, runPayload, messageOf, text, fail, … (9) |
 | `main/tools/bridge-tools.ts` | 2: buildBridgeTools, BridgeToolbox |
-| `main/tools/bridge.ts` | 2: withToolboxBridge, ToolboxBridge |
+| `main/tools/bridge.ts` | 1: ToolboxBridge |
 | `main/tools/catalog.ts` | 3: ToolCatalog, ToolDecisionRecord, ToolDecisionInput |
 | `main/tools/check.ts` | 1: checkTool |
 | `main/tools/exec.ts` | 3: scriptInvocation, ScriptInvocation, CommandProbe |
@@ -120,14 +126,8 @@
 | `renderer/src/components/chat/composer.tsx` | 1: Composer |
 | `renderer/src/components/chat/linked-session.tsx` | 1: LinkedSession |
 | `renderer/src/components/chat/mention-menu.tsx` | 1: MentionMenu |
-| `renderer/src/components/chat/mention.ts` | 8: inlineToken, mentionToken, applyToken, applyMention, matchMentions, matchSessions, InlineToken, MentionToken |
-| `renderer/src/components/chat/quote-button.tsx` | 1: QuoteButton |
-| `renderer/src/components/chat/roster-edits.ts` | 4: rosterOf, withSpendMode, withModel, withoutParticipant |
-| `renderer/src/components/chat/session-candidates.ts` | 6: sessionHandle, addressedMessage, resolveSubmission, sessionCandidates, SessionCandidate, Submission |
-| `renderer/src/components/chat/session-config-panel.tsx` | 1: SessionConfigPanel |
-| `renderer/src/components/chat/session-handoff.ts` | 9: matchHandoff, handoffBrief, planHandoff, startHandoff, handoffFromComposer, HandoffRequest, HandoffResult, HandoffPlan, … (9) |
 
-… and 271 more module(s) — grep the full index.
+… and 284 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

@@ -39,8 +39,24 @@ describe('ScheduleRegistry', () => {
       runKind: 'agent',
       toolID: null,
       toolVersion: null,
-      toolInput: null
+      toolInput: null,
+      createdBy: null
     })
+  })
+
+  it('stores who asked and keeps it across a round-trip', async () => {
+    const registry = new ScheduleRegistry(legacyFile({ id: 'unused' }))
+
+    const created = await registry.create({
+      name: 'Agent job',
+      botID: 'bot-1',
+      prompt: 'Review the workspace.',
+      cron: '0 9 * * *',
+      createdBy: { sessionID: 'session-1' }
+    })
+
+    expect(created.createdBy).toEqual({ sessionID: 'session-1' })
+    expect((await registry.get(created.id))?.createdBy).toEqual({ sessionID: 'session-1' })
   })
 
   it('stores a tool schedule without a prompt', async () => {

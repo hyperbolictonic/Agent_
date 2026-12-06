@@ -24,6 +24,7 @@ import { useProjectStore } from '@/stores/project-store'
 import { useToolPresenceStore } from '@/stores/tool-presence-store'
 import { ScheduleDialog } from './schedule-dialog'
 import { ScheduleLogDialog } from './schedule-log-dialog'
+import { ScheduleProposalsEntry } from './schedule-proposals-entry'
 import { ScheduleRow } from './schedule-row'
 import { useNow } from './schedule-time'
 import { useScheduleDeleteFlow } from './use-schedule-delete'
@@ -39,9 +40,12 @@ function SchedulesHeader({
 }): React.JSX.Element {
   return (
     <PageHeader title={label('schedules.title')} description={label('schedules.description')}>
-      <Button onClick={onNew} disabled={!canCreate} ref={newButtonRef}>
-        {label('schedules.new')}
-      </Button>
+      <Row>
+        <ScheduleProposalsEntry />
+        <Button onClick={onNew} disabled={!canCreate} ref={newButtonRef}>
+          {label('schedules.new')}
+        </Button>
+      </Row>
     </PageHeader>
   )
 }

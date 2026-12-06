@@ -1,4 +1,10 @@
 import { z } from 'zod'
+import {
+  decideProposalSchema,
+  listProposalsSchema,
+  proposalIDSchema,
+  proposalStatusSchema
+} from './proposal-contracts'
 
 /** The two execution runtimes a tool manifest may declare. */
 export const toolRuntimeSchema = z.enum(['node', 'shell'])
@@ -106,10 +112,7 @@ export const checkToolInputSchema = z.object({
 })
 
 /** A stored proposal's review state. */
-export const toolProposalStatusSchema = z.enum(['pending', 'approved', 'rejected'])
-
-/** The id an agent or the review UI uses to address one proposal. */
-const proposalIDField = z.string().trim().min(1).max(100)
+export const toolProposalStatusSchema = proposalStatusSchema
 
 /** Validate an agent's proposal; a version merges whatever fields it omits. */
 export const proposeToolInputSchema = z.object({
@@ -122,15 +125,10 @@ export const proposeToolInputSchema = z.object({
 })
 
 /** Validate the optional status filter for the proposal list. */
-export const listToolProposalsSchema = z
-  .object({ status: toolProposalStatusSchema.optional() })
-  .optional()
+export const listToolProposalsSchema = listProposalsSchema
 
 /** Validate one proposal id carried by the detail request. */
-export const toolProposalIDSchema = z.object({ id: proposalIDField })
+export const toolProposalIDSchema = proposalIDSchema
 
 /** Validate an approve/reject decision on one pending proposal. */
-export const decideToolProposalSchema = z.object({
-  id: proposalIDField,
-  decision: z.enum(['approve', 'reject'])
-})
+export const decideToolProposalSchema = decideProposalSchema

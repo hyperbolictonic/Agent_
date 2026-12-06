@@ -56,6 +56,7 @@ function schedule(id: string, botID: string): ScheduleRecord {
     cron: '0 9 * * *',
     enabled: true,
     createdAt: 0,
+    createdBy: null,
     updatedAt: 0,
     lastRunAt: null,
     lastStatus: null,

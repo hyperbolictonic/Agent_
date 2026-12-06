@@ -1,10 +1,13 @@
 import { ipcMain } from 'electron'
 import {
   createScheduleSchema,
+  decideScheduleProposalSchema,
   estimateScheduleSchema,
+  listScheduleProposalsSchema,
   removeScheduleSchema,
   scheduleIDSchema,
   scheduleNextSchema,
+  scheduleProposalIDSchema,
   scheduleReadSchema,
   updateScheduleSchema
 } from '../../../shared/schedule-contracts'
@@ -61,5 +64,17 @@ export function registerScheduleHandlers(services: Services): void {
   ipcMain.handle('schedule:readNotifications', async (_event, input: unknown) => {
     const parsed = scheduleReadSchema.parse(input)
     return services.scheduler.markNotificationsRead(parsed.id)
+  })
+  ipcMain.handle('schedule:proposals', (_event, input: unknown) => {
+    const parsed = listScheduleProposalsSchema.parse(input)
+    return services.scheduleProposals.list(parsed?.status)
+  })
+  ipcMain.handle('schedule:proposal', (_event, input: unknown) => {
+    const parsed = scheduleProposalIDSchema.parse(input)
+    return services.scheduleProposals.get(parsed.id)
+  })
+  ipcMain.handle('schedule:decideProposal', async (_event, input: unknown) => {
+    const parsed = decideScheduleProposalSchema.parse(input)
+    return services.scheduleProposals.decide(parsed)
   })
 }
