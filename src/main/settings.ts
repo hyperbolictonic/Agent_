@@ -12,7 +12,8 @@ const defaults = (): Settings => ({
   defaultSpendMode: 'free',
   terminalPalette: 'pastel',
   keepRunningInTray: false,
-  toolboxShortcut: false
+  toolboxShortcut: false,
+  mcpServers: []
 })
 
 /** Persist per-user settings (module overrides, visibility, avatar packs, models). */
@@ -41,7 +42,8 @@ export class SettingsService {
       workspaceRoot: parsed.data.workspaceRoot,
       terminalPalette: parsed.data.terminalPalette ?? 'pastel',
       keepRunningInTray: parsed.data.keepRunningInTray ?? false,
-      toolboxShortcut: parsed.data.toolboxShortcut ?? false
+      toolboxShortcut: parsed.data.toolboxShortcut ?? false,
+      mcpServers: parsed.data.mcpServers ?? []
     }
   }
 
@@ -115,7 +117,9 @@ export class SettingsService {
 
   /** Persist one or two small preferences and notify listeners. */
   async setPreference(
-    patch: Pick<Settings, 'terminalPalette' | 'keepRunningInTray' | 'toolboxShortcut'>
+    patch: Partial<
+      Pick<Settings, 'terminalPalette' | 'keepRunningInTray' | 'toolboxShortcut' | 'mcpServers'>
+    >
   ): Promise<Settings> {
     const next: Settings = { ...(await this.read()), ...patch }
     await this.store.write(next)

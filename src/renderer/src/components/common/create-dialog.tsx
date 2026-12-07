@@ -23,6 +23,8 @@ export function CreateDialog({
   submitDisabled,
   submitLabel,
   submitHint,
+  submitFormNoValidate = false,
+  dismissDisabled = false,
   onSubmit,
   contentClassName,
   children
@@ -35,6 +37,10 @@ export function CreateDialog({
   submitLabel?: string
   /** Why submit is disabled, shown next to the footer actions. */
   submitHint?: string | null
+  /** Skip the browser's own validation so the caller's checks own it. */
+  submitFormNoValidate?: boolean
+  /** Keeps the dialog open while a save is in flight: no cancel, no close, no Escape. */
+  dismissDisabled?: boolean
   onSubmit: () => void | Promise<void>
   contentClassName?: string
   children: React.ReactNode
@@ -42,6 +48,7 @@ export function CreateDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
+        showCloseButton={!dismissDisabled}
         className={cn(
           'flex max-h-[calc(100vh-2rem)] flex-col overflow-hidden p-0',
           contentClassName
@@ -49,6 +56,7 @@ export function CreateDialog({
       >
         <form
           className="flex min-h-0 flex-1 flex-col"
+          noValidate={submitFormNoValidate}
           onSubmit={(event) => {
             event.preventDefault()
             if (!submitDisabled) void onSubmit()
@@ -63,10 +71,15 @@ export function CreateDialog({
             {submitHint ? (
               <p className="me-auto self-center text-xs text-muted-foreground">{submitHint}</p>
             ) : null}
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={dismissDisabled}
+              onClick={() => onOpenChange(false)}
+            >
               {label('common.cancel')}
             </Button>
-            <Button type="submit" disabled={submitDisabled}>
+            <Button type="submit" disabled={submitDisabled} formNoValidate={submitFormNoValidate}>
               {submitLabel ?? label('common.create')}
             </Button>
           </DialogFooter>

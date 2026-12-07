@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 430 files, 1050 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 435 files, 1064 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -21,7 +21,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-layout-store.ts` | `rememberLayout` | Persist a workspace's groups for a reload or crash, if storage allows. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (202)
+## Components (204)
 
 | File | Export | When to use |
 |---|---|---|
@@ -102,6 +102,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/settings/confirm-dialog.tsx` | `ConfirmDialog` | Confirm a destructive or discard action without leaving the current panel.  * @primitive Shared yes/no confirmation dialog. |
 | `renderer/src/components/settings/detail-section.tsx` | `SettingsDetailSection` | Shared list/detail chrome for settings editors with discard and delete dialogs. |
 | `renderer/src/components/settings/general-settings.tsx` | `GeneralSettings` | Read-only app and connection details. |
+| `renderer/src/components/settings/mcp-create-dialog.tsx` | `McpCreateDialog` | Name one MCP server, pick its transport, and give it the command or URL it |
+| `renderer/src/components/settings/mcp-settings.tsx` | `McpSettings` | Settings tab for the MCP servers the app owns: enable them, add one, or apply |
 | `renderer/src/components/settings/module-dialog.tsx` | `ModuleDialog` | Explain one module and let the user toggle it. |
 | `renderer/src/components/settings/modules-settings.tsx` | `ModulesSettings` | Settings tab listing every bundled module and its toggle. |
 | `renderer/src/components/settings/panel-flow.tsx` | `PanelFlow` | Show a list until an item is selected, then its detail. |
@@ -120,7 +122,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/settings/settings-cards.tsx` | `SettingsCard` | Clickable card that opens an item's detail panel. |
 | `renderer/src/components/settings/settings-cards.tsx` | `AddCard` | Dashed grid card that creates a new item. |
 | `renderer/src/components/settings/settings-nav.tsx` | `SettingsNav` | Settings rail: top-level pages with the agent sections in an accordion. |
-| `renderer/src/components/settings/settings-pane.tsx` | `SettingsPane` | Full-width settings surface, opened from the far-left cog.  * @surface view.settings - Settings surface with General, Toolbox, Agents, and Modules. |
+| `renderer/src/components/settings/settings-pane.tsx` | `SettingsPane` | Full-width settings surface, opened from the far-left cog. |
 | `renderer/src/components/settings/team-browser.tsx` | `TeamBrowser` | Team cards with a New team card first. |
 | `renderer/src/components/settings/team-editor.tsx` | `TeamEditor` | Edit a team's name, brief, and roster. |
 | `renderer/src/components/settings/team-editor.tsx` | `TeamPatch` *(type)* | The editable fields of a team. |
@@ -307,7 +309,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/view-options.ts` | `Mode` *(type)* | Which body the viewer shows for the selected file. |
 | `renderer/src/lib/view-options.ts` | `ViewOption` *(type)* | When to use: one switch chip in the file viewer header (Rendered, Source, Diff). |
 
-## Types (552)
+## Types (562)
 
 | File | Export | When to use |
 |---|---|---|
@@ -728,8 +730,18 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/handoff-contracts.ts` | `HandoffBriefInput` *(type)* | Inferred input for writing a handoff brief. |
 | `shared/labels.ts` | `label` | Resolve a label, interpolating `{name}` placeholders. |
 | `shared/labels.ts` | `LabelKey` *(type)* | Every user-facing string this build can render. |
+| `shared/mcp-settings.ts` | `mcpServerConfigSchema` | Validate one app-owned MCP server definition. |
+| `shared/mcp-settings.ts` | `setMcpServerEnabledSchema` | Validate an MCP server enablement change. |
+| `shared/mcp-settings.ts` | `addMcpServerSchema` | Validate a new MCP server; a local one needs a command, a remote one a URL. |
+| `shared/mcp-settings.ts` | `applyMcpPresetSchema` | Validate an MCP preset application. |
+| `shared/mcp-settings.ts` | `SetMcpServerEnabledInput` *(type)* | Inferred input for toggling an app-owned MCP server. |
+| `shared/mcp-settings.ts` | `AddMcpServerInput` *(type)* | Inferred input for adding an app-owned MCP server. |
+| `shared/mcp-settings.ts` | `ApplyMcpPresetInput` *(type)* | Inferred input for applying an MCP preset. |
 | `shared/mcp.ts` | `McpServerState` *(type)* | Where one MCP server stands as OpenCode reports it. |
 | `shared/mcp.ts` | `McpServerInfo` *(type)* | One MCP server as the tools column lists it. |
+| `shared/mcp.ts` | `McpTransport` *(type)* | How a server is reached: a local command or a remote URL. |
+| `shared/mcp.ts` | `McpServerConfig` *(type)* | One MCP server the app owns and can write into a workspace config. |
+| `shared/mcp.ts` | `McpPreset` *(type)* | A shipped group of servers that can be applied in one action. |
 | `shared/project-contracts.ts` | `createProjectSchema` | Validate a new project; the folder must be absolute and exist. |
 | `shared/project-contracts.ts` | `updateProjectSchema` | Validate a project edit; absent fields are unchanged. |
 | `shared/project-contracts.ts` | `moveSessionToProjectSchema` | Validate moving a session into a project. |
@@ -864,7 +876,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `FileInfo` *(type)* | Metadata about one workspace file, without its contents. |
 | `shared/workspace.ts` | `WorkspaceFileRef` *(type)* | One workspace-relative path scoped to an agent or a chat. |
 
-## Modules (217)
+## Modules (219)
 
 | File | Export | When to use |
 |---|---|---|
@@ -891,13 +903,14 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/ipc/handlers/roles.ts` | `registerRoleHandlers` | Register role library reads and mutations. |
 | `main/ipc/handlers/schedules.ts` | `registerScheduleHandlers` | Register schedule listing, editing, manual runs and cron previews. |
 | `main/ipc/handlers/sessions.ts` | `registerSessionHandlers` | Register session lifecycle and prompt handlers. |
-| `main/ipc/handlers/settings.ts` | `registerSettingsHandlers` | Register settings reads, module toggles, visibility, avatars, models, and workspace folders. |
+| `main/ipc/handlers/settings.ts` | `registerSettingsHandlers` | Register settings reads, module toggles, visibility, avatars, models, |
 | `main/ipc/handlers/teams.ts` | `registerTeamHandlers` | Register team list, create, update, and delete handlers. |
 | `main/ipc/handlers/terminal.ts` | `registerTerminalHandlers` | Register the PTY surface behind the terminal panel. |
 | `main/ipc/handlers/tools.ts` | `registerToolHandlers` | Register Toolbox listing, detail, search, check, create, edit, archive/restore, run and proposals. |
 | `main/ipc/handlers/workspace.ts` | `registerWorkspaceHandlers` | Register read-only workspace access plus the workspace-folder picker. |
 | `main/ipc/require-bot.ts` | `requireBot` | Resolve a bot by id, throwing when the id is unknown. |
 | `main/ipc/router.ts` | `registerIpc` | Register every IPC handler group against the main-process services. |
+| `main/mcp/registry.ts` | `McpRegistry` | When to use: enable, add or apply a preset for an app-owned MCP server. Reads |
 | `main/opencode/normalize/content.ts` | `textFromContent` | Flatten OpenCode tool content into displayable text. |
 | `main/opencode/normalize/event.ts` | `normalizeEvent` | Map one OpenCode event to one app event, or null when irrelevant. |
 | `main/opencode/normalize/session.ts` | `toSessionSummary` | Project an OpenCode session into the sidebar summary shape. |
@@ -1035,6 +1048,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/stores/view-actions.ts` | `createViewActions` | Navigation, panel and selection setters; no IO, no model turns. |
 | `shared/config.ts` | `appConfig` | Build-time configuration: user-facing labels and module defaults. |
 | `shared/links.ts` | `openExternalSchema` | Validate a web link before handing it to the operating system. |
+| `shared/mcp-presets.ts` | `MCP_PRESETS` | Presets shipped with the build. Each entry is a real, usable group; leave a |
 | `shared/proposal-contracts.ts` | `proposalStatusSchema` | Where a proposal stands after review. |
 | `shared/proposal-contracts.ts` | `proposalIDField` | The id an agent or the review UI uses to address one proposal. |
 | `shared/proposal-contracts.ts` | `listProposalsSchema` | The optional status filter for a proposal list. |

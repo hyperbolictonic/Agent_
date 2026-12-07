@@ -41,6 +41,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
   terminalPalette: 'pastel',
   keepRunningInTray: false,
   toolboxShortcut: false,
+  mcpServers: [],
   workspaceInfo: null,
   sessionQuery: '',
   sessionFacets: EMPTY_SESSION_FACETS,

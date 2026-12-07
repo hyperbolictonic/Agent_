@@ -12,6 +12,7 @@ import type {
 } from '../../../shared/types'
 import type { WorkspaceInfo } from '../../../shared/workspace'
 import type { TerminalPalette } from '../../../shared/settings'
+import type { McpServerConfig, McpTransport } from '../../../shared/mcp'
 import type { RunState } from './event-reducer'
 
 /** The reply the composer is quoting: which session, who said it, and the text. */
@@ -47,7 +48,7 @@ export interface BotUpdate {
 
 /** Every page reachable from the settings rail. */
 export type SettingsTab =
-  'general' | 'toolbox' | 'roles' | 'avatars' | 'teams' | 'projects' | 'modules'
+  'general' | 'toolbox' | 'roles' | 'avatars' | 'teams' | 'projects' | 'modules' | 'mcp'
 
 /** The order sessions can be sorted in the Sessions view. */
 export type SessionSort = 'recent' | 'project' | 'alphabetical' | 'reverse'
@@ -98,6 +99,8 @@ export interface AppState {
   keepRunningInTray: boolean
   /** Show the Toolbox shortcut in the far-left nav; the Toolbox stays in Settings. */
   toolboxShortcut: boolean
+  /** Every app-owned MCP server, enabled or not, persisted with settings. */
+  mcpServers: McpServerConfig[]
   workspaceInfo: WorkspaceInfo | null
   sessionQuery: string
   sessionFacets: SessionFacets
@@ -143,6 +146,16 @@ export interface AppState {
   setTerminalPalette(palette: TerminalPalette): Promise<void>
   setKeepRunningInTray(enabled: boolean): Promise<void>
   setToolboxShortcut(enabled: boolean): Promise<void>
+  setMcpServerEnabled(name: string, enabled: boolean): Promise<void>
+  addMcpServer(input: {
+    name: string
+    title?: string
+    transport: McpTransport
+    command?: string
+    url?: string
+    environment?: Record<string, string>
+  }): Promise<void>
+  applyMcpPreset(id: string): Promise<void>
   setWorkspaceRoot(root: string | null): Promise<void>
   setSessionQuery(query: string): void
   setSessionFacets(facets: SessionFacets): void

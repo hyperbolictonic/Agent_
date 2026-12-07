@@ -1,5 +1,11 @@
 import { ipcMain } from 'electron'
 import { isAbsolute } from 'node:path'
+import { MCP_PRESETS } from '../../../shared/mcp-presets'
+import {
+  addMcpServerSchema,
+  applyMcpPresetSchema,
+  setMcpServerEnabledSchema
+} from '../../../shared/mcp-settings'
 import {
   setAgentDefaultsSchema,
   setAvatarPackSchema,
@@ -12,7 +18,10 @@ import {
 } from '../../../shared/settings'
 import type { Services } from '../../composition'
 
-/** Register settings reads, module toggles, visibility, avatars, models, and workspace folders. */
+/**
+ * Register settings reads, module toggles, visibility, avatars, models,
+ * workspace folders, and app-owned MCP servers.
+ */
 export function registerSettingsHandlers(services: Services): void {
   ipcMain.handle('settings:get', () => services.settings.read())
   ipcMain.handle('settings:setWorkspaceRoot', async (_event, input: unknown) => {
@@ -57,5 +66,19 @@ export function registerSettingsHandlers(services: Services): void {
   ipcMain.handle('settings:setToolboxShortcut', async (_event, input: unknown) => {
     const parsed = setEnabledSchema.parse(input)
     return services.settings.setPreference({ toolboxShortcut: parsed.enabled })
+  })
+  ipcMain.handle('settings:setMcpEnabled', async (_event, input: unknown) => {
+    const parsed = setMcpServerEnabledSchema.parse(input)
+    return services.mcp.setEnabled(parsed.name, parsed.enabled)
+  })
+  ipcMain.handle('settings:addMcpServer', async (_event, input: unknown) => {
+    const parsed = addMcpServerSchema.parse(input)
+    return services.mcp.add(parsed)
+  })
+  ipcMain.handle('settings:applyMcpPreset', async (_event, input: unknown) => {
+    const parsed = applyMcpPresetSchema.parse(input)
+    const preset = MCP_PRESETS.find((item) => item.id === parsed.id)
+    if (!preset) throw new Error('Unknown MCP preset')
+    return services.mcp.applyPreset(preset)
   })
 }

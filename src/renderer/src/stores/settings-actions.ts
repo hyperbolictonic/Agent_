@@ -13,6 +13,9 @@ export function createSettingsActions(
   | 'setTerminalPalette'
   | 'setKeepRunningInTray'
   | 'setToolboxShortcut'
+  | 'setMcpServerEnabled'
+  | 'addMcpServer'
+  | 'applyMcpPreset'
   | 'setModuleEnabled'
   | 'setWorkspaceRoot'
 > {
@@ -29,6 +32,7 @@ export function createSettingsActions(
           terminalPalette: settings.terminalPalette ?? 'pastel',
           keepRunningInTray: settings.keepRunningInTray ?? false,
           toolboxShortcut: settings.toolboxShortcut ?? false,
+          mcpServers: settings.mcpServers,
           workspaceInfo
         })
       } catch (error) {
@@ -78,6 +82,36 @@ export function createSettingsActions(
         set({ workspaceInfo: await window.api.workspaceInfo() })
       } catch (error) {
         set({ error: messageOf(error) })
+      }
+    },
+
+    async setMcpServerEnabled(name, enabled) {
+      try {
+        const settings = await window.api.setMcpServerEnabled({ name, enabled })
+        set({ mcpServers: settings.mcpServers })
+      } catch (error) {
+        set({ error: messageOf(error) })
+        throw error
+      }
+    },
+
+    async addMcpServer(input) {
+      try {
+        const settings = await window.api.addMcpServer(input)
+        set({ mcpServers: settings.mcpServers })
+      } catch (error) {
+        set({ error: messageOf(error) })
+        throw error
+      }
+    },
+
+    async applyMcpPreset(id) {
+      try {
+        const settings = await window.api.applyMcpPreset({ id })
+        set({ mcpServers: settings.mcpServers })
+      } catch (error) {
+        set({ error: messageOf(error) })
+        throw error
       }
     },
 

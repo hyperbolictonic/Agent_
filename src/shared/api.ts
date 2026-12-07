@@ -10,7 +10,7 @@ import type {
   TerminalTarget
 } from './terminal'
 import type { GitChangesResult, GitDiff, TurnFileDiff } from './git'
-import type { McpServerInfo } from './mcp'
+import type { McpServerInfo, McpTransport } from './mcp'
 import type {
   ConvertSessionInput,
   CreateChatInput,
@@ -88,6 +88,16 @@ export interface DesktopApi {
   setTerminalPalette(input: { palette: TerminalPalette }): Promise<Settings>
   setKeepRunningInTray(input: { enabled: boolean }): Promise<Settings>
   setToolboxShortcut(input: { enabled: boolean }): Promise<Settings>
+  setMcpServerEnabled(input: { name: string; enabled: boolean }): Promise<Settings>
+  addMcpServer(input: {
+    name: string
+    title?: string
+    transport: McpTransport
+    command?: string
+    url?: string
+    environment?: Record<string, string>
+  }): Promise<Settings>
+  applyMcpPreset(input: { id: string }): Promise<Settings>
   openExternal(url: string): Promise<void>
   listSchedules(): Promise<Schedule[]>
   createSchedule(input: CreateScheduleInput): Promise<Schedule>

@@ -13,6 +13,7 @@ import type { OpenCodePort } from './opencode/port'
 import { OpenCodeSupervisor } from './opencode/supervisor'
 import { ProjectRegistry } from './projects/registry'
 import { RoleRegistry } from './roles/registry'
+import { McpRegistry } from './mcp/registry'
 import { SettingsService } from './settings'
 import { TeamRegistry } from './teams/registry'
 import { WorkspaceLocations } from './workspaces/locations'
@@ -49,6 +50,8 @@ export interface Services {
   port: OpenCodePort
   supervisor: OpenCodeSupervisor
   settings: SettingsService
+  /** The app-owned MCP server list, persisted with settings. */
+  mcp: McpRegistry
   locations: WorkspaceLocations
   terminal: TerminalRuntime
   scheduler: SchedulerService
@@ -221,6 +224,7 @@ function proposalTools(toolbox: ToolboxService): ProposalTools {
 export function createServices(): Services {
   const root = join(app.getPath('userData'), 'bots')
   const settings = new SettingsService(join(app.getPath('userData'), 'settings.json'))
+  const mcp = new McpRegistry(settings)
   const locations = new WorkspaceLocations(documentsPath(), settings)
   const registry = new BotRegistry(root, () => locations.agentParent())
   const roles = new RoleRegistry(join(app.getPath('userData'), 'roles.json'))
@@ -283,6 +287,7 @@ export function createServices(): Services {
     port,
     supervisor,
     settings,
+    mcp,
     locations,
     terminal,
     scheduler: scheduling.scheduler,

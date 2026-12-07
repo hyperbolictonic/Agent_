@@ -1,7 +1,9 @@
 import { z } from 'zod'
 import { modelRefSchema } from './contracts'
+import { mcpServerConfigSchema } from './mcp-settings'
 import type { ModelRef } from './types'
 import type { SpendMode } from './spend'
+import type { McpServerConfig } from './mcp'
 
 /** The terminal ANSI palette: the muted default or the vivid alternative. */
 export type TerminalPalette = 'pastel' | 'vivid'
@@ -25,6 +27,8 @@ export interface Settings {
   keepRunningInTray?: boolean
   /** Show the Toolbox shortcut in the far-left nav; the Toolbox stays in Settings. */
   toolboxShortcut?: boolean
+  /** Every MCP server the app owns, enabled or not; absent means none. */
+  mcpServers: McpServerConfig[]
 }
 
 /** Validate persisted user settings read from disk. */
@@ -45,7 +49,8 @@ export const settingsSchema = z.object({
   workspaceRoot: z.string().trim().min(1).max(1024).optional(),
   terminalPalette: z.enum(['pastel', 'vivid']).optional(),
   keepRunningInTray: z.boolean().optional(),
-  toolboxShortcut: z.boolean().optional()
+  toolboxShortcut: z.boolean().optional(),
+  mcpServers: z.array(mcpServerConfigSchema).optional()
 })
 
 /** Validate a module enablement change. */
