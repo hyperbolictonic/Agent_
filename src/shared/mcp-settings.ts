@@ -19,6 +19,12 @@ export const setMcpServerEnabledSchema = z.object({
   enabled: z.boolean()
 })
 
+/** Validate an OpenCode-installed server's disable override. */
+export const setMcpDiscoveredSchema = z.object({
+  name: z.string().min(1),
+  enabled: z.boolean()
+})
+
 /** Validate a new MCP server; a local one needs a command, a remote one a URL. */
 export const addMcpServerSchema = z
   .object(serverFields)
@@ -38,6 +44,8 @@ export const applyMcpPresetSchema = z.object({
 
 /** Inferred input for toggling an app-owned MCP server. */
 export type SetMcpServerEnabledInput = z.infer<typeof setMcpServerEnabledSchema>
+/** Inferred input for toggling an OpenCode-installed MCP server. */
+export type SetMcpDiscoveredInput = z.infer<typeof setMcpDiscoveredSchema>
 /** Inferred input for adding an app-owned MCP server. */
 export type AddMcpServerInput = z.infer<typeof addMcpServerSchema>
 /** Inferred input for applying an MCP preset. */

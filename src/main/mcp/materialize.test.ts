@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import type { McpServerConfig } from '../../shared/mcp'
+import type { McpOpenCodeServer, McpServerConfig } from '../../shared/mcp'
 import { writeMcpConfig } from './materialize'
 
 const roots: string[] = []
@@ -43,6 +43,21 @@ const remote: McpServerConfig = {
   transport: 'remote',
   url: 'https://docs.example/mcp',
   enabled: true
+}
+
+const localOverride: McpOpenCodeServer = {
+  name: 'broken',
+  transport: 'local',
+  command: ['node', 'broken.js'],
+  environment: { BROKEN_TOKEN: 'x' },
+  disabled: true
+}
+
+const remoteOverride: McpOpenCodeServer = {
+  name: 'legacy',
+  transport: 'remote',
+  url: 'https://legacy.example/mcp',
+  disabled: true
 }
 
 describe('writeMcpConfig', () => {
@@ -135,5 +150,41 @@ describe('writeMcpConfig', () => {
 
     const config = await readConfig(directory)
     expect(config).toEqual({ mcp: { servers: { docs: { type: 'remote', url: remote.url } } } })
+  })
+
+  it('writes a disabled discovered server as a full override entry', async () => {
+    const directory = await tempFolder()
+    await writeMcpConfig(directory, [remote], [localOverride, remoteOverride])
+
+    const config = await readConfig(directory)
+    expect(config.mcp.servers).toEqual({
+      docs: { type: 'remote', url: 'https://docs.example/mcp' },
+      broken: {
+        type: 'local',
+        command: ['node', 'broken.js'],
+        disabled: true,
+        environment: { BROKEN_TOKEN: 'x' }
+      },
+      legacy: { type: 'remote', url: 'https://legacy.example/mcp', disabled: true }
+    })
+  })
+
+  it('removes an override when the server is enabled again, keeping unrelated entries', async () => {
+    const directory = await tempFolder()
+    await mkdir(join(directory, '.opencode'), { recursive: true })
+    await writeFile(
+      join(directory, '.opencode', 'opencode.json'),
+      JSON.stringify({ mcp: { servers: { mine: { type: 'remote', url: 'https://mine' } } } }),
+      'utf8'
+    )
+
+    await writeMcpConfig(directory, [remote], [localOverride])
+    await writeMcpConfig(directory, [remote])
+
+    const config = await readConfig(directory)
+    expect(config.mcp.servers).toEqual({
+      mine: { type: 'remote', url: 'https://mine' },
+      docs: { type: 'remote', url: 'https://docs.example/mcp' }
+    })
   })
 })

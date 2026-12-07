@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 439 files, 1072 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 441 files, 1082 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -103,7 +103,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/settings/detail-section.tsx` | `SettingsDetailSection` | Shared list/detail chrome for settings editors with discard and delete dialogs. |
 | `renderer/src/components/settings/general-settings.tsx` | `GeneralSettings` | Read-only app and connection details. |
 | `renderer/src/components/settings/mcp-create-dialog.tsx` | `McpCreateDialog` | Name one MCP server, pick its transport, and give it the command or URL it |
-| `renderer/src/components/settings/mcp-settings.tsx` | `McpSettings` | Settings tab for the MCP servers the app owns: enable them, add one, or apply |
+| `renderer/src/components/settings/mcp-settings.tsx` | `McpSettings` | Settings tab for the MCP servers the app owns — enable them, add one, or apply |
 | `renderer/src/components/settings/module-dialog.tsx` | `ModuleDialog` | Explain one module and let the user toggle it. |
 | `renderer/src/components/settings/modules-settings.tsx` | `ModulesSettings` | Settings tab listing every bundled module and its toggle. |
 | `renderer/src/components/settings/panel-flow.tsx` | `PanelFlow` | Show a list until an item is selected, then its detail. |
@@ -309,7 +309,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/view-options.ts` | `Mode` *(type)* | Which body the viewer shows for the selected file. |
 | `renderer/src/lib/view-options.ts` | `ViewOption` *(type)* | When to use: one switch chip in the file viewer header (Rendered, Source, Diff). |
 
-## Types (566)
+## Types (575)
 
 | File | Export | When to use |
 |---|---|---|
@@ -584,6 +584,12 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/toolbox/use-toolbox.ts` | `Toolbox` *(type)* | The list, the selection, and the one detail request each, with stale guards. |
 | `renderer/src/components/toolbox/use-toolbox.ts` | `ToolSearch` *(type)* | Ranked matches for the current filters, and progress for the list. |
 | `renderer/src/components/toolbox/use-toolbox.ts` | `ToolRuns` *(type)* | Run state and the guarded run call, keyed by tool id. |
+| `renderer/src/components/tools/mcp-status.ts` | `useActiveMcpScope` | When to use: find the bot or chat whose MCP config is the active one. A chat |
+| `renderer/src/components/tools/mcp-status.ts` | `useMcpStatuses` | When to use: read the state the active workspace reports for each server it |
+| `renderer/src/components/tools/mcp-status.ts` | `useMcpDiscovered` | When to use: list the servers OpenCode's global config installs that the app |
+| `renderer/src/components/tools/mcp-status.ts` | `useMcpQuery` | When to use: filter the app-owned and OpenCode-installed servers by one search |
+| `renderer/src/components/tools/mcp-status.ts` | `MCP_STATUS` | When to use: render the label and badge variant for a status OpenCode reports |
+| `renderer/src/components/tools/mcp-status.ts` | `McpQuery` *(type)* | One search box over both groups, so the page never filters one and not the other. |
 | `renderer/src/components/tools/terminal-actions.ts` | `TerminalActions` *(type)* | Every command the terminal strip can run against a workspace. |
 | `renderer/src/components/tools/terminal-groups.ts` | `reconcileGroups` | Restore saved membership against live shells, migrating unassigned shells to standalone items. |
 | `renderer/src/components/tools/terminal-groups.ts` | `visibleItems` | Every top-level tab or chip in the strip, plus an expanded group's children. |
@@ -735,9 +741,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/labels.ts` | `LabelKey` *(type)* | Every user-facing string this build can render. |
 | `shared/mcp-settings.ts` | `mcpServerConfigSchema` | Validate one app-owned MCP server definition. |
 | `shared/mcp-settings.ts` | `setMcpServerEnabledSchema` | Validate an MCP server enablement change. |
+| `shared/mcp-settings.ts` | `setMcpDiscoveredSchema` | Validate an OpenCode-installed server's disable override. |
 | `shared/mcp-settings.ts` | `addMcpServerSchema` | Validate a new MCP server; a local one needs a command, a remote one a URL. |
 | `shared/mcp-settings.ts` | `applyMcpPresetSchema` | Validate an MCP preset application. |
 | `shared/mcp-settings.ts` | `SetMcpServerEnabledInput` *(type)* | Inferred input for toggling an app-owned MCP server. |
+| `shared/mcp-settings.ts` | `SetMcpDiscoveredInput` *(type)* | Inferred input for toggling an OpenCode-installed MCP server. |
 | `shared/mcp-settings.ts` | `AddMcpServerInput` *(type)* | Inferred input for adding an app-owned MCP server. |
 | `shared/mcp-settings.ts` | `ApplyMcpPresetInput` *(type)* | Inferred input for applying an MCP preset. |
 | `shared/mcp.ts` | `splitCommand` | Split a command line into argv, honouring single/double quotes and backslash. |
@@ -745,6 +753,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/mcp.ts` | `McpServerInfo` *(type)* | One MCP server as the tools column lists it. |
 | `shared/mcp.ts` | `McpTransport` *(type)* | How a server is reached: a local command or a remote URL. |
 | `shared/mcp.ts` | `McpServerConfig` *(type)* | One MCP server the app owns and can write into a workspace config. |
+| `shared/mcp.ts` | `McpOpenCodeServer` *(type)* | One server installed in OpenCode's own config, as the app can see it. |
 | `shared/mcp.ts` | `McpPreset` *(type)* | A shipped group of servers that can be applied in one action. |
 | `shared/project-contracts.ts` | `createProjectSchema` | Validate a new project; the folder must be absolute and exist. |
 | `shared/project-contracts.ts` | `updateProjectSchema` | Validate a project edit; absent fields are unchanged. |
@@ -880,7 +889,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `FileInfo` *(type)* | Metadata about one workspace file, without its contents. |
 | `shared/workspace.ts` | `WorkspaceFileRef` *(type)* | One workspace-relative path scoped to an agent or a chat. |
 
-## Modules (223)
+## Modules (224)
 
 | File | Export | When to use |
 |---|---|---|
@@ -914,9 +923,12 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/ipc/handlers/workspace.ts` | `registerWorkspaceHandlers` | Register read-only workspace access plus the workspace-folder picker. |
 | `main/ipc/require-bot.ts` | `requireBot` | Resolve a bot by id, throwing when the id is unknown. |
 | `main/ipc/router.ts` | `registerIpc` | Register every IPC handler group against the main-process services. |
-| `main/mcp/materialize.ts` | `writeMcpConfig` | Write the app's enabled MCP servers into one workspace's |
+| `main/mcp/discovery-service.ts` | `McpDiscovery` | When to use: the Settings tab asks which MCP servers OpenCode already has |
+| `main/mcp/discovery.ts` | `parseOpenCodeServers` | Read OpenCode's installed servers from a config file's text, sorted by name. |
+| `main/mcp/discovery.ts` | `discoverOpenCodeServers` | When to use: the Settings tab lists servers the user installed in OpenCode's |
+| `main/mcp/materialize.ts` | `writeMcpConfig` | Write the app's enabled MCP servers, and a `disabled` override per discovered |
 | `main/mcp/materializer.ts` | `McpMaterializer` | When to use: after enabling, adding or applying an MCP server, or at startup, |
-| `main/mcp/registry.ts` | `McpRegistry` | When to use: enable, add or apply a preset for an app-owned MCP server. Reads |
+| `main/mcp/registry.ts` | `McpRegistry` | When to use: enable, add or apply a preset for an app-owned MCP server, or |
 | `main/opencode/normalize/content.ts` | `textFromContent` | Flatten OpenCode tool content into displayable text. |
 | `main/opencode/normalize/event.ts` | `normalizeEvent` | Map one OpenCode event to one app event, or null when irrelevant. |
 | `main/opencode/normalize/session.ts` | `toSessionSummary` | Project an OpenCode session into the sidebar summary shape. |
@@ -1000,8 +1012,6 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/toolbox/toolbox-proposal-format.ts` | `kindLabel` | "New tool" or "New version" in words, for a row chip or a detail heading. |
 | `renderer/src/components/toolbox/toolbox-proposal-format.ts` | `verdictLabel` | The discovery verdict in words; the UI never relies on colour alone. |
 | `renderer/src/components/toolbox/toolbox-proposal-format.ts` | `formatCodeSize` | A code size in bytes, or one decimal of KiB from 1024 up. |
-| `renderer/src/components/tools/mcp-status.ts` | `useActiveMcpScope` | When to use: find the bot or chat whose MCP config is the active one. A chat |
-| `renderer/src/components/tools/mcp-status.ts` | `MCP_STATUS` | When to use: render the label and badge variant for a status OpenCode reports |
 | `renderer/src/components/tools/terminal-drag.ts` | `readGroupDrag` | Read the group id from a chip drag. |
 | `renderer/src/components/tools/terminal-drag.ts` | `readTabDrag` | Read the tab ids from a drag, falling back to the newline plain-text payload. |
 | `renderer/src/components/tools/terminal-drag.ts` | `dragIDsFor` | The ids a tab drag carries: the whole selection when the tab is part of it. |

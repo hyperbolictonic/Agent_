@@ -24,6 +24,19 @@ export interface McpServerConfig {
   enabled: boolean
 }
 
+/** One server installed in OpenCode's own config, as the app can see it. */
+export interface McpOpenCodeServer {
+  name: string
+  title?: string
+  transport: McpTransport
+  /** Local argv, kept raw so an override can reproduce the definition. */
+  command?: string[]
+  url?: string
+  environment?: Record<string, string>
+  /** True when the app disables it through a workspace override. */
+  disabled: boolean
+}
+
 /** Split a command line into argv, honouring single/double quotes and backslash. */
 export function splitCommand(line: string): string[] {
   const argv: string[] = []

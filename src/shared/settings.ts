@@ -29,6 +29,8 @@ export interface Settings {
   toolboxShortcut?: boolean
   /** Every MCP server the app owns, enabled or not; absent means none. */
   mcpServers: McpServerConfig[]
+  /** OpenCode-installed servers the app disables through a workspace override. */
+  mcpDisabled: string[]
 }
 
 /** Validate persisted user settings read from disk. */
@@ -50,7 +52,8 @@ export const settingsSchema = z.object({
   terminalPalette: z.enum(['pastel', 'vivid']).optional(),
   keepRunningInTray: z.boolean().optional(),
   toolboxShortcut: z.boolean().optional(),
-  mcpServers: z.array(mcpServerConfigSchema).optional()
+  mcpServers: z.array(mcpServerConfigSchema).optional(),
+  mcpDisabled: z.array(z.string().min(1)).optional()
 })
 
 /** Validate a module enablement change. */

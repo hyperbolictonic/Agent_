@@ -4,6 +4,7 @@ import { MCP_PRESETS } from '../../../shared/mcp-presets'
 import {
   addMcpServerSchema,
   applyMcpPresetSchema,
+  setMcpDiscoveredSchema,
   setMcpServerEnabledSchema
 } from '../../../shared/mcp-settings'
 import {
@@ -70,6 +71,10 @@ export function registerSettingsHandlers(services: Services): void {
   ipcMain.handle('settings:setMcpEnabled', async (_event, input: unknown) => {
     const parsed = setMcpServerEnabledSchema.parse(input)
     return services.mcp.setEnabled(parsed.name, parsed.enabled)
+  })
+  ipcMain.handle('settings:setMcpDiscovered', async (_event, input: unknown) => {
+    const parsed = setMcpDiscoveredSchema.parse(input)
+    return services.mcp.setDiscoveredEnabled(parsed.name, parsed.enabled)
   })
   ipcMain.handle('settings:addMcpServer', async (_event, input: unknown) => {
     const parsed = addMcpServerSchema.parse(input)

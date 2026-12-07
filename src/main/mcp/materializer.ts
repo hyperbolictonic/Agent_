@@ -1,13 +1,14 @@
-import type { McpServerConfig } from '../../shared/mcp'
+import type { McpOpenCodeServer, McpServerConfig } from '../../shared/mcp'
 import type { BotRegistry } from '../bots/registry'
 import type { ChatRegistry } from '../chats/registry'
 import type { ProjectRegistry } from '../projects/registry'
 import type { SettingsService } from '../settings'
+import type { McpDiscovery } from './discovery-service'
 import { writeMcpConfig } from './materialize'
 
 /**
  * When to use: after enabling, adding or applying an MCP server, or at startup,
- * to write the app's servers into every workspace OpenCode runs in.
+ * to write the app's servers and its disable overrides into every workspace.
  */
 export class McpMaterializer {
   constructor(
@@ -16,14 +17,16 @@ export class McpMaterializer {
       bots: Pick<BotRegistry, 'list'>
       chats: Pick<ChatRegistry, 'list'>
       projects: Pick<ProjectRegistry, 'list'>
+      discovery: Pick<McpDiscovery, 'list'>
     }
   ) {}
 
   /** Materialize a fixed set into every known workspace. */
   async apply(servers: McpServerConfig[]): Promise<void> {
+    const overrides = await this.overrides()
     for (const directory of await this.directories()) {
       try {
-        await writeMcpConfig(directory, servers)
+        await writeMcpConfig(directory, servers, overrides)
       } catch (error) {
         // One unwritable workspace must not stop the others from updating.
         console.error(`[mcp] could not write ${directory}/.opencode/opencode.json`, error)
@@ -40,7 +43,12 @@ export class McpMaterializer {
   /** Read settings and apply to one workspace directory (used after create). */
   async applyTo(directory: string): Promise<void> {
     const settings = await this.deps.settings.read()
-    await writeMcpConfig(directory, settings.mcpServers)
+    await writeMcpConfig(directory, settings.mcpServers, await this.overrides())
+  }
+
+  /** The discovered servers the app disables through a workspace override. */
+  private async overrides(): Promise<McpOpenCodeServer[]> {
+    return (await this.deps.discovery.list()).filter((server) => server.disabled)
   }
 
   /** Every distinct workspace the app knows about. */

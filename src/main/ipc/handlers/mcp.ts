@@ -24,4 +24,5 @@ export function registerMcpHandlers(services: Services): void {
     const parsed = workspaceListSchema.parse(input)
     return services.port.mcpServers(await directoryFor(services, parsed))
   })
+  ipcMain.handle('mcp:discover', () => services.mcpDiscovery.list())
 }

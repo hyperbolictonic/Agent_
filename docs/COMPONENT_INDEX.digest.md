@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-439 modules, 1072 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+441 modules, 1082 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -38,6 +38,8 @@
 | `main/ipc/require-bot.ts` | 1: requireBot |
 | `main/ipc/router.ts` | 1: registerIpc |
 | `main/mcp/bridge.ts` | 3: enabledMcpRows, McpBridge, McpLookupRow |
+| `main/mcp/discovery-service.ts` | 1: McpDiscovery |
+| `main/mcp/discovery.ts` | 2: parseOpenCodeServers, discoverOpenCodeServers |
 | `main/mcp/materialize.ts` | 1: writeMcpConfig |
 | `main/mcp/materializer.ts` | 1: McpMaterializer |
 | `main/mcp/registry.ts` | 1: McpRegistry |
@@ -124,10 +126,8 @@
 | `renderer/src/components/agents/model-slot.tsx` | 1: ModelSlot |
 | `renderer/src/components/chat/approval-card.tsx` | 1: ApprovalCard |
 | `renderer/src/components/chat/chat-pane.tsx` | 1: ChatPane |
-| `renderer/src/components/chat/chat-participants.tsx` | 2: AddParticipantMenu, ChatParticipants |
-| `renderer/src/components/chat/commands.ts` | 6: isComposerCommand, matchCommands, parseCommand, SLASH_COMMANDS, ComposerCommand, SlashCommand |
 
-… and 302 more module(s) — grep the full index.
+… and 304 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

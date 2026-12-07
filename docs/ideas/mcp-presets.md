@@ -17,6 +17,10 @@ Last updated: 2026-12-07.
   change, on startup, and after each create.
 - **Agent lookup** (`main/mcp/bridge.ts`): a `list` bridge tool returning the
   enabled servers, so an agent can ask what it has without every tool in context.
+- **OpenCode-installed servers** (`main/mcp/discovery.ts`): servers from
+  `~/.config/opencode/opencode.json` are listed under "From OpenCode"; switching
+  one off writes a `disabled: true` override into each workspace, deleting it
+  again when re-enabled. No definition is copied.
 - **Status**: the tab shows live badges for the active workspace only.
 
 ## v1

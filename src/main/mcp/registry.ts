@@ -4,14 +4,15 @@ import type { Settings } from '../../shared/settings'
 import type { SettingsService } from '../settings'
 
 /**
- * When to use: enable, add or apply a preset for an app-owned MCP server. Reads
- * and writes the settings store through SettingsService; does not own a store.
- * The optional `onChange` hook materializes the new set into workspaces.
+ * When to use: enable, add or apply a preset for an app-owned MCP server, or
+ * turn off one that OpenCode installed. Reads and writes the settings store
+ * through SettingsService; does not own a store. The optional `onChange` hook
+ * reconciles the change into every workspace.
  */
 export class McpRegistry {
   constructor(
     private readonly settings: Pick<SettingsService, 'read' | 'setPreference'>,
-    private readonly onChange?: (servers: McpServerConfig[]) => Promise<void> | void
+    private readonly onChange?: () => Promise<void> | void
   ) {}
 
   /** Enable or disable one server; a name that is absent is a no-op. */
@@ -50,10 +51,24 @@ export class McpRegistry {
     return this.commit(await this.settings.setPreference({ mcpServers: servers }))
   }
 
-  /** Tell the workspace materializer about a written set; its failure is not ours. */
+  /**
+   * Turn an OpenCode-installed server off or back on. The disable is a list of
+   * names the materializer writes as workspace overrides.
+   */
+  async setDiscoveredEnabled(name: string, enabled: boolean): Promise<Settings> {
+    const current = await this.settings.read()
+    const isDisabled = current.mcpDisabled.includes(name)
+    if (isDisabled === !enabled) return current
+    const mcpDisabled = enabled
+      ? current.mcpDisabled.filter((item) => item !== name)
+      : [...current.mcpDisabled, name]
+    return this.commit(await this.settings.setPreference({ mcpDisabled }))
+  }
+
+  /** Tell the workspace materializer about a write; its failure is not ours. */
   private async commit(settings: Settings): Promise<Settings> {
     try {
-      await this.onChange?.(settings.mcpServers)
+      await this.onChange?.()
     } catch {
       // The settings write already succeeded; a workspace write may not block it.
     }

@@ -13,7 +13,8 @@ const defaults = (): Settings => ({
   terminalPalette: 'pastel',
   keepRunningInTray: false,
   toolboxShortcut: false,
-  mcpServers: []
+  mcpServers: [],
+  mcpDisabled: []
 })
 
 /** Persist per-user settings (module overrides, visibility, avatar packs, models). */
@@ -43,7 +44,8 @@ export class SettingsService {
       terminalPalette: parsed.data.terminalPalette ?? 'pastel',
       keepRunningInTray: parsed.data.keepRunningInTray ?? false,
       toolboxShortcut: parsed.data.toolboxShortcut ?? false,
-      mcpServers: parsed.data.mcpServers ?? []
+      mcpServers: parsed.data.mcpServers ?? [],
+      mcpDisabled: parsed.data.mcpDisabled ?? []
     }
   }
 
@@ -118,7 +120,10 @@ export class SettingsService {
   /** Persist one or two small preferences and notify listeners. */
   async setPreference(
     patch: Partial<
-      Pick<Settings, 'terminalPalette' | 'keepRunningInTray' | 'toolboxShortcut' | 'mcpServers'>
+      Pick<
+        Settings,
+        'terminalPalette' | 'keepRunningInTray' | 'toolboxShortcut' | 'mcpServers' | 'mcpDisabled'
+      >
     >
   ): Promise<Settings> {
     const next: Settings = { ...(await this.read()), ...patch }

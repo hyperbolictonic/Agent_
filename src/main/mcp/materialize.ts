@@ -1,12 +1,17 @@
 import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { splitCommand, type McpServerConfig } from '../../shared/mcp'
+import { splitCommand, type McpOpenCodeServer, type McpServerConfig } from '../../shared/mcp'
 
 /** A server entry as OpenCode's config schema accepts it. */
 type ServerEntry =
-  | { type: 'local'; command: string[]; environment?: Record<string, string> }
-  | { type: 'remote'; url: string }
+  | {
+      type: 'local'
+      command: string[]
+      disabled?: true
+      environment?: Record<string, string>
+    }
+  | { type: 'remote'; url: string; disabled?: true }
 
 /** A parsed config object; keys this app does not know are carried through. */
 type Config = Record<string, unknown>
@@ -42,15 +47,49 @@ function toEntry(server: McpServerConfig): ServerEntry | null {
   }
 }
 
-/** Replace the app's servers in `mcp.servers`, leaving other keys untouched. */
-function mergeServers(config: Config, servers: McpServerConfig[]): Config {
+/** One disabled OpenCode server as a full override entry; null when unusable. */
+function toOverride(server: McpOpenCodeServer): ServerEntry | null {
+  if (server.transport === 'remote') {
+    return server.url ? { type: 'remote', url: server.url, disabled: true } : null
+  }
+  if (!server.command?.length) return null
+  return {
+    type: 'local',
+    command: server.command,
+    disabled: true,
+    ...(server.environment && Object.keys(server.environment).length > 0
+      ? { environment: server.environment }
+      : {})
+  }
+}
+
+/** Replace the names this app manages in `mcp.servers`, leaving the rest untouched. */
+function mergeServers(
+  config: Config,
+  servers: McpServerConfig[],
+  overrides: McpOpenCodeServer[]
+): Config {
   const existingMcp = isObject(config.mcp) ? config.mcp : {}
   const existingServers = isObject(existingMcp.servers) ? { ...existingMcp.servers } : {}
 
-  for (const server of servers) delete existingServers[server.name]
+  const managed = new Set([
+    ...servers.map((server) => server.name),
+    ...overrides.map((server) => server.name)
+  ])
+  // A `disabled: true` entry in a workspace is an override this app wrote;
+  // once the server is re-enabled it is no longer passed, so drop it here.
+  for (const [name, entry] of Object.entries(existingServers)) {
+    if (isObject(entry) && entry.disabled === true) managed.add(name)
+  }
+  for (const name of managed) delete existingServers[name]
+
   for (const server of servers) {
     if (!server.enabled) continue
     const entry = toEntry(server)
+    if (entry) existingServers[server.name] = entry
+  }
+  for (const server of overrides) {
+    const entry = toOverride(server)
     if (entry) existingServers[server.name] = entry
   }
 
@@ -59,14 +98,18 @@ function mergeServers(config: Config, servers: McpServerConfig[]): Config {
 }
 
 /**
- * Write the app's enabled MCP servers into one workspace's
- * `.opencode/opencode.json`, merging over whatever the workspace already has.
+ * Write the app's enabled MCP servers, and a `disabled` override per discovered
+ * server the app turned off, into one workspace's `.opencode/opencode.json`.
  */
-export async function writeMcpConfig(directory: string, servers: McpServerConfig[]): Promise<void> {
+export async function writeMcpConfig(
+  directory: string,
+  servers: McpServerConfig[],
+  overrides: McpOpenCodeServer[] = []
+): Promise<void> {
   const folder = join(directory, '.opencode')
   const file = join(folder, 'opencode.json')
   await mkdir(folder, { recursive: true })
   const config = readConfig(existsSync(file) ? await readFile(file, 'utf8') : '')
-  const next = mergeServers(config, servers)
+  const next = mergeServers(config, servers, overrides)
   await writeFile(file, `${JSON.stringify(next, null, 2)}\n`, 'utf8')
 }

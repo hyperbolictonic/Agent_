@@ -15,6 +15,7 @@ import { ProjectRegistry } from './projects/registry'
 import { RoleRegistry } from './roles/registry'
 import { McpRegistry } from './mcp/registry'
 import { McpMaterializer } from './mcp/materializer'
+import { McpDiscovery } from './mcp/discovery-service'
 import { McpBridge } from './mcp/bridge'
 import { SettingsService } from './settings'
 import { TeamRegistry } from './teams/registry'
@@ -56,6 +57,8 @@ export interface Services {
   mcp: McpRegistry
   /** Writes the enabled MCP servers into each workspace config. */
   mcpConfig: McpMaterializer
+  /** Servers the user installed in OpenCode's own global config. */
+  mcpDiscovery: McpDiscovery
   locations: WorkspaceLocations
   terminal: TerminalRuntime
   scheduler: SchedulerService
@@ -226,7 +229,10 @@ function proposalTools(toolbox: ToolboxService): ProposalTools {
   }
 }
 
-/** The core objects every other service is wired from. */
+/**
+ * The core objects every other service is wired from. Names match `Services`
+ * so the caller can spread them into its result.
+ */
 interface Core {
   settings: SettingsService
   locations: WorkspaceLocations
@@ -236,7 +242,8 @@ interface Core {
   projects: ProjectRegistry
   chats: ChatRegistry
   mcp: McpRegistry
-  materializer: McpMaterializer
+  mcpConfig: McpMaterializer
+  mcpDiscovery: McpDiscovery
 }
 
 /** The settings store, folder layout and registries every other service depends on. */
@@ -248,16 +255,28 @@ function createCore(root: string): Core {
   const teams = new TeamRegistry(join(app.getPath('userData'), 'teams.json'))
   const projects = new ProjectRegistry(join(app.getPath('userData'), 'projects.json'))
   const chats = new ChatRegistry(new ChatStore(join(app.getPath('userData'), 'chats')))
-  const materializer = new McpMaterializer({ settings, bots: registry, chats, projects })
-  const mcp = new McpRegistry(settings, (servers) => materializer.apply(servers))
-  return { settings, locations, registry, roles, teams, projects, chats, mcp, materializer }
+  const discovery = new McpDiscovery(settings, join(app.getPath('home'), '.config', 'opencode'))
+  const materializer = new McpMaterializer({ settings, bots: registry, chats, projects, discovery })
+  const mcp = new McpRegistry(settings, () => materializer.reconcile())
+  return {
+    settings,
+    locations,
+    registry,
+    roles,
+    teams,
+    projects,
+    chats,
+    mcp,
+    mcpConfig: materializer,
+    mcpDiscovery: discovery
+  }
 }
 
 /** Construct the main-process services once at app startup. */
 export function createServices(): Services {
   const root = join(app.getPath('userData'), 'bots')
-  const { settings, locations, registry, roles, teams, projects, chats, mcp, materializer } =
-    createCore(root)
+  const core = createCore(root)
+  const { settings, locations, registry, roles, teams, projects, chats } = core
   const adapterPort: OpenCodePort = createOpenCodeAdapter()
   const toolbox = new ToolboxService(
     join(app.getPath('userData'), 'tools'),
@@ -305,20 +324,12 @@ export function createServices(): Services {
     toolbox
   })
   review.bind(scheduling.scheduler)
-  void materializer.reconcile().catch((error) => console.error('[mcp] reconcile failed', error))
+  void core.mcpConfig.reconcile().catch((error) => console.error('[mcp] reconcile failed', error))
   return {
-    registry,
-    roles,
-    teams,
-    projects,
-    chats,
+    ...core,
     chatRunner,
     port,
     supervisor,
-    settings,
-    mcp,
-    mcpConfig: materializer,
-    locations,
     terminal,
     scheduler: scheduling.scheduler,
     scheduleEstimator: scheduling.scheduleEstimator,

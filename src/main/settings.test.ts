@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { McpPreset } from '../shared/mcp'
 import { McpRegistry } from './mcp/registry'
 import { SettingsService } from './settings'
@@ -76,5 +76,24 @@ describe('McpRegistry', () => {
       { name: 'notes', transport: 'local', command: 'notes-mcp', enabled: true }
     ])
     expect((await service.read()).mcpServers).toEqual(applied.mcpServers)
+  })
+
+  it('records and clears a discovered disable, notifying on each real change', async () => {
+    const service = new SettingsService(await tempFile())
+    const changed = vi.fn()
+    const mcp = new McpRegistry(service, changed)
+
+    const disabled = await mcp.setDiscoveredEnabled('legacy', false)
+    expect(disabled.mcpDisabled).toEqual(['legacy'])
+    expect(changed).toHaveBeenCalledTimes(1)
+
+    const again = await mcp.setDiscoveredEnabled('legacy', false)
+    expect(again.mcpDisabled).toEqual(['legacy'])
+    expect(changed).toHaveBeenCalledTimes(1)
+
+    const enabled = await mcp.setDiscoveredEnabled('legacy', true)
+    expect(enabled.mcpDisabled).toEqual([])
+    expect(changed).toHaveBeenCalledTimes(2)
+    expect((await service.read()).mcpDisabled).toEqual([])
   })
 })

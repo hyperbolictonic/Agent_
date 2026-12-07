@@ -13,6 +13,7 @@ function fakeSettings(workspaceRoot?: string): SettingsService {
     defaultAvatarBackground: null,
     defaultSpendMode: 'free',
     mcpServers: [],
+    mcpDisabled: [],
     workspaceRoot
   }
   return { read: async () => settings } as unknown as SettingsService

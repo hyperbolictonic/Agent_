@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Chat } from '../../shared/chat-types'
-import type { McpServerConfig } from '../../shared/mcp'
+import type { McpOpenCodeServer, McpServerConfig } from '../../shared/mcp'
 import type { Project } from '../../shared/project-types'
 import type { Settings } from '../../shared/settings'
 import type { Bot } from '../../shared/types'
@@ -36,7 +36,8 @@ const settings = (servers: McpServerConfig[]): Settings => ({
   disabledAvatarPacks: [],
   defaultAvatarBackground: null,
   defaultSpendMode: 'free',
-  mcpServers: servers
+  mcpServers: servers,
+  mcpDisabled: []
 })
 
 const bot = (workspace: string): Bot => ({
@@ -72,21 +73,28 @@ const project = (folder: string): Project => ({
 /** Fake registries over fixed directories, plus settings carrying `servers`. */
 function deps(
   directories: { bots?: string[]; chats?: string[]; projects?: string[] },
-  servers: McpServerConfig[]
+  servers: McpServerConfig[],
+  overrides: McpOpenCodeServer[] = []
 ): ConstructorParameters<typeof McpMaterializer>[0] {
   return {
     settings: { read: async () => settings(servers) },
     bots: { list: async () => (directories.bots ?? []).map(bot) },
     chats: { list: async () => (directories.chats ?? []).map(chat) },
-    projects: { list: async () => (directories.projects ?? []).map(project) }
+    projects: { list: async () => (directories.projects ?? []).map(project) },
+    discovery: { list: async () => overrides }
   }
 }
 
 /** Whether the workspace config exists and carries the given server names. */
-async function serverNames(directory: string): Promise<string[]> {
+async function serversIn(directory: string): Promise<Record<string, unknown>> {
   const text = await readFile(join(directory, '.opencode', 'opencode.json'), 'utf8')
   const config = JSON.parse(text) as { mcp?: { servers?: Record<string, unknown> } }
-  return Object.keys(config.mcp?.servers ?? {})
+  return config.mcp?.servers ?? {}
+}
+
+/** The names in one workspace's config, in file order. */
+async function serverNames(directory: string): Promise<string[]> {
+  return Object.keys(await serversIn(directory))
 }
 
 describe('McpMaterializer', () => {
@@ -128,5 +136,28 @@ describe('McpMaterializer', () => {
 
     expect(await serverNames(target)).toEqual(['docs'])
     await expect(serverNames(other)).rejects.toThrow()
+  })
+
+  it('writes a discovered disable override into every workspace', async () => {
+    const a = await tempFolder()
+    const b = await tempFolder()
+    const override: McpOpenCodeServer = {
+      name: 'legacy',
+      transport: 'remote',
+      url: 'https://legacy.example/mcp',
+      disabled: true
+    }
+    const materializer = new McpMaterializer(deps({ bots: [a], chats: [b] }, [remote], [override]))
+
+    await materializer.apply([remote])
+
+    expect(await serversIn(a)).toEqual({
+      docs: { type: 'remote', url: 'https://docs.example/mcp' },
+      legacy: { type: 'remote', url: 'https://legacy.example/mcp', disabled: true }
+    })
+    expect(await serversIn(b)).toEqual({
+      docs: { type: 'remote', url: 'https://docs.example/mcp' },
+      legacy: { type: 'remote', url: 'https://legacy.example/mcp', disabled: true }
+    })
   })
 })

@@ -10,7 +10,7 @@ import type {
   TerminalTarget
 } from './terminal'
 import type { GitChangesResult, GitDiff, TurnFileDiff } from './git'
-import type { McpServerInfo, McpTransport } from './mcp'
+import type { McpOpenCodeServer, McpServerInfo, McpTransport } from './mcp'
 import type {
   ConvertSessionInput,
   CreateChatInput,
@@ -89,6 +89,9 @@ export interface DesktopApi {
   setKeepRunningInTray(input: { enabled: boolean }): Promise<Settings>
   setToolboxShortcut(input: { enabled: boolean }): Promise<Settings>
   setMcpServerEnabled(input: { name: string; enabled: boolean }): Promise<Settings>
+  /** Servers installed in OpenCode's own config, with the app's disable choice. */
+  discoverMcpServers(): Promise<McpOpenCodeServer[]>
+  setMcpDiscoveredEnabled(input: { name: string; enabled: boolean }): Promise<Settings>
   addMcpServer(input: {
     name: string
     title?: string
