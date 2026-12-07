@@ -1,5 +1,5 @@
 {
-  "version": "0.7.12",
+  "version": "0.7.13",
   "files": {
     ".github/workflows/anti-slop.yml": "sha256:55a14c7a9172dc69fbf5bde82a876d3b2b015b6f30f1101d98194b661f33f438",
     ".opencode/agents/code-reviewer.md": "sha256:f78826b0070542cce39d3a0b96eede70551eed51e33c79a024d6e87aacd4f1e5",
@@ -29,7 +29,7 @@
     "scripts/anti-slop/add-reuse-labels.mjs": "sha256:f2d8eaefed9a392858a8a0c3554a2921a01102f477bb241a5b756344dc7d6055",
     "scripts/anti-slop/add-reuse-labels.test.mjs": "sha256:9e3535358e3d43c8ad9ca3805d110f850e78d072eb5f642abf3c417afb784f7a",
     "scripts/anti-slop/agent-roles.test.mjs": "sha256:99e51b6819e52ff1eb2a27b5c76a64d3aee1b4c57b2bf07251491ed30956cebc",
-    "scripts/anti-slop/baseline.mjs": "sha256:c09681d01d4f3a3086274e7419786fb2f62e96da23b55329f750a6ff91dcd011",
+    "scripts/anti-slop/baseline.mjs": "sha256:774ec238de583cf0939864c85ced22e62a13a8b6fda99d985ae3c9c311318cf8",
     "scripts/anti-slop/check-affordances.mjs": "sha256:5395dd17f9543827124217802ccfd62150f16a76e14bfeadd6de19f41afddeff",
     "scripts/anti-slop/check-affordances.test.mjs": "sha256:30d23d421cdf775a4455516793ca32d8499e5d70c6be90fccc8d4d18cf45880b",
     "scripts/anti-slop/check-baseline-growth.mjs": "sha256:15b45ff43f89ab46b5bcea195083965fb8377f61d45566a1c8e6589e75885b0e",
@@ -41,8 +41,8 @@
     "scripts/anti-slop/check-docs-links.test.mjs": "sha256:fc618e4270fdceee87416cd3967a227474d47d98b9476fe570a8cecc27624c76",
     "scripts/anti-slop/check-docs.mjs": "sha256:09389a111ec1c4e7b7282979529d785d276769ad2ee690ddbb39e724e028c01c",
     "scripts/anti-slop/check-docs.test.mjs": "sha256:3401e6ceea33c01f84a5b5bef892269a2d1d77b5a50cae6a5e39d2e5f7a44e11",
-    "scripts/anti-slop/check-duplicates.mjs": "sha256:fab726c056f8ac2904918a6cf4524843b9c1e1737af55f31d5b46625e0b3d021",
-    "scripts/anti-slop/check-duplicates.test.mjs": "sha256:be343bc6bde1b1f90008ae59a1336d99cf3ae0a62d2bb81630f8afbee3d5b70b",
+    "scripts/anti-slop/check-duplicates.mjs": "sha256:55708b5dad0d7da77a80b883f344a466f1e8d9a2bc39cd1da96e012102916c91",
+    "scripts/anti-slop/check-duplicates.test.mjs": "sha256:d46a4410cbc1f17645596155a1a2b4e1387599dfe7b9a4c60a686e25f2f028a4",
     "scripts/anti-slop/check-encoding.mjs": "sha256:5cd389524c463d4376cd38db9f32483c9d8159d8bf9415daddd05ce6eb265527",
     "scripts/anti-slop/check-encoding.test.mjs": "sha256:caf47dfbf8d5ae203f96135e8fdcabf97b91282eefe5c82939e99d26a1907313",
     "scripts/anti-slop/check-imports.mjs": "sha256:e0dc28395496783960489bf0053c7c69d996d19d80e22fd53ab31aa1d30aa215",
