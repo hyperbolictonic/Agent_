@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-435 modules, 1064 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+439 modules, 1072 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -37,6 +37,9 @@
 | `main/ipc/handlers/workspace.ts` | 1: registerWorkspaceHandlers |
 | `main/ipc/require-bot.ts` | 1: requireBot |
 | `main/ipc/router.ts` | 1: registerIpc |
+| `main/mcp/bridge.ts` | 3: enabledMcpRows, McpBridge, McpLookupRow |
+| `main/mcp/materialize.ts` | 1: writeMcpConfig |
+| `main/mcp/materializer.ts` | 1: McpMaterializer |
 | `main/mcp/registry.ts` | 1: McpRegistry |
 | `main/opencode/adapter/catalog.ts` | 1: OpenCodeCatalog |
 | `main/opencode/adapter/connection.ts` | 2: OpenCodeConnection, Client |
@@ -123,11 +126,8 @@
 | `renderer/src/components/chat/chat-pane.tsx` | 1: ChatPane |
 | `renderer/src/components/chat/chat-participants.tsx` | 2: AddParticipantMenu, ChatParticipants |
 | `renderer/src/components/chat/commands.ts` | 6: isComposerCommand, matchCommands, parseCommand, SLASH_COMMANDS, ComposerCommand, SlashCommand |
-| `renderer/src/components/chat/composer-commands.ts` | 2: runComposerCommand, CommandContext |
-| `renderer/src/components/chat/composer-error.tsx` | 1: ComposerError |
-| `renderer/src/components/chat/composer-hint.tsx` | 1: ComposerHint |
 
-… and 298 more module(s) — grep the full index.
+… and 302 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

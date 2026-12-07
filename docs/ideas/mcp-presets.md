@@ -1,9 +1,23 @@
 # MCP settings and discovery
 
-Status: planned, not started. Scope (v1): one Settings tab that lists every
-available MCP server with an on/off switch, ships baked-in presets, lets the
-user add servers, and exposes only enabled servers to agents. Nothing beyond
-that — role/agent/team selection is a later version. Last updated: 2026-12-07.
+Status: **v1 implemented** (tab, store, materialization, agent lookup). Per-role/
+per-agent/per-team selection remains a later version. Scope (v1): one Settings
+tab that lists every available MCP server with an on/off switch, ships baked-in
+presets, lets the user add servers, and exposes only enabled servers to agents.
+Last updated: 2026-12-07.
+
+## Implemented in v1
+
+- **Settings tab** (`settings/mcp-settings.tsx`): list, per-server `ToggleSwitch`,
+  search, add dialog, shipped Reference preset (memory, sequential thinking).
+- **Global store**: `Settings.mcpServers`, `McpRegistry`, three IPC actions.
+- **Materialization** (`main/mcp/materialize.ts`): the enabled set is written
+  into each bot/chat/project workspace's `.opencode/opencode.json` under
+  `mcp.servers`, merged so other keys and hand-added servers survive. Runs on
+  change, on startup, and after each create.
+- **Agent lookup** (`main/mcp/bridge.ts`): a `list` bridge tool returning the
+  enabled servers, so an agent can ask what it has without every tool in context.
+- **Status**: the tab shows live badges for the active workspace only.
 
 ## v1
 

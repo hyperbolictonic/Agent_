@@ -24,6 +24,47 @@ export interface McpServerConfig {
   enabled: boolean
 }
 
+/** Split a command line into argv, honouring single/double quotes and backslash. */
+export function splitCommand(line: string): string[] {
+  const argv: string[] = []
+  let arg = ''
+  let started = false
+  let quote: '"' | "'" | null = null
+
+  for (let index = 0; index < line.length; index += 1) {
+    const char = line[index]
+    // A backslash quotes the next character everywhere except inside single
+    // quotes, where the shell and mcp.json both keep it literal.
+    if (char === '\\' && quote !== "'" && index + 1 < line.length) {
+      arg += line[index + 1]
+      started = true
+      index += 1
+      continue
+    }
+    if (quote) {
+      if (char === quote) quote = null
+      else arg += char
+      continue
+    }
+    if (char === '"' || char === "'") {
+      quote = char
+      started = true
+      continue
+    }
+    if (/\s/.test(char)) {
+      if (started) argv.push(arg)
+      arg = ''
+      started = false
+      continue
+    }
+    arg += char
+    started = true
+  }
+
+  if (started) argv.push(arg)
+  return argv
+}
+
 /** A shipped group of servers that can be applied in one action. */
 export interface McpPreset {
   id: string

@@ -13,7 +13,13 @@ export function registerChatHandlers(services: Services): void {
   ipcMain.handle('chat:list', () => services.chats.list())
   ipcMain.handle('chat:create', async (_event, input: unknown) => {
     const parsed = createChatSchema.parse(input)
-    return services.chatRunner.create(parsed)
+    const created = await services.chatRunner.create(parsed)
+    try {
+      await services.mcpConfig.applyTo(created.chat.workspace)
+    } catch (error) {
+      console.error('[mcp] materialize failed', error)
+    }
+    return created
   })
   ipcMain.handle('chat:convert', async (_event, input: unknown) => {
     const parsed = convertSessionSchema.parse(input)

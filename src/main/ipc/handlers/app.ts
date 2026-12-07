@@ -36,7 +36,13 @@ export function registerAppHandlers(services: Services): void {
   })
   ipcMain.handle('bot:create', async (_event, input: unknown) => {
     const { name, instructions } = createBotSchema.parse(input)
-    return services.registry.create(name, instructions)
+    const bot = await services.registry.create(name, instructions)
+    try {
+      await services.mcpConfig.applyTo(bot.workspace)
+    } catch (error) {
+      console.error('[mcp] materialize failed', error)
+    }
+    return bot
   })
   ipcMain.handle('bot:update', async (_event, input: unknown) => {
     const { botID, ...patch } = updateBotSchema.parse(input)

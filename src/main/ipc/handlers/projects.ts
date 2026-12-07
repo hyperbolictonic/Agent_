@@ -25,9 +25,15 @@ async function createProject(services: Services, input: CreateProjectInput): Pro
 /** Register project list, create, update, and remove handlers. */
 export function registerProjectHandlers(services: Services): void {
   ipcMain.handle('project:list', () => services.projects.list())
-  ipcMain.handle('project:create', (_event, input: unknown) =>
-    createProject(services, createProjectSchema.parse(input))
-  )
+  ipcMain.handle('project:create', async (_event, input: unknown) => {
+    const project = await createProject(services, createProjectSchema.parse(input))
+    try {
+      await services.mcpConfig.applyTo(project.folder)
+    } catch (error) {
+      console.error('[mcp] materialize failed', error)
+    }
+    return project
+  })
   ipcMain.handle('project:update', async (_event, input: unknown) => {
     const { projectID, ...patch } = updateProjectSchema.parse(input)
     const project = await services.projects.update(projectID, patch)

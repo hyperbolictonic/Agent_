@@ -147,6 +147,7 @@ app.on('before-quit', () => {
   services.terminal.tabs.disposeAll()
   void services.toolboxBridge.close()
   void services.scheduleBridge.close()
+  void services.mcpBridge.close()
   void services.supervisor.stop()
 })
 

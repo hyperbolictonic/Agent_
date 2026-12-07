@@ -14,6 +14,8 @@ import { OpenCodeSupervisor } from './opencode/supervisor'
 import { ProjectRegistry } from './projects/registry'
 import { RoleRegistry } from './roles/registry'
 import { McpRegistry } from './mcp/registry'
+import { McpMaterializer } from './mcp/materializer'
+import { McpBridge } from './mcp/bridge'
 import { SettingsService } from './settings'
 import { TeamRegistry } from './teams/registry'
 import { WorkspaceLocations } from './workspaces/locations'
@@ -52,6 +54,8 @@ export interface Services {
   settings: SettingsService
   /** The app-owned MCP server list, persisted with settings. */
   mcp: McpRegistry
+  /** Writes the enabled MCP servers into each workspace config. */
+  mcpConfig: McpMaterializer
   locations: WorkspaceLocations
   terminal: TerminalRuntime
   scheduler: SchedulerService
@@ -64,6 +68,8 @@ export interface Services {
   toolboxBridge: ToolboxBridge
   /** Registers the schedule proposal tool with OpenCode; closed on quit. */
   scheduleBridge: ScheduleBridge
+  /** Registers the MCP server lookup tool with OpenCode; closed on quit. */
+  mcpBridge: McpBridge
   workspaceFor(bot: Bot): WorkspaceProvider
   /** Chat workspaces expose `.opencode` so generated subagents can be inspected. */
   workspaceForChat(chat: Chat): WorkspaceProvider
@@ -220,17 +226,38 @@ function proposalTools(toolbox: ToolboxService): ProposalTools {
   }
 }
 
-/** Construct the main-process services once at app startup. */
-export function createServices(): Services {
-  const root = join(app.getPath('userData'), 'bots')
+/** The core objects every other service is wired from. */
+interface Core {
+  settings: SettingsService
+  locations: WorkspaceLocations
+  registry: BotRegistry
+  roles: RoleRegistry
+  teams: TeamRegistry
+  projects: ProjectRegistry
+  chats: ChatRegistry
+  mcp: McpRegistry
+  materializer: McpMaterializer
+}
+
+/** The settings store, folder layout and registries every other service depends on. */
+function createCore(root: string): Core {
   const settings = new SettingsService(join(app.getPath('userData'), 'settings.json'))
-  const mcp = new McpRegistry(settings)
   const locations = new WorkspaceLocations(documentsPath(), settings)
   const registry = new BotRegistry(root, () => locations.agentParent())
   const roles = new RoleRegistry(join(app.getPath('userData'), 'roles.json'))
   const teams = new TeamRegistry(join(app.getPath('userData'), 'teams.json'))
   const projects = new ProjectRegistry(join(app.getPath('userData'), 'projects.json'))
   const chats = new ChatRegistry(new ChatStore(join(app.getPath('userData'), 'chats')))
+  const materializer = new McpMaterializer({ settings, bots: registry, chats, projects })
+  const mcp = new McpRegistry(settings, (servers) => materializer.apply(servers))
+  return { settings, locations, registry, roles, teams, projects, chats, mcp, materializer }
+}
+
+/** Construct the main-process services once at app startup. */
+export function createServices(): Services {
+  const root = join(app.getPath('userData'), 'bots')
+  const { settings, locations, registry, roles, teams, projects, chats, mcp, materializer } =
+    createCore(root)
   const adapterPort: OpenCodePort = createOpenCodeAdapter()
   const toolbox = new ToolboxService(
     join(app.getPath('userData'), 'tools'),
@@ -248,7 +275,8 @@ export function createServices(): Services {
     sessionAgent
   })
   const scheduleBridge = new ScheduleBridge(review.scheduleProposals, adapterPort)
-  const port = withMcpBridges(adapterPort, [toolboxBridge, scheduleBridge])
+  const mcpBridge = new McpBridge(settings, adapterPort)
+  const port = withMcpBridges(adapterPort, [toolboxBridge, scheduleBridge, mcpBridge])
   const chatRunner = new ChatRunner(
     registry,
     chats,
@@ -277,6 +305,7 @@ export function createServices(): Services {
     toolbox
   })
   review.bind(scheduling.scheduler)
+  void materializer.reconcile().catch((error) => console.error('[mcp] reconcile failed', error))
   return {
     registry,
     roles,
@@ -288,6 +317,7 @@ export function createServices(): Services {
     supervisor,
     settings,
     mcp,
+    mcpConfig: materializer,
     locations,
     terminal,
     scheduler: scheduling.scheduler,
@@ -297,6 +327,7 @@ export function createServices(): Services {
     toolbox,
     toolboxBridge,
     scheduleBridge,
+    mcpBridge,
     workspaceFor: (bot) => new WorkspaceProvider(bot.workspace, osFiles),
     workspaceForChat: (chat) => new WorkspaceProvider(chat.workspace, osFiles)
   }

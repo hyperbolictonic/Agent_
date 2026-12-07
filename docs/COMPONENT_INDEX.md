@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 435 files, 1064 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 439 files, 1072 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -309,7 +309,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/view-options.ts` | `Mode` *(type)* | Which body the viewer shows for the selected file. |
 | `renderer/src/lib/view-options.ts` | `ViewOption` *(type)* | When to use: one switch chip in the file viewer header (Rendered, Source, Diff). |
 
-## Types (562)
+## Types (566)
 
 | File | Export | When to use |
 |---|---|---|
@@ -330,6 +330,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/computer/provider.ts` | `OsFileApi` *(type)* | The OS file calls only the main process may make. |
 | `main/computer/provider.ts` | `ComputerCapabilities` *(type)* | Describe what a computer backend can currently do. |
 | `main/computer/provider.ts` | `ComputerProvider` *(type)* | The seam for a bot computer; v1 implements the workspace only. |
+| `main/mcp/bridge.ts` | `enabledMcpRows` | When to use: an agent asks which MCP servers it can reach. Only enabled |
+| `main/mcp/bridge.ts` | `McpBridge` | Exposes a read-only MCP lookup to OpenCode beside the Toolbox and schedule |
+| `main/mcp/bridge.ts` | `McpLookupRow` *(type)* | One MCP server as the lookup tool reports it. |
 | `main/opencode/normalize/types.ts` | `RawEvent` *(type)* | The minimal event shape the normalizer reads from OpenCode. |
 | `main/opencode/normalize/types.ts` | `RawSessionInfo` *(type)* | The session fields the sidebar actually uses. |
 | `main/opencode/normalize/types.ts` | `RawToolState` *(type)* | The tool-state fields shared by live events and persisted messages. |
@@ -737,6 +740,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/mcp-settings.ts` | `SetMcpServerEnabledInput` *(type)* | Inferred input for toggling an app-owned MCP server. |
 | `shared/mcp-settings.ts` | `AddMcpServerInput` *(type)* | Inferred input for adding an app-owned MCP server. |
 | `shared/mcp-settings.ts` | `ApplyMcpPresetInput` *(type)* | Inferred input for applying an MCP preset. |
+| `shared/mcp.ts` | `splitCommand` | Split a command line into argv, honouring single/double quotes and backslash. |
 | `shared/mcp.ts` | `McpServerState` *(type)* | Where one MCP server stands as OpenCode reports it. |
 | `shared/mcp.ts` | `McpServerInfo` *(type)* | One MCP server as the tools column lists it. |
 | `shared/mcp.ts` | `McpTransport` *(type)* | How a server is reached: a local command or a remote URL. |
@@ -876,7 +880,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `FileInfo` *(type)* | Metadata about one workspace file, without its contents. |
 | `shared/workspace.ts` | `WorkspaceFileRef` *(type)* | One workspace-relative path scoped to an agent or a chat. |
 
-## Modules (219)
+## Modules (223)
 
 | File | Export | When to use |
 |---|---|---|
@@ -910,6 +914,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/ipc/handlers/workspace.ts` | `registerWorkspaceHandlers` | Register read-only workspace access plus the workspace-folder picker. |
 | `main/ipc/require-bot.ts` | `requireBot` | Resolve a bot by id, throwing when the id is unknown. |
 | `main/ipc/router.ts` | `registerIpc` | Register every IPC handler group against the main-process services. |
+| `main/mcp/materialize.ts` | `writeMcpConfig` | Write the app's enabled MCP servers into one workspace's |
+| `main/mcp/materializer.ts` | `McpMaterializer` | When to use: after enabling, adding or applying an MCP server, or at startup, |
 | `main/mcp/registry.ts` | `McpRegistry` | When to use: enable, add or apply a preset for an app-owned MCP server. Reads |
 | `main/opencode/normalize/content.ts` | `textFromContent` | Flatten OpenCode tool content into displayable text. |
 | `main/opencode/normalize/event.ts` | `normalizeEvent` | Map one OpenCode event to one app event, or null when irrelevant. |
@@ -994,6 +1000,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/toolbox/toolbox-proposal-format.ts` | `kindLabel` | "New tool" or "New version" in words, for a row chip or a detail heading. |
 | `renderer/src/components/toolbox/toolbox-proposal-format.ts` | `verdictLabel` | The discovery verdict in words; the UI never relies on colour alone. |
 | `renderer/src/components/toolbox/toolbox-proposal-format.ts` | `formatCodeSize` | A code size in bytes, or one decimal of KiB from 1024 up. |
+| `renderer/src/components/tools/mcp-status.ts` | `useActiveMcpScope` | When to use: find the bot or chat whose MCP config is the active one. A chat |
+| `renderer/src/components/tools/mcp-status.ts` | `MCP_STATUS` | When to use: render the label and badge variant for a status OpenCode reports |
 | `renderer/src/components/tools/terminal-drag.ts` | `readGroupDrag` | Read the group id from a chip drag. |
 | `renderer/src/components/tools/terminal-drag.ts` | `readTabDrag` | Read the tab ids from a drag, falling back to the newline plain-text payload. |
 | `renderer/src/components/tools/terminal-drag.ts` | `dragIDsFor` | The ids a tab drag carries: the whole selection when the tab is part of it. |

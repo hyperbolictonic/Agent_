@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { label, type LabelKey } from '../../../../shared/labels'
-import type { McpPreset, McpServerConfig } from '../../../../shared/mcp'
+import type { McpPreset, McpServerConfig, McpServerState } from '../../../../shared/mcp'
 import type { AddMcpServerInput } from '../../../../shared/mcp-settings'
 import { MCP_PRESETS } from '../../../../shared/mcp-presets'
 import {
@@ -13,7 +13,9 @@ import {
   Title,
   ToggleSwitch
 } from '@/components/common'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { MCP_STATUS, useActiveMcpScope } from '@/components/tools/mcp-status'
 import { useAppStore } from '@/stores/app-store'
 import { McpCreateDialog } from './mcp-create-dialog'
 
@@ -36,14 +38,17 @@ function withoutKey(errors: Record<string, string>, key: string): Record<string,
   return next
 }
 
-/** One configured server: its names, its error, and its enable switch. */
+/** One configured server: its names, its live status, its error, and its switch. */
 function ServerRow({
   server,
+  status,
   error,
   busy,
   onToggle
 }: {
   server: McpServerConfig
+  /** What the active workspace reports, when it knows this server at all. */
+  status?: McpServerState
   error?: string
   /** Any MCP write is in flight, so every switch waits. */
   busy: boolean
@@ -53,7 +58,12 @@ function ServerRow({
   return (
     <li className={MCP_ROW}>
       <div className="min-w-0 flex-1 break-words">
-        <Title>{displayed}</Title>
+        <Row wrap>
+          <Title>{displayed}</Title>
+          {status ? (
+            <Badge variant={MCP_STATUS[status].variant}>{label(MCP_STATUS[status].key)}</Badge>
+          ) : null}
+        </Row>
         {server.title && server.title !== server.name ? (
           <MetaText as="p" className="mt-1 break-words">
             {server.name}
@@ -165,6 +175,52 @@ function useMcpWrites(): McpWrites {
   return { busy, rowErrors, presetOutcome, writeError, toggle, apply, add }
 }
 
+/** Shown while no workspace is selected; a stable value keeps renders flat. */
+const NO_STATUS: Record<string, McpServerState> = {}
+
+/** The state the active workspace reports for each server it knows, by name. */
+function useMcpStatuses({
+  botID,
+  chatID,
+  servers
+}: {
+  botID: string | null
+  chatID: string | null
+  servers: McpServerConfig[]
+}): Record<string, McpServerState> {
+  const [result, setResult] = useState<{
+    scope: string
+    statuses: Record<string, McpServerState>
+  } | null>(null)
+  const scope = chatID ? `chat:${chatID}` : botID ? `bot:${botID}` : null
+
+  useEffect(() => {
+    if (!scope) return
+    let active = true
+    const known = new Set(servers.map((server) => server.name))
+    const input = chatID ? { chatID } : { botID: botID as string }
+    void window.api
+      .listMcpServers(input)
+      .then((infos) => {
+        if (!active) return
+        const statuses = Object.fromEntries(
+          infos.filter((info) => known.has(info.name)).map((info) => [info.name, info.status])
+        )
+        setResult({ scope, statuses })
+      })
+      .catch(() => {
+        // Status is decoration here: a failed read leaves the rows unbadged.
+        if (active) setResult({ scope, statuses: NO_STATUS })
+      })
+    return () => {
+      active = false
+    }
+  }, [scope, botID, chatID, servers])
+
+  // A result for another workspace says nothing about this one.
+  return scope && result?.scope === scope ? result.statuses : NO_STATUS
+}
+
 /** Title and the only action that opens the add dialog. */
 function McpHeader({
   busy,
@@ -243,7 +299,7 @@ function McpIntro({ error }: { error: string | null }): React.JSX.Element {
           {label('settings.mcp.description')}
         </p>
         <MetaText as="p" className="mt-1">
-          {label('settings.mcp.status.unavailable')}
+          {label('settings.mcp.status.activeWorkspace')}
         </MetaText>
       </div>
       {error ? (
@@ -263,12 +319,14 @@ function McpServerList({
   servers,
   query,
   rowErrors,
+  statuses,
   busy,
   onToggle
 }: {
   servers: McpServerConfig[]
   query: string
   rowErrors: Record<string, string>
+  statuses: Record<string, McpServerState>
   busy: boolean
   onToggle: (server: McpServerConfig) => void
 }): React.JSX.Element {
@@ -288,6 +346,7 @@ function McpServerList({
         <ServerRow
           key={server.name}
           server={server}
+          status={statuses[server.name]}
           error={rowErrors[server.name]}
           busy={busy}
           onToggle={() => onToggle(server)}
@@ -299,10 +358,12 @@ function McpServerList({
 
 /**
  * Settings tab for the MCP servers the app owns: enable them, add one, or apply
- * a shipped preset. Status per server is a workspace concern and is not shown.
+ * a shipped preset, with the status the active workspace reports for each.
  */
 export function McpSettings(): React.JSX.Element {
   const servers = useAppStore((state) => state.mcpServers)
+  const { botID, chatID } = useActiveMcpScope()
+  const statuses = useMcpStatuses({ botID, chatID, servers })
   const writes = useMcpWrites()
   const [query, setQuery] = useState('')
   const [createOpen, setCreateOpen] = useState(false)
@@ -337,6 +398,7 @@ export function McpSettings(): React.JSX.Element {
         servers={servers}
         query={query}
         rowErrors={writes.rowErrors}
+        statuses={statuses}
         busy={writes.busy}
         onToggle={(server) => void writes.toggle(server)}
       />

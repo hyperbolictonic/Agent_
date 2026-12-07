@@ -1,27 +1,16 @@
 import { PlugIcon, RefreshCwIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { label } from '../../../../shared/labels'
 import { HintText } from '@/components/common'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { useAppStore } from '@/stores/app-store'
-import { useChatStore } from '@/stores/chat-store'
-import type { McpServerInfo, McpServerState } from '../../../../shared/mcp'
-
-const STATUS: Record<
-  McpServerState,
-  { label: string; variant: 'secondary' | 'outline' | 'destructive' }
-> = {
-  connected: { label: 'Connected', variant: 'secondary' },
-  pending: { label: 'Connecting', variant: 'outline' },
-  disabled: { label: 'Disabled', variant: 'outline' },
-  failed: { label: 'Failed', variant: 'destructive' },
-  needs_auth: { label: 'Needs sign-in', variant: 'destructive' }
-}
+import type { McpServerInfo } from '../../../../shared/mcp'
+import { MCP_STATUS, useActiveMcpScope } from './mcp-status'
 
 type LoadState = { kind: 'ready'; servers: McpServerInfo[] } | { kind: 'error'; message: string }
 
 function ServerRow({ server }: { server: McpServerInfo }): React.JSX.Element {
-  const status = STATUS[server.status]
+  const status = MCP_STATUS[server.status]
 
   return (
     <div className="rounded-md border border-border/60 bg-card/30 p-2 text-xs">
@@ -29,7 +18,7 @@ function ServerRow({ server }: { server: McpServerInfo }): React.JSX.Element {
         <PlugIcon className="size-3.5 shrink-0 text-muted-foreground" />
         <span className="truncate font-medium">{server.title ?? server.name}</span>
         <Badge variant={status.variant} className="ms-auto">
-          {status.label}
+          {label(status.key)}
         </Badge>
       </div>
       {server.title && server.title !== server.name ? (
@@ -46,12 +35,7 @@ function ServerRow({ server }: { server: McpServerInfo }): React.JSX.Element {
  * @surface panel.mcp - List the workspace's MCP servers and their status.
  */
 export function McpPane(): React.JSX.Element {
-  const botID = useAppStore((state) => state.activeBotID)
-  const activeSessionID = useAppStore((state) => state.activeSessionID)
-  const chat = useChatStore((state) =>
-    state.chats.find((item) => item.sessionID === activeSessionID)
-  )
-  const chatID = chat?.id ?? null
+  const { botID, chatID } = useActiveMcpScope()
   const [version, setVersion] = useState(0)
   const [result, setResult] = useState<{ key: string; state: LoadState } | null>(null)
 
