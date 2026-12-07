@@ -11,9 +11,14 @@
  * The baseline records today's families. The gate fails only on a new family or
  * a family that grew, so existing debt does not block and new drift cannot hide.
  *
+ * `--update-baseline` writes that baseline and refuses to grow it; `--dry-run`
+ * prints what a snapshot would change, writes nothing, and exits nonzero exactly
+ * when the real run would refuse. Review with `--dry-run`, then snapshot, so a
+ * review pass never needs a scratch file.
+ *
  * Usage:
  *   node scripts/checks/check-class-families.mjs [--src dir] [--baseline file]
- *     [--update-baseline] [--summary]
+ *     [--update-baseline] [--dry-run] [--force] [--summary]
  * Config: anti-slop.config.json "classFamilies" section (src), all optional.
  */
 
@@ -79,6 +84,20 @@ export function repeatedFamilies(counts, threshold = MIN_OCCURRENCES) {
     .sort((a, b) => b[1].count - a[1].count || a[0].localeCompare(b[0]))
 }
 
+/** True when two baseline paths resolve to the same file, case-insensitively on win32. */
+export function sameTarget(left, right) {
+  const normalise = (file) => {
+    const resolved = path.resolve(file)
+    return process.platform === 'win32' ? resolved.toLowerCase() : resolved
+  }
+  return normalise(left) === normalise(right)
+}
+
+/** The repeated families whose count exceeds the accepted baseline. */
+export function grownFamilies(repeated, accepted) {
+  return repeated.filter(([family, entry]) => entry.count > (accepted[family] ?? 0))
+}
+
 function loadBaseline(file) {
   if (!existsSync(file)) return { families: {} }
   try {
@@ -111,16 +130,25 @@ function main() {
     argv: process.argv.slice(2),
     usage:
       'Usage: node scripts/checks/check-class-families.mjs [--src dir] [--baseline file]\n' +
-      '       [--update-baseline] [--summary]\n' +
-      'Counts opacity-normalised className families; fails a new or grown family.',
+      '       [--update-baseline] [--dry-run] [--force] [--summary]\n' +
+      'Counts opacity-normalised className families; fails a new or grown family.\n' +
+      '--dry-run reports what --update-baseline would write and writes nothing.',
     spec: {
       '--src': 'string',
       '--baseline': 'string',
       '--update-baseline': 'flag',
+      '--dry-run': 'flag',
       '--summary': 'flag'
     },
     defaults: { src: configured, baseline: DEFAULT_BASELINE }
   })
+
+  if (args.dryRun && !args.updateBaseline) {
+    console.error(
+      '[x] --dry-run only applies to --update-baseline: it reports what a snapshot would write.'
+    )
+    process.exit(2)
+  }
 
   const srcAbs = path.resolve(args.src)
   if (!existsSync(srcAbs)) {
@@ -138,8 +166,46 @@ function main() {
   const counts = countFamilies(sources)
   const repeated = repeatedFamilies(counts)
   const baseline = loadBaseline(args.baseline)
+  const failures = grownFamilies(repeated, baseline.families)
 
   if (args.updateBaseline) {
+    if (!sameTarget(args.baseline, DEFAULT_BASELINE) && !args.force) {
+      console.error(
+        `[x] refusing to write a standalone baseline to ${path.resolve(args.baseline)}\n` +
+          `    This gate compares against ${path.resolve(DEFAULT_BASELINE)}.\n` +
+          '    Run without --baseline to update the repo baseline, or pass --force\n' +
+          '    for a deliberate standalone snapshot.'
+      )
+      process.exit(1)
+    }
+    if (args.dryRun) {
+      const accepted = Object.keys(baseline.families).length
+      const improved = Object.keys(baseline.families).filter((family) => !repeated.some(
+        ([name]) => name === family
+      )).length
+      console.log(`[plan] class families: ${accepted} -> ${repeated.length} family(ies)`)
+      console.log(`[plan] ${improved} would improve, ${failures.length} would grow or appear.`)
+      if (failures.length > 0 && !args.force) {
+        console.error('[plan] this run would be refused: the baseline must not absorb new debt.')
+        process.exit(1)
+      }
+      console.log('[plan] dry run: nothing written. Re-run without --dry-run to write it.')
+      process.exit(0)
+    }
+    if (failures.length > 0 && !args.force) {
+      console.error(
+        `[x] refusing to update the baseline: ${failures.length} family(ies) would grow.\n` +
+          '    The baseline records accepted debt; it must not absorb new debt.\n' +
+          '    Fix the new families first, or re-run with --force to accept them.'
+      )
+      for (const [family, entry] of failures.slice(0, 20)) {
+        console.error(`  ${entry.count}x (accepted ${baseline.families[family] ?? 0})  ${family}`)
+      }
+      process.exit(1)
+    }
+    if (failures.length > 0) {
+      console.error(`[warn] Baseline grows by ${failures.length} family(ies) (--force accepted).`)
+    }
     const families = Object.fromEntries(repeated.map(([family, entry]) => [family, entry.count]))
     writeFileSync(args.baseline, `${JSON.stringify({ families }, null, 2)}\n`)
     console.log(
@@ -147,11 +213,6 @@ function main() {
     )
     process.exit(0)
   }
-
-  const failures = repeated.filter(([family, entry]) => {
-    const accepted = baseline.families[family] ?? 0
-    return entry.count > accepted
-  })
 
   if (args.summary) {
     console.log(`Checked ${sources.length} files; ${repeated.length} repeated family(ies).`)
@@ -175,7 +236,8 @@ function main() {
   console.error(
     '\n  Fix: reuse the existing component or class recipe; do not re-spell the same surface\n' +
       '  with another opacity suffix. Re-baseline only after a cleanup.\n' +
-      `  node scripts/checks/check-class-families.mjs --update-baseline`
+      `  node scripts/checks/check-class-families.mjs --update-baseline\n` +
+      '  Review it first with --dry-run, which writes nothing.'
   )
   process.exit(1)
 }

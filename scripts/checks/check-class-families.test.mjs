@@ -7,7 +7,9 @@ import {
   familiesIn,
   familyOf,
   familyToken,
-  repeatedFamilies
+  grownFamilies,
+  repeatedFamilies,
+  sameTarget
 } from './check-class-families.mjs'
 
 describe('familyToken', () => {
@@ -45,5 +47,37 @@ describe('familiesIn and countFamilies', () => {
       ])
     )
     expect(repeated.map(([family]) => family)).toEqual(['a b'])
+  })
+})
+
+describe('sameTarget', () => {
+  it('treats the default path and its relative spelling as the same file', () => {
+    const file = 'scripts/checks/class-families.baseline.json'
+    expect(sameTarget(file, file)).toBe(true)
+    expect(sameTarget(`./${file}`, file)).toBe(true)
+  })
+
+  it('separates a different baseline path', () => {
+    expect(
+      sameTarget('scripts/checks/class-families.baseline.json', 'other/baseline.json')
+    ).toBe(false)
+  })
+})
+
+describe('grownFamilies', () => {
+  const repeated = [
+    ['a b', { count: 5, file: 'x.tsx', line: 1 }],
+    ['c d', { count: 3, file: 'y.tsx', line: 1 }],
+    ['e f', { count: 2, file: 'z.tsx', line: 1 }]
+  ]
+
+  it('keeps only families above their accepted count', () => {
+    expect(
+      grownFamilies(repeated, { 'a b': 4, 'c d': 3, 'e f': 2 }).map(([f]) => f)
+    ).toEqual(['a b'])
+  })
+
+  it('treats an unrecorded family as growth from zero', () => {
+    expect(grownFamilies(repeated, {}).map(([f]) => f)).toEqual(['a b', 'c d', 'e f'])
   })
 })
