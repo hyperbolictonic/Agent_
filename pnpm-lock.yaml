@@ -130,8 +130,8 @@ importers:
         specifier: ^0.5.7
         version: 0.5.8(eslint@9.39.5(jiti@2.7.0))
       opencode-anti-slop:
-        specifier: 0.7.9
-        version: 0.7.9
+        specifier: 0.7.12
+        version: 0.7.12
       prettier:
         specifier: ^3.9.10
         version: 3.10.1
@@ -3135,8 +3135,8 @@ packages:
     resolution: {integrity: sha512-7x81NCL719oNbsq/3mh+hVrAWmFuEYUqrq/Iw3kUzH8ReypT9QQ0BLoJS7/G9k6N81XjW4qHWtjWwe/9eLy1EQ==}
     engines: {node: '>=12'}
 
-  opencode-anti-slop@0.7.9:
-    resolution: {integrity: sha512-REfR3JNm0Gg531Qjg99K09ztlL2Tijv4lJMngvUIQJwOgpAbaco0pFGOoi1yxBnd5g/T/dPlFjfpt/4jW8h5uA==}
+  opencode-anti-slop@0.7.12:
+    resolution: {integrity: sha512-43TKx5DpL10oYJNlpI4OPXm6Bb6KrFBfUC3z8XI5F1bVzYujjp9Y71H2kE6qVzL/YMmuJdq8/Lc8h5I/Z8ldcw==}
     engines: {node: '>=18'}
     hasBin: true
 
@@ -7618,7 +7618,7 @@ snapshots:
       is-docker: 2.2.1
       is-wsl: 2.2.0
 
-  opencode-anti-slop@0.7.9: {}
+  opencode-anti-slop@0.7.12: {}
 
   optionator@0.9.4:
     dependencies:
