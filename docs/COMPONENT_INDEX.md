@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 441 files, 1082 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 446 files, 1100 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -309,7 +309,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/view-options.ts` | `Mode` *(type)* | Which body the viewer shows for the selected file. |
 | `renderer/src/lib/view-options.ts` | `ViewOption` *(type)* | When to use: one switch chip in the file viewer header (Rendered, Source, Diff). |
 
-## Types (575)
+## Types (587)
 
 | File | Export | When to use |
 |---|---|---|
@@ -330,6 +330,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/computer/provider.ts` | `OsFileApi` *(type)* | The OS file calls only the main process may make. |
 | `main/computer/provider.ts` | `ComputerCapabilities` *(type)* | Describe what a computer backend can currently do. |
 | `main/computer/provider.ts` | `ComputerProvider` *(type)* | The seam for a bot computer; v1 implements the workspace only. |
+| `main/credentials/store.ts` | `CredentialStore` | When to use: fall back to an app-stored OAuth client when the env vars a |
+| `main/credentials/store.ts` | `SecretCipher` *(type)* | Encryption the store needs; injected so tests need no Electron. |
 | `main/mcp/bridge.ts` | `enabledMcpRows` | When to use: an agent asks which MCP servers it can reach. Only enabled |
 | `main/mcp/bridge.ts` | `McpBridge` | Exposes a read-only MCP lookup to OpenCode beside the Toolbox and schedule |
 | `main/mcp/bridge.ts` | `McpLookupRow` *(type)* | One MCP server as the lookup tool reports it. |
@@ -739,7 +741,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/handoff-contracts.ts` | `HandoffBriefInput` *(type)* | Inferred input for writing a handoff brief. |
 | `shared/labels.ts` | `label` | Resolve a label, interpolating `{name}` placeholders. |
 | `shared/labels.ts` | `LabelKey` *(type)* | Every user-facing string this build can render. |
-| `shared/mcp-settings.ts` | `mcpServerConfigSchema` | Validate one app-owned MCP server definition. |
+| `shared/mcp-settings.ts` | `mcpServerConfigSchema` | Validate one app-owned MCP server definition, including OAuth references. |
 | `shared/mcp-settings.ts` | `setMcpServerEnabledSchema` | Validate an MCP server enablement change. |
 | `shared/mcp-settings.ts` | `setMcpDiscoveredSchema` | Validate an OpenCode-installed server's disable override. |
 | `shared/mcp-settings.ts` | `addMcpServerSchema` | Validate a new MCP server; a local one needs a command, a remote one a URL. |
@@ -755,6 +757,16 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/mcp.ts` | `McpServerConfig` *(type)* | One MCP server the app owns and can write into a workspace config. |
 | `shared/mcp.ts` | `McpOpenCodeServer` *(type)* | One server installed in OpenCode's own config, as the app can see it. |
 | `shared/mcp.ts` | `McpPreset` *(type)* | A shipped group of servers that can be applied in one action. |
+| `shared/oauth.ts` | `credentialEnvNames` | Env names for a credential id. |
+| `shared/oauth.ts` | `oauthSchema` | Validate the OAuth block a stored server config may carry. |
+| `shared/oauth.ts` | `saveCredentialSchema` | Validate a credential save; an id replaces an existing profile. |
+| `shared/oauth.ts` | `removeCredentialSchema` | Validate removing a stored credential. |
+| `shared/oauth.ts` | `OAuthMode` *(type)* | How one remote server authenticates. |
+| `shared/oauth.ts` | `McpOAuthConfig` *(type)* | How one remote server authenticates. |
+| `shared/oauth.ts` | `CredentialProfile` *(type)* | A credential the app stores; the secret itself never lives here. |
+| `shared/oauth.ts` | `EnvSource` *(type)* | Where a static server's env vars come from right now. |
+| `shared/oauth.ts` | `EnvRequirement` *(type)* | Which env vars a static server needs, and whether each resolves. |
+| `shared/oauth.ts` | `SaveCredentialInput` *(type)* | Inferred input for saving a credential. |
 | `shared/project-contracts.ts` | `createProjectSchema` | Validate a new project; the folder must be absolute and exist. |
 | `shared/project-contracts.ts` | `updateProjectSchema` | Validate a project edit; absent fields are unchanged. |
 | `shared/project-contracts.ts` | `moveSessionToProjectSchema` | Validate moving a session into a project. |
@@ -889,7 +901,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `FileInfo` *(type)* | Metadata about one workspace file, without its contents. |
 | `shared/workspace.ts` | `WorkspaceFileRef` *(type)* | One workspace-relative path scoped to an agent or a chat. |
 
-## Modules (224)
+## Modules (230)
 
 | File | Export | When to use |
 |---|---|---|
@@ -906,9 +918,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/computer/contained.ts` | `insideRoot` | True when a real path stays inside its real root (or is the root itself). |
 | `main/computer/workspace-provider.ts` | `WorkspaceProvider` | When to use: expose a bot or chat workspace to the explorer and viewer, |
 | `main/context-menu.ts` | `installContextMenu` | The native right-click menu for text: copy a selection, and the usual edit |
+| `main/credentials/safe-storage.ts` | `SafeStorageCipher` | When to use: production wiring of the credential store. This is the only |
 | `main/git/status.ts` | `parseChanges` | Turn `git status --porcelain=v1` output into the change list the tree shows. |
 | `main/ipc/handlers/app.ts` | `registerAppHandlers` | Register bootstrap and bot-creation handlers. |
 | `main/ipc/handlers/chats.ts` | `registerChatHandlers` | Register chat handlers. |
+| `main/ipc/handlers/credentials.ts` | `registerCredentialHandlers` | Register OAuth credential reads, saves and removals. |
 | `main/ipc/handlers/git.ts` | `registerGitHandlers` | Register the read-only git surface behind the Changes panel. |
 | `main/ipc/handlers/mcp.ts` | `registerMcpHandlers` | Register the read-only MCP server listing behind the MCP tool panel. |
 | `main/ipc/handlers/permissions.ts` | `registerPermissionHandlers` | Register permission listing and approval handlers. |
@@ -928,6 +942,10 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/mcp/discovery.ts` | `discoverOpenCodeServers` | When to use: the Settings tab lists servers the user installed in OpenCode's |
 | `main/mcp/materialize.ts` | `writeMcpConfig` | Write the app's enabled MCP servers, and a `disabled` override per discovered |
 | `main/mcp/materializer.ts` | `McpMaterializer` | When to use: after enabling, adding or applying an MCP server, or at startup, |
+| `main/mcp/oauth.ts` | `credentialEnvFor` | The env names a static server reads: explicit names, else the credential's |
+| `main/mcp/oauth.ts` | `oauthBlock` | The OpenCode `oauth` block for one server, or undefined to omit it. |
+| `main/mcp/oauth.ts` | `envRequirements` | Static servers whose env vars the UI should report on. |
+| `main/mcp/oauth.ts` | `oauthServiceEnv` | Env vars to add to the service process: a stored credential fills only the |
 | `main/mcp/registry.ts` | `McpRegistry` | When to use: enable, add or apply a preset for an app-owned MCP server, or |
 | `main/opencode/normalize/content.ts` | `textFromContent` | Flatten OpenCode tool content into displayable text. |
 | `main/opencode/normalize/event.ts` | `normalizeEvent` | Map one OpenCode event to one app event, or null when irrelevant. |

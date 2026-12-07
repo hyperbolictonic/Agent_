@@ -187,4 +187,72 @@ describe('writeMcpConfig', () => {
       docs: { type: 'remote', url: 'https://docs.example/mcp' }
     })
   })
+
+  it('writes oauth and headers on a remote server', async () => {
+    const directory = await tempFolder()
+    const secured: McpServerConfig = {
+      name: 'gmail',
+      transport: 'remote',
+      url: 'https://gmail.googleapis.com/mcp/v1',
+      oauth: { mode: 'static', credentialID: 'google-one', scope: ['gmail.readonly'] },
+      headers: { 'X-API-Key': 'api-key' },
+      enabled: true
+    }
+
+    await writeMcpConfig(directory, [secured])
+
+    const config = await readConfig(directory)
+    expect(config.mcp.servers).toEqual({
+      gmail: {
+        type: 'remote',
+        url: 'https://gmail.googleapis.com/mcp/v1',
+        headers: { 'X-API-Key': 'api-key' },
+        oauth: {
+          client_id: '{env:AGENT_MCP_GOOGLE_ONE_CLIENT_ID}',
+          client_secret: '{env:AGENT_MCP_GOOGLE_ONE_CLIENT_SECRET}',
+          scope: 'gmail.readonly'
+        }
+      }
+    })
+  })
+
+  it('keeps oauth and headers on a disabled remote override', async () => {
+    const directory = await tempFolder()
+    await mkdir(join(directory, '.opencode'), { recursive: true })
+    await writeFile(
+      join(directory, '.opencode', 'opencode.json'),
+      JSON.stringify({
+        mcp: {
+          servers: {
+            gmail: {
+              type: 'remote',
+              url: 'https://gmail.googleapis.com/mcp/v1',
+              oauth: { client_id: '{env:X}', client_secret: '{env:Y}' },
+              headers: { 'X-API-Key': 'api-key' }
+            }
+          }
+        }
+      }),
+      'utf8'
+    )
+
+    const override: McpOpenCodeServer = {
+      name: 'gmail',
+      transport: 'remote',
+      url: 'https://gmail.googleapis.com/mcp/v1',
+      disabled: true
+    }
+    await writeMcpConfig(directory, [], [override])
+
+    const config = await readConfig(directory)
+    expect(config.mcp.servers).toEqual({
+      gmail: {
+        type: 'remote',
+        url: 'https://gmail.googleapis.com/mcp/v1',
+        disabled: true,
+        oauth: { client_id: '{env:X}', client_secret: '{env:Y}' },
+        headers: { 'X-API-Key': 'api-key' }
+      }
+    })
+  })
 })

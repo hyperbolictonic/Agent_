@@ -1,3 +1,5 @@
+import type { McpOAuthConfig } from './oauth'
+
 /** Where one MCP server stands as OpenCode reports it. */
 export type McpServerState = 'connected' | 'pending' | 'disabled' | 'failed' | 'needs_auth'
 
@@ -21,6 +23,9 @@ export interface McpServerConfig {
   command?: string
   url?: string
   environment?: Record<string, string>
+  oauth?: McpOAuthConfig
+  /** Static headers for API-key servers (`oauth: none`). */
+  headers?: Record<string, string>
   enabled: boolean
 }
 

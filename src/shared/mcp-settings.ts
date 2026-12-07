@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { oauthSchema } from './oauth'
 
 /** The fields a stored server and a to-be-added server share. */
 const serverFields = {
@@ -10,8 +11,13 @@ const serverFields = {
   environment: z.record(z.string(), z.string()).optional()
 }
 
-/** Validate one app-owned MCP server definition. */
-export const mcpServerConfigSchema = z.object({ ...serverFields, enabled: z.boolean() })
+/** Validate one app-owned MCP server definition, including OAuth references. */
+export const mcpServerConfigSchema = z.object({
+  ...serverFields,
+  enabled: z.boolean(),
+  oauth: oauthSchema.optional(),
+  headers: z.record(z.string(), z.string()).optional()
+})
 
 /** Validate an MCP server enablement change. */
 export const setMcpServerEnabledSchema = z.object({

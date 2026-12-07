@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-441 modules, 1082 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+446 modules, 1100 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -20,9 +20,12 @@
 | `main/computer/provider.ts` | 4: FileCapability, OsFileApi, ComputerCapabilities, ComputerProvider |
 | `main/computer/workspace-provider.ts` | 1: WorkspaceProvider |
 | `main/context-menu.ts` | 1: installContextMenu |
+| `main/credentials/safe-storage.ts` | 1: SafeStorageCipher |
+| `main/credentials/store.ts` | 2: CredentialStore, SecretCipher |
 | `main/git/status.ts` | 1: parseChanges |
 | `main/ipc/handlers/app.ts` | 1: registerAppHandlers |
 | `main/ipc/handlers/chats.ts` | 1: registerChatHandlers |
+| `main/ipc/handlers/credentials.ts` | 1: registerCredentialHandlers |
 | `main/ipc/handlers/git.ts` | 1: registerGitHandlers |
 | `main/ipc/handlers/mcp.ts` | 1: registerMcpHandlers |
 | `main/ipc/handlers/permissions.ts` | 1: registerPermissionHandlers |
@@ -42,6 +45,7 @@
 | `main/mcp/discovery.ts` | 2: parseOpenCodeServers, discoverOpenCodeServers |
 | `main/mcp/materialize.ts` | 1: writeMcpConfig |
 | `main/mcp/materializer.ts` | 1: McpMaterializer |
+| `main/mcp/oauth.ts` | 4: credentialEnvFor, oauthBlock, envRequirements, oauthServiceEnv |
 | `main/mcp/registry.ts` | 1: McpRegistry |
 | `main/opencode/adapter/catalog.ts` | 1: OpenCodeCatalog |
 | `main/opencode/adapter/connection.ts` | 2: OpenCodeConnection, Client |
@@ -122,12 +126,8 @@
 | `renderer/src/components/agents/agent-definition.tsx` | 1: AgentDefinition |
 | `renderer/src/components/agents/agent-manager.tsx` | 1: AgentManager |
 | `renderer/src/components/agents/agent-setup.tsx` | 1: AgentSetup |
-| `renderer/src/components/agents/agent-skills.tsx` | 1: AgentSkills |
-| `renderer/src/components/agents/model-slot.tsx` | 1: ModelSlot |
-| `renderer/src/components/chat/approval-card.tsx` | 1: ApprovalCard |
-| `renderer/src/components/chat/chat-pane.tsx` | 1: ChatPane |
 
-… and 304 more module(s) — grep the full index.
+… and 309 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

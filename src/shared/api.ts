@@ -11,6 +11,7 @@ import type {
 } from './terminal'
 import type { GitChangesResult, GitDiff, TurnFileDiff } from './git'
 import type { McpOpenCodeServer, McpServerInfo, McpTransport } from './mcp'
+import type { CredentialProfile, EnvRequirement } from './oauth'
 import type {
   ConvertSessionInput,
   CreateChatInput,
@@ -101,6 +102,18 @@ export interface DesktopApi {
     environment?: Record<string, string>
   }): Promise<Settings>
   applyMcpPreset(input: { id: string }): Promise<Settings>
+  /** OAuth client credentials for remote MCP servers; secrets are write-only. */
+  listCredentials(): Promise<CredentialProfile[]>
+  saveCredential(input: {
+    id?: string
+    provider: 'google'
+    label: string
+    clientId: string
+    secret: string
+  }): Promise<CredentialProfile>
+  removeCredential(input: { id: string }): Promise<void>
+  /** Which env vars each static server needs, and whether they resolve. */
+  mcpEnvStatus(): Promise<EnvRequirement[]>
   openExternal(url: string): Promise<void>
   listSchedules(): Promise<Schedule[]>
   createSchedule(input: CreateScheduleInput): Promise<Schedule>

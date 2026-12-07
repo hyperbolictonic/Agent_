@@ -12,8 +12,10 @@ import { OpenCodePermissions } from './permissions'
 import { OpenCodeSessions, sessionDirectory } from './sessions'
 
 /** Compose the OpenCode adapters into the port the supervisor consumes. */
-export function createOpenCodeAdapter(): OpenCodePort {
-  const connection = new OpenCodeConnection()
+export function createOpenCodeAdapter(
+  serviceEnv?: () => Promise<Record<string, string>>
+): OpenCodePort {
+  const connection = new OpenCodeConnection(serviceEnv)
   const catalog = new OpenCodeCatalog(connection)
   const sessions = new OpenCodeSessions(connection)
   const permissions = new OpenCodePermissions(connection)
@@ -21,6 +23,7 @@ export function createOpenCodeAdapter(): OpenCodePort {
 
   return {
     status: () => connection.status(),
+    restartService: () => connection.restart(),
     models: (directory) => catalog.models(directory),
     agents: (directory) => catalog.agents(directory),
     mcpServers: (directory) => catalog.mcpServers(directory),

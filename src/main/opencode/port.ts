@@ -29,6 +29,8 @@ export interface CreateSessionRequest {
 /** The OpenCode surface the rest of main depends on; adapters implement it. */
 export interface OpenCodePort {
   status(): Promise<ServerStatus>
+  /** Stop and re-ensure the service so stored credentials reach its env. */
+  restartService(): Promise<void>
   models(directory: string): Promise<ModelOption[]>
   agents(directory: string): Promise<AgentOption[]>
   sessions(directory: string, botID: string): Promise<SessionSummary[]>

@@ -1,5 +1,5 @@
 import { OpenCode } from '@opencode/client'
-import { Service } from '@opencode/client/service'
+import { Service, type Endpoint } from '@opencode/client/service'
 import type { ServerStatus } from '../../../shared/types'
 
 /** The generated OpenCode client type shared by the adapters. */
@@ -15,10 +15,12 @@ export class OpenCodeConnection {
   private url: string | undefined
   private endpointInfo: { url: string; headers: Record<string, string> } | null = null
 
+  constructor(private readonly serviceEnv?: () => Promise<Record<string, string>>) {}
+
   async connect(): Promise<Client> {
     if (this.client) return this.client
-    const service = (await Service.discover()) ?? (await Service.ensure())
-    if (!service) throw new Error('No OpenCode service is available')
+    const env = (await this.serviceEnv?.()) ?? {}
+    const service = Object.keys(env).length > 0 ? await this.startWithEnv(env) : await this.start()
     const headers = Service.headers(service) ?? {}
     this.url = service.url
     this.endpointInfo = { url: service.url, headers }
@@ -27,6 +29,26 @@ export class OpenCodeConnection {
       headers
     })
     return this.client
+  }
+
+  /** Drop the cached client and reconnect so a new credential set is applied. */
+  async restart(): Promise<void> {
+    this.client = null
+    this.url = undefined
+    this.endpointInfo = null
+    await this.connect()
+  }
+
+  /** Env is fixed at spawn, so an existing service is stopped before re-ensuring. */
+  private async startWithEnv(env: Record<string, string>): Promise<Endpoint> {
+    console.log('[opencode] restarting the service to apply MCP credentials')
+    await Service.stop()
+    return Service.ensure({ env })
+  }
+
+  /** Start a service with the inherited environment only. */
+  private async start(): Promise<Endpoint> {
+    return (await Service.discover()) ?? (await Service.ensure())
   }
 
   /** The service URL and handshake headers, for a second connection such as client MCP. */

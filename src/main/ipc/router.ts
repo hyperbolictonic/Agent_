@@ -1,6 +1,7 @@
 import type { Services } from '../composition'
 import { registerAppHandlers } from './handlers/app'
 import { registerChatHandlers } from './handlers/chats'
+import { registerCredentialHandlers } from './handlers/credentials'
 import { registerGitHandlers } from './handlers/git'
 import { registerMcpHandlers } from './handlers/mcp'
 import { registerPermissionHandlers } from './handlers/permissions'
@@ -18,6 +19,7 @@ import { registerWorkspaceHandlers } from './handlers/workspace'
 export function registerIpc(services: Services): void {
   registerAppHandlers(services)
   registerChatHandlers(services)
+  registerCredentialHandlers(services)
   registerRoleHandlers(services)
   registerScheduleHandlers(services)
   registerTeamHandlers(services)

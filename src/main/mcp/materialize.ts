@@ -2,6 +2,10 @@ import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { splitCommand, type McpOpenCodeServer, type McpServerConfig } from '../../shared/mcp'
+import { oauthBlock } from './oauth'
+
+/** The OpenCode `oauth` value an entry may carry. */
+type OAuthEntry = Record<string, unknown> | false
 
 /** A server entry as OpenCode's config schema accepts it. */
 type ServerEntry =
@@ -11,7 +15,13 @@ type ServerEntry =
       disabled?: true
       environment?: Record<string, string>
     }
-  | { type: 'remote'; url: string; disabled?: true }
+  | {
+      type: 'remote'
+      url: string
+      disabled?: true
+      oauth?: OAuthEntry
+      headers?: Record<string, string>
+    }
 
 /** A parsed config object; keys this app does not know are carried through. */
 type Config = Record<string, unknown>
@@ -31,10 +41,25 @@ function readConfig(text: string): Config {
   }
 }
 
+/** The remote fields a server supplies: headers and its OAuth block. */
+function remoteExtras(server: McpServerConfig): {
+  headers?: Record<string, string>
+  oauth?: OAuthEntry
+} {
+  const block = oauthBlock(server.name, server.oauth)
+  return {
+    ...(server.headers && Object.keys(server.headers).length > 0
+      ? { headers: server.headers }
+      : {}),
+    ...(block === undefined ? {} : { oauth: block })
+  }
+}
+
 /** One app-owned server as OpenCode expects it; null when it cannot be written. */
 function toEntry(server: McpServerConfig): ServerEntry | null {
   if (server.transport === 'remote') {
-    return server.url ? { type: 'remote', url: server.url } : null
+    if (!server.url) return null
+    return { type: 'remote', url: server.url, ...remoteExtras(server) }
   }
   const command = splitCommand(server.command ?? '')
   if (command.length === 0) return null
@@ -47,10 +72,23 @@ function toEntry(server: McpServerConfig): ServerEntry | null {
   }
 }
 
+/** The oauth/headers an override keeps from the entry it replaces. */
+function preservedExtras(prior: unknown): {
+  oauth?: OAuthEntry
+  headers?: Record<string, string>
+} {
+  if (!isObject(prior)) return {}
+  return {
+    ...(prior.oauth === undefined ? {} : { oauth: prior.oauth as OAuthEntry }),
+    ...(isObject(prior.headers) ? { headers: prior.headers as Record<string, string> } : {})
+  }
+}
+
 /** One disabled OpenCode server as a full override entry; null when unusable. */
-function toOverride(server: McpOpenCodeServer): ServerEntry | null {
+function toOverride(server: McpOpenCodeServer, prior: unknown): ServerEntry | null {
   if (server.transport === 'remote') {
-    return server.url ? { type: 'remote', url: server.url, disabled: true } : null
+    if (!server.url) return null
+    return { type: 'remote', url: server.url, disabled: true, ...preservedExtras(prior) }
   }
   if (!server.command?.length) return null
   return {
@@ -71,6 +109,7 @@ function mergeServers(
 ): Config {
   const existingMcp = isObject(config.mcp) ? config.mcp : {}
   const existingServers = isObject(existingMcp.servers) ? { ...existingMcp.servers } : {}
+  const priorServers = { ...existingServers }
 
   const managed = new Set([
     ...servers.map((server) => server.name),
@@ -89,7 +128,7 @@ function mergeServers(
     if (entry) existingServers[server.name] = entry
   }
   for (const server of overrides) {
-    const entry = toOverride(server)
+    const entry = toOverride(server, priorServers[server.name])
     if (entry) existingServers[server.name] = entry
   }
 

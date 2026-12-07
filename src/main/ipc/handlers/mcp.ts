@@ -2,6 +2,7 @@ import { ipcMain } from 'electron'
 import { workspaceListSchema } from '../../../shared/workspace-contracts'
 import type { Services } from '../../composition'
 import { requireBot } from '../require-bot'
+import { envRequirements } from '../../mcp/oauth'
 
 /** The workspace whose MCP servers the tools column lists. */
 async function directoryFor(
@@ -25,4 +26,12 @@ export function registerMcpHandlers(services: Services): void {
     return services.port.mcpServers(await directoryFor(services, parsed))
   })
   ipcMain.handle('mcp:discover', () => services.mcpDiscovery.list())
+  ipcMain.handle('mcp:envStatus', async () => {
+    const { mcpServers } = await services.settings.read()
+    const profiles = await services.credentials.list()
+    const stored = new Set(
+      profiles.filter((profile) => profile.hasSecret).map((profile) => profile.id)
+    )
+    return envRequirements(mcpServers, stored)
+  })
 }

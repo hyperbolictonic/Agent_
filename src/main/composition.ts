@@ -17,6 +17,9 @@ import { McpRegistry } from './mcp/registry'
 import { McpMaterializer } from './mcp/materializer'
 import { McpDiscovery } from './mcp/discovery-service'
 import { McpBridge } from './mcp/bridge'
+import { oauthServiceEnv } from './mcp/oauth'
+import { CredentialStore } from './credentials/store'
+import { SafeStorageCipher } from './credentials/safe-storage'
 import { SettingsService } from './settings'
 import { TeamRegistry } from './teams/registry'
 import { WorkspaceLocations } from './workspaces/locations'
@@ -59,6 +62,8 @@ export interface Services {
   mcpConfig: McpMaterializer
   /** Servers the user installed in OpenCode's own global config. */
   mcpDiscovery: McpDiscovery
+  /** OAuth client credentials used when a server's env vars are absent. */
+  credentials: CredentialStore
   locations: WorkspaceLocations
   terminal: TerminalRuntime
   scheduler: SchedulerService
@@ -277,7 +282,14 @@ export function createServices(): Services {
   const root = join(app.getPath('userData'), 'bots')
   const core = createCore(root)
   const { settings, locations, registry, roles, teams, projects, chats } = core
-  const adapterPort: OpenCodePort = createOpenCodeAdapter()
+  const credentials = new CredentialStore(
+    join(app.getPath('userData'), 'credentials.json'),
+    new SafeStorageCipher()
+  )
+  const adapterPort: OpenCodePort = createOpenCodeAdapter(async () => {
+    const { mcpServers } = await settings.read()
+    return oauthServiceEnv(mcpServers, credentials)
+  })
   const toolbox = new ToolboxService(
     join(app.getPath('userData'), 'tools'),
     join(app.getPath('userData'), 'tools.db')
@@ -327,6 +339,7 @@ export function createServices(): Services {
   void core.mcpConfig.reconcile().catch((error) => console.error('[mcp] reconcile failed', error))
   return {
     ...core,
+    credentials,
     chatRunner,
     port,
     supervisor,
