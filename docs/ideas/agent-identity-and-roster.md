@@ -159,22 +159,33 @@ Two slices, so a visual regression in A reverts without taking B with it.
 
 The ratchet is an absolute total and must only ever go down.
 
+Write the real baseline, review the diff, revert if it is wrong. `saveBaseline`
+merges per section, so `classLiterals` survives, and `baselineGate` compares
+against the existing section, so a growth is refused rather than accepted.
+
 ```sh
-# 1. After both slices: record the new floor.
-node scripts/anti-slop/check-duplicates.mjs --baseline "$TEMP/dupes-after.json" \
-  --update-baseline --quiet
+# 1. Record the new floor on the real file.
+node scripts/anti-slop/check-duplicates.mjs --update-baseline
 
-# 2. Prove no file grew before accepting it.
-node -e "const a=require('./anti-slop.baseline.json').duplicates;const b=require(process.env.TEMP+'/dupes-after.json').duplicates;for(const k of new Set([...Object.keys(a.files),...Object.keys(b.files)])){const d=(b.files[k]??0)-(a.files[k]??0);if(d>0)console.log('GREW',k,d)}console.log('total',a.totalDuplicatedLines,'->',b.totalDuplicatedLines)"
+# 2. Review every per-file move before accepting it.
+git diff anti-slop.baseline.json
 
-# 3. Only if no GREW line: copy it in.
+# 3. Revert and fix the debt if anything grew.
+git checkout -- anti-slop.baseline.json
 ```
 
 Rules:
 
 - Never accept a per-file increase, even if the total drops.
-- `totalDuplicatedLines` must be lower than 1008 before the file is committed.
+- `totalDuplicatedLines` must be lower than the previous value before the file is
+  committed.
 - The `baseline-growth` gate checks this file; a shrink passes it by design.
+
+**Do not snapshot to a temp path and copy it back.** `--baseline` is a read path
+for CI or a custom baseline, not a staging area. A fresh temp file has no
+previous section, so both guards go quiet, and copying it over the real file
+drops every other gate's section. That is how `classLiterals` was lost once;
+kit 0.7.12 adds `--dry-run`, which prints the delta and writes nothing.
 
 ## Gates and docs the change must satisfy
 
