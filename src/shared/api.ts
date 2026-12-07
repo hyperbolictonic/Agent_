@@ -101,7 +101,11 @@ export interface DesktopApi {
     url?: string
     environment?: Record<string, string>
   }): Promise<Settings>
-  applyMcpPreset(input: { id: string }): Promise<Settings>
+  applyMcpPreset(input: {
+    id: string
+    selection?: Array<{ name: string; scope?: string[] }>
+  }): Promise<Settings>
+  setMcpPresetEnabled(input: { id: string; enabled: boolean }): Promise<Settings>
   /** OAuth client credentials for remote MCP servers; secrets are write-only. */
   listCredentials(): Promise<CredentialProfile[]>
   saveCredential(input: {
@@ -113,7 +117,7 @@ export interface DesktopApi {
   }): Promise<CredentialProfile>
   removeCredential(input: { id: string }): Promise<void>
   /** Which env vars each static server needs, and whether they resolve. */
-  mcpEnvStatus(): Promise<EnvRequirement[]>
+  mcpEnvStatus(input?: { presetID?: string }): Promise<EnvRequirement[]>
   openExternal(url: string): Promise<void>
   listSchedules(): Promise<Schedule[]>
   createSchedule(input: CreateScheduleInput): Promise<Schedule>

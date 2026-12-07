@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { label, type LabelKey } from '../../../../shared/labels'
+import { label } from '../../../../shared/labels'
 import type {
   McpOpenCodeServer,
   McpPreset,
@@ -7,9 +7,7 @@ import type {
   McpServerState
 } from '../../../../shared/mcp'
 import type { AddMcpServerInput } from '../../../../shared/mcp-settings'
-import { MCP_PRESETS } from '../../../../shared/mcp-presets'
 import {
-  Grow,
   HintText,
   MetaText,
   Row,
@@ -28,18 +26,10 @@ import {
   useMcpStatuses
 } from '@/components/tools/mcp-status'
 import { useAppStore } from '@/stores/app-store'
+import { GoogleWorkspaceMcpDialog } from './google-workspace-mcp-dialog'
 import { McpCreateDialog } from './mcp-create-dialog'
-
-/** The last preset write, announced inline under the preset rows. */
-type PresetOutcome = { kind: 'applied' | 'error'; name: string }
-
-/** The one row frame shared by a server row and a preset row. */
-const MCP_ROW = 'flex items-start gap-3 p-4'
-
-/** Preset labels arrive as data, so their keys are plain strings. */
-function presetLabel(key: string): string {
-  return label(key as LabelKey)
-}
+import { MCP_ROW, googleSuccess, presetLabel, type PresetOutcome } from './mcp-presets-data'
+import { McpPresets } from './mcp-presets-section'
 
 /** Remove the error for one row, keeping the same object when there is nothing to drop. */
 function withoutKey(errors: Record<string, string>, key: string): Record<string, string> {
@@ -103,62 +93,30 @@ function ServerRow({
   )
 }
 
-/** One shipped preset and the action that writes its servers. */
-function PresetRow({
-  preset,
-  disabled,
-  onApply
-}: {
-  preset: McpPreset
-  disabled: boolean
-  onApply: () => void
-}): React.JSX.Element {
-  const name = presetLabel(preset.nameKey)
-  return (
-    <li className={MCP_ROW}>
-      <Grow as="div">
-        <Title>{name}</Title>
-        <p className="mt-1 block text-sm text-muted-foreground">{presetLabel(preset.summaryKey)}</p>
-      </Grow>
-      <Button
-        variant="outline"
-        size="sm"
-        disabled={disabled}
-        aria-label={label('settings.mcp.applyNamed', { name })}
-        onClick={onApply}
-      >
-        {label('settings.mcp.apply')}
-      </Button>
-    </li>
-  )
-}
-
 /** The write half of the tab: the one-write gate, the last errors, the last outcome. */
 interface McpWrites {
   busy: boolean
   rowErrors: Record<string, string>
   presetOutcome: PresetOutcome | null
   writeError: string | null
+  /** The gate itself, so a dialog can commit its own form inside it. */
+  write: (action: () => Promise<unknown>) => Promise<void>
   toggle: (server: McpServerConfig) => Promise<void>
   toggleDiscovered: (server: McpOpenCodeServer) => Promise<void>
   apply: (preset: McpPreset) => Promise<void>
+  setPresetEnabled: (preset: McpPreset, enabled: boolean) => Promise<void>
   add: (input: AddMcpServerInput) => Promise<void>
+  /** Replaces the preset outcome line, e.g. after a setup dialog finishes. */
+  announce: (outcome: PresetOutcome) => void
 }
 
-/**
- * Every MCP write rewrites the whole server list, so only one may run at a
- * time: a second read-modify-write can drop the change made by the first.
- */
-function useMcpWrites(reloadDiscovered: () => Promise<void>): McpWrites {
-  const setMcpServerEnabled = useAppStore((state) => state.setMcpServerEnabled)
-  const addMcpServer = useAppStore((state) => state.addMcpServer)
-  const applyMcpPreset = useAppStore((state) => state.applyMcpPreset)
+/** The one-write gate: every MCP write runs inside it, one at a time. */
+function useWriteGate(): {
+  busy: boolean
+  run: (action: () => Promise<unknown>) => Promise<void>
+} {
   const [busy, setBusy] = useState(false)
-  const [rowErrors, setRowErrors] = useState<Record<string, string>>({})
-  const [presetOutcome, setPresetOutcome] = useState<PresetOutcome | null>(null)
-  const [writeError, setWriteError] = useState<string | null>(null)
-
-  const write = async (action: () => Promise<unknown>): Promise<void> => {
+  const run = async (action: () => Promise<unknown>): Promise<void> => {
     setBusy(true)
     try {
       await action()
@@ -166,13 +124,63 @@ function useMcpWrites(reloadDiscovered: () => Promise<void>): McpWrites {
       setBusy(false)
     }
   }
+  return { busy, run }
+}
+
+/** Preset writes: adding a whole preset, and switching its configured members. */
+function usePresetWrites(
+  run: (action: () => Promise<unknown>) => Promise<void>,
+  setWriteError: (message: string | null) => void
+): {
+  presetOutcome: PresetOutcome | null
+  apply: (preset: McpPreset) => Promise<void>
+  setPresetEnabled: (preset: McpPreset, enabled: boolean) => Promise<void>
+  announce: (outcome: PresetOutcome) => void
+} {
+  const applyMcpPreset = useAppStore((state) => state.applyMcpPreset)
+  const setMcpPresetEnabled = useAppStore((state) => state.setMcpPresetEnabled)
+  const [presetOutcome, setPresetOutcome] = useState<PresetOutcome | null>(null)
+
+  const apply = async (preset: McpPreset): Promise<void> => {
+    const name = presetLabel(preset.nameKey)
+    setWriteError(null)
+    setPresetOutcome(null)
+    try {
+      await run(() => applyMcpPreset(preset.id))
+      setPresetOutcome({ kind: 'applied', name })
+    } catch {
+      setPresetOutcome({ kind: 'error', name })
+    }
+  }
+
+  /** Switch the configured members of a preset; the store carries the new state. */
+  const setPresetEnabled = async (preset: McpPreset, enabled: boolean): Promise<void> => {
+    const name = presetLabel(preset.nameKey)
+    setWriteError(null)
+    try {
+      await run(() => setMcpPresetEnabled(preset.id, enabled))
+    } catch {
+      setWriteError(label('settings.mcp.presetError', { name }))
+    }
+  }
+
+  return { presetOutcome, apply, setPresetEnabled, announce: setPresetOutcome }
+}
+
+function useMcpWrites(reloadDiscovered: () => Promise<void>): McpWrites {
+  const setMcpServerEnabled = useAppStore((state) => state.setMcpServerEnabled)
+  const addMcpServer = useAppStore((state) => state.addMcpServer)
+  const { busy, run } = useWriteGate()
+  const [rowErrors, setRowErrors] = useState<Record<string, string>>({})
+  const [writeError, setWriteError] = useState<string | null>(null)
+  const presets = usePresetWrites(run, setWriteError)
 
   const toggle = async (server: McpServerConfig): Promise<void> => {
     const name = server.title ?? server.name
     setWriteError(null)
     setRowErrors((current) => withoutKey(current, server.name))
     try {
-      await write(() => setMcpServerEnabled(server.name, !server.enabled))
+      await run(() => setMcpServerEnabled(server.name, !server.enabled))
     } catch {
       // The store kept the old value, so the switch snaps back on its own.
       const message = label('settings.mcp.toggleError', { name })
@@ -181,19 +189,7 @@ function useMcpWrites(reloadDiscovered: () => Promise<void>): McpWrites {
     }
   }
 
-  const apply = async (preset: McpPreset): Promise<void> => {
-    const name = presetLabel(preset.nameKey)
-    setWriteError(null)
-    setPresetOutcome(null)
-    try {
-      await write(() => applyMcpPreset(preset.id))
-      setPresetOutcome({ kind: 'applied', name })
-    } catch {
-      setPresetOutcome({ kind: 'error', name })
-    }
-  }
-
-  const add = (input: AddMcpServerInput): Promise<void> => write(() => addMcpServer(input))
+  const add = (input: AddMcpServerInput): Promise<void> => run(() => addMcpServer(input))
 
   /** A discovered server is switched with a workspace override, then re-read. */
   const toggleDiscovered = async (server: McpOpenCodeServer): Promise<void> => {
@@ -201,7 +197,7 @@ function useMcpWrites(reloadDiscovered: () => Promise<void>): McpWrites {
     setWriteError(null)
     try {
       // `checked` is `!disabled`, so the click asks for the current disabled flag.
-      await write(async () => {
+      await run(async () => {
         await window.api.setMcpDiscoveredEnabled({ name: server.name, enabled: server.disabled })
         await reloadDiscovered()
       })
@@ -210,7 +206,19 @@ function useMcpWrites(reloadDiscovered: () => Promise<void>): McpWrites {
     }
   }
 
-  return { busy, rowErrors, presetOutcome, writeError, toggle, toggleDiscovered, apply, add }
+  return {
+    busy,
+    rowErrors,
+    presetOutcome: presets.presetOutcome,
+    writeError,
+    write: run,
+    toggle,
+    toggleDiscovered,
+    apply: presets.apply,
+    setPresetEnabled: presets.setPresetEnabled,
+    add,
+    announce: presets.announce
+  }
 }
 
 /** Title and the only action that opens the add dialog. */
@@ -232,53 +240,6 @@ function McpHeader({
         {label('settings.mcp.add')}
       </Button>
     </Row>
-  )
-}
-
-/** The shipped presets, each applied in one write, plus the last outcome. */
-function McpPresets({
-  busy,
-  outcome,
-  onApply
-}: {
-  busy: boolean
-  outcome: PresetOutcome | null
-  onApply: (preset: McpPreset) => void
-}): React.JSX.Element | null {
-  if (MCP_PRESETS.length === 0) return null
-  return (
-    <section aria-label={label('settings.mcp.presets')} className="rounded-lg border border-border">
-      <div className="border-b border-border/60 px-4 py-2">
-        <Title>{label('settings.mcp.presets')}</Title>
-      </div>
-      <ul className="divide-y divide-border">
-        {MCP_PRESETS.map((preset) => (
-          <PresetRow
-            key={preset.id}
-            preset={preset}
-            disabled={busy}
-            onApply={() => onApply(preset)}
-          />
-        ))}
-      </ul>
-      {outcome ? (
-        <div className="border-t border-border/60 px-4 py-2">
-          {outcome.kind === 'applied' ? (
-            <div role="status">
-              <HintText className="p-0">
-                {label('settings.mcp.applied', { name: outcome.name })}
-              </HintText>
-            </div>
-          ) : (
-            <div role="alert">
-              <HintText tone="danger" className="p-0">
-                {label('settings.mcp.presetError', { name: outcome.name })}
-              </HintText>
-            </div>
-          )}
-        </div>
-      ) : null}
-    </section>
   )
 }
 
@@ -401,6 +362,36 @@ function useAddFocus(open: boolean, button: React.RefObject<HTMLButtonElement | 
   }, [open, button])
 }
 
+/** Open state for the Google setup dialog; each open starts a fresh draft. */
+function useSetupDialog(): {
+  open: boolean
+  token: number
+  openDialog: (opener?: HTMLElement | null) => void
+  setOpen: (open: boolean) => void
+} {
+  const [open, setOpen] = useState(false)
+  const [token, setToken] = useState(0)
+  const opener = useRef<HTMLElement | null>(null)
+  const wasOpen = useRef(false)
+
+  // Focus returns to the exact control that opened the dialog: switch or button.
+  useEffect(() => {
+    if (!open && wasOpen.current) opener.current?.focus()
+    wasOpen.current = open
+  }, [open])
+
+  return {
+    open,
+    token,
+    openDialog: (element) => {
+      opener.current = element ?? null
+      setToken((value) => value + 1)
+      setOpen(true)
+    },
+    setOpen
+  }
+}
+
 /**
  * Settings tab for the MCP servers the app owns — enable them, add one, or apply
  * a shipped preset — plus the ones OpenCode installs, with live workspace status.
@@ -412,6 +403,7 @@ export function McpSettings(): React.JSX.Element {
   const statuses = useMcpStatuses({ botID, chatID, servers, discovered: discovered.servers })
   const writes = useMcpWrites(discovered.reload)
   const search = useMcpQuery(servers, discovered.servers)
+  const google = useSetupDialog()
   const [createOpen, setCreateOpen] = useState(false)
   const addButton = useRef<HTMLButtonElement | null>(null)
   useAddFocus(createOpen, addButton)
@@ -424,7 +416,10 @@ export function McpSettings(): React.JSX.Element {
       <McpPresets
         busy={writes.busy}
         outcome={writes.presetOutcome}
+        servers={servers}
         onApply={(preset) => void writes.apply(preset)}
+        onSetup={google.openDialog}
+        setEnabled={(preset, enabled) => void writes.setPresetEnabled(preset, enabled)}
       />
 
       <SearchField
@@ -458,6 +453,17 @@ export function McpSettings(): React.JSX.Element {
         busy={writes.busy}
         onAdd={writes.add}
         onCreated={() => search.setQuery('')}
+      />
+
+      <GoogleWorkspaceMcpDialog
+        key={google.token}
+        open={google.open}
+        onOpenChange={google.setOpen}
+        runWrite={writes.write}
+        onApplied={() => {
+          search.setQuery('')
+          writes.announce(googleSuccess())
+        }}
       />
     </Stack>
   )

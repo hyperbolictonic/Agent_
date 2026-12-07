@@ -1,7 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { McpServerConfig } from '../../shared/mcp'
 import { credentialEnvNames } from '../../shared/oauth'
-import { credentialEnvFor, envRequirements, oauthBlock, oauthServiceEnv } from './oauth'
+import {
+  credentialEnvFor,
+  envRequirements,
+  oauthBlock,
+  oauthServiceEnv,
+  presetEnvRequirements
+} from './oauth'
 
 const server = (name: string, oauth: McpServerConfig['oauth']): McpServerConfig => ({
   name,
@@ -197,5 +203,40 @@ describe('oauthServiceEnv', () => {
     const dynamic = server('search', { mode: 'dynamic' })
     const noID = server('docs', { mode: 'static' })
     expect(await oauthServiceEnv([dynamic, noID], store, {})).toEqual({})
+  })
+})
+
+describe('presetEnvRequirements', () => {
+  it('reads the preset servers before any of them is applied', () => {
+    const rows = presetEnvRequirements('google-workspace', new Set(), {})
+
+    expect(rows.map((row) => row.name)).toEqual([
+      'gmail',
+      'drive',
+      'docs',
+      'sheets',
+      'slides',
+      'calendar',
+      'chat',
+      'tasks',
+      'people'
+    ])
+    expect(rows[0]).toEqual({
+      name: 'gmail',
+      clientIdEnv: 'GOOGLE_WORKSPACE_MCP_CLIENT_ID',
+      clientSecretEnv: 'GOOGLE_WORKSPACE_MCP_CLIENT_SECRET',
+      clientIdSet: false,
+      clientSecretSet: false,
+      source: 'missing'
+    })
+  })
+
+  it('reports a stored credential as the source for the shared client', () => {
+    const rows = presetEnvRequirements('google-workspace', new Set(['google-workspace']), {})
+    expect(rows.every((row) => row.source === 'stored')).toBe(true)
+  })
+
+  it('rejects an unknown preset id', () => {
+    expect(() => presetEnvRequirements('nope', new Set(), {})).toThrow(/Unknown MCP preset/)
   })
 })

@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 446 files, 1100 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 450 files, 1125 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -21,7 +21,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-layout-store.ts` | `rememberLayout` | Persist a workspace's groups for a reload or crash, if storage allows. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (204)
+## Components (206)
 
 | File | Export | When to use |
 |---|---|---|
@@ -102,7 +102,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/settings/confirm-dialog.tsx` | `ConfirmDialog` | Confirm a destructive or discard action without leaving the current panel.  * @primitive Shared yes/no confirmation dialog. |
 | `renderer/src/components/settings/detail-section.tsx` | `SettingsDetailSection` | Shared list/detail chrome for settings editors with discard and delete dialogs. |
 | `renderer/src/components/settings/general-settings.tsx` | `GeneralSettings` | Read-only app and connection details. |
+| `renderer/src/components/settings/google-workspace-mcp-dialog.tsx` | `GoogleWorkspaceMcpDialog` | The Google Workspace setup: credentials, products, and one gated apply. |
 | `renderer/src/components/settings/mcp-create-dialog.tsx` | `McpCreateDialog` | Name one MCP server, pick its transport, and give it the command or URL it |
+| `renderer/src/components/settings/mcp-presets-section.tsx` | `McpPresets` | The shipped presets as switches, plus the last outcome. |
 | `renderer/src/components/settings/mcp-settings.tsx` | `McpSettings` | Settings tab for the MCP servers the app owns — enable them, add one, or apply |
 | `renderer/src/components/settings/module-dialog.tsx` | `ModuleDialog` | Explain one module and let the user toggle it. |
 | `renderer/src/components/settings/modules-settings.tsx` | `ModulesSettings` | Settings tab listing every bundled module and its toggle. |
@@ -309,7 +311,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/view-options.ts` | `Mode` *(type)* | Which body the viewer shows for the selected file. |
 | `renderer/src/lib/view-options.ts` | `ViewOption` *(type)* | When to use: one switch chip in the file viewer header (Rendered, Source, Diff). |
 
-## Types (587)
+## Types (608)
 
 | File | Export | When to use |
 |---|---|---|
@@ -512,6 +514,24 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/schedules/use-schedules.ts` | `useCronPreview` | Validate a cron expression through the scheduler's own parser, debounced so |
 | `renderer/src/components/schedules/use-schedules.ts` | `CronPreviewState` *(type)* | How the cron preview resolved for the dialog. |
 | `renderer/src/components/schedules/use-schedules.ts` | `CronPreview` *(type)* | The preview plus the exact expression it describes. |
+| `renderer/src/components/settings/google-workspace-setup.ts` | `productScopes` | When to use: read every permission a product ships, selected or not. |
+| `renderer/src/components/settings/google-workspace-setup.ts` | `accessMode` | When to use: decide whether the dialog shows env, stored, or empty credentials. |
+| `renderer/src/components/settings/google-workspace-setup.ts` | `useGoogleSetup` | When to use: drive one opening of the Google Workspace setup dialog. |
+| `renderer/src/components/settings/google-workspace-setup.ts` | `GOOGLE_IDS` | Ids the dialog's fields, hints and messages point at. |
+| `renderer/src/components/settings/google-workspace-setup.ts` | `GOOGLE_PRODUCTS` | When to use: list the Workspace products the preset ships, in preset order. |
+| `renderer/src/components/settings/google-workspace-setup.ts` | `GoogleProduct` *(type)* | One Workspace product: its server name and the scopes the preset gives it. |
+| `renderer/src/components/settings/google-workspace-setup.ts` | `Access` *(type)* | What the environment and the credential store say right now. |
+| `renderer/src/components/settings/google-workspace-setup.ts` | `Mode` *(type)* | How the credentials section presents itself. |
+| `renderer/src/components/settings/google-workspace-setup.ts` | `Failure` *(type)* | When to use: name which step failed, so retry can keep a saved credential. |
+| `renderer/src/components/settings/google-workspace-setup.ts` | `ProductChoice` *(type)* | One product's choice: whether it is on, and which of its scopes are chosen. |
+| `renderer/src/components/settings/google-workspace-setup.ts` | `CredentialDraft` *(type)* | The two credential fields, their messages, and the blur rule. |
+| `renderer/src/components/settings/google-workspace-setup.ts` | `CommitStep` *(type)* | How one gated commit ended. |
+| `renderer/src/components/settings/google-workspace-setup.ts` | `GoogleSetup` *(type)* | Everything the dialog shell needs from one opening of the form. |
+| `renderer/src/components/settings/google-workspace-setup.ts` | `GoogleSetupProps` *(type)* | When to use: carry the dialog's shared props from the page into the form hooks. |
+| `renderer/src/components/settings/mcp-presets-data.ts` | `presetLabel` | When to use: resolve a preset's label key, which arrives as plain data. |
+| `renderer/src/components/settings/mcp-presets-data.ts` | `googleSuccess` | When to use: announce a finished Google Workspace setup where presets report. |
+| `renderer/src/components/settings/mcp-presets-data.ts` | `MCP_ROW` | The one row frame shared by a server row and a preset row. |
+| `renderer/src/components/settings/mcp-presets-data.ts` | `PresetOutcome` *(type)* | The last preset write, announced inline under the preset rows. |
 | `renderer/src/components/settings/role-filter.ts` | `filterRoles` | Filter roles by a case-insensitive name/summary query and built-in/custom origin. |
 | `renderer/src/components/settings/role-filter.ts` | `RoleKind` *(type)* | Which role origins a filter keeps. |
 | `renderer/src/components/shell/chat-candidates.ts` | `botCandidate` | One app agent as a picker candidate. |
@@ -745,7 +765,10 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/mcp-settings.ts` | `setMcpServerEnabledSchema` | Validate an MCP server enablement change. |
 | `shared/mcp-settings.ts` | `setMcpDiscoveredSchema` | Validate an OpenCode-installed server's disable override. |
 | `shared/mcp-settings.ts` | `addMcpServerSchema` | Validate a new MCP server; a local one needs a command, a remote one a URL. |
-| `shared/mcp-settings.ts` | `applyMcpPresetSchema` | Validate an MCP preset application. |
+| `shared/mcp-settings.ts` | `presetSelectionSchema` | Validate one product chosen when applying a preset. |
+| `shared/mcp-settings.ts` | `applyMcpPresetSchema` | Validate an MCP preset application, optionally limited to chosen products. |
+| `shared/mcp-settings.ts` | `mcpEnvStatusSchema` | Validate an env-status query, optionally for one preset's servers. |
+| `shared/mcp-settings.ts` | `setMcpPresetEnabledSchema` | Validate switching a shipped preset's members on or off. |
 | `shared/mcp-settings.ts` | `SetMcpServerEnabledInput` *(type)* | Inferred input for toggling an app-owned MCP server. |
 | `shared/mcp-settings.ts` | `SetMcpDiscoveredInput` *(type)* | Inferred input for toggling an OpenCode-installed MCP server. |
 | `shared/mcp-settings.ts` | `AddMcpServerInput` *(type)* | Inferred input for adding an app-owned MCP server. |
@@ -901,7 +924,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `FileInfo` *(type)* | Metadata about one workspace file, without its contents. |
 | `shared/workspace.ts` | `WorkspaceFileRef` *(type)* | One workspace-relative path scoped to an agent or a chat. |
 
-## Modules (230)
+## Modules (232)
 
 | File | Export | When to use |
 |---|---|---|
@@ -945,6 +968,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/mcp/oauth.ts` | `credentialEnvFor` | The env names a static server reads: explicit names, else the credential's |
 | `main/mcp/oauth.ts` | `oauthBlock` | The OpenCode `oauth` block for one server, or undefined to omit it. |
 | `main/mcp/oauth.ts` | `envRequirements` | Static servers whose env vars the UI should report on. |
+| `main/mcp/oauth.ts` | `presetEnvRequirements` | Requirements for a preset's servers, resolved before the preset is applied. |
 | `main/mcp/oauth.ts` | `oauthServiceEnv` | Env vars to add to the service process: a stored credential fills only the |
 | `main/mcp/registry.ts` | `McpRegistry` | When to use: enable, add or apply a preset for an app-owned MCP server, or |
 | `main/opencode/normalize/content.ts` | `textFromContent` | Flatten OpenCode tool content into displayable text. |
@@ -1084,6 +1108,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/stores/view-actions.ts` | `createViewActions` | Navigation, panel and selection setters; no IO, no model turns. |
 | `shared/config.ts` | `appConfig` | Build-time configuration: user-facing labels and module defaults. |
 | `shared/links.ts` | `openExternalSchema` | Validate a web link before handing it to the operating system. |
+| `shared/mcp-presets.ts` | `requirePreset` | Resolve one shipped preset by id; an unknown id is a caller error. |
 | `shared/mcp-presets.ts` | `MCP_PRESETS` | Presets shipped with the build. Each entry is a real, usable group; leave a |
 | `shared/proposal-contracts.ts` | `proposalStatusSchema` | Where a proposal stands after review. |
 | `shared/proposal-contracts.ts` | `proposalIDField` | The id an agent or the review UI uses to address one proposal. |

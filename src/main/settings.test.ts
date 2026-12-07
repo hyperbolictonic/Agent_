@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { McpPreset } from '../shared/mcp'
+import { requirePreset } from '../shared/mcp-presets'
 import { McpRegistry } from './mcp/registry'
 import { SettingsService } from './settings'
 
@@ -26,6 +27,29 @@ const preset: McpPreset = {
   servers: [
     { name: 'drive', title: 'Drive', transport: 'remote', url: 'https://drive.example/mcp' },
     { name: 'notes', transport: 'local', command: 'notes-mcp' }
+  ]
+}
+
+/** A preset with per-product OAuth scopes, mirroring the Google shape. */
+const scoped: McpPreset = {
+  id: 'workspace',
+  nameKey: 'mcp.preset.workspace',
+  summaryKey: 'mcp.preset.workspace.summary',
+  servers: [
+    {
+      name: 'gmail',
+      title: 'Gmail',
+      transport: 'remote',
+      url: 'https://gmail.example/mcp',
+      oauth: { mode: 'static', credentialID: 'google', scope: ['gmail.readonly'] }
+    },
+    {
+      name: 'drive',
+      title: 'Drive',
+      transport: 'remote',
+      url: 'https://drive.example/mcp',
+      oauth: { mode: 'static', credentialID: 'google', scope: ['drive.readonly'] }
+    }
   ]
 }
 
@@ -76,6 +100,97 @@ describe('McpRegistry', () => {
       { name: 'notes', transport: 'local', command: 'notes-mcp', enabled: true }
     ])
     expect((await service.read()).mcpServers).toEqual(applied.mcpServers)
+  })
+
+  it('applies only the selected products of a preset', async () => {
+    const service = new SettingsService(await tempFile())
+    const mcp = new McpRegistry(service)
+
+    const applied = await mcp.applyPreset(scoped, [{ name: 'gmail' }])
+
+    expect(applied.mcpServers).toHaveLength(1)
+    expect(applied.mcpServers[0]).toMatchObject({
+      name: 'gmail',
+      title: 'Gmail',
+      enabled: true,
+      oauth: { mode: 'static', credentialID: 'google', scope: ['gmail.readonly'] }
+    })
+  })
+
+  it('replaces the scope with the chosen one and keeps unrelated servers', async () => {
+    const service = new SettingsService(await tempFile())
+    const mcp = new McpRegistry(service)
+    await mcp.add({
+      name: 'gmail',
+      title: 'My Gmail',
+      transport: 'remote',
+      url: 'https://my.example/gmail'
+    })
+    await mcp.add({ name: 'personal', transport: 'local', command: 'my-mcp' })
+    await mcp.setEnabled('personal', false)
+
+    const applied = await mcp.applyPreset(scoped, [
+      { name: 'gmail', scope: ['gmail.modify', 'gmail.compose'] },
+      { name: 'unknown' }
+    ])
+
+    expect(applied.mcpServers).toHaveLength(2)
+    expect(applied.mcpServers.find((server) => server.name === 'gmail')).toMatchObject({
+      title: 'My Gmail',
+      url: 'https://my.example/gmail',
+      enabled: true,
+      oauth: { mode: 'static', credentialID: 'google', scope: ['gmail.modify', 'gmail.compose'] }
+    })
+    expect(applied.mcpServers.find((server) => server.name === 'personal')).toMatchObject({
+      enabled: false
+    })
+  })
+
+  it('switches only present preset members on and never adds one', async () => {
+    const service = new SettingsService(await tempFile())
+    const mcp = new McpRegistry(service)
+    await mcp.add({ name: 'gmail', transport: 'remote', url: 'https://my.example/gmail' })
+    await mcp.setEnabled('gmail', false)
+
+    const switched = await mcp.setPresetEnabled(scoped, true)
+
+    expect(switched.mcpServers).toEqual([
+      {
+        name: 'gmail',
+        transport: 'remote',
+        url: 'https://my.example/gmail',
+        enabled: true
+      }
+    ])
+  })
+
+  it('switches present members off without removing or changing them', async () => {
+    const service = new SettingsService(await tempFile())
+    const mcp = new McpRegistry(service)
+    await mcp.add({
+      name: 'gmail',
+      title: 'My Gmail',
+      transport: 'remote',
+      url: 'https://my.example/gmail'
+    })
+    await mcp.add({ name: 'personal', transport: 'local', command: 'my-mcp' })
+
+    const switched = await mcp.setPresetEnabled(scoped, false)
+
+    expect(switched.mcpServers).toEqual([
+      {
+        name: 'gmail',
+        title: 'My Gmail',
+        transport: 'remote',
+        url: 'https://my.example/gmail',
+        enabled: false
+      },
+      { name: 'personal', transport: 'local', command: 'my-mcp', enabled: true }
+    ])
+  })
+
+  it('refuses an unknown preset id', () => {
+    expect(() => requirePreset('nope')).toThrow('Unknown MCP preset "nope"')
   })
 
   it('records and clears a discovered disable, notifying on each real change', async () => {

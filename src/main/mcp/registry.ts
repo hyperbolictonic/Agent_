@@ -1,7 +1,27 @@
 import type { McpPreset, McpServerConfig } from '../../shared/mcp'
-import type { AddMcpServerInput } from '../../shared/mcp-settings'
+import type { AddMcpServerInput, ApplyMcpPresetInput } from '../../shared/mcp-settings'
 import type { Settings } from '../../shared/settings'
 import type { SettingsService } from '../settings'
+
+/** A preset server definition, before enablement is decided. */
+type PresetDefinition = Omit<McpServerConfig, 'enabled'>
+
+/** A chosen scope replaces the preset's scope, leaving the rest of its oauth block. */
+function withScope(definition: PresetDefinition, scope: string[] | undefined): PresetDefinition {
+  if (!scope || !definition.oauth) return definition
+  return { ...definition, oauth: { ...definition.oauth, scope } }
+}
+
+/** Enable an existing server; a chosen scope is the only field overridden. */
+function enableExisting(
+  server: McpServerConfig,
+  definition: PresetDefinition,
+  scope: string[] | undefined
+): McpServerConfig {
+  if (!scope) return { ...server, enabled: true }
+  const oauth = server.oauth ?? definition.oauth
+  return { ...server, enabled: true, ...(oauth ? { oauth: { ...oauth, scope } } : {}) }
+}
 
 /**
  * When to use: enable, add or apply a preset for an app-owned MCP server, or
@@ -38,17 +58,38 @@ export class McpRegistry {
   /**
    * Apply a preset: enable matching servers and append missing ones, in one
    * write. An existing server keeps its own definition — applying a preset
-   * never overwrites a user's configuration, only turns it on.
+   * never overwrites a user's configuration, only turns it on. With a
+   * selection, only those products apply, and a chosen scope is the one field
+   * an existing definition has overridden.
    */
-  async applyPreset(preset: McpPreset): Promise<Settings> {
+  async applyPreset(
+    preset: McpPreset,
+    selection?: ApplyMcpPresetInput['selection']
+  ): Promise<Settings> {
     const current = await this.settings.read()
+    const selected = selection ? new Map(selection.map((entry) => [entry.name, entry.scope])) : null
     const servers: McpServerConfig[] = [...current.mcpServers]
     for (const definition of preset.servers) {
+      if (selected && !selected.has(definition.name)) continue
+      const scope = selected?.get(definition.name)
       const index = servers.findIndex((server) => server.name === definition.name)
-      if (index === -1) servers.push({ ...definition, enabled: true })
-      else servers[index] = { ...servers[index], enabled: true }
+      if (index === -1) servers.push({ ...withScope(definition, scope), enabled: true })
+      else servers[index] = enableExisting(servers[index], definition, scope)
     }
     return this.commit(await this.settings.setPreference({ mcpServers: servers }))
+  }
+
+  /**
+   * Switch a preset's members on or off in place. Only servers already in the
+   * list are touched; nothing is added, and disabling never removes a server.
+   */
+  async setPresetEnabled(preset: McpPreset, enabled: boolean): Promise<Settings> {
+    const current = await this.settings.read()
+    const names = new Set(preset.servers.map((server) => server.name))
+    const mcpServers = current.mcpServers.map((server) =>
+      names.has(server.name) ? { ...server, enabled } : server
+    )
+    return this.commit(await this.settings.setPreference({ mcpServers }))
   }
 
   /**

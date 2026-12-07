@@ -1,4 +1,42 @@
-import type { McpPreset } from './mcp'
+import type { McpPreset, McpServerConfig } from './mcp'
+
+/** The OpenCode MCP callback every Google Workspace client registers. */
+const GOOGLE_REDIRECT_URI = 'http://127.0.0.1:19876/mcp/oauth/callback'
+
+/** Google scope names become full auth URLs in the OAuth block. */
+function googleScope(scope: string): string {
+  return `https://www.googleapis.com/auth/${scope}`
+}
+
+/** One Workspace product; all nine share the preset's static client. */
+function googleWorkspaceServer(
+  name: string,
+  title: string,
+  url: string,
+  scopes: string[]
+): Omit<McpServerConfig, 'enabled'> {
+  return {
+    name,
+    title,
+    transport: 'remote',
+    url,
+    oauth: {
+      mode: 'static',
+      credentialID: 'google-workspace',
+      clientIdEnv: 'GOOGLE_WORKSPACE_MCP_CLIENT_ID',
+      clientSecretEnv: 'GOOGLE_WORKSPACE_MCP_CLIENT_SECRET',
+      redirectUri: GOOGLE_REDIRECT_URI,
+      scope: scopes.map(googleScope)
+    }
+  }
+}
+
+/** Resolve one shipped preset by id; an unknown id is a caller error. */
+export function requirePreset(id: string): McpPreset {
+  const preset = MCP_PRESETS.find((item) => item.id === id)
+  if (!preset) throw new Error(`Unknown MCP preset "${id}"`)
+  return preset
+}
 
 /**
  * Presets shipped with the build. Each entry is a real, usable group; leave a
@@ -27,6 +65,64 @@ export const MCP_PRESETS: McpPreset[] = [
         transport: 'local',
         command: 'npx -y @modelcontextprotocol/server-sequential-thinking'
       }
+    ]
+  },
+  {
+    id: 'google-workspace',
+    nameKey: 'settings.mcp.preset.google.name',
+    summaryKey: 'settings.mcp.preset.google.summary',
+    servers: [
+      googleWorkspaceServer('gmail', 'Gmail', 'https://gmailmcp.googleapis.com/mcp/v1', [
+        'gmail.readonly',
+        'gmail.compose',
+        'gmail.modify',
+        'gmail.settings.basic'
+      ]),
+      googleWorkspaceServer('drive', 'Drive', 'https://drivemcp.googleapis.com/mcp/v1', [
+        'drive.readonly',
+        'drive.file'
+      ]),
+      googleWorkspaceServer('docs', 'Docs', 'https://docsmcp.googleapis.com/mcp/v1', [
+        'drive.readonly',
+        'drive.file',
+        'documents.readonly',
+        'documents'
+      ]),
+      googleWorkspaceServer('sheets', 'Sheets', 'https://sheetsmcp.googleapis.com/mcp/v1', [
+        'drive.readonly',
+        'drive.file',
+        'spreadsheets.readonly',
+        'spreadsheets'
+      ]),
+      googleWorkspaceServer('slides', 'Slides', 'https://slidesmcp.googleapis.com/mcp/v1', [
+        'drive.readonly',
+        'drive.file',
+        'presentations.readonly',
+        'presentations'
+      ]),
+      googleWorkspaceServer('calendar', 'Calendar', 'https://calendarmcp.googleapis.com/mcp/v1', [
+        'calendar.calendarlist.readonly',
+        'calendar.events.freebusy',
+        'calendar.events.readonly',
+        'calendar.events'
+      ]),
+      googleWorkspaceServer('chat', 'Chat', 'https://chatmcp.googleapis.com/mcp/v1', [
+        'chat.spaces.readonly',
+        'chat.memberships.readonly',
+        'chat.messages.readonly',
+        'chat.messages.create',
+        'chat.users.readstate',
+        'chat.users.spacesettings'
+      ]),
+      googleWorkspaceServer('tasks', 'Tasks', 'https://tasksmcp.googleapis.com/mcp/v1', [
+        'tasks.readonly',
+        'tasks'
+      ]),
+      googleWorkspaceServer('people', 'People', 'https://people.googleapis.com/mcp/v1', [
+        'directory.readonly',
+        'userinfo.profile',
+        'contacts.readonly'
+      ])
     ]
   }
 ]

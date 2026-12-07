@@ -1,10 +1,11 @@
 import { ipcMain } from 'electron'
 import { isAbsolute } from 'node:path'
-import { MCP_PRESETS } from '../../../shared/mcp-presets'
+import { requirePreset } from '../../../shared/mcp-presets'
 import {
   addMcpServerSchema,
   applyMcpPresetSchema,
   setMcpDiscoveredSchema,
+  setMcpPresetEnabledSchema,
   setMcpServerEnabledSchema
 } from '../../../shared/mcp-settings'
 import {
@@ -82,8 +83,10 @@ export function registerSettingsHandlers(services: Services): void {
   })
   ipcMain.handle('settings:applyMcpPreset', async (_event, input: unknown) => {
     const parsed = applyMcpPresetSchema.parse(input)
-    const preset = MCP_PRESETS.find((item) => item.id === parsed.id)
-    if (!preset) throw new Error('Unknown MCP preset')
-    return services.mcp.applyPreset(preset)
+    return services.mcp.applyPreset(requirePreset(parsed.id), parsed.selection)
+  })
+  ipcMain.handle('settings:setMcpPresetEnabled', async (_event, input: unknown) => {
+    const parsed = setMcpPresetEnabledSchema.parse(input)
+    return services.mcp.setPresetEnabled(requirePreset(parsed.id), parsed.enabled)
   })
 }

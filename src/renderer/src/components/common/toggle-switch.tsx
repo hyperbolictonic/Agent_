@@ -5,19 +5,27 @@ export function ToggleSwitch({
   checked,
   disabled,
   labelText,
+  describedBy,
+  ref,
   onChange
 }: {
   checked: boolean
   disabled?: boolean
   labelText: string
+  /** Ids of the text that explains the current state, e.g. a partial count. */
+  describedBy?: string
+  /** Lets a caller hand focus back to this switch after a dialog closes. */
+  ref?: React.Ref<HTMLButtonElement>
   onChange: () => void
 }): React.JSX.Element {
   return (
     <button
+      ref={ref}
       type="button"
       role="switch"
       aria-checked={checked}
       aria-label={labelText}
+      aria-describedby={describedBy}
       disabled={disabled}
       onClick={onChange}
       className={cn(

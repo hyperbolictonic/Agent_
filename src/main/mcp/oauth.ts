@@ -1,4 +1,5 @@
 import type { McpServerConfig } from '../../shared/mcp'
+import { MCP_PRESETS } from '../../shared/mcp-presets'
 import { credentialEnvNames, type EnvRequirement, type McpOAuthConfig } from '../../shared/oauth'
 import type { CredentialStore } from '../credentials/store'
 
@@ -47,7 +48,7 @@ export function oauthBlock(
 
 /** Static servers whose env vars the UI should report on. */
 export function envRequirements(
-  servers: McpServerConfig[],
+  servers: Pick<McpServerConfig, 'name' | 'oauth'>[],
   stored: ReadonlySet<string>,
   env: NodeJS.ProcessEnv = process.env
 ): EnvRequirement[] {
@@ -67,6 +68,17 @@ export function envRequirements(
     })
   }
   return requirements
+}
+
+/** Requirements for a preset's servers, resolved before the preset is applied. */
+export function presetEnvRequirements(
+  presetID: string,
+  stored: ReadonlySet<string>,
+  env: NodeJS.ProcessEnv = process.env
+): EnvRequirement[] {
+  const preset = MCP_PRESETS.find((item) => item.id === presetID)
+  if (!preset) throw new Error(`Unknown MCP preset "${presetID}"`)
+  return envRequirements(preset.servers, stored, env)
 }
 
 /**

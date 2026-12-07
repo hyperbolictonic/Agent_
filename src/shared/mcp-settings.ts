@@ -43,9 +43,28 @@ export const addMcpServerSchema = z
     path: ['url']
   })
 
-/** Validate an MCP preset application. */
+/** Validate one product chosen when applying a preset. */
+export const presetSelectionSchema = z.object({
+  name: z.string().min(1),
+  /** Scopes for this product; omitted keeps the preset's scope. */
+  scope: z.array(z.string().min(1)).optional()
+})
+
+/** Validate an MCP preset application, optionally limited to chosen products. */
 export const applyMcpPresetSchema = z.object({
-  id: z.string().min(1)
+  id: z.string().min(1),
+  selection: z.array(presetSelectionSchema).optional()
+})
+
+/** Validate an env-status query, optionally for one preset's servers. */
+export const mcpEnvStatusSchema = z.object({
+  presetID: z.string().min(1).optional()
+})
+
+/** Validate switching a shipped preset's members on or off. */
+export const setMcpPresetEnabledSchema = z.object({
+  id: z.string().min(1),
+  enabled: z.boolean()
 })
 
 /** Inferred input for toggling an app-owned MCP server. */

@@ -1,0 +1,154 @@
+import { useRef } from 'react'
+import { label } from '../../../../shared/labels'
+import type { McpPreset, McpServerConfig } from '../../../../shared/mcp'
+import { MCP_PRESETS } from '../../../../shared/mcp-presets'
+import { Grow, HintText, MetaText, Row, Title, ToggleSwitch } from '@/components/common'
+import { Button } from '@/components/ui/button'
+import { MCP_ROW, presetLabel, type PresetOutcome } from './mcp-presets-data'
+
+/** The preset that has its own setup flow instead of a plain add. */
+const GOOGLE_PRESET_ID = 'google-workspace'
+
+/** How many of a preset's members are configured, and how many of those are on. */
+function presetMembers(
+  preset: McpPreset,
+  owned: ReadonlyMap<string, McpServerConfig>
+): { present: number; enabled: number } {
+  const members = preset.servers.flatMap((server) => {
+    const found = owned.get(server.name)
+    return found ? [found] : []
+  })
+  return { present: members.length, enabled: members.filter((member) => member.enabled).length }
+}
+
+/** One preset: its switch, the count when it is partly on, and its setup action. */
+function PresetRow({
+  preset,
+  busy,
+  setup,
+  present,
+  enabled,
+  onToggle,
+  onSetup
+}: {
+  preset: McpPreset
+  busy: boolean
+  /** Google keeps a text action so credentials and scopes stay editable. */
+  setup: boolean
+  present: number
+  enabled: number
+  /** The opener travels with the toggle so focus can return to the switch. */
+  onToggle: (next: boolean, opener: HTMLButtonElement | null) => void
+  onSetup: (opener: HTMLElement | null) => void
+}): React.JSX.Element {
+  const name = presetLabel(preset.nameKey)
+  const on = present > 0 && enabled === present
+  const partial = present > 0 && enabled > 0 && enabled < present
+  const switchRef = useRef<HTMLButtonElement | null>(null)
+  const partialId = `preset-partial-${preset.id}`
+  return (
+    <li className={MCP_ROW}>
+      <Grow as="div">
+        <Title>{name}</Title>
+        <p className="mt-1 block text-sm text-muted-foreground">{presetLabel(preset.summaryKey)}</p>
+        {partial ? (
+          <div id={partialId}>
+            <MetaText as="p" className="mt-1">
+              {label('settings.mcp.preset.partial', { enabled, total: present })}
+            </MetaText>
+          </div>
+        ) : null}
+      </Grow>
+      <Row>
+        {setup ? (
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={busy}
+            aria-label={label('settings.mcp.google.setupNamed')}
+            onClick={(event) => onSetup(event.currentTarget)}
+          >
+            {label('settings.mcp.google.setup')}
+          </Button>
+        ) : null}
+        <ToggleSwitch
+          ref={switchRef}
+          checked={on}
+          disabled={busy}
+          labelText={label('settings.mcp.preset.toggle', { name })}
+          describedBy={partial ? partialId : undefined}
+          onChange={() => onToggle(!on, switchRef.current)}
+        />
+      </Row>
+    </li>
+  )
+}
+
+/** The shipped presets as switches, plus the last outcome. */
+export function McpPresets({
+  busy,
+  outcome,
+  servers,
+  onApply,
+  onSetup,
+  setEnabled
+}: {
+  busy: boolean
+  outcome: PresetOutcome | null
+  /** The app-owned servers, which decide what is present and what is on. */
+  servers: McpServerConfig[]
+  /** Add and enable every member, for a preset with none configured yet. */
+  onApply: (preset: McpPreset) => void
+  /** Open the setup dialog, remembering which control opened it. */
+  onSetup: (opener: HTMLElement | null) => void
+  setEnabled: (preset: McpPreset, enabled: boolean) => void
+}): React.JSX.Element | null {
+  if (MCP_PRESETS.length === 0) return null
+  const owned = new Map(servers.map((server) => [server.name, server]))
+  return (
+    <section aria-label={label('settings.mcp.presets')} className="rounded-lg border border-border">
+      <div className="border-b border-border/60 px-4 py-2">
+        <Title>{label('settings.mcp.presets')}</Title>
+      </div>
+      <ul className="divide-y divide-border">
+        {MCP_PRESETS.map((preset) => {
+          const setup = preset.id === GOOGLE_PRESET_ID
+          const { present, enabled } = presetMembers(preset, owned)
+          return (
+            <PresetRow
+              key={preset.id}
+              preset={preset}
+              busy={busy}
+              setup={setup}
+              present={present}
+              enabled={enabled}
+              onSetup={onSetup}
+              onToggle={(next, opener) => {
+                if (!next) return setEnabled(preset, false)
+                if (present > 0) return setEnabled(preset, true)
+                return setup ? onSetup(opener) : onApply(preset)
+              }}
+            />
+          )
+        })}
+      </ul>
+      {outcome ? (
+        <div className="border-t border-border/60 px-4 py-2">
+          {outcome.kind === 'applied' ? (
+            <div role="status">
+              <HintText className="p-0">
+                {outcome.message ?? label('settings.mcp.applied', { name: outcome.name })}
+              </HintText>
+            </div>
+          ) : (
+            <div role="alert">
+              <HintText tone="danger" className="p-0">
+                {label('settings.mcp.presetError', { name: outcome.name })}
+              </HintText>
+            </div>
+          )}
+        </div>
+      ) : null}
+    </section>
+  )
+}

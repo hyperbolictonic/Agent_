@@ -1,8 +1,9 @@
 import { ipcMain } from 'electron'
+import { mcpEnvStatusSchema } from '../../../shared/mcp-settings'
 import { workspaceListSchema } from '../../../shared/workspace-contracts'
 import type { Services } from '../../composition'
+import { envRequirements, presetEnvRequirements } from '../../mcp/oauth'
 import { requireBot } from '../require-bot'
-import { envRequirements } from '../../mcp/oauth'
 
 /** The workspace whose MCP servers the tools column lists. */
 async function directoryFor(
@@ -26,12 +27,14 @@ export function registerMcpHandlers(services: Services): void {
     return services.port.mcpServers(await directoryFor(services, parsed))
   })
   ipcMain.handle('mcp:discover', () => services.mcpDiscovery.list())
-  ipcMain.handle('mcp:envStatus', async () => {
-    const { mcpServers } = await services.settings.read()
+  ipcMain.handle('mcp:envStatus', async (_event, input: unknown) => {
+    const { presetID } = mcpEnvStatusSchema.parse(input ?? {})
     const profiles = await services.credentials.list()
     const stored = new Set(
       profiles.filter((profile) => profile.hasSecret).map((profile) => profile.id)
     )
+    if (presetID) return presetEnvRequirements(presetID, stored)
+    const { mcpServers } = await services.settings.read()
     return envRequirements(mcpServers, stored)
   })
 }
