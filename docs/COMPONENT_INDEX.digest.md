@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-450 modules, 1125 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+457 modules, 1166 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -47,6 +47,7 @@
 | `main/mcp/materializer.ts` | 1: McpMaterializer |
 | `main/mcp/oauth.ts` | 5: credentialEnvFor, oauthBlock, envRequirements, presetEnvRequirements, oauthServiceEnv |
 | `main/mcp/registry.ts` | 1: McpRegistry |
+| `main/opencode/adapter/auth.ts` | 1: OpenCodeAuth |
 | `main/opencode/adapter/catalog.ts` | 1: OpenCodeCatalog |
 | `main/opencode/adapter/connection.ts` | 2: OpenCodeConnection, Client |
 | `main/opencode/adapter/diff.ts` | 1: sessionDiff |
@@ -125,10 +126,9 @@
 | `renderer/src/components/agents/agent-avatar-dialog.tsx` | 1: AgentAvatarDialog |
 | `renderer/src/components/agents/agent-definition.tsx` | 1: AgentDefinition |
 | `renderer/src/components/agents/agent-manager.tsx` | 1: AgentManager |
-| `renderer/src/components/agents/agent-setup.tsx` | 1: AgentSetup |
 
-… and 313 more module(s) — grep the full index.
+… and 320 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 
-> 30 user-facing surface(s) (+26 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).
+> 31 user-facing surface(s) (+26 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).

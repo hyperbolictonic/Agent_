@@ -1,4 +1,5 @@
 import type { OpenCodePort } from '../port'
+import { OpenCodeAuth } from './auth'
 import { OpenCodeCatalog } from './catalog'
 import { OpenCodeConnection } from './connection'
 import { sessionDiff } from './diff'
@@ -17,6 +18,7 @@ export function createOpenCodeAdapter(
 ): OpenCodePort {
   const connection = new OpenCodeConnection(serviceEnv)
   const catalog = new OpenCodeCatalog(connection)
+  const auth = new OpenCodeAuth(connection)
   const sessions = new OpenCodeSessions(connection)
   const permissions = new OpenCodePermissions(connection)
   const events = new OpenCodeEvents(connection)
@@ -27,6 +29,10 @@ export function createOpenCodeAdapter(
     models: (directory) => catalog.models(directory),
     agents: (directory) => catalog.agents(directory),
     mcpServers: (directory) => catalog.mcpServers(directory),
+    startMcpAuth: (directory, server) => auth.start(directory, server),
+    mcpAuthStatus: (directory, attempt) => auth.status(directory, attempt),
+    completeMcpAuth: (directory, attempt, code) => auth.complete(directory, attempt, code),
+    cancelMcpAuth: (directory, attempt) => auth.cancel(directory, attempt),
     clientMcp: (name, tools, directory) => clientMcp(connection, name, tools, directory),
     sessionDirectory: (sessionID) => sessionDirectory(connection, sessionID),
     sessions: (directory, botID) => sessions.list(directory, botID),

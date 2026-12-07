@@ -10,7 +10,13 @@ import type {
   TerminalTarget
 } from './terminal'
 import type { GitChangesResult, GitDiff, TurnFileDiff } from './git'
-import type { McpOpenCodeServer, McpServerInfo, McpTransport } from './mcp'
+import type {
+  McpAuthAttempt,
+  McpAuthStatus,
+  McpOpenCodeServer,
+  McpServerInfo,
+  McpTransport
+} from './mcp'
 import type { CredentialProfile, EnvRequirement } from './oauth'
 import type {
   ConvertSessionInput,
@@ -217,6 +223,28 @@ export interface DesktopApi {
   /** Shows one workspace file or folder selected in its parent folder. */
   revealWorkspaceItem(input: WorkspaceFileRef): Promise<void>
   listMcpServers(input: { botID: string } | { chatID: string }): Promise<McpServerInfo[]>
+  /** Begins OAuth sign-in for one server and returns where the user must go. */
+  startMcpAuth(
+    input: { botID: string; server: string } | { chatID: string; server: string }
+  ): Promise<McpAuthAttempt>
+  /** Polls one sign-in attempt until it completes, fails or expires. */
+  mcpAuthStatus(
+    input:
+      | { botID: string; integrationID: string; attemptID: string }
+      | { chatID: string; integrationID: string; attemptID: string }
+  ): Promise<McpAuthStatus>
+  /** Submits the code a provider showed, finishing the attempt. */
+  completeMcpAuth(
+    input:
+      | { botID: string; integrationID: string; attemptID: string; code: string }
+      | { chatID: string; integrationID: string; attemptID: string; code: string }
+  ): Promise<void>
+  /** Abandons an attempt the user walked away from. */
+  cancelMcpAuth(
+    input:
+      | { botID: string; integrationID: string; attemptID: string }
+      | { chatID: string; integrationID: string; attemptID: string }
+  ): Promise<void>
   listGitChanges(input: { botID: string } | { chatID: string }): Promise<GitChangesResult>
   gitDiff(
     input: { botID: string; path: string } | { chatID: string; path: string }

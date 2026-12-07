@@ -1,9 +1,11 @@
 import { useRef } from 'react'
 import { label } from '../../../../shared/labels'
-import type { McpPreset, McpServerConfig } from '../../../../shared/mcp'
+import type { McpPreset, McpServerConfig, McpServerState } from '../../../../shared/mcp'
 import { MCP_PRESETS } from '../../../../shared/mcp-presets'
 import { Grow, HintText, MetaText, Row, Title, ToggleSwitch } from '@/components/common'
 import { Button } from '@/components/ui/button'
+import type { McpSignIn } from './mcp-sign-in'
+import { SignInAll } from './mcp-sign-in-controls'
 import { MCP_ROW, presetLabel, type PresetOutcome } from './mcp-presets-data'
 
 /** The preset that has its own setup flow instead of a plain add. */
@@ -21,13 +23,25 @@ function presetMembers(
   return { present: members.length, enabled: members.filter((member) => member.enabled).length }
 }
 
-/** One preset: its switch, the count when it is partly on, and its setup action. */
+/** The configured members that still need a sign-in, in preset order. */
+function needsAuth(
+  preset: McpPreset,
+  owned: ReadonlyMap<string, McpServerConfig>,
+  statuses: Record<string, McpServerState>
+): string[] {
+  return preset.servers
+    .filter((server) => owned.has(server.name) && statuses[server.name] === 'needs_auth')
+    .map((server) => server.name)
+}
+
+/** One preset: its switch, the count when it is partly on, and its actions. */
 function PresetRow({
   preset,
   busy,
   setup,
   present,
   enabled,
+  action,
   onToggle,
   onSetup
 }: {
@@ -37,6 +51,8 @@ function PresetRow({
   setup: boolean
   present: number
   enabled: number
+  /** An extra action for this row, e.g. signing its members in. */
+  action?: React.ReactNode
   /** The opener travels with the toggle so focus can return to the switch. */
   onToggle: (next: boolean, opener: HTMLButtonElement | null) => void
   onSetup: (opener: HTMLElement | null) => void
@@ -60,6 +76,7 @@ function PresetRow({
         ) : null}
       </Grow>
       <Row>
+        {action}
         {setup ? (
           <Button
             variant="outline"
@@ -89,6 +106,8 @@ export function McpPresets({
   busy,
   outcome,
   servers,
+  statuses,
+  signIn,
   onApply,
   onSetup,
   setEnabled
@@ -97,6 +116,10 @@ export function McpPresets({
   outcome: PresetOutcome | null
   /** The app-owned servers, which decide what is present and what is on. */
   servers: McpServerConfig[]
+  /** What the workspace reports, which decides who still needs a sign-in. */
+  statuses: Record<string, McpServerState>
+  /** Present once the page can open sign-in attempts. */
+  signIn?: McpSignIn
   /** Add and enable every member, for a preset with none configured yet. */
   onApply: (preset: McpPreset) => void
   /** Open the setup dialog, remembering which control opened it. */
@@ -114,6 +137,7 @@ export function McpPresets({
         {MCP_PRESETS.map((preset) => {
           const setup = preset.id === GOOGLE_PRESET_ID
           const { present, enabled } = presetMembers(preset, owned)
+          const name = presetLabel(preset.nameKey)
           return (
             <PresetRow
               key={preset.id}
@@ -122,6 +146,18 @@ export function McpPresets({
               setup={setup}
               present={present}
               enabled={enabled}
+              action={
+                setup && signIn ? (
+                  <SignInAll
+                    servers={needsAuth(preset, owned, statuses)}
+                    title={name}
+                    progress={signIn.all}
+                    busy={signIn.busy}
+                    onStart={signIn.startAll}
+                    onCancel={signIn.cancelAll}
+                  />
+                ) : undefined
+              }
               onSetup={onSetup}
               onToggle={(next, opener) => {
                 if (!next) return setEnabled(preset, false)
@@ -143,7 +179,7 @@ export function McpPresets({
           ) : (
             <div role="alert">
               <HintText tone="danger" className="p-0">
-                {label('settings.mcp.presetError', { name: outcome.name })}
+                {outcome.message ?? label('settings.mcp.presetError', { name: outcome.name })}
               </HintText>
             </div>
           )}

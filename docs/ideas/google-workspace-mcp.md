@@ -79,9 +79,18 @@ Env names default to the explicit fields, else the credential id, else
 
 ### 3. Sign-in
 
-OpenCode owns the flow. The tab shows `needs_auth` and triggers OpenCode's
-sign-in (`/mcps`, `mcp auth <name>`, or a client-API call if one exists), then
-refreshes status. The app does not implement OAuth.
+OpenCode owns the flow; the app only starts it and reports the outcome. A
+`needs_auth` server carries an `integrationID`, and the client exposes
+`integration.oauth.connect` → `{ attemptID, url, mode: 'auto' | 'code', paste?,
+expires }`, plus `status`, `complete(code)` and `cancel`. The app opens the URL
+in the default browser, polls `status` until it completes, fails or expires, and
+refreshes the live badges. `mode: 'code'` (or `paste`) opens a small dialog for
+the pasted authorization code.
+
+Because OAuth is per server, Google's nine servers need up to nine attempts. The
+tab offers **Sign in** per row and **Sign in all** on the preset, which walks the
+unauthenticated members one at a time with progress and stops on failure or
+cancel. One attempt runs at a time; the app never stores or displays tokens.
 
 ### 4. Google Workspace presets (personal in v1)
 
@@ -123,8 +132,14 @@ for v1's personal setup to be extended.
 
 ## Open questions
 
-1. Which OpenCode surface to call for sign-in: `/mcps`, the CLI `mcp auth`, or
-   a client-API call if one exists for MCP auth specifically.
-2. Scope toggles: product-level only or per-scope (some tools need a group).
-3. When env is set *and* a stored credential exists, env silently wins; the UI
+1. Scope toggles: product-level only or per-scope (some tools need a group).
+2. When env is set *and* a stored credential exists, env silently wins; the UI
    should make that visible rather than surprise the user.
+3. Sign-in across nine servers is nine browser round-trips; if Google
+   consolidates consent this may feel repetitive, so a later slice could cache a
+   "just signed in" window or batch differently.
+
+## Resolved
+
+- **Sign-in surface**: per-row `Sign in` plus `Sign in all` on the preset, using
+  OpenCode's integration OAuth attempt API (no `/mcps` or CLI fallback needed).

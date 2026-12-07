@@ -3,17 +3,23 @@ import { cn } from 'cn'
 /** The shared body of the layout primitives: one tag, its classes, its children. */
 function Box({
   as: Tag,
+  id,
+  tabIndex,
   className,
   role,
   children
 }: {
   as: React.ElementType
+  /** Lets a page point an anchor or a focus fallback at this element. */
+  id?: string
+  /** -1 makes the element a programmatic focus target, never a tab stop. */
+  tabIndex?: number
   className: string
   role?: React.AriaRole
   children: React.ReactNode
 }): React.JSX.Element {
   return (
-    <Tag className={className} role={role}>
+    <Tag id={id} tabIndex={tabIndex} className={className} role={role}>
       {children}
     </Tag>
   )
@@ -103,17 +109,28 @@ const STACK_GAP = {
 export function Stack({
   as: Tag = 'div',
   gap = 3,
+  id,
+  tabIndex,
   className,
   children
 }: {
   as?: 'div' | 'section' | 'ul' | 'header'
   /** Spacing between children, in Tailwind steps. Defaults to 3 (12px). */
   gap?: 0 | 1 | 2 | 3 | 4 | 5
+  /** Set on a page column that a focus fallback can land on. */
+  id?: string
+  /** -1 for a focus fallback container; it stays out of the tab order. */
+  tabIndex?: number
   className?: string
   children: React.ReactNode
 }): React.JSX.Element {
   return (
-    <Box as={Tag} className={cn('flex flex-col', STACK_GAP[gap], className)}>
+    <Box
+      as={Tag}
+      id={id}
+      tabIndex={tabIndex}
+      className={cn('flex flex-col', STACK_GAP[gap], className)}
+    >
       {children}
     </Box>
   )

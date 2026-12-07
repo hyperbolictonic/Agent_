@@ -1,7 +1,7 @@
 import type { ClientMcpTool } from '@opencode/client/mcp'
 import type { AppEvent } from '../../shared/events'
 import type { TurnFileDiff } from '../../shared/git'
-import type { McpServerInfo } from '../../shared/mcp'
+import type { McpAuthAttempt, McpAuthStatus, McpServerInfo } from '../../shared/mcp'
 import type {
   AgentOption,
   ApprovalPart,
@@ -53,6 +53,24 @@ export interface OpenCodePort {
   pendingPermissions(directory: string): Promise<ApprovalPart[]>
   /** The MCP servers configured for one workspace, with their live status. */
   mcpServers(directory: string): Promise<McpServerInfo[]>
+  /** Begin OAuth sign-in for one MCP server; the URL is opened by the caller. */
+  startMcpAuth(directory: string, server: string): Promise<McpAuthAttempt>
+  /** Where one sign-in attempt stands now. */
+  mcpAuthStatus(
+    directory: string,
+    attempt: { integrationID: string; attemptID: string }
+  ): Promise<McpAuthStatus>
+  /** Hand the provider's code back to finish an attempt that asked for one. */
+  completeMcpAuth(
+    directory: string,
+    attempt: { integrationID: string; attemptID: string },
+    code: string
+  ): Promise<void>
+  /** Abandon an attempt; a finished or expired one cancels cleanly too. */
+  cancelMcpAuth(
+    directory: string,
+    attempt: { integrationID: string; attemptID: string }
+  ): Promise<void>
   /** Expose these tools to one session directory over client MCP. */
   clientMcp(name: string, tools: ClientMcpTool[], directory: string): Promise<ClientMcpHandle>
   /** The directory a session runs in, or null when it cannot be read. */

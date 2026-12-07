@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
 import type { LabelKey } from '../../../../shared/labels'
@@ -36,9 +36,28 @@ export function useActiveMcpScope(): { botID: string | null; chatID: string | nu
 const NO_STATUS: Record<string, McpServerState> = {}
 
 /**
+ * Read the live state of the servers this page knows. A failed read is an empty
+ * map, never a throw: status is decoration, so the rows stay unbadged.
+ */
+async function readStatuses(
+  input: { botID: string } | { chatID: string },
+  known: Set<string>
+): Promise<Record<string, McpServerState>> {
+  try {
+    const infos = await window.api.listMcpServers(input)
+    return Object.fromEntries(
+      infos.filter((info) => known.has(info.name)).map((info) => [info.name, info.status])
+    )
+  } catch {
+    return NO_STATUS
+  }
+}
+
+/**
  * When to use: read the state the active workspace reports for each server it
- * knows, whether the app owns it or OpenCode installs it. Names with no live
- * state are left out, so their rows stay unbadged.
+ * knows, whether the app owns it or OpenCode installs it, and re-read it after a
+ * write or a finished sign-in. Names with no live state stay out, so their rows
+ * stay unbadged.
  */
 export function useMcpStatuses({
   botID,
@@ -51,38 +70,77 @@ export function useMcpStatuses({
   servers: McpServerConfig[]
   /** Servers found in OpenCode's own config; they report a state once seen there. */
   discovered: McpOpenCodeServer[]
-}): Record<string, McpServerState> {
+}): {
+  statuses: Record<string, McpServerState>
+  /** Re-read the active workspace's states; resolves once they are in state. */
+  reload: () => Promise<void>
+} {
   const [result, setResult] = useState<{
     scope: string
     statuses: Record<string, McpServerState>
   } | null>(null)
   const scope = chatID ? `chat:${chatID}` : botID ? `bot:${botID}` : null
+  /** Newest read started; a read only applies if nothing newer has applied. */
+  const generation = useRef(0)
+  const applied = useRef(0)
+  /** Reads run one after another, so an older result can never land last. */
+  const queue = useRef<Promise<void>>(Promise.resolve())
+  const active = useRef(scope)
+
+  // Written in an effect, so the scope a read compares against is settled.
+  useEffect(() => {
+    active.current = scope
+  }, [scope])
+
+  const enqueue = useCallback(
+    (scopeKey: string, input: { botID: string } | { chatID: string }, known: Set<string>) => {
+      const ticket = ++generation.current
+      const read = queue.current.then(async () => {
+        const statuses = await readStatuses(input, known)
+        // A read for a scope the page has left never paints over the new one.
+        if (ticket <= applied.current || scopeKey !== active.current) return
+        applied.current = ticket
+        setResult({ scope: scopeKey, statuses })
+      })
+      queue.current = read.catch(() => undefined)
+      return read
+    },
+    []
+  )
+
+  /**
+   * The request one read makes: the workspace input and the names it may paint.
+   * Memoised on its inputs, so a write or a reload always asks for the current one.
+   */
+  const snapshot = useCallback((): {
+    input: { botID: string } | { chatID: string }
+    known: Set<string>
+  } => {
+    return {
+      input: chatID ? { chatID } : { botID: botID as string },
+      known: new Set([...servers, ...discovered].map((server) => server.name))
+    }
+  }, [botID, chatID, servers, discovered])
 
   useEffect(() => {
     if (!scope) return
-    let active = true
-    const known = new Set([...servers, ...discovered].map((server) => server.name))
-    const input = chatID ? { chatID } : { botID: botID as string }
-    void window.api
-      .listMcpServers(input)
-      .then((infos) => {
-        if (!active) return
-        const statuses = Object.fromEntries(
-          infos.filter((info) => known.has(info.name)).map((info) => [info.name, info.status])
-        )
-        setResult({ scope, statuses })
-      })
-      .catch(() => {
-        // Status is decoration here: a failed read leaves the rows unbadged.
-        if (active) setResult({ scope, statuses: NO_STATUS })
-      })
-    return () => {
-      active = false
-    }
-  }, [scope, botID, chatID, servers, discovered])
+    const { input, known } = snapshot()
+    void enqueue(scope, input, known)
+  }, [scope, snapshot, enqueue])
+
+  // Resolves once this read is the one applied, so a caller can announce a
+  // finished sign-in beside the rows that already show it.
+  const reload = async (): Promise<void> => {
+    if (!scope) return
+    const { input, known } = snapshot()
+    await enqueue(scope, input, known)
+  }
 
   // A result for another workspace says nothing about this one.
-  return scope && result?.scope === scope ? result.statuses : NO_STATUS
+  return {
+    statuses: scope && result?.scope === scope ? result.statuses : NO_STATUS,
+    reload
+  }
 }
 
 /**

@@ -10,6 +10,32 @@ export interface McpServerInfo {
   status: McpServerState
   /** Why the server failed or needs sign-in, when it did. */
   error?: string
+  /** OpenCode's sign-in record for this server, when it has one. */
+  integrationID?: string
+}
+
+/** One OAuth sign-in attempt the app started for an MCP server. */
+export interface McpAuthAttempt {
+  server: string
+  integrationID: string
+  attemptID: string
+  url: string
+  instructions: string
+  mode: 'auto' | 'code'
+  /** Provider expects a pasted code even in auto mode. */
+  paste?: boolean
+  /** Epoch ms when the attempt expires. */
+  expires: number
+}
+
+/** Where one sign-in attempt stands. */
+export type McpAuthState = 'pending' | 'complete' | 'failed' | 'expired'
+
+/** A sign-in attempt's state, with a reason only when it failed. */
+export interface McpAuthStatus {
+  status: McpAuthState
+  /** Reason for failed; absent otherwise. */
+  message?: string
 }
 
 /** How a server is reached: a local command or a remote URL. */

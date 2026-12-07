@@ -7,29 +7,24 @@ import type {
   McpServerState
 } from '../../../../shared/mcp'
 import type { AddMcpServerInput } from '../../../../shared/mcp-settings'
-import {
-  HintText,
-  MetaText,
-  Row,
-  SearchField,
-  Stack,
-  Title,
-  ToggleSwitch
-} from '@/components/common'
-import { Badge } from '@/components/ui/badge'
+import { MetaText, Row, SearchField, Stack, Title } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import {
-  MCP_STATUS,
   useActiveMcpScope,
   useMcpDiscovered,
   useMcpQuery,
-  useMcpStatuses
+  useMcpStatuses,
+  type McpQuery
 } from '@/components/tools/mcp-status'
 import { useAppStore } from '@/stores/app-store'
 import { GoogleWorkspaceMcpDialog } from './google-workspace-mcp-dialog'
 import { McpCreateDialog } from './mcp-create-dialog'
-import { MCP_ROW, googleSuccess, presetLabel, type PresetOutcome } from './mcp-presets-data'
+import type { McpSignIn } from './mcp-sign-in'
+import { MCP_SETTINGS_ID, useMcpSignIn } from './mcp-sign-in-flow'
+import { McpSignInDialog } from './mcp-sign-in-dialog'
+import { googleSuccess, presetLabel, type PresetOutcome } from './mcp-presets-data'
 import { McpPresets } from './mcp-presets-section'
+import { McpServerList, OpenCodeServers } from './mcp-server-rows'
 
 /** Remove the error for one row, keeping the same object when there is nothing to drop. */
 function withoutKey(errors: Record<string, string>, key: string): Record<string, string> {
@@ -37,60 +32,6 @@ function withoutKey(errors: Record<string, string>, key: string): Record<string,
   const next = { ...errors }
   delete next[key]
   return next
-}
-
-/** One server row: names, an optional source line, live status, error, and switch. */
-function ServerRow({
-  server,
-  status,
-  error,
-  tag,
-  note,
-  checked,
-  busy,
-  labelText,
-  onToggle
-}: {
-  server: Pick<McpServerConfig, 'name' | 'title'>
-  /** What the active workspace reports, when it knows this server at all. */
-  status?: McpServerState
-  error?: string
-  /** Muted source, e.g. the tab a server came from. */
-  tag?: string
-  /** Muted detail beside the source, e.g. the transport. */
-  note?: string
-  checked: boolean
-  /** Any MCP write is in flight, so every switch waits. */
-  busy: boolean
-  labelText: string
-  onToggle: () => void
-}): React.JSX.Element {
-  const displayed = server.title ?? server.name
-  const source = [tag, note].filter(Boolean).join(' · ')
-  return (
-    <li className={MCP_ROW}>
-      <div className="min-w-0 flex-1 break-words">
-        <Row wrap>
-          <Title>{displayed}</Title>
-          {status ? (
-            <Badge variant={MCP_STATUS[status].variant}>{label(MCP_STATUS[status].key)}</Badge>
-          ) : null}
-        </Row>
-        {server.title && server.title !== server.name ? (
-          <MetaText as="p" className="mt-1 break-words">
-            {server.name}
-          </MetaText>
-        ) : null}
-        {source ? (
-          <MetaText as="p" className="mt-1">
-            {source}
-          </MetaText>
-        ) : null}
-        {error ? <p className="mt-1 text-xs text-destructive">{error}</p> : null}
-      </div>
-      <ToggleSwitch checked={checked} disabled={busy} labelText={labelText} onChange={onToggle} />
-    </li>
-  )
 }
 
 /** The write half of the tab: the one-write gate, the last errors, the last outcome. */
@@ -267,92 +208,6 @@ function McpIntro({ error }: { error: string | null }): React.JSX.Element {
   )
 }
 
-/** The app-owned rows, already filtered, with the states the page can be in. */
-function McpServerList({
-  servers,
-  empty,
-  noMatch,
-  rowErrors,
-  statuses,
-  busy,
-  onToggle
-}: {
-  servers: McpServerConfig[]
-  /** Neither group has any server at all. */
-  empty: boolean
-  /** Neither group has a row matching the search. */
-  noMatch: boolean
-  rowErrors: Record<string, string>
-  statuses: Record<string, McpServerState>
-  busy: boolean
-  onToggle: (server: McpServerConfig) => void
-}): React.JSX.Element | null {
-  if (empty) return <HintText>{label('settings.mcp.empty')}</HintText>
-  if (noMatch) return <HintText>{label('settings.mcp.noMatch')}</HintText>
-  if (servers.length === 0) return null
-  return (
-    <ul className="divide-y divide-border rounded-lg border border-border">
-      {servers.map((server) => (
-        <ServerRow
-          key={server.name}
-          server={server}
-          status={statuses[server.name]}
-          error={rowErrors[server.name]}
-          checked={server.enabled}
-          busy={busy}
-          labelText={label('settings.mcp.toggle', { name: server.title ?? server.name })}
-          onToggle={() => onToggle(server)}
-        />
-      ))}
-    </ul>
-  )
-}
-
-/** Servers OpenCode installs globally, switched off through a workspace override. */
-function OpenCodeServers({
-  servers,
-  statuses,
-  busy,
-  onToggle
-}: {
-  servers: McpOpenCodeServer[]
-  statuses: Record<string, McpServerState>
-  busy: boolean
-  onToggle: (server: McpOpenCodeServer) => void
-}): React.JSX.Element | null {
-  if (servers.length === 0) return null
-  return (
-    <section
-      aria-label={label('settings.mcp.opencode.title')}
-      className="rounded-lg border border-border"
-    >
-      <div className="border-b border-border/60 px-4 py-2">
-        <Title>{label('settings.mcp.opencode.title')}</Title>
-        <HintText className="mt-1 p-0">{label('settings.mcp.opencode.hint')}</HintText>
-      </div>
-      <ul className="divide-y divide-border">
-        {servers.map((server) => (
-          <ServerRow
-            key={server.name}
-            server={server}
-            status={statuses[server.name]}
-            tag={label('settings.mcp.opencode.source')}
-            note={label(
-              server.transport === 'local'
-                ? 'settings.mcp.create.local'
-                : 'settings.mcp.create.remote'
-            )}
-            checked={!server.disabled}
-            busy={busy}
-            labelText={label('settings.mcp.toggle', { name: server.title ?? server.name })}
-            onToggle={() => onToggle(server)}
-          />
-        ))}
-      </ul>
-    </section>
-  )
-}
-
 /** Return focus to the button that opened the dialog when it closes. */
 function useAddFocus(open: boolean, button: React.RefObject<HTMLButtonElement | null>): void {
   const wasOpen = useRef(false)
@@ -392,33 +247,34 @@ function useSetupDialog(): {
   }
 }
 
-/**
- * Settings tab for the MCP servers the app owns — enable them, add one, or apply
- * a shipped preset — plus the ones OpenCode installs, with live workspace status.
- */
-export function McpSettings(): React.JSX.Element {
-  const servers = useAppStore((state) => state.mcpServers)
-  const discovered = useMcpDiscovered(servers)
-  const { botID, chatID } = useActiveMcpScope()
-  const statuses = useMcpStatuses({ botID, chatID, servers, discovered: discovered.servers })
-  const writes = useMcpWrites(discovered.reload)
-  const search = useMcpQuery(servers, discovered.servers)
-  const google = useSetupDialog()
-  const [createOpen, setCreateOpen] = useState(false)
-  const addButton = useRef<HTMLButtonElement | null>(null)
-  useAddFocus(createOpen, addButton)
-
+/** The rows half of the tab: presets, the search box, and both server lists. */
+function McpSettingsLists({
+  servers,
+  statuses,
+  writes,
+  signIn,
+  search,
+  onSetup
+}: {
+  /** The app-owned servers, which decide what the presets describe. */
+  servers: McpServerConfig[]
+  statuses: Record<string, McpServerState>
+  writes: McpWrites
+  signIn: McpSignIn
+  search: McpQuery
+  /** Open the setup dialog, remembering which control opened it. */
+  onSetup: (opener: HTMLElement | null) => void
+}): React.JSX.Element {
   return (
-    <Stack>
-      <McpHeader busy={writes.busy} addRef={addButton} onAdd={() => setCreateOpen(true)} />
-      <McpIntro error={writes.writeError} />
-
+    <>
       <McpPresets
         busy={writes.busy}
         outcome={writes.presetOutcome}
         servers={servers}
+        statuses={statuses}
+        signIn={signIn}
         onApply={(preset) => void writes.apply(preset)}
-        onSetup={google.openDialog}
+        onSetup={onSetup}
         setEnabled={(preset, enabled) => void writes.setPresetEnabled(preset, enabled)}
       />
 
@@ -436,6 +292,7 @@ export function McpSettings(): React.JSX.Element {
         rowErrors={writes.rowErrors}
         statuses={statuses}
         busy={writes.busy}
+        signIn={signIn}
         onToggle={(server) => void writes.toggle(server)}
       />
 
@@ -445,6 +302,45 @@ export function McpSettings(): React.JSX.Element {
         busy={writes.busy}
         onToggle={(server) => void writes.toggleDiscovered(server)}
       />
+    </>
+  )
+}
+
+/**
+ * Settings tab for the MCP servers the app owns — enable them, add one, or apply
+ * a shipped preset — plus the ones OpenCode installs, with live workspace status.
+ */
+export function McpSettings(): React.JSX.Element {
+  const servers = useAppStore((state) => state.mcpServers)
+  const discovered = useMcpDiscovered(servers)
+  const { botID, chatID } = useActiveMcpScope()
+  const { statuses, reload } = useMcpStatuses({
+    botID,
+    chatID,
+    servers,
+    discovered: discovered.servers
+  })
+  const writes = useMcpWrites(discovered.reload)
+  const signIn = useMcpSignIn({ botID, chatID, reload, announce: writes.announce })
+  const search = useMcpQuery(servers, discovered.servers)
+  const google = useSetupDialog()
+  const [createOpen, setCreateOpen] = useState(false)
+  const addButton = useRef<HTMLButtonElement | null>(null)
+  useAddFocus(createOpen, addButton)
+
+  return (
+    <Stack id={MCP_SETTINGS_ID} tabIndex={-1}>
+      <McpHeader busy={writes.busy} addRef={addButton} onAdd={() => setCreateOpen(true)} />
+      <McpIntro error={signIn.error ?? writes.writeError} />
+
+      <McpSettingsLists
+        servers={servers}
+        statuses={statuses}
+        writes={writes}
+        signIn={signIn}
+        search={search}
+        onSetup={google.openDialog}
+      />
 
       <McpCreateDialog
         open={createOpen}
@@ -453,6 +349,16 @@ export function McpSettings(): React.JSX.Element {
         busy={writes.busy}
         onAdd={writes.add}
         onCreated={() => search.setQuery('')}
+      />
+
+      <McpSignInDialog
+        key={signIn.dialog.attempt?.attemptID ?? 'closed'}
+        open={signIn.dialog.open}
+        attempt={signIn.dialog.attempt}
+        saving={signIn.dialog.saving}
+        error={signIn.dialog.error}
+        onClose={signIn.dialog.onClose}
+        onSubmit={signIn.dialog.onSubmit}
       />
 
       <GoogleWorkspaceMcpDialog

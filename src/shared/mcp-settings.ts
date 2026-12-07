@@ -67,6 +67,56 @@ export const setMcpPresetEnabledSchema = z.object({
   enabled: z.boolean()
 })
 
+/** The workspace reference every sign-in request carries. */
+const workspaceRef = {
+  botID: z.string().min(1).optional(),
+  chatID: z.string().min(1).optional()
+}
+
+/** Exactly one of botID or chatID, the same rule the workspace directory needs. */
+function inOneWorkspace(value: { botID?: string; chatID?: string }): boolean {
+  return Boolean(value.botID) !== Boolean(value.chatID)
+}
+
+/** The sign-in attempt a status, completion or cancellation names. */
+const attemptRef = {
+  integrationID: z.string().min(1),
+  attemptID: z.string().min(1)
+}
+
+/** Validate starting sign-in for one server in one workspace. */
+export const mcpAuthStartSchema = z
+  .object({
+    ...workspaceRef,
+    server: z.string().min(1)
+  })
+  .refine(inOneWorkspace, { message: 'Provide exactly one of botID or chatID' })
+
+/** Validate a sign-in state query for one attempt. */
+export const mcpAuthStatusSchema = z
+  .object({
+    ...workspaceRef,
+    ...attemptRef
+  })
+  .refine(inOneWorkspace, { message: 'Provide exactly one of botID or chatID' })
+
+/** Validate submitting the pasted code for one attempt. */
+export const mcpAuthCompleteSchema = z
+  .object({
+    ...workspaceRef,
+    ...attemptRef,
+    code: z.string().min(1)
+  })
+  .refine(inOneWorkspace, { message: 'Provide exactly one of botID or chatID' })
+
+/** Validate abandoning one attempt. */
+export const mcpAuthCancelSchema = z
+  .object({
+    ...workspaceRef,
+    ...attemptRef
+  })
+  .refine(inOneWorkspace, { message: 'Provide exactly one of botID or chatID' })
+
 /** Inferred input for toggling an app-owned MCP server. */
 export type SetMcpServerEnabledInput = z.infer<typeof setMcpServerEnabledSchema>
 /** Inferred input for toggling an OpenCode-installed MCP server. */

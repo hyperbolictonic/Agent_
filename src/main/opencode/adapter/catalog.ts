@@ -31,7 +31,8 @@ export class OpenCodeCatalog {
         title: server.title,
         status: status.status,
         error:
-          status.status === 'failed' || status.status === 'needs_auth' ? status.error : undefined
+          status.status === 'failed' || status.status === 'needs_auth' ? status.error : undefined,
+        integrationID: server.integrationID
       }
     })
   }

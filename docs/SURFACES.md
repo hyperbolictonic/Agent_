@@ -12,6 +12,7 @@ One row per user-facing entry point. A capability owns exactly one surface.
 | `dialog.schedule` | `ScheduleDialog` | Create or edit a recurring agent or tool schedule. |
 | `mcp.create` | `McpCreateDialog` | Add an MCP server. |
 | `mcp.google.setup` | `GoogleWorkspaceMcpDialog` | Set up Google Workspace MCP servers. |
+| `mcp.signin` | `McpSignInDialog` | Complete an MCP server's OAuth sign-in. |
 | `module.details` | `ModuleDialog` | Show one module summary and its toggle. |
 | `panel.browser` | `BrowserPane` | In-app browser tool panel. |
 | `panel.explorer` | `ExplorerView` | Browse the active agent or chat workspace files. |

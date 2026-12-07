@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 450 files, 1125 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 457 files, 1166 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -21,7 +21,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-layout-store.ts` | `rememberLayout` | Persist a workspace's groups for a reload or crash, if storage allows. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (206)
+## Components (239)
 
 | File | Export | When to use |
 |---|---|---|
@@ -105,7 +105,40 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/settings/google-workspace-mcp-dialog.tsx` | `GoogleWorkspaceMcpDialog` | The Google Workspace setup: credentials, products, and one gated apply. |
 | `renderer/src/components/settings/mcp-create-dialog.tsx` | `McpCreateDialog` | Name one MCP server, pick its transport, and give it the command or URL it |
 | `renderer/src/components/settings/mcp-presets-section.tsx` | `McpPresets` | The shipped presets as switches, plus the last outcome. |
+| `renderer/src/components/settings/mcp-server-rows.tsx` | `McpServerList` | When to use: list the app-owned servers with their live status, their write |
+| `renderer/src/components/settings/mcp-server-rows.tsx` | `OpenCodeServers` | When to use: list the servers OpenCode installs globally, off through an override. |
 | `renderer/src/components/settings/mcp-settings.tsx` | `McpSettings` | Settings tab for the MCP servers the app owns — enable them, add one, or apply |
+| `renderer/src/components/settings/mcp-sign-in-code.tsx` | `useCodePrompt` | When to use: own the paste-code dialog of the MCP settings page — what it |
+| `renderer/src/components/settings/mcp-sign-in-code.tsx` | `CodeResult` *(type)* | What the paste-code dialog settled on, for the flow that was waiting. |
+| `renderer/src/components/settings/mcp-sign-in-code.tsx` | `CodePrompt` *(type)* | The attempt that is waiting for a pasted authorization code. |
+| `renderer/src/components/settings/mcp-sign-in-code.tsx` | `CodePromptApi` *(type)* | What the page and its flows need from the code prompt. |
+| `renderer/src/components/settings/mcp-sign-in-controls.tsx` | `SignInButton` | When to use: let one app-owned row open its server's sign-in in the browser. |
+| `renderer/src/components/settings/mcp-sign-in-controls.tsx` | `SignInDetail` | When to use: show a row's open attempt — the wait, a link back to the browser, |
+| `renderer/src/components/settings/mcp-sign-in-controls.tsx` | `SignInAll` | When to use: sign a preset's servers in one after another, or show how far |
+| `renderer/src/components/settings/mcp-sign-in-dialog.tsx` | `McpSignInDialog` | Paste the authorization code an MCP OAuth provider returned. |
+| `renderer/src/components/settings/mcp-sign-in-dialog.tsx` | `McpSignInDialogProps` *(type)* | What the paste-code dialog needs from the page. |
+| `renderer/src/components/settings/mcp-sign-in-flow.tsx` | `useMcpSignIn` | When to use: drive MCP sign-in from the settings page — the attempt of one row, a |
+| `renderer/src/components/settings/mcp-sign-in-flow.tsx` | `rowSignIn` | When to use: build the sign-in props for one app-owned server row. |
+| `renderer/src/components/settings/mcp-sign-in-flow.tsx` | `MCP_SETTINGS_ID` | Where the page container waits for focus when no row or list is left. |
+| `renderer/src/components/settings/mcp-sign-in.tsx` | `messageOf` | When to use: turn a thrown value into the sentence a status region shows. |
+| `renderer/src/components/settings/mcp-sign-in.tsx` | `withoutRow` | When to use: drop the state of one row, keeping the same object when it had none. |
+| `renderer/src/components/settings/mcp-sign-in.tsx` | `failureCopy` | When to use: turn a settled attempt that did not complete into the sentence |
+| `renderer/src/components/settings/mcp-sign-in.tsx` | `live` | When to use: check whether a flow may still write state and announce. |
+| `renderer/src/components/settings/mcp-sign-in.tsx` | `targetScope` | When to use: a stable key for one bot or chat, so a stale prompt never submits. |
+| `renderer/src/components/settings/mcp-sign-in.tsx` | `useAlive` | When to use: a flag the page clears on unmount, so late awaits write nothing. |
+| `renderer/src/components/settings/mcp-sign-in.tsx` | `confirmSignedIn` | When to use: refresh the statuses of the page, then announce a finished sign-in. |
+| `renderer/src/components/settings/mcp-sign-in.tsx` | `waitForAttempt` | When to use: poll one attempt every two seconds until it settles, expires, or |
+| `renderer/src/components/settings/mcp-sign-in.tsx` | `cancelAttempt` | Tell main to forget an attempt; best-effort, since it expires regardless. |
+| `renderer/src/components/settings/mcp-sign-in.tsx` | `useAttemptToken` | When to use: hold the single attempt slot of the page while a flow is open, so no |
+| `renderer/src/components/settings/mcp-sign-in.tsx` | `MCP_SERVER_LIST_ID` | The id of the server list, the last place focus can land after a row goes. |
+| `renderer/src/components/settings/mcp-sign-in.tsx` | `McpAuthTarget` *(type)* | The bot or chat whose MCP config an attempt belongs to. |
+| `renderer/src/components/settings/mcp-sign-in.tsx` | `RowSignIn` *(type)* | What one row shows while its attempt is open, or after it failed. |
+| `renderer/src/components/settings/mcp-sign-in.tsx` | `AllProgress` *(type)* | How many of the preset servers are signed in so far. |
+| `renderer/src/components/settings/mcp-sign-in.tsx` | `RowSignInProps` *(type)* | What the sign-in controls of one row need. |
+| `renderer/src/components/settings/mcp-sign-in.tsx` | `SignInDialog` *(type)* | The state of the paste-code dialog, rendered once per page. |
+| `renderer/src/components/settings/mcp-sign-in.tsx` | `McpSignIn` *(type)* | What the MCP settings page gets from the sign-in hook. |
+| `renderer/src/components/settings/mcp-sign-in.tsx` | `AttemptToken` *(type)* | The stop flag and pending poll sleep of one attempt. |
+| `renderer/src/components/settings/mcp-sign-in.tsx` | `WaitOutcome` *(type)* | The settled state of an attempt, or that the page stopped waiting for it. |
 | `renderer/src/components/settings/module-dialog.tsx` | `ModuleDialog` | Explain one module and let the user toggle it. |
 | `renderer/src/components/settings/modules-settings.tsx` | `ModulesSettings` | Settings tab listing every bundled module and its toggle. |
 | `renderer/src/components/settings/panel-flow.tsx` | `PanelFlow` | Show a list until an item is selected, then its detail. |
@@ -232,10 +265,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/viewer/pdf-view.tsx` | `PdfView` | When to use: preview a workspace PDF as one centered page with page |
 | `renderer/src/components/viewer/table-view.tsx` | `TableView` | A parsed CSV or TSV as a scrollable table with a sticky header. |
 
-## Services (19)
+## Services (20)
 
 | File | Export | When to use |
 |---|---|---|
+| `main/opencode/adapter/auth.ts` | `OpenCodeAuth` | Run an MCP server's OAuth sign-in through OpenCode, without a terminal. |
 | `main/opencode/adapter/catalog.ts` | `OpenCodeCatalog` | Read models, agents and MCP servers for a workspace from OpenCode. |
 | `main/opencode/adapter/connection.ts` | `OpenCodeConnection` | Discover or start the service and hold one authenticated client. |
 | `main/opencode/adapter/connection.ts` | `Client` *(type)* | The generated OpenCode client type shared by the adapters. |
@@ -311,7 +345,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/view-options.ts` | `Mode` *(type)* | Which body the viewer shows for the selected file. |
 | `renderer/src/lib/view-options.ts` | `ViewOption` *(type)* | When to use: one switch chip in the file viewer header (Rendered, Source, Diff). |
 
-## Types (608)
+## Types (615)
 
 | File | Export | When to use |
 |---|---|---|
@@ -769,6 +803,10 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/mcp-settings.ts` | `applyMcpPresetSchema` | Validate an MCP preset application, optionally limited to chosen products. |
 | `shared/mcp-settings.ts` | `mcpEnvStatusSchema` | Validate an env-status query, optionally for one preset's servers. |
 | `shared/mcp-settings.ts` | `setMcpPresetEnabledSchema` | Validate switching a shipped preset's members on or off. |
+| `shared/mcp-settings.ts` | `mcpAuthStartSchema` | Validate starting sign-in for one server in one workspace. |
+| `shared/mcp-settings.ts` | `mcpAuthStatusSchema` | Validate a sign-in state query for one attempt. |
+| `shared/mcp-settings.ts` | `mcpAuthCompleteSchema` | Validate submitting the pasted code for one attempt. |
+| `shared/mcp-settings.ts` | `mcpAuthCancelSchema` | Validate abandoning one attempt. |
 | `shared/mcp-settings.ts` | `SetMcpServerEnabledInput` *(type)* | Inferred input for toggling an app-owned MCP server. |
 | `shared/mcp-settings.ts` | `SetMcpDiscoveredInput` *(type)* | Inferred input for toggling an OpenCode-installed MCP server. |
 | `shared/mcp-settings.ts` | `AddMcpServerInput` *(type)* | Inferred input for adding an app-owned MCP server. |
@@ -776,6 +814,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/mcp.ts` | `splitCommand` | Split a command line into argv, honouring single/double quotes and backslash. |
 | `shared/mcp.ts` | `McpServerState` *(type)* | Where one MCP server stands as OpenCode reports it. |
 | `shared/mcp.ts` | `McpServerInfo` *(type)* | One MCP server as the tools column lists it. |
+| `shared/mcp.ts` | `McpAuthAttempt` *(type)* | One OAuth sign-in attempt the app started for an MCP server. |
+| `shared/mcp.ts` | `McpAuthState` *(type)* | Where one sign-in attempt stands. |
+| `shared/mcp.ts` | `McpAuthStatus` *(type)* | A sign-in attempt's state, with a reason only when it failed. |
 | `shared/mcp.ts` | `McpTransport` *(type)* | How a server is reached: a local command or a remote URL. |
 | `shared/mcp.ts` | `McpServerConfig` *(type)* | One MCP server the app owns and can write into a workspace config. |
 | `shared/mcp.ts` | `McpOpenCodeServer` *(type)* | One server installed in OpenCode's own config, as the app can see it. |
