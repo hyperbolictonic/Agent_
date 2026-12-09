@@ -1,8 +1,9 @@
 # MCP OAuth + Google Workspace preset
 
-Status: planned, not started. Extends the MCP tab (`docs/ideas/mcp-presets.md`).
-Principle: use OpenCode's mechanisms wherever they fit; the app stores only the
-one value OpenCode cannot own. Last updated: 2026-12-07.
+Status: slices 1-2 shipped; slice 3 built but wrong for Google and being
+replaced. Extends the MCP tab (`docs/ideas/mcp-presets.md`). Principle: use
+OpenCode's mechanisms wherever they fit; the app stores only the one value
+OpenCode cannot own. Last updated: 2026-12-09.
 
 ## Goal
 
@@ -79,33 +80,108 @@ Env names default to the explicit fields, else the credential id, else
 
 ### 3. Sign-in
 
-OpenCode owns the flow; the app only starts it and reports the outcome. A
-`needs_auth` server carries an `integrationID`, and the client exposes
-`integration.oauth.connect` → `{ attemptID, url, mode: 'auto' | 'code', paste?,
-expires }`, plus `status`, `complete(code)` and `cancel`. The app opens the URL
-in the default browser, polls `status` until it completes, fails or expires, and
-refreshes the live badges. `mode: 'code'` (or `paste`) opens a small dialog for
-the pasted authorization code.
+OpenCode owns the flow; the app only starts it and reports the outcome.
+
+**The integration API does not work for Google** (measured 2026-12-09, calendar):
+`integration.oauth.connect` returns `InvalidRequestError: Incompatible auth
+server: does not support dynamic client registration`. That path assumes RFC
+7591 registration; Google's authorization server has no DCR endpoint and
+requires the static client from config. Google's own guide says the same under
+"Sign-in stalls without Dynamic Client Registration".
+
+The correct door is `opencode mcp auth <server>`, run in the session directory
+with the same credential env the service gets, which uses the configured
+`client_id`/`client_secret`/`redirect_uri`. It holds the process while the user
+consents, so the app needs a cancellable run and then a status refresh. Tokens
+still land in OpenCode's store; the app never sees them.
+
+A `needs_auth` server carries an `integrationID`, but Google servers also expose
+it while `connected`, because `tools/list` is answered unauthenticated by
+design. `connected` therefore proves the handshake only: every real call is
+401/403 until OAuth completes.
 
 Because OAuth is per server, Google's nine servers need up to nine attempts. The
 tab offers **Sign in** per row and **Sign in all** on the preset, which walks the
 unauthenticated members one at a time with progress and stops on failure or
 cancel. One attempt runs at a time; the app never stores or displays tokens.
 
-### 4. Google Workspace presets (personal in v1)
+### 4. Google Workspace presets
 
 - **GA** — the nine servers, shared client credential, OpenCode redirect URI,
   Google's documented scopes. Products toggleable; scopes toggleable in an
   advanced view. Applying adds them to the global list.
 - **Preview** — Classroom and Universal Search, separate, off by default.
-- **Organisational** deferred with the companion server.
+- **Organisational** is org mode, below: same servers and preset, a different
+  credential provenance and admin checklist. Personal mode ships first.
 
 ### 5. Materialization
 
 The writer emits `oauth` (env references, scopes, redirect) and `headers`; it
 never needs a decrypted secret. The merge/override logic is unchanged.
 
-## Deferred: organisational and the companion server
+## Org mode (multi-user)
+
+Google's guide splits setup three ways: personal mode, user-delegated
+multi-user, and a service account with domain-wide delegation. A personal-mode
+client "works only for your Google Account", so an org cannot share one.
+
+**What org mode is, on Google's side.** The org owns the Cloud project: enable
+the nine MCP services and eight product APIs, configure a consent screen with
+audience **Internal** (so Google never verifies the app), paste the documented
+scope list into Data Access, and create a **Web** client with "Use this client
+for an AI-powered agent".
+
+**What it is, on our side.** One client ID/secret, N users, N tokens. Every user
+still signs in with three-legged OAuth, and each token acts as that user. This is
+exactly the model already shipped: one stored client credential plus OpenCode's
+per-user token store. Org mode changes where those two values come from and what
+the UI tells an admin; it changes no schema.
+
+**What stays admin-owned and invisible to us:** consent-screen audience, API
+enablement, scope grants, OAuth app access control (the allow-list), user review
+policy for external agents, agent attribution, DLP and audit logging. A user's
+approval never overrides an admin block, so "it works for me" proves nothing
+about the next user.
+
+### Needed before org mode
+
+Two of these are single-user bugs worth fixing regardless:
+
+- **`offline_access`.** Web clients default to online access, so without
+  `access_type=offline` or the `offline_access` scope a user is re-prompted
+  roughly hourly. Our config currently requests neither.
+- **Endpoint choice.** `/mcp/v1` relies on MCP form elicitation for sensitive
+  actions; hosts without it must use `/mcp/v1self`, which exposes only tools that
+  work without approval. People has no `v1self` endpoint. Whether OpenCode
+  elicits decides which endpoint an org may use, and whether write tools exist at
+  all.
+
+Then, for org mode itself:
+
+- **Mode on the setup dialog** — `personal` or `org`, stored on the credential.
+  Org copy names the redirect URI to register in the org's project and the exact
+  scope list; personal copy points at Personal mode onboarding. Same fields.
+- **Per-server test call** — one harmless read. Every admin misconfiguration
+  (API not enabled, wrong audience, missing scope, client not allow-listed) is
+  invisible until `tools/call`, because `tools/list` answers 200 unauthenticated.
+- **Provenance stays a seam** — an org-supplied client is still `local`; only a
+  future companion server supplies `managed`. No schema change.
+
+### Unattended is a different problem
+
+A service account with domain-wide delegation is the only no-per-user-consent
+path, and it is admin-granted rather than user-driven. Even then, sensitive calls
+return form elicitation, so scheduled runs can only perform non-interactive
+actions. Org mode does not make unattended operation possible; it makes several
+people able to sign in without an org-wide shared token.
+
+### Product constraint
+
+Never ship our own client secret. "Use this client for an AI-powered agent" ties
+requests to an approved project, so each org brings its own client and we supply
+the flow, the redirect URI and the scope list.
+
+## Deferred: the companion server
 
 The companion server does not exist yet. The seam is the credential contract: a
 managed source later supplies `source: 'managed'` credentials (or sets the same
@@ -114,21 +190,31 @@ for v1's personal setup to be extended.
 
 ## Slices
 
-1. **OAuth model + hybrid credentials + env status** — `McpOAuthConfig`,
-   `CredentialStore` (keychain/memory), env precedence, `mcp:envStatus`,
-   materialization of `oauth`/`headers`, service env + restart.
-2. **Google Workspace GA preset + setup UI** — nine servers, credential form
-   with env/keychain guidance, product and scope toggles.
-3. **Sign-in surface** — `needs_auth` → OpenCode auth → status refresh.
-4. **Preview preset** — Classroom, Universal Search.
+1. **OAuth model + hybrid credentials + env status** — shipped (`ffc7d75`).
+2. **Google Workspace GA preset + setup UI** — shipped (`3a7672e`).
+3. **Sign-in** — built on the integration attempt API (`b4336cb`) and proven
+   wrong for Google; being replaced by `opencode mcp auth <server>`.
+4. **Credential durability** — `offline_access` on the static client and the
+   `/mcp/v1` vs `/mcp/v1self` endpoint choice.
+5. **Preview preset** — Classroom, Universal Search.
+6. **Org mode** — personal/org mode on the setup dialog, per-server test call,
+   admin-facing checklist.
+7. **Companion server** — managed credentials, unattended runs.
 
 ## Resolved decisions
 
 - **Secrets**: env → keychain → memory; never plaintext.
 - **Tokens**: OpenCode's store and refresh; the app never sees them.
 - **Scopes**: Google's full documented set, with product and scope toggles.
-- **Sign-in**: OpenCode's flow, surfaced by the app.
-- **Organisational**: deferred until the companion server exists.
+  Verified 2026-12-09 to match the guide's list exactly, including Docs, Sheets
+  and Slides carrying `drive.readonly` + `drive.file` alongside their product
+  scopes.
+- **Sign-in**: OpenCode's own OAuth, started from the app — but through
+  `opencode mcp auth`, not the integration attempt API, which cannot work against
+  an authorization server without dynamic client registration.
+- **Organisational**: planned as org mode (slice 6), which is a credential
+  provenance and guidance variant. It is not the companion server, which stays
+  deferred.
 
 ## Open questions
 
@@ -138,8 +224,17 @@ for v1's personal setup to be extended.
 3. Sign-in across nine servers is nine browser round-trips; if Google
    consolidates consent this may feel repetitive, so a later slice could cache a
    "just signed in" window or batch differently.
+4. **Where do OpenCode's OAuth tokens live** — per project directory or per
+   machine? If per directory, an org user repeats nine sign-ins in every bot
+   workspace, which decides whether org mode needs a shared token location.
+5. **Credential reach for org mode**: the client credential is app-wide today. An
+   org with several teams may want one client per team or project, which means a
+   scope on the credential rather than a singleton.
+6. **Does OpenCode support MCP form elicitation?** It decides `/mcp/v1` versus
+   `/mcp/v1self`, and therefore whether write tools are offered at all.
 
 ## Resolved
 
-- **Sign-in surface**: per-row `Sign in` plus `Sign in all` on the preset, using
-  OpenCode's integration OAuth attempt API (no `/mcps` or CLI fallback needed).
+- **Sign-in surface**: per-row `Sign in` plus `Sign in all` on the preset. The
+  attempt-API mechanism chosen on 2026-12-07 was wrong for Google and is being
+  replaced by `opencode mcp auth` (measured 2026-12-09).
