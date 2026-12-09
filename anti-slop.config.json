@@ -51,8 +51,10 @@
     ]
   },
   "reuse": {
+    "decisionModels": ["jev-1.14", "jev-1.13-free"],
     "embedding": {
-      "enabled": true
+      "enabled": true,
+      "models": ["qwen3-embedding-8b"]
     }
   },
   "gates": {
