@@ -39,8 +39,11 @@ export interface ProxyRoute {
 
 /** What the proxy needs from the broker. */
 export interface ProxyDeps {
-  /** The bearer token for a route, or null when it is not authorised. */
-  token: (path: string) => string | null
+  /**
+   * The bearer token for a route, or null when it is not authorised. May be
+   * asynchronous so the broker can refresh an expired token before use.
+   */
+  token: (path: string) => string | null | Promise<string | null>
   /** Called when the upstream answered 401, so the broker can drop its token. */
   onUnauthorized?: (path: string) => void
   /** Injectable for a test. */
@@ -97,7 +100,7 @@ export class BrokerProxy {
       this.reply(res, 404, { error: 'Unknown MCP route' })
       return
     }
-    const token = this.deps.token(route.path)
+    const token = await this.deps.token(route.path)
     if (!token) {
       // Distinct from an upstream 403: nothing was attempted, and a sign-in fixes it.
       res.setHeader('x-agent-mcp-auth', 'required')
