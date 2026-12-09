@@ -1,7 +1,7 @@
 import type { ChatTurn, ModelRef, SessionSummary } from '../../../shared/types'
 import { toChatTurns, toSessionSummary, type RawMessage } from '../normalize'
 import type { CreateSessionRequest } from '../port'
-import type { OpenCodeConnection } from './connection'
+import type { Client, OpenCodeConnection } from './connection'
 
 /** The session's own directory, which scopes its client-MCP tools. */
 export async function sessionDirectory(
@@ -15,6 +15,42 @@ export async function sessionDirectory(
   } catch {
     return null
   }
+}
+
+/** How many messages one read asks for; the server may cap it lower. */
+const MESSAGE_PAGE = 200
+/** A transcript that never ends is a bug, not a long conversation. */
+const MAX_MESSAGE_PAGES = 50
+
+/**
+ * Read a whole transcript. One call returns only a bounded window (50 by
+ * default) of the oldest messages, so a session past that size would hide the
+ * newest turns; every page is followed until the cursor runs out.
+ */
+async function readAllMessages(client: Client, sessionID: string): Promise<RawMessage[]> {
+  const messages: RawMessage[] = []
+  const seen = new Set<string>()
+  let cursor: string | undefined
+  for (let page = 0; page < MAX_MESSAGE_PAGES; page += 1) {
+    const result = await client.message.list({
+      sessionID,
+      order: 'asc',
+      limit: MESSAGE_PAGE,
+      ...(cursor === undefined ? {} : { cursor })
+    })
+    const batch = result.data as unknown as RawMessage[]
+    // An overlapping page would duplicate turns, so only unseen messages count.
+    const fresh = batch.filter((message) => !seen.has(message.id))
+    for (const message of fresh) {
+      seen.add(message.id)
+      messages.push(message)
+    }
+    const next = result.cursor?.next ?? undefined
+    // A missing or repeated cursor ends the walk; so does an empty page.
+    if (batch.length === 0 || next === undefined || next === cursor) return messages
+    cursor = next
+  }
+  return messages
 }
 
 /** Own session lifecycle, prompts, and model/agent switching. */
@@ -40,8 +76,7 @@ export class OpenCodeSessions {
 
   async messages(sessionID: string): Promise<ChatTurn[]> {
     const client = await this.connection.connect()
-    const result = await client.message.list({ sessionID, order: 'asc' })
-    return toChatTurns(result.data as unknown as RawMessage[])
+    return toChatTurns(await readAllMessages(client, sessionID))
   }
 
   async prompt(sessionID: string, text: string, delivery?: 'queue' | 'steer'): Promise<void> {
