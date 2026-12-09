@@ -107,10 +107,28 @@ export class McpRegistry {
    * it because `{env:}` is not interpolated in an `oauth` block.
    */
   async setClientId(preset: McpPreset, clientId: string): Promise<Settings> {
+    // The preset owns the callback it was designed around, so a stored member
+    // that predates a port change is brought up to it in the same write.
+    const callbacks = new Map<string, { callbackPort?: number; redirectUri?: string }>(
+      preset.servers.map((server) => [
+        server.name,
+        { callbackPort: server.oauth?.callbackPort, redirectUri: server.oauth?.redirectUri }
+      ])
+    )
     return this.patchPreset(preset, (server) => {
       if (!server.oauth) return server
       const { credentialID: _retired, ...rest } = server.oauth
-      return { ...server, oauth: { ...rest, mode: 'static' as const, clientId } }
+      const callback = callbacks.get(server.name) ?? {}
+      return {
+        ...server,
+        oauth: {
+          ...rest,
+          mode: 'static' as const,
+          clientId,
+          ...(callback.callbackPort === undefined ? {} : { callbackPort: callback.callbackPort }),
+          ...(callback.redirectUri === undefined ? {} : { redirectUri: callback.redirectUri })
+        }
+      }
     })
   }
 

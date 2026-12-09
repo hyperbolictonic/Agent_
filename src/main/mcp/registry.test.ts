@@ -8,7 +8,16 @@ const preset: McpPreset = {
   nameKey: 'settings.mcp.preset.google.name',
   summaryKey: 'settings.mcp.preset.google.summary',
   servers: [
-    { name: 'gmail', transport: 'remote', url: 'https://gmailmcp.googleapis.com/mcp/v1' },
+    {
+      name: 'gmail',
+      transport: 'remote',
+      url: 'https://gmailmcp.googleapis.com/mcp/v1',
+      oauth: {
+        mode: 'static',
+        callbackPort: 19877,
+        redirectUri: 'http://127.0.0.1:19877/mcp/oauth/callback'
+      }
+    },
     { name: 'drive', transport: 'remote', url: 'https://drivemcp.googleapis.com/mcp/v1' }
   ]
 }
@@ -62,6 +71,22 @@ describe('McpRegistry.setClientId', () => {
     await registry.setClientId(preset, 'abc.apps.googleusercontent.com')
 
     expect(written()[0].oauth?.credentialID).toBeUndefined()
+  })
+
+  it('brings a stored member onto the preset callback, which a port change moves', async () => {
+    const stale = google('gmail')
+    stale.oauth = {
+      ...stale.oauth!,
+      callbackPort: undefined,
+      redirectUri: 'http://127.0.0.1:19876/mcp/oauth/callback'
+    }
+    const { settings, written } = settingsWith([stale])
+    const registry = new McpRegistry(settings)
+
+    await registry.setClientId(preset, 'abc.apps.googleusercontent.com')
+
+    expect(written()[0].oauth?.redirectUri).toBe('http://127.0.0.1:19877/mcp/oauth/callback')
+    expect(written()[0].oauth?.callbackPort).toBe(19877)
   })
 
   it('leaves a server outside the preset alone', async () => {

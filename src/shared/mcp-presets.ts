@@ -1,7 +1,13 @@
 import type { McpPreset, McpServerConfig } from './mcp'
 
-/** The OpenCode MCP callback every Google Workspace client registers. */
-const GOOGLE_REDIRECT_URI = 'http://127.0.0.1:19876/mcp/oauth/callback'
+/**
+ * The loopback port the sign-in process binds. Not OpenCode's default 19876:
+ * the running service already holds that port, so the CLI cannot bind it and the
+ * flow fails with "Failed to start server. Is port 19876 in use?". A Desktop-app
+ * client accepts any loopback port, so this one needs no registration.
+ */
+const GOOGLE_CALLBACK_PORT = 19877
+const GOOGLE_REDIRECT_URI = `http://127.0.0.1:${GOOGLE_CALLBACK_PORT}/mcp/oauth/callback`
 
 /** Google scope names become full auth URLs in the OAuth block. */
 function googleScope(scope: string): string {
@@ -25,6 +31,7 @@ function googleWorkspaceServer(
       credentialID: 'google-workspace',
       clientIdEnv: 'GOOGLE_WORKSPACE_MCP_CLIENT_ID',
       clientSecretEnv: 'GOOGLE_WORKSPACE_MCP_CLIENT_SECRET',
+      callbackPort: GOOGLE_CALLBACK_PORT,
       redirectUri: GOOGLE_REDIRECT_URI,
       scope: scopes.map(googleScope)
     }

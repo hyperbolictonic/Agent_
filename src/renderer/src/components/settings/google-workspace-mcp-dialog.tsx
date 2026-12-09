@@ -24,7 +24,7 @@ import {
 } from './google-workspace-setup'
 
 /** The callback every Google Workspace MCP client registers. */
-const REDIRECT_URI = 'http://127.0.0.1:19876/mcp/oauth/callback'
+const REDIRECT_URI = 'http://127.0.0.1:19877/mcp/oauth/callback'
 
 /** Matches the native checkbox in the toolbox forms. */
 const CHECKBOX =
