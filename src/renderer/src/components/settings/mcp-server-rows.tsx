@@ -71,6 +71,15 @@ function ServerRow({
 }
 
 /**
+ * Whether a row offers sign-in. Google's servers report `connected` while
+ * unauthenticated, because tools/list is answered without a token, so gating on
+ * `needs_auth` alone would hide the only way to grant access.
+ */
+function offersSignIn(state: McpServerState | undefined): boolean {
+  return state === 'needs_auth' || state === 'connected'
+}
+
+/**
  * When to use: list the app-owned servers with their live status, their write
  * errors, and a sign-in action for the ones that need one.
  */
@@ -114,7 +123,7 @@ export function McpServerList({
           busy={busy}
           labelText={label('settings.mcp.toggle', { name: server.title ?? server.name })}
           signIn={
-            signIn && statuses[server.name] === 'needs_auth' ? rowSignIn(signIn, server) : undefined
+            signIn && offersSignIn(statuses[server.name]) ? rowSignIn(signIn, server) : undefined
           }
           onToggle={() => onToggle(server)}
         />

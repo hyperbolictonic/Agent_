@@ -23,14 +23,22 @@ function presetMembers(
   return { present: members.length, enabled: members.filter((member) => member.enabled).length }
 }
 
-/** The configured members that still need a sign-in, in preset order. */
+/**
+ * The configured members that can be signed in, in preset order. A Google server
+ * reports `connected` without a token (tools/list needs no auth), so the batch
+ * cannot wait for `needs_auth`.
+ */
 function needsAuth(
   preset: McpPreset,
   owned: ReadonlyMap<string, McpServerConfig>,
   statuses: Record<string, McpServerState>
 ): string[] {
   return preset.servers
-    .filter((server) => owned.has(server.name) && statuses[server.name] === 'needs_auth')
+    .filter(
+      (server) =>
+        owned.has(server.name) &&
+        (statuses[server.name] === 'needs_auth' || statuses[server.name] === 'connected')
+    )
     .map((server) => server.name)
 }
 
