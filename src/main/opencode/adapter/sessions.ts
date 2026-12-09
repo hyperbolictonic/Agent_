@@ -32,12 +32,12 @@ async function readAllMessages(client: Client, sessionID: string): Promise<RawMe
   const seen = new Set<string>()
   let cursor: string | undefined
   for (let page = 0; page < MAX_MESSAGE_PAGES; page += 1) {
-    const result = await client.message.list({
-      sessionID,
-      order: 'asc',
-      limit: MESSAGE_PAGE,
-      ...(cursor === undefined ? {} : { cursor })
-    })
+    // A cursor carries its own direction, so the server rejects it beside order.
+    const result = await client.message.list(
+      cursor === undefined
+        ? { sessionID, order: 'asc', limit: MESSAGE_PAGE }
+        : { sessionID, cursor, limit: MESSAGE_PAGE }
+    )
     const batch = result.data as unknown as RawMessage[]
     // An overlapping page would duplicate turns, so only unseen messages count.
     const fresh = batch.filter((message) => !seen.has(message.id))

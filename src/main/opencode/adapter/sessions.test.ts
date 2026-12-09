@@ -12,15 +12,19 @@ function userMessage(seq: number) {
   }
 }
 
+type ListInput = { order?: string; limit?: number; cursor?: string }
+
 /**
  * A client whose list() behaves like the real one: a bounded window per call,
- * following a cursor. The window is deliberately small so a single call cannot
- * return the whole transcript.
+ * following a cursor, and a cursor that cannot be combined with an order.
  */
 function fakeClient(total: number, window: number) {
-  const calls: Array<{ limit?: number; cursor?: string }> = []
-  const list = vi.fn(async (input: { limit?: number; cursor?: string }) => {
-    calls.push({ limit: input.limit, cursor: input.cursor })
+  const calls: ListInput[] = []
+  const list = vi.fn(async (input: ListInput) => {
+    calls.push({ order: input.order, limit: input.limit, cursor: input.cursor })
+    if (input.cursor !== undefined && input.order !== undefined) {
+      throw new Error('InvalidCursorError: Cursor cannot be combined with order')
+    }
     const start = input.cursor ? Number(input.cursor) : 0
     const end = Math.min(start + window, total)
     const data = Array.from({ length: end - start }, (_, i) => userMessage(start + i))
@@ -40,6 +44,14 @@ describe('OpenCodeSessions.messages', () => {
     expect(calls).toHaveLength(3)
     expect(calls.every((call) => call.limit === 200)).toBe(true)
     expect(calls.map((call) => call.cursor)).toEqual([undefined, '50', '100'])
+  })
+
+  it('sends the order only on the first page, because a cursor rejects it', async () => {
+    const { sessions, calls } = fakeClient(130, 50)
+
+    await sessions.messages('ses_test')
+
+    expect(calls.map((call) => call.order)).toEqual(['asc', undefined, undefined])
   })
 
   it('returns one page when the transcript fits, without a second call', async () => {
