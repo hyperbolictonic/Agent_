@@ -14,6 +14,8 @@ const RUN_TTL_MS = 10 * 60 * 1000
 const URL_WAIT_MS = 800
 /** Enough output to explain a failure, without holding a whole transcript. */
 const OUTPUT_LIMIT = 4000
+/** A name the shell may receive. Rejected otherwise, since Windows runs the CLI through one. */
+const SIGN_IN_NAME = /^[A-Za-z0-9._-]{1,64}$/
 
 /** One `opencode mcp auth` process and what it has said so far. */
 interface Run {
@@ -86,12 +88,17 @@ export class OpenCodeAuth {
   /** Start a sign-in and describe it, once enough is known to describe it. */
   async start(directory: string, server: string): Promise<McpAuthAttempt> {
     this.prune()
+    if (!SIGN_IN_NAME.test(server)) {
+      throw new Error(`"${server}" is not a name the sign-in command can take.`)
+    }
     const id = randomUUID()
     const env = { ...process.env, ...(await this.serviceEnv?.()) }
     const child = spawn('opencode', ['mcp', 'auth', server], {
       cwd: directory,
       env,
       windowsHide: true,
+      // Windows installs the CLI as a .cmd shim, which Node refuses to spawn directly.
+      shell: process.platform === 'win32',
       stdio: ['pipe', 'pipe', 'pipe']
     })
     const run: Run = { server, child, output: '', startedAt: Date.now(), state: 'pending' }

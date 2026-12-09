@@ -51,6 +51,12 @@ describe('OpenCodeAuth', () => {
     )
   })
 
+  it('refuses a server name the shell could interpret', async () => {
+    const auth = started(new FakeChild())
+
+    await expect(auth.start('C:/w', 'gmail & calc')).rejects.toThrow(/not a name the sign-in command can take/)
+  })
+
   it('reports a finished run as complete', async () => {
     const child = new FakeChild()
     const auth = started(child)

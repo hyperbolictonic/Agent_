@@ -36,7 +36,13 @@ client is shared by all nine servers.
 
 ## Design
 
-### 1. Secret precedence: env → keychain → memory
+### 1. Secret precedence: env → keychain → memory (retired)
+
+> Retired 2026-12-09: there is no secret to resolve. OpenCode does not
+> interpolate `{env:}` in an `oauth` block, so the env/keychain route never
+> delivered a credential; a Desktop-app client needs none. The record stays
+> below because it explains why the first two slices were built the way they
+> were.
 
 The only value the app might store is the **static OAuth client secret**. It
 resolves in this order:
@@ -82,23 +88,41 @@ Env names default to the explicit fields, else the credential id, else
 
 OpenCode owns the flow; the app only starts it and reports the outcome.
 
-**The integration API does not work for Google** (measured 2026-12-09, calendar):
-`integration.oauth.connect` returns `InvalidRequestError: Incompatible auth
-server: does not support dynamic client registration`. That path assumes RFC
-7591 registration; Google's authorization server has no DCR endpoint and
-requires the static client from config. Google's own guide says the same under
-"Sign-in stalls without Dynamic Client Registration".
+**The env-reference premise was wrong (measured 2026-12-09).** OpenCode does
+**not** interpolate `{env:...}` inside an `oauth` block. A config carrying
+`client_id: "{env:GOOGLE_WORKSPACE_MCP_CLIENT_ID}"` gives OpenCode no client at
+all, so every path falls back to dynamic client registration and fails with
+"Incompatible auth server: does not support dynamic client registration":
 
-The correct door is `opencode mcp auth <server>`, run in the session directory
-with the same credential env the service gets, which uses the configured
-`client_id`/`client_secret`/`redirect_uri`. It holds the process while the user
-consents, so the app needs a cancellable run and then a status refresh. Tokens
-still land in OpenCode's store; the app never sees them.
+- the service connects (`tools/list` is answered unauthenticated by design) and
+  every real call is 401/403, which is the false `connected` badge;
+- `integration.oauth.connect` fails with the same error;
+- `opencode mcp auth <server>` fails with the same error.
 
-A `needs_auth` server carries an `integrationID`, but Google servers also expose
-it while `connected`, because `tools/list` is answered unauthenticated by
-design. `connected` therefore proves the handshake only: every real call is
-401/403 until OAuth completes.
+With a literal `client_id` the CLI produces a correct Google authorization URL
+(PKCE, redirect, scope, resource). With the literal ID and **no
+`client_secret`** it still does, and proceeds to bind the callback port. So a
+Google **Desktop app** client — public, PKCE, no secret — is the only shape that
+needs nothing secret on disk.
+
+Consequences for the design:
+
+- the client ID is materialized as a **literal** value, because the service and
+  the CLI both read config, not the app's env;
+- a client ID is not a secret, so it may live in the config and in settings;
+- the keychain secret, `{env:}` references and the service restart to apply them
+  are retired for Google. That whole slice was built on the wrong premise.
+- a **Web application** client cannot be used: it has a secret, it would have to
+  be written in plaintext, and PKCE alone is rejected by Google for that type.
+
+The correct door for sign-in is `opencode mcp auth <server>`, run in the session
+directory. It holds the process while the user consents, prints the
+authorization URL and opens the browser, so the app needs a cancellable run and
+then a status refresh. Tokens still land in OpenCode's store; the app never sees
+them.
+
+`connected` proves the handshake only, so the tab's badges cannot be read as
+"authenticated"; the first `tools/call` is the real test.
 
 Because OAuth is per server, Google's nine servers need up to nine attempts. The
 tab offers **Sign in** per row and **Sign in all** on the preset, which walks the
@@ -238,20 +262,27 @@ for v1's personal setup to be extended.
 ## Slices
 
 1. **OAuth model + hybrid credentials + env status** — shipped (`ffc7d75`).
-2. **Google Workspace GA preset + setup UI** — shipped (`3a7672e`).
-3. **Sign-in** — built on the integration attempt API (`b4336cb`) and proven
-   wrong for Google; being replaced by `opencode mcp auth <server>`.
-4. **Credential durability** — `offline_access` on the static client, the
-   `/mcp/v1` vs `/mcp/v1self` endpoint choice, and a test of whether a public
-   Desktop-app client works with no secret at all.
-5. **Preview preset** — Classroom, Universal Search.
-6. **Org mode** — personal/org mode on the setup dialog, per-server test call,
+   Its `{env:}` premise is retired: OpenCode does not interpolate env references
+   in an `oauth` block, so the credential never reached it.
+2. **Google Workspace GA preset + setup UI** — shipped (`3a7672e`), and needs a
+   client-ID-only setup form now that the secret is gone.
+3. **Sign-in** — built on the integration attempt API (`b4336cb`), replaced by
+   `opencode mcp auth <server>` (`f97ce02`). Blocked until the client is a
+   literal ID from a Desktop app client.
+4. **Public client** — materialize the literal client ID, drop the secret and the
+   env/keychain path for Google, and rework the setup form to one field.
+5. **Credential durability** — `offline_access` and the `/mcp/v1` vs
+   `/mcp/v1self` endpoint choice.
+6. **Preview preset** — Classroom, Universal Search.
+7. **Org mode** — personal/org mode on the setup dialog, per-server test call,
    admin-facing checklist.
-7. **Companion server** — managed credentials, unattended runs.
+8. **Companion server** — managed credentials, unattended runs.
 
 ## Resolved decisions
 
-- **Secrets**: env → keychain → memory; never plaintext.
+- **Secrets**: none are needed. Google's Desktop-app client is public, so only a
+  client ID is stored, and it is not sensitive. `{env:}` references are retired
+  because OpenCode does not resolve them inside an `oauth` block.
 - **Tokens**: OpenCode's store and refresh; the app never sees them.
 - **Scopes**: Google's full documented set, with product and scope toggles.
   Verified 2026-12-09 to match the guide's list exactly, including Docs, Sheets
