@@ -1,12 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { label, type LabelKey } from '../../../../shared/labels'
-import type { EnvRequirement } from '../../../../shared/oauth'
 import {
   CreateDialog,
   HintText,
   LabeledField,
   MetaText,
-  Row,
   Stack,
   Title
 } from '@/components/common'
@@ -76,11 +74,7 @@ export function GoogleWorkspaceMcpDialog(props: GoogleSetupProps): React.JSX.Ele
       submitDisabled={setup.blocked}
       submitHint={setup.reason}
       submitLabel={
-        setup.saving
-          ? label('settings.mcp.google.saving')
-          : setup.memoryPending
-            ? label('settings.mcp.google.continue')
-            : label('settings.mcp.google.submit')
+        setup.saving ? label('settings.mcp.google.saving') : label('settings.mcp.google.submit')
       }
       submitFormNoValidate
       dismissDisabled={setup.saving}
@@ -89,15 +83,7 @@ export function GoogleWorkspaceMcpDialog(props: GoogleSetupProps): React.JSX.Ele
     >
       <Stack gap={4}>
         {setup.failure ? <FailureLine failure={setup.failure} /> : null}
-        {setup.persisted === false ? (
-          <div role="alert">
-            <HintText tone="danger" className="p-0">
-              {label('settings.mcp.google.memoryHint')}
-            </HintText>
-          </div>
-        ) : null}
         <CredentialsSection
-          access={setup.access}
           mode={setup.mode}
           draft={setup.draft}
           locked={setup.saving}
@@ -117,11 +103,7 @@ export function GoogleWorkspaceMcpDialog(props: GoogleSetupProps): React.JSX.Ele
 /** The inline reason the last apply failed, with no credential values echoed. */
 function FailureLine({ failure }: { failure: Failure }): React.JSX.Element {
   const key =
-    failure === 'save'
-      ? 'settings.mcp.google.saveError'
-      : failure === 'applyAfterSave'
-        ? 'settings.mcp.google.applyErrorAfterSave'
-        : 'settings.mcp.google.applyError'
+    failure === 'save' ? 'settings.mcp.google.saveError' : 'settings.mcp.google.applyError'
   return (
     <div role="alert">
       <HintText tone="danger" className="p-0">
@@ -162,22 +144,16 @@ function CheckRow({
 
 /** The credentials state, fields, redirect URI, and environment disclosure. */
 function CredentialsSection({
-  access,
   mode,
   draft,
   locked,
   onReplace
 }: {
-  access: Access
   mode: Mode
   draft: CredentialDraft
   locked: boolean
   onReplace: () => void
 }): React.JSX.Element {
-  const reqs = access.kind === 'ready' ? access.reqs : []
-  const mixed =
-    reqs.some((req) => req.source === 'missing') && reqs.some((req) => req.source !== 'missing')
-
   return (
     <Stack gap={3}>
       <Title as="h3">{label('settings.mcp.google.credentials')}</Title>
@@ -190,9 +166,6 @@ function CredentialsSection({
             {label('settings.mcp.google.loadError')}
           </HintText>
         </div>
-      ) : null}
-      {mode === 'env' ? (
-        <HintText className="p-0">{label('settings.mcp.google.envReady')}</HintText>
       ) : null}
       {mode === 'stored' ? (
         <Stack gap={2}>
@@ -210,17 +183,15 @@ function CredentialsSection({
         </Stack>
       ) : null}
       {mode === 'form' ? <CredentialFields draft={draft} locked={locked} /> : null}
-      {mixed ? <HintText className="p-0">{label('settings.mcp.google.mixed')}</HintText> : null}
       <RedirectBlock />
       {mode === 'form' ? (
-        <HintText className="p-0">{label('settings.mcp.google.keychainHint')}</HintText>
+        <HintText className="p-0">{label('settings.mcp.google.desktopClientHint')}</HintText>
       ) : null}
-      <EnvDisclosure reqs={reqs} />
     </Stack>
   )
 }
 
-/** The Client ID and secret inputs, with their own messages. */
+/** The Client ID input, with its own message. */
 function CredentialFields({
   draft,
   locked
@@ -229,49 +200,26 @@ function CredentialFields({
   locked: boolean
 }): React.JSX.Element {
   return (
-    <Stack gap={3}>
-      <Stack gap={1}>
-        <LabeledField as="label" label={label('settings.mcp.google.clientId')}>
-          <Input
-            id={IDS.clientId}
-            value={draft.clientId}
-            autoComplete="off"
-            spellCheck={false}
-            disabled={locked}
-            aria-required
-            aria-invalid={draft.errors.clientId ? true : undefined}
-            aria-describedby={draft.errors.clientId ? `${IDS.clientId}-error` : undefined}
-            onChange={(event) => draft.setClientId(event.target.value)}
-            onBlur={() => draft.blur('clientId')}
-          />
-        </LabeledField>
-        {draft.errors.clientId ? (
-          <HintText id={`${IDS.clientId}-error`} tone="danger" className="p-0">
-            {draft.errors.clientId}
-          </HintText>
-        ) : null}
-      </Stack>
-      <Stack gap={1}>
-        <LabeledField as="label" label={label('settings.mcp.google.clientSecret')}>
-          <Input
-            id={IDS.secret}
-            type="password"
-            autoComplete="new-password"
-            value={draft.secret}
-            disabled={locked}
-            aria-required
-            aria-invalid={draft.errors.secret ? true : undefined}
-            aria-describedby={draft.errors.secret ? `${IDS.secret}-error` : undefined}
-            onChange={(event) => draft.setSecret(event.target.value)}
-            onBlur={() => draft.blur('secret')}
-          />
-        </LabeledField>
-        {draft.errors.secret ? (
-          <HintText id={`${IDS.secret}-error`} tone="danger" className="p-0">
-            {draft.errors.secret}
-          </HintText>
-        ) : null}
-      </Stack>
+    <Stack gap={1}>
+      <LabeledField as="label" label={label('settings.mcp.google.clientId')}>
+        <Input
+          id={IDS.clientId}
+          value={draft.clientId}
+          autoComplete="off"
+          spellCheck={false}
+          disabled={locked}
+          aria-required
+          aria-invalid={draft.errors.clientId ? true : undefined}
+          aria-describedby={draft.errors.clientId ? `${IDS.clientId}-error` : undefined}
+          onChange={(event) => draft.setClientId(event.target.value)}
+          onBlur={() => draft.blur('clientId')}
+        />
+      </LabeledField>
+      {draft.errors.clientId ? (
+        <HintText id={`${IDS.clientId}-error`} tone="danger" className="p-0">
+          {draft.errors.clientId}
+        </HintText>
+      ) : null}
     </Stack>
   )
 }
@@ -286,34 +234,6 @@ function RedirectBlock(): React.JSX.Element {
       </code>
       <HintText className="p-0">{label('settings.mcp.google.redirectHint')}</HintText>
     </Stack>
-  )
-}
-
-/** The environment variables that win over a stored credential. */
-function EnvDisclosure({ reqs }: { reqs: EnvRequirement[] }): React.JSX.Element {
-  const names = new Map<string, boolean>()
-  for (const req of reqs) {
-    names.set(req.clientIdEnv, (names.get(req.clientIdEnv) ?? true) && req.clientIdSet)
-    names.set(req.clientSecretEnv, (names.get(req.clientSecretEnv) ?? true) && req.clientSecretSet)
-  }
-
-  return (
-    <details className="rounded-md border border-border/60">
-      <summary className="cursor-pointer px-3 py-2 text-xs font-medium">
-        {label('settings.mcp.google.envDisclosure')}
-      </summary>
-      <Stack gap={2} className="border-t border-border/60 px-3 py-2">
-        {[...names].map(([name, set]) => (
-          <Row key={name} wrap>
-            <code className="min-w-0 font-mono text-xs break-all">{name}</code>
-            <MetaText>
-              {set ? label('settings.mcp.google.envSet') : label('settings.mcp.google.envMissing')}
-            </MetaText>
-          </Row>
-        ))}
-        <HintText className="p-0">{label('settings.mcp.google.envHint')}</HintText>
-      </Stack>
-    </details>
   )
 }
 

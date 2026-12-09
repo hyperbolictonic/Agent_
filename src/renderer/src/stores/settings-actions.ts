@@ -17,6 +17,7 @@ export function createSettingsActions(
   | 'addMcpServer'
   | 'applyMcpPreset'
   | 'setMcpPresetEnabled'
+  | 'setMcpClientId'
   | 'setModuleEnabled'
   | 'setWorkspaceRoot'
 > {
@@ -119,6 +120,16 @@ export function createSettingsActions(
     async setMcpPresetEnabled(id, enabled) {
       try {
         const settings = await window.api.setMcpPresetEnabled({ id, enabled })
+        set({ mcpServers: settings.mcpServers })
+      } catch (error) {
+        set({ error: messageOf(error) })
+        throw error
+      }
+    },
+
+    async setMcpClientId(id, clientId) {
+      try {
+        const settings = await window.api.setMcpClientId({ id, clientId })
         set({ mcpServers: settings.mcpServers })
       } catch (error) {
         set({ error: messageOf(error) })

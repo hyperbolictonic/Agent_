@@ -157,6 +157,7 @@ export interface AppState {
   }): Promise<void>
   applyMcpPreset(id: string, selection?: Array<{ name: string; scope?: string[] }>): Promise<void>
   setMcpPresetEnabled(id: string, enabled: boolean): Promise<void>
+  setMcpClientId(id: string, clientId: string): Promise<void>
   setWorkspaceRoot(root: string | null): Promise<void>
   setSessionQuery(query: string): void
   setSessionFacets(facets: SessionFacets): void
