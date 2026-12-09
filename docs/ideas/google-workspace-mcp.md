@@ -181,6 +181,53 @@ Never ship our own client secret. "Use this client for an AI-powered agent" ties
 requests to an approved project, so each org brings its own client and we supply
 the flow, the redirect URI and the scope list.
 
+### Where the client credential lives (deferred, but seamed)
+
+The shipping shape is **one install per user**: tokens are therefore per install
+and per user, and the only thing that could be shared is the client credential
+itself.
+
+A constraint measured in this work decides how it can be shared. The service env
+is frozen at spawn, and a shared service must not be restarted
+(`80b51b8`), so `{env:}` references resolve once per service process. Anything
+short-lived that a server issues — a one-hour Google access token — cannot be
+delivered that way. Token vending therefore implies a proxy in front of the MCP
+endpoints, not a header reference.
+
+| | Secret location | Fits today's config | Cost |
+|---|---|---|---|
+| **A** Ship our own secret | in the build | yes | Extractable; we become the OAuth app for every customer; rotation needs a release |
+| **B** Per-install provisioning | fetched once, keychain or memory | yes, plus a fetch | Our server distributes the customer's secret |
+| **C** Server-side client and MCP proxy | never on the client | no | We hold tokens and proxy Workspace traffic: DLP, DPA, audit, latency |
+| **D** Public client, no secret | nowhere | needs a small change | None, if Google accepts it |
+
+**D is the first thing to test.** Google's personal-mode onboarding offers a
+**Desktop app** client for "MCP client uses a desktop or mobile OAuth flow
+instead of a web redirect URI", which describes this app exactly: a desktop host
+on a loopback redirect. A Desktop client is public, uses PKCE, and has no secret,
+so the whole custody problem disappears and a client ID is the only thing to
+distribute. The blocker is local: `oauthBlock` always emits
+`client_secret: {env:…}`, so omitting it is a code change, and whether these
+endpoints accept a public client is untested.
+
+**C is the strategic shape** — one confidential client, refresh centrally, admin
+policy and audit in one place, and the only viable route to unattended runs,
+because a proxy is the only way per-user one-hour tokens reach OpenCode. It also
+puts customer mail and files through us, which is a trust decision rather than a
+technical one.
+
+One consequence holds in every option: **if the client is ours (A, C), Google
+sees one app used by every customer.** Gmail and Drive are restricted scopes, so
+that means OAuth verification plus a security assessment. If the client is the
+org's (B, D), each org uses an Internal audience in its own project and Google
+reviews nothing. That is the reason to keep "each org brings its own client" even
+under a proxy.
+
+None of this is needed for v1. The `source: local | managed` seam already carries
+it: a distributed or proxied credential arrives as `managed`, and the resolver
+treats it as it treats env today.
+
+
 ## Deferred: the companion server
 
 The companion server does not exist yet. The seam is the credential contract: a
@@ -194,8 +241,9 @@ for v1's personal setup to be extended.
 2. **Google Workspace GA preset + setup UI** — shipped (`3a7672e`).
 3. **Sign-in** — built on the integration attempt API (`b4336cb`) and proven
    wrong for Google; being replaced by `opencode mcp auth <server>`.
-4. **Credential durability** — `offline_access` on the static client and the
-   `/mcp/v1` vs `/mcp/v1self` endpoint choice.
+4. **Credential durability** — `offline_access` on the static client, the
+   `/mcp/v1` vs `/mcp/v1self` endpoint choice, and a test of whether a public
+   Desktop-app client works with no secret at all.
 5. **Preview preset** — Classroom, Universal Search.
 6. **Org mode** — personal/org mode on the setup dialog, per-server test call,
    admin-facing checklist.
