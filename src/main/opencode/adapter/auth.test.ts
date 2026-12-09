@@ -94,8 +94,10 @@ describe('OpenCodeAuth', () => {
     const status = await auth.status('C:/w', attemptRef(attempt.attemptID))
 
     expect(status.status).toBe('failed')
-    expect(status.message).toContain('Restart OpenCode')
+    expect(status.message).toContain('OpenCode is holding the sign-in callback port')
     expect(status.message).not.toContain('19877')
+    // Restarting does not clear it, so the message must not suggest that.
+    expect(status.message).not.toContain('Restart')
   })
 
   it('stays pending while the CLI is waiting for the user', async () => {

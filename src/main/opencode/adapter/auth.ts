@@ -50,11 +50,12 @@ function summary(output: string): string {
   return meaningful(output).slice(-3).join(' ')
 }
 
-/** A stuck callback listener is an instruction to the user, not a raw CLI line. */
+/** A held callback port is an instruction, not a raw CLI line. */
 function explain(message: string): string {
-  return /port \d+ .*in use/i.test(message)
-    ? 'The OpenCode service is holding the sign-in callback port, so nothing can listen for the result. Restart OpenCode to release it, then try again.'
-    : message
+  if (!/port \d+ .*in use/i.test(message)) return message
+  // Restarting does not help: the service re-binds the port seconds later, and
+  // its own sign-in endpoint fails against that same listener.
+  return 'OpenCode is holding the sign-in callback port, and its own sign-in endpoint fails the same way, so this cannot finish. Please report it.'
 }
 
 /** The first http(s) address the CLI asks the user to open. */
