@@ -66,6 +66,21 @@ describe('oauthBlock', () => {
     expect(oauthBlock('gmail', { mode: 'none' })).toBe(false)
   })
 
+  it('writes a public client ID literally, with no secret', () => {
+    expect(
+      oauthBlock('gmail', {
+        mode: 'static',
+        clientId: 'abc.apps.googleusercontent.com',
+        scope: ['https://www.googleapis.com/auth/gmail.readonly'],
+        redirectUri: 'http://127.0.0.1:19876/mcp/oauth/callback'
+      })
+    ).toEqual({
+      client_id: 'abc.apps.googleusercontent.com',
+      scope: 'https://www.googleapis.com/auth/gmail.readonly',
+      redirect_uri: 'http://127.0.0.1:19876/mcp/oauth/callback'
+    })
+  })
+
   it('references the env vars for a static client, including optional keys', () => {
     expect(
       oauthBlock('gmail', {

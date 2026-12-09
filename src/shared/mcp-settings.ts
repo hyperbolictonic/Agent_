@@ -67,6 +67,12 @@ export const setMcpPresetEnabledSchema = z.object({
   enabled: z.boolean()
 })
 
+/** Validate storing one public client ID on a preset's members. */
+export const setMcpClientIdSchema = z.object({
+  id: z.string().min(1),
+  clientId: z.string().trim().min(1)
+})
+
 /** The workspace reference every sign-in request carries. */
 const workspaceRef = {
   botID: z.string().min(1).optional(),

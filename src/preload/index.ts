@@ -31,6 +31,7 @@ const api: DesktopApi = {
   addMcpServer: (input) => ipcRenderer.invoke('settings:addMcpServer', input),
   applyMcpPreset: (input) => ipcRenderer.invoke('settings:applyMcpPreset', input),
   setMcpPresetEnabled: (input) => ipcRenderer.invoke('settings:setMcpPresetEnabled', input),
+  setMcpClientId: (input) => ipcRenderer.invoke('settings:setMcpClientId', input),
   listCredentials: () => ipcRenderer.invoke('credentials:list'),
   saveCredential: (input) => ipcRenderer.invoke('credentials:save', input),
   removeCredential: (input) => ipcRenderer.invoke('credentials:remove', input),

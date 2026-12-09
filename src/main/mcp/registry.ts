@@ -84,12 +84,34 @@ export class McpRegistry {
    * list are touched; nothing is added, and disabling never removes a server.
    */
   async setPresetEnabled(preset: McpPreset, enabled: boolean): Promise<Settings> {
+    return this.patchPreset(preset, (server) => ({ ...server, enabled }))
+  }
+
+  /** Rewrite the preset's present members with one patch, in a single write. */
+  private async patchPreset(
+    preset: McpPreset,
+    patch: (server: McpServerConfig) => McpServerConfig
+  ): Promise<Settings> {
     const current = await this.settings.read()
     const names = new Set(preset.servers.map((server) => server.name))
     const mcpServers = current.mcpServers.map((server) =>
-      names.has(server.name) ? { ...server, enabled } : server
+      names.has(server.name) ? patch(server) : server
     )
     return this.commit(await this.settings.setPreference({ mcpServers }))
+  }
+
+  /**
+   * Write one public client ID onto every present member of a preset. The ID is
+   * not a secret, so it is stored with the server rather than in the credential
+   * store; OpenCode reads it from config, and a stored credential never reached
+   * it because `{env:}` is not interpolated in an `oauth` block.
+   */
+  async setClientId(preset: McpPreset, clientId: string): Promise<Settings> {
+    return this.patchPreset(preset, (server) => {
+      if (!server.oauth) return server
+      const { credentialID: _retired, ...rest } = server.oauth
+      return { ...server, oauth: { ...rest, mode: 'static' as const, clientId } }
+    })
   }
 
   /**

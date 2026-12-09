@@ -6,6 +6,11 @@ export type OAuthMode = 'static' | 'dynamic' | 'none'
 /** How one remote server authenticates. */
 export interface McpOAuthConfig {
   mode: OAuthMode
+  /**
+   * The public client ID, written literally into the config. OpenCode does not
+   * interpolate `{env:}` in an `oauth` block, so a reference never reaches it.
+   */
+  clientId?: string
   /** Env names; defaults below. Explicit names win. */
   clientIdEnv?: string
   clientSecretEnv?: string
@@ -54,6 +59,7 @@ export function credentialEnvNames(id: string): { clientIdEnv: string; clientSec
 /** Validate the OAuth block a stored server config may carry. */
 export const oauthSchema = z.object({
   mode: z.enum(['static', 'dynamic', 'none']),
+  clientId: z.string().min(1).optional(),
   clientIdEnv: z.string().min(1).optional(),
   clientSecretEnv: z.string().min(1).optional(),
   credentialID: z.string().min(1).optional(),

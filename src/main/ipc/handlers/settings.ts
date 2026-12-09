@@ -4,6 +4,7 @@ import { requirePreset } from '../../../shared/mcp-presets'
 import {
   addMcpServerSchema,
   applyMcpPresetSchema,
+  setMcpClientIdSchema,
   setMcpDiscoveredSchema,
   setMcpPresetEnabledSchema,
   setMcpServerEnabledSchema
@@ -88,5 +89,9 @@ export function registerSettingsHandlers(services: Services): void {
   ipcMain.handle('settings:setMcpPresetEnabled', async (_event, input: unknown) => {
     const parsed = setMcpPresetEnabledSchema.parse(input)
     return services.mcp.setPresetEnabled(requirePreset(parsed.id), parsed.enabled)
+  })
+  ipcMain.handle('settings:setMcpClientId', async (_event, input: unknown) => {
+    const parsed = setMcpClientIdSchema.parse(input)
+    return services.mcp.setClientId(requirePreset(parsed.id), parsed.clientId)
   })
 }

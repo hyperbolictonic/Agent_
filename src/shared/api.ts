@@ -112,6 +112,8 @@ export interface DesktopApi {
     selection?: Array<{ name: string; scope?: string[] }>
   }): Promise<Settings>
   setMcpPresetEnabled(input: { id: string; enabled: boolean }): Promise<Settings>
+  /** Store the public client ID a preset's servers sign in with; not a secret. */
+  setMcpClientId(input: { id: string; clientId: string }): Promise<Settings>
   /** OAuth client credentials for remote MCP servers; secrets are write-only. */
   listCredentials(): Promise<CredentialProfile[]>
   saveCredential(input: {

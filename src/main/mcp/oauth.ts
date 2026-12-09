@@ -33,16 +33,23 @@ export function oauthBlock(
   if (oauth.mode === 'none') return false
   if (oauth.mode === 'dynamic') return undefined
 
-  const env = credentialEnvFor(serverName, oauth)
-  return {
-    client_id: `{env:${env.clientIdEnv}}`,
-    client_secret: `{env:${env.clientSecretEnv}}`,
+  const extra = {
     ...(oauth.scope && oauth.scope.length > 0 ? { scope: oauth.scope.join(' ') } : {}),
     ...(oauth.callbackPort !== undefined ? { callback_port: oauth.callbackPort } : {}),
     ...(oauth.redirectUri ? { redirect_uri: oauth.redirectUri } : {}),
     ...(oauth.authServerMetadataUrl
       ? { auth_server_metadata_url: oauth.authServerMetadataUrl }
       : {})
+  }
+  // A public client needs only its ID, and the ID goes in literally: OpenCode
+  // reads config, not the app's environment, so a {env:} reference is ignored.
+  if (oauth.clientId) return { client_id: oauth.clientId, ...extra }
+
+  const env = credentialEnvFor(serverName, oauth)
+  return {
+    client_id: `{env:${env.clientIdEnv}}`,
+    client_secret: `{env:${env.clientSecretEnv}}`,
+    ...extra
   }
 }
 
