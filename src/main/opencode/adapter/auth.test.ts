@@ -1,189 +1,127 @@
-import { describe, expect, it, vi } from 'vitest'
-import { OpenCodeAuth } from './auth'
-import type { Client, OpenCodeConnection } from './connection'
+import { EventEmitter } from 'node:events'
+import type { ChildProcess } from 'node:child_process'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-/** One OAuth attempt as OpenCode returns it, before the adapter maps it. */
-const ATTEMPT = {
-  attemptID: 'att_1',
-  url: 'https://example.test/sign-in',
-  instructions: 'Sign in, then paste the code',
-  mode: 'code',
-  paste: true,
-  time: { created: 1, expires: 2 }
+const spawn = vi.fn()
+
+vi.mock('node:child_process', () => ({ spawn }))
+
+const { OpenCodeAuth } = await import('./auth')
+
+/** A child process the test drives by hand. */
+class FakeChild extends EventEmitter {
+  readonly stdout = new EventEmitter()
+  readonly stderr = new EventEmitter()
+  exitCode: number | null = null
+  pid = 4242
+  kill = vi.fn()
 }
 
-/** A connection whose one client is the fake under test. */
-function fakeConnection(client: Client): OpenCodeConnection {
-  return { connect: async () => client } as unknown as OpenCodeConnection
+const attemptRef = (attemptID: string) => ({ integrationID: 'opencode-mcp-cli', attemptID })
+
+function started(child: FakeChild, urlWaitMs = 0) {
+  spawn.mockReturnValue(child as unknown as ChildProcess)
+  const auth = new OpenCodeAuth(async () => ({ GOOGLE_WORKSPACE_MCP_CLIENT_ID: 'id' }), urlWaitMs)
+  return auth
 }
 
-/** The parts of OpenCode's client one auth test substitutes. */
-function fakeClient(options: {
-  servers: Array<{ name: string; integrationID?: string }>
-  methods?: Array<{ id: string; type: 'oauth' | 'key' | 'env' }>
-  attempt?: unknown
-  status?: () => Promise<unknown>
-  cancel?: () => Promise<void>
-}): {
-  client: Client
-  connect: ReturnType<typeof vi.fn>
-  status: ReturnType<typeof vi.fn>
-  complete: ReturnType<typeof vi.fn>
-  cancel: ReturnType<typeof vi.fn>
-} {
-  const connect = vi.fn(async () => ({ data: options.attempt ?? ATTEMPT }))
-  const status = vi.fn(options.status ?? (async () => ({ data: { status: 'pending', time: {} } })))
-  const complete = vi.fn(async () => {})
-  const cancel = vi.fn(options.cancel ?? (async () => {}))
-  const client = {
-    mcp: { list: vi.fn(async () => ({ data: options.servers })) },
-    integration: {
-      get: vi.fn(async () => ({
-        data: {
-          id: 'int_sentry',
-          name: 'Sentry',
-          methods: options.methods ?? [{ id: 'm_oauth', type: 'oauth' }],
-          connections: []
-        }
-      })),
-      oauth: { connect, status, complete, cancel }
-    }
-  } as unknown as Client
-  return { client, connect, status, complete, cancel }
+/** Give the spawn a moment to attach its listeners before the test speaks. */
+function afterSpawn(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 60))
 }
 
-describe('OpenCodeAuth.start', () => {
-  it('picks the oauth method and maps the attempt', async () => {
-    const { client, connect } = fakeClient({
-      servers: [{ name: 'sentry', integrationID: 'int_sentry' }],
-      methods: [
-        { id: 'm_env', type: 'env' },
-        { id: 'm_key', type: 'key' },
-        { id: 'm_oauth', type: 'oauth' }
-      ]
-    })
-    const auth = new OpenCodeAuth(fakeConnection(client))
-
-    await expect(auth.start('/ws', 'sentry')).resolves.toEqual({
-      server: 'sentry',
-      integrationID: 'int_sentry',
-      attemptID: 'att_1',
-      url: 'https://example.test/sign-in',
-      instructions: 'Sign in, then paste the code',
-      mode: 'code',
-      paste: true,
-      expires: 2
-    })
-    expect(connect).toHaveBeenCalledWith({
-      integrationID: 'int_sentry',
-      methodID: 'm_oauth',
-      location: { directory: '/ws' }
-    })
-  })
-
-  it('refuses a server the workspace does not configure', async () => {
-    const { client } = fakeClient({ servers: [{ name: 'other', integrationID: 'int_other' }] })
-    const auth = new OpenCodeAuth(fakeConnection(client))
-
-    await expect(auth.start('/ws', 'sentry')).rejects.toThrow(
-      'MCP server "sentry" is not configured for this workspace.'
-    )
-  })
-
-  it('refuses a server OpenCode has no sign-in record for', async () => {
-    const { client } = fakeClient({ servers: [{ name: 'sentry' }] })
-    const auth = new OpenCodeAuth(fakeConnection(client))
-
-    await expect(auth.start('/ws', 'sentry')).rejects.toThrow(
-      'OpenCode has no sign-in information for "sentry".'
-    )
-  })
-
-  it('refuses a server whose methods are all key or env', async () => {
-    const { client } = fakeClient({
-      servers: [{ name: 'sentry', integrationID: 'int_sentry' }],
-      methods: [
-        { id: 'm_key', type: 'key' },
-        { id: 'm_env', type: 'env' }
-      ]
-    })
-    const auth = new OpenCodeAuth(fakeConnection(client))
-
-    await expect(auth.start('/ws', 'sentry')).rejects.toThrow(
-      '"sentry" does not use OAuth sign-in.'
-    )
-  })
+beforeEach(() => {
+  spawn.mockReset()
 })
 
-describe('OpenCodeAuth.status', () => {
-  const attempt = { integrationID: 'int_sentry', attemptID: 'att_1' }
+describe('OpenCodeAuth', () => {
+  it('runs the OpenCode CLI in the workspace with the credential environment', async () => {
+    const child = new FakeChild()
+    const auth = started(child)
 
-  it('maps pending, complete and expired without a message', async () => {
-    for (const state of ['pending', 'complete', 'expired'] as const) {
-      const { client } = fakeClient({
-        servers: [],
-        status: async () => ({ data: { status: state, time: {} } })
+    await auth.start('C:/workspace/chat', 'gmail')
+
+    expect(spawn).toHaveBeenCalledWith(
+      'opencode',
+      ['mcp', 'auth', 'gmail'],
+      expect.objectContaining({
+        cwd: 'C:/workspace/chat',
+        env: expect.objectContaining({ GOOGLE_WORKSPACE_MCP_CLIENT_ID: 'id' })
       })
-      const auth = new OpenCodeAuth(fakeConnection(client))
-
-      await expect(auth.status('/ws', attempt)).resolves.toEqual({ status: state })
-    }
+    )
   })
 
-  it('carries the reason when the attempt failed', async () => {
-    const { client } = fakeClient({
-      servers: [],
-      status: async () => ({ data: { status: 'failed', message: 'access denied', time: {} } })
-    })
-    const auth = new OpenCodeAuth(fakeConnection(client))
+  it('reports a finished run as complete', async () => {
+    const child = new FakeChild()
+    const auth = started(child)
 
-    await expect(auth.status('/ws', attempt)).resolves.toEqual({
-      status: 'failed',
-      message: 'access denied'
-    })
-  })
-})
+    const attempt = await auth.start('C:/w', 'gmail')
+    child.emit('close', 0)
 
-describe('OpenCodeAuth.complete', () => {
-  it('passes the pasted code through', async () => {
-    const { client, complete } = fakeClient({ servers: [] })
-    const auth = new OpenCodeAuth(fakeConnection(client))
-
-    await auth.complete('/ws', { integrationID: 'int_sentry', attemptID: 'att_1' }, '123456')
-
-    expect(complete).toHaveBeenCalledWith({
-      integrationID: 'int_sentry',
-      attemptID: 'att_1',
-      code: '123456',
-      location: { directory: '/ws' }
+    expect(await auth.status('C:/w', attemptRef(attempt.attemptID))).toEqual({
+      status: 'complete'
     })
   })
-})
 
-describe('OpenCodeAuth.cancel', () => {
-  const attempt = { integrationID: 'int_sentry', attemptID: 'att_1' }
+  it('reports the CLI output as the reason a run failed', async () => {
+    const child = new FakeChild()
+    const auth = started(child)
 
-  it('swallows an attempt that is already gone', async () => {
-    const { client } = fakeClient({
-      servers: [],
-      cancel: async () => {
-        throw { _tag: 'IntegrationAttemptNotFoundError', message: 'attempt not found' }
-      }
-    })
-    const auth = new OpenCodeAuth(fakeConnection(client))
+    const attempt = await auth.start('C:/w', 'gmail')
+    child.stderr.emit('data', 'MCP server not found: gmail')
+    child.emit('close', 1)
 
-    await expect(auth.cancel('/ws', attempt)).resolves.toBeUndefined()
+    const status = await auth.status('C:/w', attemptRef(attempt.attemptID))
+
+    expect(status.status).toBe('failed')
+    expect(status.message).toContain('MCP server not found')
   })
 
-  it('keeps another failure visible', async () => {
-    const { client } = fakeClient({
-      servers: [],
-      cancel: async () => {
-        throw new Error('service offline')
-      }
-    })
-    const auth = new OpenCodeAuth(fakeConnection(client))
+  it('stays pending while the CLI is waiting for the user', async () => {
+    const child = new FakeChild()
+    const auth = started(child)
 
-    await expect(auth.cancel('/ws', attempt)).rejects.toThrow('service offline')
+    const attempt = await auth.start('C:/w', 'gmail')
+
+    expect(await auth.status('C:/w', attemptRef(attempt.attemptID))).toEqual({
+      status: 'pending'
+    })
+  })
+
+  it('surfaces a sign-in page the CLI prints, without terminal colour', async () => {
+    const child = new FakeChild()
+    const auth = started(child, 400)
+    const page = 'https://accounts.google.com/o/oauth2/auth?x=1'
+
+    const pending = auth.start('C:/w', 'gmail')
+    await afterSpawn()
+    child.stdout.emit('data', `\u001b[36mOpen\u001b[39m ${page}.`)
+    const attempt = await pending
+
+    expect(attempt.url).toBe(page)
+  })
+
+  it('forgets a cancelled run instead of leaving it pending', async () => {
+    const child = new FakeChild()
+    const auth = started(child)
+
+    const attempt = await auth.start('C:/w', 'gmail')
+    await auth.cancel('C:/w', attemptRef(attempt.attemptID))
+
+    const status = await auth.status('C:/w', attemptRef(attempt.attemptID))
+    expect(status.status).toBe('expired')
+  })
+
+  it('expires a run that waited longer than it is allowed', async () => {
+    const child = new FakeChild()
+    const auth = started(child)
+    const attempt = await auth.start('C:/w', 'gmail')
+    const later = Date.now() + 11 * 60 * 1000
+
+    vi.spyOn(Date, 'now').mockReturnValue(later)
+    const status = await auth.status('C:/w', attemptRef(attempt.attemptID))
+    vi.restoreAllMocks()
+
+    expect(status.status).toBe('expired')
   })
 })

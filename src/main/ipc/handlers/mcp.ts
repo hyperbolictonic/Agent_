@@ -70,7 +70,8 @@ export function registerMcpHandlers(services: Services): void {
       await directoryFor(services, workspace),
       server
     )
-    await openSignInPage(attempt.url)
+    // The CLI usually opens the browser itself; a URL it printed is a fallback.
+    if (attempt.url) await openSignInPage(attempt.url)
     return attempt
   })
   ipcMain.handle('mcp:authStatus', async (_event, input: unknown) => {

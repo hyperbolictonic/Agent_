@@ -18,7 +18,7 @@ export function createOpenCodeAdapter(
 ): OpenCodePort {
   const connection = new OpenCodeConnection(serviceEnv)
   const catalog = new OpenCodeCatalog(connection)
-  const auth = new OpenCodeAuth(connection)
+  const auth = new OpenCodeAuth(serviceEnv)
   const sessions = new OpenCodeSessions(connection)
   const permissions = new OpenCodePermissions(connection)
   const events = new OpenCodeEvents(connection)
@@ -31,7 +31,7 @@ export function createOpenCodeAdapter(
     mcpServers: (directory) => catalog.mcpServers(directory),
     startMcpAuth: (directory, server) => auth.start(directory, server),
     mcpAuthStatus: (directory, attempt) => auth.status(directory, attempt),
-    completeMcpAuth: (directory, attempt, code) => auth.complete(directory, attempt, code),
+    completeMcpAuth: () => auth.complete(),
     cancelMcpAuth: (directory, attempt) => auth.cancel(directory, attempt),
     clientMcp: (name, tools, directory) => clientMcp(connection, name, tools, directory),
     sessionDirectory: (sessionID) => sessionDirectory(connection, sessionID),

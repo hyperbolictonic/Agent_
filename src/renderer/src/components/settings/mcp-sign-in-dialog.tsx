@@ -30,18 +30,20 @@ function AttemptBrief({ attempt }: { attempt: McpAuthAttempt | null }): React.JS
   return (
     <Stack gap={1}>
       {attempt.instructions ? <p className="text-sm">{attempt.instructions}</p> : null}
-      <code className="block rounded-md border border-border/60 bg-muted/40 p-2 font-mono text-xs break-all select-all">
-        {attempt.url}
-      </code>
       {isWebUrl(attempt.url) ? (
-        <a
-          href={attempt.url}
-          target="_blank"
-          rel="noreferrer"
-          className="text-sm underline underline-offset-4"
-        >
-          {label('settings.mcp.reopen')}
-        </a>
+        <>
+          <code className="block rounded-md border border-border/60 bg-muted/40 p-2 font-mono text-xs break-all select-all">
+            {attempt.url}
+          </code>
+          <a
+            href={attempt.url}
+            target="_blank"
+            rel="noreferrer"
+            className="text-sm underline underline-offset-4"
+          >
+            {label('settings.mcp.reopen')}
+          </a>
+        </>
       ) : null}
     </Stack>
   )
