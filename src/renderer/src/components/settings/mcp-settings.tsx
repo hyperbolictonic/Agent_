@@ -313,7 +313,13 @@ function McpSettingsLists({
 export function McpSettings(): React.JSX.Element {
   const servers = useAppStore((state) => state.mcpServers)
   const discovered = useMcpDiscovered(servers)
-  const { botID, chatID } = useActiveMcpScope()
+  const active = useActiveMcpScope()
+  // This tab is global, but a status is reported per workspace. With no session
+  // open the first bot stands in, so the rows are badged and sign-in is offered
+  // without the user having to work out that a bot has to be selected first.
+  const fallbackBot = useAppStore((state) => state.bots[0]?.id ?? null)
+  const botID = active.chatID ? null : (active.botID ?? fallbackBot)
+  const { chatID } = active
   const { statuses, reload } = useMcpStatuses({
     botID,
     chatID,
