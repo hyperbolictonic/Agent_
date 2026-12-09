@@ -68,12 +68,33 @@ workspace already has.
 
 ## Costs, stated plainly
 
-- **The app must be running.** Tools reach Google through it. That is already true
-  of sessions, which the app starts, but it is a new dependency for tool traffic.
+- **The app must be running.** Tools reach Google through it. That is acceptable
+  because the app already has a background mode: `keepRunningInTray` hides the
+  window on close and keeps the main process, the scheduler and therefore the
+  proxy alive, with a tray menu to reopen or quit. It is **opt-in and off by
+  default**, so enabling the first brokered server must turn it on (or refuse and
+  say why) — otherwise closing the window silently kills every brokered tool.
 - **Streaming must survive the hop.** MCP over streamable HTTP uses SSE and
   session headers, so the proxy has to stream rather than buffer.
 - **One more component to keep correct.** A proxy in front of every tool call has
   to be boring: no rewriting, no retries, no cleverness.
+
+## Personal and corporate
+
+Two token sources, one seam.
+
+**Personal (this doc).** The app is the broker: loopback authorize, keychain
+refresh token, in-memory access token, local proxy. Nothing leaves the machine.
+
+**Corporate.** A server of ours handles auth, as it must: an org wants its own
+client, its own audit trail and an admin-visible record of who authorised what.
+The app then does not run the authorize flow at all — it asks that service for an
+access token and the proxy injects what it receives.
+
+The proxy is what makes the two the same build. The workspace config points at
+`http://127.0.0.1:<proxy>/<provider>/<server>` in both cases; only the token
+source behind the route changes, local keychain or remote service. Org mode
+therefore adds an authentication path, not a second architecture.
 
 ## Security rules
 
@@ -95,7 +116,9 @@ workspace already has.
    surfaced as a re-auth need. Verified against gmail with a `tools/list` and one
    `tools/call`.
 3. **Wiring** — the Google preset materializes proxy URLs with `oauth: false`;
-   the row's Sign in calls the broker; the CLI path is retired for Google.
+   the row's Sign in calls the broker; the CLI path is retired for Google; the
+   first brokered server turns on `keepRunningInTray` so closing the window does
+   not quietly disable it.
 4. **Rotation** — refresh ahead of expiry, sign-out, and a status that reports
    "authorised until …" instead of the ambiguous `connected`.
 5. **Org mode** — per-user tokens; the proxy is the seam the earlier org plan
