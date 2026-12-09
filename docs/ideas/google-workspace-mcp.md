@@ -224,14 +224,30 @@ for v1's personal setup to be extended.
 3. Sign-in across nine servers is nine browser round-trips; if Google
    consolidates consent this may feel repetitive, so a later slice could cache a
    "just signed in" window or batch differently.
-4. **Where do OpenCode's OAuth tokens live** — per project directory or per
-   machine? If per directory, an org user repeats nine sign-ins in every bot
-   workspace, which decides whether org mode needs a shared token location.
-5. **Credential reach for org mode**: the client credential is app-wide today. An
+4. **Credential reach for org mode**: the client credential is app-wide today. An
    org with several teams may want one client per team or project, which means a
    scope on the credential rather than a singleton.
-6. **Does OpenCode support MCP form elicitation?** It decides `/mcp/v1` versus
-   `/mcp/v1self`, and therefore whether write tools are offered at all.
+
+## Answered 2026-12-09
+
+- **Where OpenCode keeps MCP OAuth tokens** (was open question 4). They are rows
+  in the `credential` table of the machine-wide `opencode.db`, keyed by
+  `integration_id` (`mcp_<hash>`) with `id, integration_id, label, value,
+  connector_id, method_id, active, time_*` and **no directory or project
+  column**. So the store is machine-wide by construction, which is what org mode
+  needs: one sign-in per server, not per bot workspace. Still to confirm
+  empirically — the hash could fold in the directory — by signing in once and
+  checking a second workspace reports authenticated. Cheap to do during the
+  sign-in slice.
+- **MCP form elicitation** (was open question 6). The generated client has no
+  elicitation surface at all: no `elicit` occurrence in `@opencode/client`'s
+  types or chunks. Elicitation could still be answered inside the service
+  without an API surface, so this is evidence rather than proof. The consequence
+  matters: if OpenCode cannot answer an approval request, `/mcp/v1` write calls
+  that need one will not proceed and `/mcp/v1self` becomes the correct endpoint,
+  which exposes only tools that work without approval. Confirm by attempting one
+  write tool (a draft email is enough) before choosing the endpoint for org mode.
+
 
 ## Resolved
 
