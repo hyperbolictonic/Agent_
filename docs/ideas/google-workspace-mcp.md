@@ -266,9 +266,10 @@ for v1's personal setup to be extended.
    in an `oauth` block, so the credential never reached it.
 2. **Google Workspace GA preset + setup UI** — shipped (`3a7672e`), and needs a
    client-ID-only setup form now that the secret is gone.
-3. **Sign-in** — built on the integration attempt API (`b4336cb`), replaced by
-   `opencode mcp auth <server>` (`f97ce02`). Blocked until the client is a
-   literal ID from a Desktop app client.
+3. **Sign-in** — built on the integration attempt API (`b4336cb`), then on
+   `opencode mcp auth` (`f97ce02`). Both blocked by the service holding the
+   callback port; superseded by the token broker
+   (`docs/ideas/mcp-token-broker.md`).
 4. **Public client** — materialize the literal client ID, drop the secret and the
    env/keychain path for Google, and rework the setup form to one field.
 5. **Credential durability** — `offline_access` and the `/mcp/v1` vs
@@ -280,10 +281,16 @@ for v1's personal setup to be extended.
 
 ## Resolved decisions
 
+- **Sign-in mechanism**: Agent_ owns it, through a token broker with a loopback
+  authorize and a local MCP proxy (`docs/ideas/mcp-token-broker.md`). OpenCode's
+  own flow cannot complete: the service binds the configured callback port and
+  its own OAuth endpoint then fails against that listener.
 - **Secrets**: none are needed. Google's Desktop-app client is public, so only a
   client ID is stored, and it is not sensitive. `{env:}` references are retired
   because OpenCode does not resolve them inside an `oauth` block.
-- **Tokens**: OpenCode's store and refresh; the app never sees them.
+- **Tokens**: owned by the broker. The refresh token is keychain-only and the
+  access token stays in memory, which is why the proxy exists rather than a
+  header in the workspace config.
 - **Scopes**: Google's full documented set, with product and scope toggles.
   Verified 2026-12-09 to match the guide's list exactly, including Docs, Sheets
   and Slides carrying `drive.readonly` + `drive.file` alongside their product
