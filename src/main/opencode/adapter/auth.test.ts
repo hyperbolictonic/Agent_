@@ -83,6 +83,21 @@ describe('OpenCodeAuth', () => {
     expect(status.message).toContain('MCP server not found')
   })
 
+  it('turns a held callback port into an instruction', async () => {
+    const child = new FakeChild()
+    const auth = started(child)
+
+    const attempt = await auth.start('C:/w', 'gmail')
+    child.stderr.emit('data', 'Failed to start server. Is port 19877 in use?')
+    child.emit('close', 1)
+
+    const status = await auth.status('C:/w', attemptRef(attempt.attemptID))
+
+    expect(status.status).toBe('failed')
+    expect(status.message).toContain('Restart OpenCode')
+    expect(status.message).not.toContain('19877')
+  })
+
   it('stays pending while the CLI is waiting for the user', async () => {
     const child = new FakeChild()
     const auth = started(child)

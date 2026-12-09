@@ -50,6 +50,13 @@ function summary(output: string): string {
   return meaningful(output).slice(-3).join(' ')
 }
 
+/** A stuck callback listener is an instruction to the user, not a raw CLI line. */
+function explain(message: string): string {
+  return /port \d+ .*in use/i.test(message)
+    ? 'The OpenCode service is holding the sign-in callback port, so nothing can listen for the result. Restart OpenCode to release it, then try again.'
+    : message
+}
+
 /** The first http(s) address the CLI asks the user to open. */
 function signInUrl(output: string): string | undefined {
   const match = plain(output).match(/https?:\/\/[^\s"'<>]+/)
@@ -116,7 +123,9 @@ export class OpenCodeAuth {
     child.once('close', (code) => {
       if (run.state !== 'pending') return
       run.state = code === 0 ? 'complete' : 'failed'
-      if (run.state === 'failed') run.message = summary(run.output) || `Sign-in exited with code ${code}.`
+      if (run.state === 'failed') {
+        run.message = explain(summary(run.output) || `Sign-in exited with code ${code}.`)
+      }
     })
     await this.settleBriefly(run)
     return {
