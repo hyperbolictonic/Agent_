@@ -39,7 +39,7 @@
     "index:surfaces": "node scripts/anti-slop/check-surfaces.mjs --write",
     "find:surface": "node scripts/anti-slop/check-surfaces.mjs --find",
     "upgrade:check": "node scripts/anti-slop/upgrade-check.mjs",
-    "reuse": "node scripts/anti-slop/find-reuse.mjs",
+    "reuse": "node scripts/anti-slop/find-reuse.mjs --semantic",
     "reuse:scope": "node scripts/anti-slop/reuse-scope.mjs"
   },
   "dependencies": {

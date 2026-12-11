@@ -29,6 +29,11 @@ import { pathToFileURL } from 'node:url'
 import { gateArgs } from '../anti-slop/cli.mjs'
 import { stripComments, walk } from '../anti-slop/lib.mjs'
 
+/** Report what this gate actually scanned, so the batch never counts a blank run as coverage. */
+function arm(state, reason, scanned) {
+  console.log(`[arming] ${JSON.stringify({ state, reason, scanned })}`)
+}
+
 const DEFAULT_SRC = 'src/renderer/src/components'
 const DEFAULT_BASELINE = 'scripts/checks/class-families.baseline.json'
 const MIN_OCCURRENCES = 3
@@ -152,6 +157,7 @@ function main() {
 
   const srcAbs = path.resolve(args.src)
   if (!existsSync(srcAbs)) {
+    arm('inert', `no sources under ${args.src}`, 0)
     console.log(`[ok] class families: no sources under ${args.src}; gate is INERT.`)
     process.exit(0)
   }
@@ -162,6 +168,9 @@ function main() {
       source: readFileSync(entry.full, 'utf8')
     }))
     .filter(({ file }) => !/(^|\/)ui\//.test(file))
+  if (!args.updateBaseline && !args.list) {
+    arm('armed', 'className families outside the UI primitives', sources.length)
+  }
 
   const counts = countFamilies(sources)
   const repeated = repeatedFamilies(counts)

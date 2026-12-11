@@ -11,6 +11,8 @@ src/renderer/src/lib/highlighter.tsx
 src/renderer/src/hooks/use-highlighted-code.ts
 src/renderer/src/hooks/use-mobile.ts
 scripts/anti-slop
+.opencode
+.github/workflows/anti-slop.yml
 docs/COMPONENT_INDEX.md
 docs/COMPONENT_INDEX.digest.md
 docs/SURFACES.md

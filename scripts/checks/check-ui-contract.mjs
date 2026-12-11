@@ -39,6 +39,11 @@ import { pathToFileURL } from 'node:url'
 import { gateArgs } from '../anti-slop/cli.mjs'
 import { extractExports, lineOf, stripComments, walk } from '../anti-slop/lib.mjs'
 
+/** Report what this gate actually scanned, so the batch never counts a blank run as coverage. */
+function arm(state, reason, scanned) {
+  console.log(`[arming] ${JSON.stringify({ state, reason, scanned })}`)
+}
+
 /** The five chrome roles a modal may declare, in reporting order. */
 export const CHROME_ROLES = ['confirm', 'form', 'detail', 'review', 'custom']
 
@@ -404,6 +409,7 @@ function main() {
 
   const srcAbs = path.resolve(args.src)
   if (!existsSync(srcAbs)) {
+    arm('inert', `no sources under ${args.src}`, 0)
     console.log(`[ok] No sources under ${args.src} - the UI contract gate is INERT.`)
     process.exit(0)
   }
@@ -412,6 +418,7 @@ function main() {
     file: normalise(path.relative(process.cwd(), entry.full)),
     source: readFileSync(entry.full, 'utf8')
   }))
+  if (!args.list) arm('armed', 'dialog chrome and shell markers', files.length)
   const records = detectModals(files)
 
   if (args.list) {
