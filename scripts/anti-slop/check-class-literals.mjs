@@ -26,9 +26,11 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { walk } from './lib.mjs';
-import { gateArgs, applyIgnorePaths } from './cli.mjs';
+import { gateArgs, applyIgnorePaths, outputMode } from './cli.mjs';
 import { loadConfig } from './config.mjs';
 import { baselineGate, validateBaselineArgs } from './baseline.mjs';
+import { reportArming } from './arming.mjs';
+import { capRows, printHidden } from './gate-report.mjs';
 
 /** Extensions that can carry JSX className literals. */
 const JSX_EXT = ['.tsx', '.jsx'];
@@ -66,11 +68,12 @@ export function extractClassLiterals(source) {
 }
 
 function main() {
-  const cfg = loadConfig().classLiterals ?? {};
+  const config = loadConfig();
+  const cfg = config.classLiterals ?? {};
   const { args } = gateArgs({
     argv: process.argv.slice(2),
     usage:
-      'Usage: node check-class-literals.mjs [--src src] [--min-occurrences 4] [--report-only] [--baseline file] [--update-baseline]\n' +
+      'Usage: node check-class-literals.mjs [--src src] [--min-occurrences 4] [--report-only] [--baseline file] [--update-baseline] [--summary] [--no-summary]\n' +
       'Config: anti-slop.config.json "classLiterals" section (src, minOccurrences, allow globs).\n' +
       'Flags normalised className literals repeated across components - the design-system drift the clone detector cannot see.\n' +
       'With a baseline file (default anti-slop.baseline.json) the gate fails only on NEW repetition.',
@@ -82,19 +85,24 @@ function main() {
       '--update-baseline': 'flag',
   '--dry-run': 'flag',
   '--force': 'flag',
+      '--summary': 'flag',
+      '--no-summary': 'flag',
     },
     defaults: {
       src: cfg.src ?? 'src',
       minOccurrences: cfg.minOccurrences ?? 4,
     },
   });
-validateBaselineArgs(args);
+  validateBaselineArgs(args);
+  // `--summary` changes rendering only: same scan, same exit code, same arming.
+  const mode = outputMode(args, config);
 
   const allow = Array.isArray(cfg.allow) ? cfg.allow : [];
   const srcAbs = path.resolve(args.src);
   if (!existsSync(srcAbs)) {
+    reportArming({ state: 'inert', reason: 'no-jsx', scanned: 0 });
     console.log(
-      `[ok] No JSX sources under ${args.src} - the class-literal gate is INERT for this repo.\n` +
+      `[inert] no JSX sources under ${args.src} - the class-literal gate cannot fail here.\n` +
       '    Point classLiterals.src at your components directory to enable it.',
     );
     process.exit(0);
@@ -119,6 +127,9 @@ validateBaselineArgs(args);
     .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
 
   if (flagged.length === 0) {
+    reportArming(scanned.length === 0
+      ? { state: 'inert', reason: 'no-jsx-files', scanned: 0 }
+      : { state: 'armed', scanned: scanned.length });
     console.log(
       `[ok] No className literal repeats ${args.minOccurrences}+ times ` +
       `(${scanned.length} file(s), ${occurrences.size} distinct literal(s)).`,
@@ -133,11 +144,13 @@ validateBaselineArgs(args);
     `${flagged.length} className literal(s) repeated ${args.minOccurrences}+ times ` +
     `(${total} occurrence(s) across ${scanned.length} file(s)):\n`,
   );
-  for (const [value, hits] of flagged) {
+  const { shown, hidden } = capRows(flagged, mode);
+  for (const [value, hits] of shown) {
     console.log(`  ${hits.length}x  ${value}`);
-    const shown = hits.slice(0, 4).map((h) => `${h.rel}:${h.line}`).join('  ');
-    console.log(`      ${shown}${hits.length > 4 ? `  … (+${hits.length - 4})` : ''}`);
+    const locations = hits.slice(0, 4).map((h) => `${h.rel}:${h.line}`).join('  ');
+    console.log(`      ${locations}${hits.length > 4 ? `  … (+${hits.length - 4})` : ''}`);
   }
+  printHidden(hidden, 'literal(s)');
   console.log(
     '\n  Hint: use the existing component/utility or extract one; a repeated literal is\n' +
     '  the layout skeleton re-spelled. See the layout-composition skill.',

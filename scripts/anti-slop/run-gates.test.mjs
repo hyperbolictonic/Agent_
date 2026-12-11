@@ -31,6 +31,78 @@ test('GATES: full-tree docs and modularity are excluded from the hook subset', (
   assert.ok(hookGates.includes('encoding'));
 });
 
+test('extra gates: an allowlisted skip keeps the batch green and is counted', () => {
+  // The setup skill tells repo-owned gates to print [skip] and exit 3 when they
+  // decline to run. That skip is accepted only when the repo says so.
+  const { dir } = tempRepo({
+    'src/a.ts': 'const a = 1;\nvoid a;\n',
+    'scripts/probe.mjs': 'console.log("[skip] probe: no dependency");\nprocess.exit(3);\n',
+    'anti-slop.config.json': JSON.stringify({
+      gates: { extra: [{ name: 'probe', script: 'scripts/probe.mjs' }], allowSkips: ['probe'] },
+    }),
+  });
+  try {
+    const run = spawnSync(
+      process.execPath,
+      [path.join(HERE, 'run-gates.mjs'), '--force', '--json'],
+      { cwd: dir, encoding: 'utf8' },
+    );
+    assert.equal(run.status, 0, run.stderr);
+    const payload = JSON.parse(run.stdout.trim().split('\n').pop());
+    assert.equal(payload.arming.probe.state, 'skipped');
+    assert.ok(!payload.gates.includes('probe'), 'a skipped gate is not covered by the pass');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('extra gates: an unallowlisted skip fails the batch (#92, fail closed)', () => {
+  const { dir } = tempRepo({
+    'src/a.ts': 'const a = 1;\nvoid a;\n',
+    'scripts/probe.mjs': 'console.log("[skip] probe: no dependency");\nprocess.exit(3);\n',
+    'anti-slop.config.json': JSON.stringify({ gates: { extra: [{ name: 'probe', script: 'scripts/probe.mjs' }] } }),
+  });
+  try {
+    const refused = spawnSync(
+      process.execPath,
+      [path.join(HERE, 'run-gates.mjs'), '--force'],
+      { cwd: dir, encoding: 'utf8' },
+    );
+    assert.equal(refused.status, 1, 'a skip without an allowlist must not pass');
+    assert.match(refused.stderr, /not allowlisted: probe/);
+    assert.match(refused.stderr, /gates\.allowSkips/);
+
+    const allowed = spawnSync(
+      process.execPath,
+      [path.join(HERE, 'run-gates.mjs'), '--force', '--allow-skips'],
+      { cwd: dir, encoding: 'utf8' },
+    );
+    assert.equal(allowed.status, 0, allowed.stderr);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('arming: a gate that prints no arming line is unknown, never armed', () => {
+  const { dir } = tempRepo({
+    'src/a.ts': 'const a = 1;\nvoid a;\n',
+    'scripts/silent.mjs': 'process.exit(0);\n',
+    'anti-slop.config.json': JSON.stringify({ gates: { extra: [{ name: 'silent', script: 'scripts/silent.mjs' }] } }),
+  });
+  try {
+    const run = spawnSync(
+      process.execPath,
+      [path.join(HERE, 'run-gates.mjs'), '--force', '--json'],
+      { cwd: dir, encoding: 'utf8' },
+    );
+    assert.equal(run.status, 0, run.stderr);
+    const payload = JSON.parse(run.stdout.trim().split('\n').pop());
+    assert.equal(payload.arming.silent.state, 'unknown');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('gatesDecision: skips only an identical passing hash that covered every requested gate', () => {
   const state = { hash: 'abc', passed: true, gates: ['duplicates', 'encoding'] };
   assert.equal(gatesDecision(state, 'abc', false, ['duplicates']).skip, true);
@@ -118,7 +190,7 @@ test('CLI: gates.extra runs a repo-owned gate inside the same batch', () => {
     const run = spawnSync(process.execPath, [path.join(HERE, 'run-gates.mjs'), '--force'], { cwd: dir, encoding: 'utf8' });
     assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
     assert.equal(readFileSync(out, 'utf8'), 'a,b');
-    assert.match(run.stdout, /gates passed/);
+    assert.match(run.stdout, /\d+ gates: /);
   } finally {
     rmSync(out, { force: true });
     rmSync(dir, { recursive: true, force: true });
@@ -128,14 +200,31 @@ test('CLI: gates.extra runs a repo-owned gate inside the same batch', () => {
 test('CLI: a failing extra gate blocks the batch and prints its output', () => {
   const { dir } = tempRepo({
     'src/a.ts': 'const a = 1;\nvoid a;\n',
-    'scripts/probe.mjs': 'console.error("probe says no");\nprocess.exit(3);\n',
+    'scripts/probe.mjs': 'console.error("probe says no");\nprocess.exit(1);\n',
     'anti-slop.config.json': JSON.stringify({ gates: { extra: [{ name: 'probe', script: 'scripts/probe.mjs' }] } }),
   });
   try {
     const run = spawnSync(process.execPath, [path.join(HERE, 'run-gates.mjs'), '--force'], { cwd: dir, encoding: 'utf8' });
-    assert.equal(run.status, 3);
+    assert.equal(run.status, 1);
     assert.match(run.stderr, /probe says no/);
     assert.match(run.stderr, /FAILED at probe/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('extra gates: exit 3 without a [skip] line still fails the batch', () => {
+  // Skip is opt-in. A repo gate that already used exit 3 to mean "failed" keeps
+  // failing, because it never opted in by printing [skip].
+  const { dir } = tempRepo({
+    'src/a.ts': 'const a = 1;\nvoid a;\n',
+    'scripts/quiet.mjs': 'process.exit(3);\n',
+    'anti-slop.config.json': JSON.stringify({ gates: { extra: [{ name: 'quiet', script: 'scripts/quiet.mjs' }] } }),
+  });
+  try {
+    const run = spawnSync(process.execPath, [path.join(HERE, 'run-gates.mjs'), '--force'], { cwd: dir, encoding: 'utf8' });
+    assert.equal(run.status, 3);
+    assert.match(run.stderr, /FAILED at quiet/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
