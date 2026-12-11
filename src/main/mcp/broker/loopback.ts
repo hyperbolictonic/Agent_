@@ -2,8 +2,7 @@ import { createServer, type Server } from 'node:http'
 import { randomBytes } from 'node:crypto'
 import type { AddressInfo } from 'node:net'
 
-/** Where the provider sends the browser back to; the route Google expects. */
-const CALLBACK_PATH = '/mcp/oauth/callback'
+/** Google documents a loopback redirect with no path; the port is what matters. */
 
 /** A sign-in page that tells the user what to do with the window. */
 const DONE_PAGE = `<!doctype html><meta charset="utf-8"><title>Signed in</title>
@@ -35,10 +34,8 @@ export async function openLoopback(state: string, timeoutMs = DEFAULT_TIMEOUT_MS
   })
   const server: Server = createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://127.0.0.1')
-    if (url.pathname !== CALLBACK_PATH) {
-      res.writeHead(404).end()
-      return
-    }
+    // Any path is answered: the redirect is registered without one, and a
+    // browser may still append a slash.
     const error = url.searchParams.get('error')
     const returned = url.searchParams.get('state')
     const value = url.searchParams.get('code')
@@ -81,7 +78,7 @@ export async function openLoopback(state: string, timeoutMs = DEFAULT_TIMEOUT_MS
   // One answer is enough; the listener never serves a second authorize.
   void code.finally(() => void close()).catch(() => undefined)
 
-  return { port, redirectUri: `http://127.0.0.1:${port}${CALLBACK_PATH}`, code, close }
+  return { port, redirectUri: `http://127.0.0.1:${port}`, code, close }
 }
 
 /** A fresh state value, compared when the browser returns. */

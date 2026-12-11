@@ -8,7 +8,8 @@ describe('openLoopback', () => {
     const listener = await openLoopback('state-1')
 
     expect(listener.port).toBeGreaterThan(0)
-    expect(listener.redirectUri).toBe(`http://127.0.0.1:${listener.port}/mcp/oauth/callback`)
+    // Google documents a loopback redirect with no path, so none is advertised.
+    expect(listener.redirectUri).toBe(`http://127.0.0.1:${listener.port}`)
     await listener.close()
   })
 
