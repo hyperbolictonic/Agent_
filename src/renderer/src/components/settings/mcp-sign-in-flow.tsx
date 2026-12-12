@@ -83,7 +83,7 @@ function useFocusReturn(open: boolean): { setOpener: (button: HTMLElement | null
 interface SingleSignIn {
   rows: Record<string, RowSignIn>
   starting: boolean
-  start: (server: string, shown: string, opener: HTMLElement | null) => void
+  start: (server: string, shown: string, opener: HTMLElement | null, attemptOnly?: boolean) => void
   cancel: (server: string) => void
 }
 
@@ -111,19 +111,22 @@ async function brokerSignIn(args: {
   }
 }
 
-/** Settle one row flow: a failure lands on the page, the busy flag always clears. */
+/** Settle one row flow: a failure lands on its row, the busy flag always clears. */
 function guardRowFlow(
   flow: Promise<void>,
   state: {
+    server: string
     alive: React.RefObject<boolean>
     attemptToken: AttemptToken
-    setError: (message: string | null) => void
+    setRows: React.Dispatch<React.SetStateAction<Record<string, RowSignIn>>>
     setStarting: (starting: boolean) => void
   }
 ): void {
   void flow
     .catch((cause: unknown) => {
-      if (state.alive.current && !state.attemptToken.stopped) state.setError(messageOf(cause))
+      if (!state.alive.current || state.attemptToken.stopped) return
+      const message = messageOf(cause)
+      state.setRows((current) => ({ ...current, [state.server]: { kind: 'failed', message } }))
     })
     .finally(() => {
       // Unmount writes nothing; a cancelled flow only clears its busy flag.
@@ -150,6 +153,16 @@ async function settleWait(args: {
   }
 }
 
+/** What both sign-in hooks need; declared once so the shapes cannot drift apart. */
+interface SignInDeps {
+  target: McpAuthTarget | null
+  alive: React.RefObject<boolean>
+  reload: () => Promise<void>
+  announce: (outcome: PresetOutcome) => void
+  token: ReturnType<typeof useAttemptToken>
+  code: CodePromptApi
+}
+
 /** The attempt of one server: start it, wait for it, or stop waiting. */
 function useSingleSignIn({
   target,
@@ -157,17 +170,8 @@ function useSingleSignIn({
   reload,
   announce,
   token,
-  code,
-  setError
-}: {
-  target: McpAuthTarget | null
-  alive: React.RefObject<boolean>
-  reload: () => Promise<void>
-  announce: (outcome: PresetOutcome) => void
-  token: ReturnType<typeof useAttemptToken>
-  code: CodePromptApi
-  setError: (message: string | null) => void
-}): SingleSignIn {
+  code
+}: SignInDeps): SingleSignIn {
   const [rows, setRows] = useState<Record<string, RowSignIn>>({})
   const [starting, setStarting] = useState(false)
   const focus = useFocusReturn(code.code !== null)
@@ -208,24 +212,29 @@ function useSingleSignIn({
     }
   }
 
-  const start = (server: string, shown: string, button: HTMLElement | null): void => {
+  const start = (
+    server: string,
+    shown: string,
+    button: HTMLElement | null,
+    attemptOnly = false
+  ): void => {
     if (!target || server === '') return
     const attemptToken = token.acquire()
     if (!attemptToken) return
     focus.setOpener(button)
-    setError(null)
     setRows((current) => withoutRow(current, server))
     setStarting(true)
-    const flow = usesMcpBroker(server)
-      ? brokerSignIn({
-          server,
-          alive,
-          attemptToken,
-          release: token.release,
-          after: (still) => confirmSignedIn(shown, reload, announce, still)
-        })
-      : run(attemptToken, server, shown)
-    guardRowFlow(flow, { alive, attemptToken, setError, setStarting })
+    const flow =
+      !attemptOnly && usesMcpBroker(server)
+        ? brokerSignIn({
+            server,
+            alive,
+            attemptToken,
+            release: token.release,
+            after: (still) => confirmSignedIn(shown, reload, announce, still)
+          })
+        : run(attemptToken, server, shown)
+    guardRowFlow(flow, { server, alive, attemptToken, setRows, setStarting })
   }
 
   const cancel = (server: string): void => {
@@ -291,14 +300,7 @@ function useSignInAll({
   announce,
   token,
   code
-}: {
-  target: McpAuthTarget | null
-  alive: React.RefObject<boolean>
-  reload: () => Promise<void>
-  announce: (outcome: PresetOutcome) => void
-  token: ReturnType<typeof useAttemptToken>
-  code: CodePromptApi
-}): {
+}: SignInDeps): {
   progress: AllProgress | null
   start: (servers: string[], title: string) => void
   cancel: () => void
@@ -310,6 +312,7 @@ function useSignInAll({
     attemptToken: AttemptToken,
     servers: string[],
     title: string,
+    skipped: number,
     auth: McpAuthTarget
   ): Promise<void> => {
     const total = servers.length
@@ -364,7 +367,14 @@ function useSignInAll({
           message: label('settings.mcp.signInCancelled', { done, total })
         })
       } else if (reason === null) {
-        announce({ kind: 'applied', name: title, message: label('settings.mcp.authAllSuccess') })
+        announce({
+          kind: 'applied',
+          name: title,
+          message:
+            skipped > 0
+              ? label('settings.mcp.authAllSkipped', { done, total })
+              : label('settings.mcp.authAllSuccess')
+        })
       } else {
         announce({
           kind: 'error',
@@ -379,11 +389,11 @@ function useSignInAll({
     }
   }
 
-  const start = (servers: string[], title: string): void => {
+  const start = (servers: string[], title: string, skipped = 0): void => {
     if (!target || servers.length === 0) return
     const attemptToken = token.acquire()
     if (!attemptToken) return
-    void run(attemptToken, servers, title, target)
+    void run(attemptToken, servers, title, skipped, target)
   }
 
   const cancel = (): void => {
@@ -415,9 +425,8 @@ export function useMcpSignIn({
   const target: McpAuthTarget | null = chatID ? { chatID } : botID ? { botID } : null
   const alive = useAlive()
   const token = useAttemptToken()
-  const [error, setError] = useState<string | null>(null)
   const code = useCodePrompt({ target, alive })
-  const single = useSingleSignIn({ target, alive, reload, announce, token, code, setError })
+  const single = useSingleSignIn({ target, alive, reload, announce, token, code })
   const all = useSignInAll({ target, alive, reload, announce, token, code })
   const waiting = useMemo(
     () => Object.values(single.rows).some((row) => row.kind === 'waiting'),
@@ -427,7 +436,6 @@ export function useMcpSignIn({
   return {
     rows: single.rows,
     busy: single.starting || waiting || code.code !== null || all.progress !== null,
-    error,
     all: all.progress,
     start: single.start,
     cancel: single.cancel,
@@ -444,17 +452,22 @@ export function useMcpSignIn({
   }
 }
 
-/** When to use: build the sign-in props for one app-owned server row. */
+/**
+ * When to use: build the sign-in props for one server row. `attemptOnly` is set
+ * for a server the app does not own, whose row must use OpenCode's attempt flow
+ * even if its name is one the broker knows.
+ */
 export function rowSignIn(
   api: McpSignIn,
-  server: Pick<McpServerConfig, 'name' | 'title'>
+  server: Pick<McpServerConfig, 'name' | 'title'>,
+  attemptOnly = false
 ): RowSignInProps {
   const name = server.title ?? server.name
   return {
     name,
     state: api.rows[server.name],
     busy: api.busy,
-    onStart: (opener) => api.start(server.name, name, opener),
+    onStart: (opener) => api.start(server.name, name, opener, attemptOnly),
     onCancel: () => api.cancel(server.name)
   }
 }

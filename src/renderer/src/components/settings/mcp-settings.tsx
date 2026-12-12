@@ -18,6 +18,7 @@ import {
 } from '@/components/tools/mcp-status'
 import { useAppStore } from '@/stores/app-store'
 import { GoogleWorkspaceMcpDialog } from './google-workspace-mcp-dialog'
+import { useMcpBrokerStatus, type BrokerState } from './mcp-broker-status'
 import { McpCreateDialog } from './mcp-create-dialog'
 import type { McpSignIn } from './mcp-sign-in'
 import { MCP_SETTINGS_ID, useMcpSignIn } from './mcp-sign-in-flow'
@@ -251,6 +252,7 @@ function useSetupDialog(): {
 function McpSettingsLists({
   servers,
   statuses,
+  broker,
   writes,
   signIn,
   search,
@@ -259,6 +261,8 @@ function McpSettingsLists({
   /** The app-owned servers, which decide what the presets describe. */
   servers: McpServerConfig[]
   statuses: Record<string, McpServerState>
+  /** The broker's view of the Google rows, which OpenCode's status cannot report. */
+  broker: Record<string, BrokerState>
   writes: McpWrites
   signIn: McpSignIn
   search: McpQuery
@@ -291,6 +295,7 @@ function McpSettingsLists({
         noMatch={search.noMatch}
         rowErrors={writes.rowErrors}
         statuses={statuses}
+        broker={broker}
         busy={writes.busy}
         signIn={signIn}
         onToggle={(server) => void writes.toggle(server)}
@@ -300,6 +305,7 @@ function McpSettingsLists({
         servers={search.visibleOpen}
         statuses={statuses}
         busy={writes.busy}
+        signIn={signIn}
         onToggle={(server) => void writes.toggleDiscovered(server)}
       />
     </>
@@ -326,8 +332,11 @@ export function McpSettings(): React.JSX.Element {
     servers,
     discovered: discovered.servers
   })
+  const broker = useMcpBrokerStatus(servers)
+  // A finished sign-in can change what the broker holds, so both reads refresh.
+  const reloadAll = (): Promise<void> => reload().then(() => broker.reload())
   const writes = useMcpWrites(discovered.reload)
-  const signIn = useMcpSignIn({ botID, chatID, reload, announce: writes.announce })
+  const signIn = useMcpSignIn({ botID, chatID, reload: reloadAll, announce: writes.announce })
   const search = useMcpQuery(servers, discovered.servers)
   const google = useSetupDialog()
   const [createOpen, setCreateOpen] = useState(false)
@@ -337,11 +346,12 @@ export function McpSettings(): React.JSX.Element {
   return (
     <Stack id={MCP_SETTINGS_ID} tabIndex={-1}>
       <McpHeader busy={writes.busy} addRef={addButton} onAdd={() => setCreateOpen(true)} />
-      <McpIntro error={signIn.error ?? writes.writeError} />
+      <McpIntro error={writes.writeError} />
 
       <McpSettingsLists
         servers={servers}
         statuses={statuses}
+        broker={broker.statuses}
         writes={writes}
         signIn={signIn}
         search={search}

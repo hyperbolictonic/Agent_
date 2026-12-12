@@ -4,6 +4,7 @@ import type { McpPreset, McpServerConfig, McpServerState } from '../../../../sha
 import { MCP_PRESETS } from '../../../../shared/mcp-presets'
 import { Grow, HintText, MetaText, Row, Title, ToggleSwitch } from '@/components/common'
 import { Button } from '@/components/ui/button'
+import { usesMcpBroker } from './google-workspace-setup'
 import type { McpSignIn } from './mcp-sign-in'
 import { SignInAll } from './mcp-sign-in-controls'
 import { MCP_ROW, presetLabel, type PresetOutcome } from './mcp-presets-data'
@@ -40,6 +41,21 @@ function needsAuth(
         (statuses[server.name] === 'needs_auth' || statuses[server.name] === 'connected')
     )
     .map((server) => server.name)
+}
+
+/**
+ * What a bulk run may sign in, and how many members it leaves to their own row.
+ * A brokered server has no attempt to open: its sign-in is a browser consent
+ * run by the app, and nine of them in a row would open nine tabs.
+ */
+function signInPlan(
+  preset: McpPreset,
+  owned: ReadonlyMap<string, McpServerConfig>,
+  statuses: Record<string, McpServerState>
+): { servers: string[]; skipped: number } {
+  const candidates = needsAuth(preset, owned, statuses)
+  const servers = candidates.filter((server) => !usesMcpBroker(server))
+  return { servers, skipped: candidates.length - servers.length }
 }
 
 /** One preset: its switch, the count when it is partly on, and its actions. */
@@ -145,6 +161,7 @@ export function McpPresets({
         {MCP_PRESETS.map((preset) => {
           const setup = preset.id === GOOGLE_PRESET_ID
           const { present, enabled } = presetMembers(preset, owned)
+          const plan = signInPlan(preset, owned, statuses)
           const name = presetLabel(preset.nameKey)
           return (
             <PresetRow
@@ -157,7 +174,8 @@ export function McpPresets({
               action={
                 setup && signIn ? (
                   <SignInAll
-                    servers={needsAuth(preset, owned, statuses)}
+                    servers={plan.servers}
+                    skipped={plan.skipped}
                     title={name}
                     progress={signIn.all}
                     busy={signIn.busy}

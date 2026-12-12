@@ -7,6 +7,7 @@ import { rowSignIn } from './mcp-sign-in-flow'
 import { MCP_SERVER_LIST_ID } from './mcp-sign-in'
 import type { McpSignIn, RowSignInProps } from './mcp-sign-in'
 import { SignInButton, SignInDetail } from './mcp-sign-in-controls'
+import { brokerLine, type BrokerState } from './mcp-broker-status'
 import { MCP_ROW } from './mcp-presets-data'
 
 /** One server row: names, an optional source line, live status, error, and switch. */
@@ -16,6 +17,7 @@ function ServerRow({
   error,
   tag,
   note,
+  brokerText,
   checked,
   busy,
   labelText,
@@ -30,6 +32,8 @@ function ServerRow({
   tag?: string
   /** Muted detail beside the source, e.g. the transport. */
   note?: string
+  /** The broker's line for a Google row, which OpenCode's status cannot report. */
+  brokerText?: string
   checked: boolean
   /** Any MCP write is in flight, so every switch waits. */
   busy: boolean
@@ -57,6 +61,11 @@ function ServerRow({
         {source ? (
           <MetaText as="p" className="mt-1">
             {source}
+          </MetaText>
+        ) : null}
+        {brokerText ? (
+          <MetaText as="p" className="mt-1">
+            {brokerText}
           </MetaText>
         ) : null}
         {error ? <p className="mt-1 text-xs text-destructive">{error}</p> : null}
@@ -89,6 +98,7 @@ export function McpServerList({
   noMatch,
   rowErrors,
   statuses,
+  broker,
   busy,
   signIn,
   onToggle
@@ -100,6 +110,8 @@ export function McpServerList({
   noMatch: boolean
   rowErrors: Record<string, string>
   statuses: Record<string, McpServerState>
+  /** The app's broker, which knows about Google tokens OpenCode cannot see. */
+  broker?: Record<string, BrokerState>
   busy: boolean
   signIn?: McpSignIn
   onToggle: (server: McpServerConfig) => void
@@ -119,6 +131,7 @@ export function McpServerList({
           server={server}
           status={statuses[server.name]}
           error={rowErrors[server.name]}
+          brokerText={brokerLine(broker?.[server.name]) ?? undefined}
           checked={server.enabled}
           busy={busy}
           labelText={label('settings.mcp.toggle', { name: server.title ?? server.name })}
@@ -137,11 +150,13 @@ export function OpenCodeServers({
   servers,
   statuses,
   busy,
+  signIn,
   onToggle
 }: {
   servers: McpOpenCodeServer[]
   statuses: Record<string, McpServerState>
   busy: boolean
+  signIn?: McpSignIn
   onToggle: (server: McpOpenCodeServer) => void
 }): React.JSX.Element | null {
   if (servers.length === 0) return null
@@ -169,6 +184,13 @@ export function OpenCodeServers({
             checked={!server.disabled}
             busy={busy}
             labelText={label('settings.mcp.toggle', { name: server.title ?? server.name })}
+            signIn={
+              signIn && offersSignIn(statuses[server.name])
+                ? // The app does not own this server's client, so its row signs in
+                  // through OpenCode's own attempt rather than the broker.
+                  rowSignIn(signIn, server, true)
+                : undefined
+            }
             onToggle={() => onToggle(server)}
           />
         ))}

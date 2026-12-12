@@ -45,12 +45,14 @@ export interface McpSignIn {
   rows: Record<string, RowSignIn>
   /** One attempt at a time: every other sign-in action waits. */
   busy: boolean
-  /** Why a start call failed, for the error region of the page. */
-  error: string | null
   all: AllProgress | null
-  start: (server: string, name: string, opener: HTMLElement | null) => void
+  /**
+   * Start one row's sign-in. `attemptOnly` forces OpenCode's own attempt flow,
+   * for a server the app does not own even if its name is one the broker knows.
+   */
+  start: (server: string, name: string, opener: HTMLElement | null, attemptOnly?: boolean) => void
   cancel: (server: string) => void
-  startAll: (servers: string[], title: string) => void
+  startAll: (servers: string[], title: string, skipped?: number) => void
   cancelAll: () => void
   dialog: SignInDialog
 }

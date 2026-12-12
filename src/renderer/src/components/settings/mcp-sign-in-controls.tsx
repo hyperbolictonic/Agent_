@@ -5,15 +5,20 @@ import type { AllProgress, RowSignInProps } from './mcp-sign-in'
 
 /** What a preset row's "sign in all" action needs. */
 interface SignInAllProps {
-  /** Members that report they need a sign-in, in preset order. */
+  /** Members this run will sign in; broker-only members are left to their rows. */
   servers: string[]
+  /** Members left out because the app's broker signs each one in on its own. */
+  skipped: number
   /** The preset name, reused in the announcement. */
   title: string
   progress: AllProgress | null
   busy: boolean
-  onStart: (servers: string[], title: string) => void
+  onStart: (servers: string[], title: string, skipped: number) => void
   onCancel: () => void
 }
+
+/** Names the hint beside a bulk control that has nothing it may run. */
+const BROKER_HINT_ID = 'mcp-sign-in-all-broker-hint'
 
 /** Only http(s) targets are safe to hand to the browser from the page. */
 function isWebUrl(url: string): boolean {
@@ -95,6 +100,7 @@ export function SignInDetail({ name, state, onCancel }: RowSignInProps): React.J
  */
 export function SignInAll({
   servers,
+  skipped,
   title,
   progress,
   busy,
@@ -118,9 +124,28 @@ export function SignInAll({
       </Row>
     )
   }
-  if (servers.length === 0) return null
+  if (servers.length === 0) {
+    // Every member is signed in by the broker from its own row, so there is
+    // nothing for a bulk run to do: disable it and say why.
+    if (skipped === 0) return null
+    return (
+      <Stack gap={1} className="items-end">
+        <Button variant="link" size="sm" disabled aria-describedby={BROKER_HINT_ID}>
+          {label('settings.mcp.signInAll')}
+        </Button>
+        <HintText id={BROKER_HINT_ID} className="max-w-56 p-0 text-right">
+          {label('settings.mcp.signInAllBrokered')}
+        </HintText>
+      </Stack>
+    )
+  }
   return (
-    <Button variant="link" size="sm" disabled={busy} onClick={() => onStart(servers, title)}>
+    <Button
+      variant="link"
+      size="sm"
+      disabled={busy}
+      onClick={() => onStart(servers, title, skipped)}
+    >
       {label('settings.mcp.signInAll')}
     </Button>
   )
