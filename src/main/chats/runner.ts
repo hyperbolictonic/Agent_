@@ -8,6 +8,7 @@ import type { Team } from '../../shared/team-types'
 import type { Bot } from '../../shared/types'
 import type { BotRegistry } from '../bots/registry'
 import type { OpenCodePort } from '../opencode/port'
+import { adoptIntoEmptyProject } from './adopt'
 import {
   rosterInstruction,
   teamInstruction,
@@ -202,7 +203,7 @@ export class ChatRunner {
     const team = teams.length > 0 ? requireTeam(teams, input.teamID) : undefined
     const roster = team ? teamParticipants(team, resolved) : resolved
     const host = roster.find((item) => item.participant.kind === 'agent')
-    if (!host) throw new Error('Add one of your agents to the project first')
+    if (!host) return adoptIntoEmptyProject({ chats: this.chats, port: this.port }, input, project)
 
     const updated = this.projects
       ? await this.projects.setRoster(
