@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { label } from '../../../../shared/labels'
-import type { SessionSummary } from '../../../../shared/types'
+import type { Bot, SessionSummary } from '../../../../shared/types'
 import { CreateDialog, HintText, Stack } from '@/components/common'
 import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
@@ -51,8 +51,163 @@ function MoveTargets({
   )
 }
 
+/** Step two: the session keeps its own agent unless one is added now. */
+function AgentStep({
+  agentName,
+  bots,
+  agentID,
+  onAgent
+}: {
+  agentName?: string
+  bots: Bot[]
+  agentID: string
+  onAgent: (value: string) => void
+}): React.JSX.Element {
+  return (
+    <>
+      <HintText className="p-0">
+        {label('sessions.move.keepsAgent', {
+          agent: agentName ?? label('sessions.move.currentAgent')
+        })}
+      </HintText>
+      <SelectField
+        label={label('sessions.move.addAgent')}
+        value={agentID}
+        maxWidth="max-w-full"
+        options={[
+          { value: 'none', label: label('sessions.move.addAgentNone') },
+          ...bots.map((bot) => ({ value: bot.id, label: bot.name }))
+        ]}
+        onChange={onAgent}
+      />
+      <HintText className="p-0">{label('sessions.move.addAgentHint')}</HintText>
+    </>
+  )
+}
+
+/** Target, optional agent step, and the move itself. */
+function useMoveWizard(
+  session: SessionSummary,
+  onOpenChange: (open: boolean) => void
+): {
+  projects: { id: string; name: string }[]
+  bots: Bot[]
+  projectID: string
+  teamID: string
+  agentID: string
+  projectTeams: { id: string; name: string }[]
+  needsAgentStep: boolean
+  onAgentStep: boolean
+  agentName?: string
+  busy: boolean
+  blocked: boolean
+  error: string | null
+  chooseProject: (value: string) => void
+  setTeamID: (value: string) => void
+  setAgentID: (value: string) => void
+  back: () => void
+  submit: () => void
+  reset: () => void
+} {
+  const projects = useProjectStore((state) => state.projects)
+  const updateProject = useProjectStore((state) => state.update)
+  const projectError = useProjectStore((state) => state.error)
+  const moveToProject = useChatStore((state) => state.moveToProject)
+  const chatError = useChatStore((state) => state.error)
+  const refreshSessions = useAppStore((state) => state.refreshSessions)
+  const bots = useAppStore((state) => state.bots)
+  const [projectID, setProjectID] = useState('none')
+  const [teamID, setTeamID] = useState('none')
+  const [agentID, setAgentID] = useState('none')
+  const [step, setStep] = useState<1 | 2>(1)
+  const [busy, setBusy] = useState(false)
+  const [attachFailed, setAttachFailed] = useState(false)
+
+  const project = projects.find((item) => item.id === projectID)
+  const projectTeams = project?.teams ?? []
+  const needsAgentStep =
+    Boolean(project) && projectTeams.length === 0 && (project?.agents ?? []).length === 0
+  const onAgentStep = step === 2 && needsAgentStep
+  const agentName = bots.find((bot) => bot.id === session.botID)?.name
+  const blocked = projectID === 'none' || busy || (projectTeams.length > 0 && teamID === 'none')
+
+  const reset = (): void => {
+    setProjectID('none')
+    setTeamID('none')
+    setAgentID('none')
+    setStep(1)
+  }
+
+  const chooseProject = (value: string): void => {
+    setProjectID(value)
+    setTeamID(projects.find((item) => item.id === value)?.teams?.[0]?.id ?? 'none')
+    setAgentID('none')
+    setStep(1)
+  }
+
+  const move = async (): Promise<void> => {
+    if (projectID === 'none' || busy) return
+    if (projectTeams.length > 0 && teamID === 'none') return
+    setBusy(true)
+    setAttachFailed(false)
+    try {
+      const known = project?.agents ?? []
+      if (onAgentStep && agentID !== 'none' && !known.includes(agentID)) {
+        // Adding the agent is an extra, never a gate: a refused update keeps the
+        // dialog open with its reason and drops the choice, so the next press moves.
+        if (!(await updateProject({ projectID, agents: [...known, agentID] }))) {
+          setAttachFailed(true)
+          setAgentID('none')
+          return
+        }
+      }
+      const chat = await moveToProject({
+        sessionID: session.id,
+        projectID,
+        teamID: teamID === 'none' ? undefined : teamID,
+        title: session.title
+      })
+      if (!chat) return
+      await refreshSessions()
+      onOpenChange(false)
+      reset()
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return {
+    projects,
+    bots,
+    projectID,
+    teamID,
+    agentID,
+    projectTeams,
+    needsAgentStep,
+    onAgentStep,
+    agentName,
+    busy,
+    blocked,
+    error: attachFailed ? projectError : chatError,
+    chooseProject,
+    setTeamID,
+    setAgentID,
+    back: () => {
+      setAgentID('none')
+      setStep(1)
+    },
+    submit: () => {
+      if (needsAgentStep && step === 1) setStep(2)
+      else void move()
+    },
+    reset
+  }
+}
+
 /**
  * Move a session to a project, keeping its transcript.
+ * Step two appears only for a project with no agents and no teams, and its default
+ * keeps the agent the session already has.
  * @chrome form - Choose the project a session moves into.
  * @surface session.move - Move a session into a project.
  */
@@ -65,66 +220,49 @@ export function SessionMoveDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
 }): React.JSX.Element {
-  const projects = useProjectStore((state) => state.projects)
-  const moveToProject = useChatStore((state) => state.moveToProject)
-  const error = useChatStore((state) => state.error)
-  const refreshSessions = useAppStore((state) => state.refreshSessions)
-  const [projectID, setProjectID] = useState('none')
-  const [teamID, setTeamID] = useState('none')
-  const [busy, setBusy] = useState(false)
-  const project = projects.find((item) => item.id === projectID)
-  const projectTeams = project?.teams ?? []
+  const wizard = useMoveWizard(session, onOpenChange)
+  const submitLabel = wizard.onAgentStep
+    ? label('sessions.move.withAgent')
+    : wizard.needsAgentStep
+      ? label('sessions.move.continue')
+      : label('sessions.move.confirm')
 
-  const chooseProject = (value: string): void => {
-    setProjectID(value)
-    const next = projects.find((item) => item.id === value)
-    setTeamID(next?.teams?.[0]?.id ?? 'none')
-  }
-
-  const move = async (): Promise<void> => {
-    if (projectID === 'none' || busy) return
-    if (projectTeams.length > 0 && teamID === 'none') return
-    setBusy(true)
-    try {
-      const chat = await moveToProject({
-        sessionID: session.id,
-        projectID,
-        teamID: teamID === 'none' ? undefined : teamID,
-        title: session.title
-      })
-      if (!chat) return
-      await refreshSessions()
-      onOpenChange(false)
-      setProjectID('none')
-      setTeamID('none')
-    } finally {
-      setBusy(false)
-    }
+  const change = (next: boolean): void => {
+    if (!next) wizard.reset()
+    onOpenChange(next)
   }
 
   return (
     <CreateDialog
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={change}
       title={label('sessions.move.title')}
       description={label('sessions.move.description')}
-      submitLabel={label('sessions.move.confirm')}
-      submitDisabled={
-        projectID === 'none' || busy || (projectTeams.length > 0 && teamID === 'none')
-      }
-      onSubmit={move}
+      submitLabel={submitLabel}
+      submitDisabled={wizard.blocked}
+      onBack={wizard.onAgentStep ? wizard.back : undefined}
+      onSubmit={wizard.submit}
     >
       <Stack gap={4}>
-        <MoveTargets
-          projects={projects}
-          projectTeams={projectTeams}
-          projectID={projectID}
-          teamID={teamID}
-          onProject={chooseProject}
-          onTeam={setTeamID}
-        />
+        {wizard.onAgentStep ? (
+          <AgentStep
+            agentName={wizard.agentName}
+            bots={wizard.bots}
+            agentID={wizard.agentID}
+            onAgent={wizard.setAgentID}
+          />
+        ) : (
+          <MoveTargets
+            projects={wizard.projects}
+            projectTeams={wizard.projectTeams}
+            projectID={wizard.projectID}
+            teamID={wizard.teamID}
+            onProject={wizard.chooseProject}
+            onTeam={wizard.setTeamID}
+          />
+        )}
 
-        {error ? <HintText tone="danger">{error}</HintText> : null}
+        {wizard.error ? <HintText tone="danger">{wizard.error}</HintText> : null}
       </Stack>
     </CreateDialog>
   )

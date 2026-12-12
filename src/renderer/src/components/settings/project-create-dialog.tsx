@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { label } from '../../../../shared/labels'
 import type { Project, ProjectTeamRef } from '../../../../shared/project-types'
 import type { Team } from '../../../../shared/team-types'
+import type { Bot } from '../../../../shared/types'
 import { CreateDialog, Grow, HintText, Row, Stack } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { NewSessionTeam } from '@/components/shell/new-session-team'
+import { RosterMultiSelect } from '@/components/shell/roster-multi-select'
 import { useAppStore } from '@/stores/app-store'
 import { useProjectStore } from '@/stores/project-store'
 import { useTeamStore } from '@/stores/team-store'
@@ -22,35 +24,56 @@ interface ProjectDraft {
   addTeam: (id: string) => void
   removeTeam: (id: string) => void
   clearTeams: () => void
+  bots: Bot[]
+  agents: Bot[]
+  addAgent: (id: string) => void
+  removeAgent: (id: string) => void
+  clearAgents: () => void
   choosing: boolean
   choose: (kind: 'folder' | 'parent') => Promise<void>
   create: () => Promise<Project | undefined>
   reset: () => void
 }
 
-/** State and file pickers for one new project. */
-function useProjectDraft(): ProjectDraft {
-  const createProject = useProjectStore((state) => state.create)
+/** The agents attached to a new project, drawn from the app's bot list. */
+function useProjectAgents(bots: Bot[]): {
+  bots: Bot[]
+  agents: Bot[]
+  ids: string[]
+  add: (id: string) => void
+  remove: (id: string) => void
+  clear: () => void
+} {
+  const [ids, setIDs] = useState<string[]>([])
+  const agents = ids
+    .map((id) => bots.find((bot) => bot.id === id))
+    .filter((bot): bot is Bot => Boolean(bot))
+
+  return {
+    bots,
+    agents,
+    ids,
+    add: (id) => setIDs((current) => (current.includes(id) ? current : [...current, id])),
+    remove: (id) => setIDs((current) => current.filter((item) => item !== id)),
+    clear: () => setIDs([])
+  }
+}
+
+/** Where the project folder comes from: an existing one or a new child folder. */
+function useFolderChoice(): {
+  mode: 'new' | 'existing'
+  setMode: (mode: 'new' | 'existing') => void
+  folder: string
+  effectiveParent: string
+  choosing: boolean
+  choose: (kind: 'folder' | 'parent') => Promise<void>
+  reset: () => void
+} {
   const workspaceInfo = useAppStore((state) => state.workspaceInfo)
-  const teams = useTeamStore((state) => state.teams)
-  const [name, setName] = useState('')
   const [mode, setMode] = useState<'new' | 'existing'>('new')
   const [folder, setFolder] = useState('')
   const [parent, setParent] = useState('')
-  const [teamIDs, setTeamIDs] = useState<string[]>([])
   const [choosing, setChoosing] = useState(false)
-
-  const applied = teamIDs
-    .map((id) => teams.find((team) => team.id === id))
-    .filter((team): team is Team => Boolean(team))
-
-  const reset = (): void => {
-    setName('')
-    setMode('new')
-    setFolder('')
-    setParent('')
-    setTeamIDs([])
-  }
 
   const choose = async (kind: 'folder' | 'parent'): Promise<void> => {
     setChoosing(true)
@@ -64,17 +87,55 @@ function useProjectDraft(): ProjectDraft {
     }
   }
 
+  return {
+    mode,
+    setMode,
+    folder,
+    effectiveParent: parent || workspaceInfo?.projects || '',
+    choosing,
+    choose,
+    reset: () => {
+      setMode('new')
+      setFolder('')
+      setParent('')
+    }
+  }
+}
+
+/** State and file pickers for one new project. */
+function useProjectDraft(): ProjectDraft {
+  const createProject = useProjectStore((state) => state.create)
+  const teams = useTeamStore((state) => state.teams)
+  const bots = useAppStore((state) => state.bots)
+  const agentDraft = useProjectAgents(bots)
+  const place = useFolderChoice()
+  const [name, setName] = useState('')
+  const [teamIDs, setTeamIDs] = useState<string[]>([])
+
+  const applied = teamIDs
+    .map((id) => teams.find((team) => team.id === id))
+    .filter((team): team is Team => Boolean(team))
+
+  const reset = (): void => {
+    setName('')
+    setTeamIDs([])
+    agentDraft.clear()
+    place.reset()
+  }
+
   const create = async (): Promise<Project | undefined> => {
     const value = name.trim()
-    const effectiveParent = parent || workspaceInfo?.projects || ''
     if (!value) return
-    if (mode === 'existing' && !folder) return
-    if (mode === 'new' && !effectiveParent) return
+    if (place.mode === 'existing' && !place.folder) return
+    if (place.mode === 'new' && !place.effectiveParent) return
     const refs: ProjectTeamRef[] = applied.map((team) => ({ id: team.id, name: team.name }))
     const project = await createProject({
       name: value,
-      ...(mode === 'existing' ? { folder } : { newFolder: true, parent: effectiveParent }),
-      teams: refs.length ? refs : undefined
+      ...(place.mode === 'existing'
+        ? { folder: place.folder }
+        : { newFolder: true, parent: place.effectiveParent }),
+      teams: refs.length ? refs : undefined,
+      agents: agentDraft.ids.length ? agentDraft.ids : undefined
     })
     if (project) reset()
     return project
@@ -83,17 +144,22 @@ function useProjectDraft(): ProjectDraft {
   return {
     name,
     setName,
-    mode,
-    setMode,
-    folder,
-    effectiveParent: parent || workspaceInfo?.projects || '',
+    mode: place.mode,
+    setMode: place.setMode,
+    folder: place.folder,
+    effectiveParent: place.effectiveParent,
     applied,
     teams,
     addTeam: (id) => setTeamIDs((current) => (current.includes(id) ? current : [...current, id])),
     removeTeam: (id) => setTeamIDs((current) => current.filter((item) => item !== id)),
     clearTeams: () => setTeamIDs([]),
-    choosing,
-    choose,
+    bots: agentDraft.bots,
+    agents: agentDraft.agents,
+    addAgent: agentDraft.add,
+    removeAgent: agentDraft.remove,
+    clearAgents: agentDraft.clear,
+    choosing: place.choosing,
+    choose: place.choose,
     create,
     reset
   }
@@ -180,6 +246,19 @@ function ProjectFields({ draft }: { draft: ProjectDraft }): React.JSX.Element {
         onClear={draft.clearTeams}
       />
       <HintText className="p-0">{label('projects.create.teamsHint')}</HintText>
+
+      <RosterMultiSelect
+        label={label('projects.create.agents')}
+        addLabel={label('projects.create.agentsAdd')}
+        clearLabel={label('projects.create.agentsClear')}
+        emptyHint={label('projects.create.agentsNone')}
+        options={draft.bots}
+        applied={draft.agents}
+        onAdd={draft.addAgent}
+        onRemove={draft.removeAgent}
+        onClear={draft.clearAgents}
+      />
+      <HintText className="p-0">{label('projects.create.agentsHint')}</HintText>
     </Stack>
   )
 }
