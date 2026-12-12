@@ -3,6 +3,7 @@ import { label } from '../../../../shared/labels'
 import type { McpAuthAttempt, McpServerConfig } from '../../../../shared/mcp'
 import type { PresetOutcome } from './mcp-presets-data'
 import { usesMcpBroker } from './google-workspace-setup'
+import { startAttempt } from './mcp-attempt-start'
 import { useCodePrompt, type CodePromptApi } from './mcp-sign-in-code'
 import {
   cancelAttempt,
@@ -180,7 +181,7 @@ function useSingleSignIn({
     if (!target) return
     const still = (): boolean => live(alive, attemptToken)
     try {
-      const attempt = await window.api.startMcpAuth({ ...target, server })
+      const attempt = await startAttempt(target, server)
       // An attempt nobody will wait for is cancelled, never dropped on main.
       if (!alive.current || attemptToken.stopped) {
         await cancelAttempt(target, attempt)
@@ -280,7 +281,7 @@ async function runMember(args: {
     await brokerSignIn({ server: args.server, alive: args.alive, attemptToken: args.attemptToken })
     return { status: args.attemptToken.stopped ? 'cancelled' : 'complete' }
   }
-  const attempt = await window.api.startMcpAuth({ ...args.auth, server: args.server })
+  const attempt = await startAttempt(args.auth, args.server)
   // An attempt nobody will wait for is cancelled, never dropped on main.
   if (!args.alive.current || args.attemptToken.stopped) {
     await cancelAttempt(args.auth, attempt)
