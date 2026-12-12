@@ -105,6 +105,8 @@ export interface AppState {
   sessionQuery: string
   sessionFacets: SessionFacets
   sessionSort: SessionSort
+  /** Threads opened or collapsed in the Sessions list; ephemeral for this app run. */
+  expandedSessions: Record<string, boolean>
   appVersion: string
   error: string | null
   initialised: boolean
@@ -162,6 +164,8 @@ export interface AppState {
   setSessionQuery(query: string): void
   setSessionFacets(facets: SessionFacets): void
   setSessionSort(sort: SessionSort): void
+  /** Open or collapse one session's child threads; all threads start collapsed. */
+  setSessionExpanded(sessionID: string, expanded: boolean): void
   loadSettings(): Promise<void>
   setModuleEnabled(id: string, enabled: boolean): Promise<void>
   apply(event: AppEvent): void

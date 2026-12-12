@@ -15,6 +15,7 @@ export function createViewActions(
   | 'setSessionQuery'
   | 'setSessionFacets'
   | 'setSessionSort'
+  | 'setSessionExpanded'
   | 'selectFile'
   | 'quoteReply'
   | 'clearQuote'
@@ -50,6 +51,12 @@ export function createViewActions(
 
     setSessionSort(sort) {
       set({ sessionSort: sort })
+    },
+
+    setSessionExpanded(sessionID, expanded) {
+      set((state) => ({
+        expandedSessions: { ...state.expandedSessions, [sessionID]: expanded }
+      }))
     },
 
     selectFile(path) {
