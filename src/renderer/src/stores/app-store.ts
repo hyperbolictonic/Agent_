@@ -7,6 +7,7 @@ import { applyEvent } from './event-reducer'
 import { localID, messageOf } from './store-utils'
 import { relayToSession } from './session-relay'
 import { expandSessions, sessionAncestorIDs } from './session-ancestors'
+import { useSessionTabsStore } from './session-tabs-store'
 import { useChatStore } from './chat-store'
 import { useProjectStore } from './project-store'
 import { useReadStore } from './read-store'
@@ -112,12 +113,10 @@ export const useAppStore = create<AppState>()((set, get) => ({
   async refreshSessions() {
     try {
       const sessions = await window.api.listSessions()
-      set((state) => ({
-        sessions,
-        activeSessionID: sessions.some((session) => session.id === state.activeSessionID)
-          ? state.activeSessionID
-          : null
-      }))
+      const previous = get().activeSessionID
+      const activeSessionID = useSessionTabsStore.getState().recover(sessions, previous)
+      set({ sessions, activeSessionID })
+      if (activeSessionID && activeSessionID !== previous) await get().selectSession(activeSessionID)
     } catch (error) {
       set({ error: messageOf(error) })
     }
@@ -180,6 +179,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
     const botID = session?.botID ?? get().activeBotID
     const botChanged = botID !== get().activeBotID
     const ancestors = sessionAncestorIDs(get().sessions, sessionID)
+    useSessionTabsStore.getState().open(sessionID, get().sessions)
     set((state) => ({
       activeSessionID: sessionID,
       activeBotID: botID,
@@ -209,6 +209,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
       expandedSessions: expandSessions(state.expandedSessions, ancestors),
       ...(botChanged ? { approvals: {}, selectedFile: null } : {})
     }))
+    useSessionTabsStore.getState().open(session.id, get().sessions)
     await get().reloadTurns(session.id)
     void get().loadApprovals()
   },
@@ -243,18 +244,18 @@ export const useAppStore = create<AppState>()((set, get) => ({
   async removeSession(sessionID) {
     try {
       await window.api.removeSession(sessionID)
+      const sessions = get().sessions.filter((session) => session.id !== sessionID)
+      const previous = get().activeSessionID
+      const activeSessionID = useSessionTabsStore.getState().recover(sessions, previous)
       set((state) => {
-        const sessions = state.sessions.filter((session) => session.id !== sessionID)
         const turns = { ...state.turns }
         delete turns[sessionID]
-        return {
-          sessions,
-          turns,
-          activeSessionID: state.activeSessionID === sessionID ? null : state.activeSessionID
-        }
+        return { sessions, turns, activeSessionID }
       })
       await useChatStore.getState().load()
       useReadStore.getState().forget(sessionID)
+      if (activeSessionID && activeSessionID !== previous)
+        await get().selectSession(activeSessionID)
     } catch (error) {
       set({ error: messageOf(error) })
     }
