@@ -3,7 +3,12 @@ import type { OpenCodeConnection } from './connection'
 import { OpenCodeSessions } from './sessions'
 
 /** A message the normalizer keeps, so the count maps to chat turns. */
-function userMessage(seq: number) {
+function userMessage(seq: number): {
+  id: string
+  type: 'user'
+  time: { created: number }
+  text: string
+} {
   return {
     id: `msg_${seq}`,
     type: 'user',
@@ -18,7 +23,10 @@ type ListInput = { order?: string; limit?: number; cursor?: string }
  * A client whose list() behaves like the real one: a bounded window per call,
  * following a cursor, and a cursor that cannot be combined with an order.
  */
-function fakeClient(total: number, window: number) {
+function fakeClient(
+  total: number,
+  window: number
+): { sessions: OpenCodeSessions; calls: ListInput[]; list: ReturnType<typeof vi.fn> } {
   const calls: ListInput[] = []
   const list = vi.fn(async (input: ListInput) => {
     calls.push({ order: input.order, limit: input.limit, cursor: input.cursor })

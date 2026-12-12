@@ -34,6 +34,8 @@ function messageOf(error: unknown): string {
 
 /** Drop terminal colour so a captured line can be shown in the UI. */
 function plain(text: string): string {
+  // The ESC byte is the whole point: it is what an ANSI colour sequence starts with.
+  // eslint-disable-next-line no-control-regex
   return text.replace(/\u001b\[[0-9;]*m/g, '')
 }
 

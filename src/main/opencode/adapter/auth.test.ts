@@ -17,9 +17,12 @@ class FakeChild extends EventEmitter {
   kill = vi.fn()
 }
 
-const attemptRef = (attemptID: string) => ({ integrationID: 'opencode-mcp-cli', attemptID })
+const attemptRef = (attemptID: string): { integrationID: string; attemptID: string } => ({
+  integrationID: 'opencode-mcp-cli',
+  attemptID
+})
 
-function started(child: FakeChild, urlWaitMs = 0) {
+function started(child: FakeChild, urlWaitMs = 0): InstanceType<typeof OpenCodeAuth> {
   spawn.mockReturnValue(child as unknown as ChildProcess)
   const auth = new OpenCodeAuth(async () => ({ GOOGLE_WORKSPACE_MCP_CLIENT_ID: 'id' }), urlWaitMs)
   return auth

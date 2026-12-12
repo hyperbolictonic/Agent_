@@ -12,6 +12,9 @@ export default defineConfig(
       '**/dist',
       '**/out',
       '.agents/**',
+      // Kit backup snapshots and vendored gates: git already ignores these, so
+      // linting them reports defects in copies nobody can commit.
+      '.anti-slop/**',
       'src/renderer/src/components/ui/**',
       'src/renderer/src/lib/highlighter.tsx',
       'src/renderer/src/hooks/use-highlighted-code.ts',

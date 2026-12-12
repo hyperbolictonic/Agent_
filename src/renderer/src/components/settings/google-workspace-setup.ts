@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { label } from '../../../../shared/labels'
 import { MCP_PRESETS } from '../../../../shared/mcp-presets'
 import { useAppStore } from '@/stores/app-store'
@@ -108,9 +108,10 @@ function useGoogleAccess(open: boolean): Access {
   const servers = useAppStore((state) => state.mcpServers)
   const [opened, setOpened] = useState(false)
 
-  useEffect(() => {
-    if (open) setOpened(true)
-  }, [open])
+  // Latch the first open during render rather than in an effect. React allows a
+  // state adjustment while rendering for exactly this: remembering a prop, with
+  // no extra render pass. Below, the store read means nothing before that open.
+  if (open && !opened) setOpened(true)
 
   if (!opened) return { kind: 'loading' }
   const names = new Set(GOOGLE_PRODUCTS.map((product) => product.name))

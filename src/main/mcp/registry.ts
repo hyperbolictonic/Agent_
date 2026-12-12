@@ -117,7 +117,10 @@ export class McpRegistry {
     )
     return this.patchPreset(preset, (server) => {
       if (!server.oauth) return server
-      const { credentialID: _retired, ...rest } = server.oauth
+      // Retire any stored credential: the id in config is what OpenCode reads
+      // now, so an older credential must not linger beside it.
+      const rest = { ...server.oauth }
+      delete rest.credentialID
       const callback = callbacks.get(server.name) ?? {}
       return {
         ...server,

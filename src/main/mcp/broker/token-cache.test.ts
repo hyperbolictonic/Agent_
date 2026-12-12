@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { TokenCache } from './token-cache'
 
-const tokens = (expiresAt: number) => ({ accessToken: 'at', expiresAt })
+const tokens = (expiresAt: number): { accessToken: string; expiresAt: number } => ({
+  accessToken: 'at',
+  expiresAt
+})
 
 describe('TokenCache', () => {
   it('keeps what it was given, per server', () => {

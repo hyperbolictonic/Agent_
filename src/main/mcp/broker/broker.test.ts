@@ -30,7 +30,7 @@ async function setup(deps: {
   cacheTokens?: { accessToken: string; expiresAt: number }
   /** Point the route at a port nothing listens on, so the proxy fails fast. */
   deadUpstream?: boolean
-}) {
+}): Promise<{ broker: McpBroker; refresh: RefreshTokenStore; cache: TokenCache }> {
   const dir = await mkdtemp(join(tmpdir(), 'broker-'))
   const refresh = new RefreshTokenStore(join(dir, 'refresh.json'), cipher)
   if (deps.stored) await refresh.write('gmail', deps.stored)
