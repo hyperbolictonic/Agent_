@@ -26,7 +26,11 @@ export async function resolveProjectPool(input: {
   teams?: TeamRegistry
 }): Promise<{ teams: Team[]; resolved: ResolvedParticipant[] }> {
   const assembled = await projectTeams(input.project, input.teams)
-  if (assembled.length === 0) {
+  // A deleted agent should leave the pool, not fail every session in the project.
+  const standalone = (input.project.agents ?? []).filter((id) =>
+    input.bots.some((bot) => bot.id === id)
+  )
+  if (assembled.length === 0 && standalone.length === 0) {
     return {
       teams: assembled,
       resolved: await resolveParticipants(
@@ -39,6 +43,10 @@ export async function resolveProjectPool(input: {
     }
   }
   const entries = new Map<string, CreateChatParticipant>()
+  // An agent can belong to the project without a team, so it joins the pool first.
+  for (const botID of standalone) {
+    entries.set(`agent:${botID}`, { kind: 'agent', id: botID, name: botID })
+  }
   for (const team of assembled) {
     for (const member of team.members) {
       entries.set(`${member.kind}:${member.id}`, {

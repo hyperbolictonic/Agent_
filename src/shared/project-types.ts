@@ -15,6 +15,11 @@ export interface Project {
   brief: string
   /** Teams whose agents share this project's pool. Empty means a legacy single roster. */
   teams?: ProjectTeamRef[]
+  /**
+   * Agents attached to the project itself, with no team. A project may have these,
+   * teams, both, or neither; the roster is their union.
+   */
+  agents?: string[]
   /** Union roster across all teams, with stable handles. */
   participants: ChatParticipant[]
   createdAt: number

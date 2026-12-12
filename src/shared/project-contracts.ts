@@ -1,16 +1,23 @@
 import { z } from 'zod'
 import { chatTeamRefSchema } from './chat-contracts'
 
+/** Fields a project carries in both a create and an edit. */
+const projectFields = {
+  folder: z.string().trim().min(1).max(1024).optional(),
+  brief: z.string().trim().max(4000).optional(),
+  teams: z.array(chatTeamRefSchema).max(12).optional(),
+  /** Agents attached to the project itself, needing no team. */
+  agents: z.array(z.string().min(1)).max(24).optional()
+}
+
 /** Validate a new project; the folder must be absolute and exist. */
 export const createProjectSchema = z
   .object({
+    ...projectFields,
     name: z.string().trim().min(1).max(60),
-    folder: z.string().trim().min(1).max(1024).optional(),
     /** Create a new project folder under this existing parent. */
     newFolder: z.boolean().optional(),
-    parent: z.string().trim().min(1).max(1024).optional(),
-    brief: z.string().trim().max(4000).optional(),
-    teams: z.array(chatTeamRefSchema).max(12).optional()
+    parent: z.string().trim().min(1).max(1024).optional()
   })
   .refine((value) => Boolean(value.folder) !== Boolean(value.newFolder), {
     message: 'Provide a folder or create a new one'
@@ -21,11 +28,9 @@ export const createProjectSchema = z
 
 /** Validate a project edit; absent fields are unchanged. */
 export const updateProjectSchema = z.object({
+  ...projectFields,
   projectID: z.string().min(1),
-  name: z.string().trim().min(1).max(60).optional(),
-  folder: z.string().trim().min(1).max(1024).optional(),
-  brief: z.string().trim().max(4000).optional(),
-  teams: z.array(chatTeamRefSchema).max(12).optional()
+  name: z.string().trim().min(1).max(60).optional()
 })
 
 /** Validate moving a session into a project. */

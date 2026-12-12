@@ -23,6 +23,40 @@ import { resolveParticipants } from './participants'
 import { requireTeam, resolveProjectPool, teamParticipants } from './project-session'
 import type { ChatRegistry, ResolvedParticipant } from './registry'
 
+/** What resolving a project's pool needs, so both writers share one code path. */
+interface PoolDeps {
+  bots: Pick<BotRegistry, 'list'>
+  settings: Pick<SettingsService, 'read'>
+  roles: RoleRegistry
+  teams?: TeamRegistry
+  projects?: Pick<ProjectRegistry, 'setRoster'>
+}
+
+/**
+ * When to use: resolve a project's roster and record it, which both the sync and
+ * the move need. Kept out of the class because `ChatRunner` sits at its method
+ * budget and the two callers differ only in what they do next.
+ */
+async function poolFor(
+  deps: PoolDeps,
+  project: Project
+): Promise<{ teams: Team[]; resolved: ResolvedParticipant[]; updated: Project }> {
+  const bots = await deps.bots.list()
+  const settings = await deps.settings.read()
+  const { teams, resolved } = await resolveProjectPool({
+    project,
+    bots,
+    settings,
+    roles: deps.roles,
+    teams: deps.teams
+  })
+  const participants = resolved.map((item) => item.participant)
+  const updated = deps.projects
+    ? await deps.projects.setRoster(project.id, participants)
+    : { ...project, participants }
+  return { teams, resolved, updated }
+}
+
 /** Open a chat: materialise its participants and start the coordinating session. */
 export class ChatRunner {
   constructor(
@@ -158,24 +192,7 @@ export class ChatRunner {
 
   /** Rewrite a project's managed files and return the refreshed union roster. */
   async syncProject(project: Project): Promise<Project> {
-    const bots = await this.bots.list()
-    const settings = await this.settings.read()
-    const { teams, resolved } = await resolveProjectPool({
-      project,
-      bots,
-      settings,
-      roles: this.roles,
-      teams: this.teams
-    })
-    const updated = this.projects
-      ? await this.projects.setRoster(
-          project.id,
-          resolved.map((item) => item.participant)
-        )
-      : {
-          ...project,
-          participants: resolved.map((item) => item.participant)
-        }
+    const { teams, resolved, updated } = await poolFor({ bots: this.bots, settings: this.settings, roles: this.roles, teams: this.teams, projects: this.projects }, project)
     await writeProjectConfig(updated, teams, resolved)
     const byTeam = new Map<string, ChatParticipant[]>()
     for (const team of teams) {
@@ -191,26 +208,12 @@ export class ChatRunner {
   /** Move an existing session to a project and adopt one of its teams. */
   async moveToProject(input: MoveSessionToProjectInput): Promise<Chat> {
     const project = await this.requireProject(input.projectID)
-    const bots = await this.bots.list()
-    const settings = await this.settings.read()
-    const { teams, resolved } = await resolveProjectPool({
-      project,
-      bots,
-      settings,
-      roles: this.roles,
-      teams: this.teams
-    })
+    const { teams, resolved, updated } = await poolFor({ bots: this.bots, settings: this.settings, roles: this.roles, teams: this.teams, projects: this.projects }, project)
     const team = teams.length > 0 ? requireTeam(teams, input.teamID) : undefined
     const roster = team ? teamParticipants(team, resolved) : resolved
     const host = roster.find((item) => item.participant.kind === 'agent')
     if (!host) return adoptIntoEmptyProject({ chats: this.chats, port: this.port }, input, project)
 
-    const updated = this.projects
-      ? await this.projects.setRoster(
-          project.id,
-          resolved.map((item) => item.participant)
-        )
-      : project
     await writeProjectConfig(updated, teams, resolved)
     await this.port.moveSession(input.sessionID, project.folder)
     if (team) {

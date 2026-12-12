@@ -14,6 +14,8 @@ export interface ProjectPatch {
   folder?: string
   brief?: string
   teams?: ProjectTeamRef[]
+  /** Agents attached to the project itself, needing no team. */
+  agents?: string[]
 }
 
 /** Validate a project folder before it is used as a session workspace. */
@@ -71,6 +73,7 @@ export class ProjectRegistry {
       folder,
       brief: input.brief?.trim() ?? '',
       teams: input.teams?.length ? input.teams : undefined,
+      agents: input.agents?.length ? input.agents : undefined,
       participants: [],
       createdAt: now,
       updatedAt: now
@@ -89,6 +92,7 @@ export class ProjectRegistry {
     if (patch.folder !== undefined) next.folder = await requireProjectFolder(patch.folder)
     if (patch.brief !== undefined) next.brief = patch.brief.trim()
     if (patch.teams !== undefined) next.teams = patch.teams.length ? patch.teams : undefined
+    if (patch.agents !== undefined) next.agents = patch.agents.length ? patch.agents : undefined
 
     const updated = [...projects]
     updated[index] = next
