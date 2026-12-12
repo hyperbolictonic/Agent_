@@ -89,6 +89,20 @@ function offersSignIn(state: McpServerState | undefined): boolean {
 }
 
 /**
+ * When to use: decide whether a server the app did not create can be signed in to.
+ * A discovered row often has no status at all — OpenCode reports those per
+ * workspace and only after connecting — so absence must not read as "no sign-in".
+ * A local command has nothing to authorise, so it never offers one.
+ */
+function discoveredOffersSignIn(
+  server: McpOpenCodeServer,
+  state: McpServerState | undefined
+): boolean {
+  if (server.disabled || server.transport !== 'remote') return false
+  return state === undefined || offersSignIn(state)
+}
+
+/**
  * When to use: list the app-owned servers with their live status, their write
  * errors, and a sign-in action for the ones that need one.
  */
@@ -185,7 +199,7 @@ export function OpenCodeServers({
             busy={busy}
             labelText={label('settings.mcp.toggle', { name: server.title ?? server.name })}
             signIn={
-              signIn && offersSignIn(statuses[server.name])
+              signIn && discoveredOffersSignIn(server, statuses[server.name])
                 ? // The app does not own this server's client, so its row signs in
                   // through OpenCode's own attempt rather than the broker.
                   rowSignIn(signIn, server, true)
