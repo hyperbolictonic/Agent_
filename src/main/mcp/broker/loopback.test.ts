@@ -47,9 +47,20 @@ describe('openLoopback', () => {
   })
 
   it('times out rather than waiting forever', async () => {
-    const listener = await openLoopback('state-1', 30)
+    const listener = await openLoopback('state-1', { timeoutMs: 30 })
 
     await expect(listener.code).rejects.toThrow(/timed out/)
+  })
+
+  it('binds the port and host a Web client registered, exactly', async () => {
+    const free = 19_876 + Math.floor(Math.random() * 900)
+    const listener = await openLoopback('state-1', { port: free, host: 'localhost' })
+
+    // The advertised string is what the provider matches, so it carries the host
+    // the console was given rather than the interface the server binds on.
+    expect(listener.redirectUri).toBe(`http://localhost:${free}`)
+    expect(listener.port).toBe(free)
+    await listener.close()
   })
 
   it('makes a fresh state each time, so two sign-ins cannot be confused', () => {

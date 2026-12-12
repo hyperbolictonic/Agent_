@@ -3,11 +3,12 @@ import type { McpPreset, McpServerConfig } from './mcp'
 /**
  * The loopback port the sign-in process binds. Not OpenCode's default 19876:
  * the running service already holds that port, so the CLI cannot bind it and the
- * flow fails with "Failed to start server. Is port 19876 in use?". A Desktop-app
- * client accepts any loopback port, so this one needs no registration.
+ * flow fails with "Failed to start server. Is port 19876 in use?". A Web client
+ * matches a registered redirect exactly, so this host and port are the ones to
+ * register; a Desktop client registers nothing and accepts any loopback port.
  */
-const GOOGLE_CALLBACK_PORT = 19877
-const GOOGLE_REDIRECT_URI = `http://127.0.0.1:${GOOGLE_CALLBACK_PORT}/mcp/oauth/callback`
+const GOOGLE_CALLBACK_PORT = 19878
+const GOOGLE_REDIRECT_URI = `http://localhost:${GOOGLE_CALLBACK_PORT}`
 
 /** Google scope names become full auth URLs in the OAuth block. */
 function googleScope(scope: string): string {

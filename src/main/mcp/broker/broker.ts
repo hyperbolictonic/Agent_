@@ -34,6 +34,8 @@ export interface BrokerDeps {
   open: (url: string) => Promise<void>
   fetch?: typeof fetch
   now?: () => number
+  /** Fixed callback port for a client that matches the redirect exactly. */
+  callback?: { port?: number; host?: string }
   /** Proxy port; 0 lets the OS choose. */
   port?: number
 }
@@ -123,7 +125,7 @@ export class McpBroker {
     const clientId = await this.deps.clientId()
     const pkce = createPkce()
     const state = createState()
-    const listener = await openLoopback(state)
+    const listener = await openLoopback(state, this.deps.callback ?? {})
     try {
       const url = authorizeUrl({
         clientId,

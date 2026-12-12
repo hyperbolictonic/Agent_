@@ -84,20 +84,40 @@ export class McpBrokerService {
   /** Listen once; later calls reuse the port already chosen. */
   async start(): Promise<number> {
     if (!this.listening) {
-      const broker = new McpBroker(brokerRoutes(), {
-        clientId: () => this.clientId(),
-        clientSecret: () => this.clientSecret(),
-        refresh: this.refresh,
-        cache: this.cache,
-        open: this.deps.open,
-        ...(this.deps.port === undefined ? {} : { port: this.deps.port })
-      })
-      this.listening = broker.start().then((port) => {
+      this.listening = (async () => {
+        const broker = new McpBroker(brokerRoutes(), {
+          clientId: () => this.clientId(),
+          clientSecret: () => this.clientSecret(),
+          refresh: this.refresh,
+          cache: this.cache,
+          open: this.deps.open,
+          callback: await this.callback(),
+          ...(this.deps.port === undefined ? {} : { port: this.deps.port })
+        })
+        const port = await broker.start()
         this.broker = broker
         return port
-      })
+      })()
     }
     return this.listening
+  }
+
+  /**
+   * The redirect the provider will match. A Web client matches the registered
+   * URI exactly, so the port and host come from the stored server; a Desktop
+   * client registers nothing and the listener stays ephemeral.
+   */
+  private async callback(): Promise<{ port?: number; host?: string }> {
+    const { mcpServers } = await this.deps.settings.read()
+    const oauth = mcpServers.find((server) => server.oauth?.callbackPort)?.oauth
+    if (!oauth?.callbackPort) return {}
+    let host: string | undefined
+    try {
+      host = oauth.redirectUri ? new URL(oauth.redirectUri).hostname : undefined
+    } catch {
+      host = undefined
+    }
+    return { port: oauth.callbackPort, ...(host ? { host } : {}) }
   }
 
   async stop(): Promise<void> {

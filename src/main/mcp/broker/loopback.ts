@@ -22,12 +22,29 @@ export interface Loopback {
 /** How long a browser consent may take before the listener gives up. */
 const DEFAULT_TIMEOUT_MS = 5 * 60 * 1000
 
+/** Where the listener binds, and which host it advertises in the redirect. */
+export interface LoopbackOptions {
+  timeoutMs?: number
+  /** Fixed port for a client that matches the redirect exactly; 0 picks one. */
+  port?: number
+  /** Advertised host. A Web client matches it exactly, including the port. */
+  host?: string
+}
+
 /**
  * When to use: receive the authorization code from a consent page. The listener
- * binds an ephemeral loopback port, which is what keeps it clear of the port the
- * OpenCode service already holds — the collision that made the CLI unusable.
+ * binds a loopback port, ephemeral by default, which is what keeps it clear of
+ * the port the OpenCode service already holds — the collision that made the CLI
+ * unusable. A provider that requires an exact registered redirect passes a fixed
+ * port and host instead.
  */
-export async function openLoopback(state: string, timeoutMs = DEFAULT_TIMEOUT_MS): Promise<Loopback> {
+export async function openLoopback(
+  state: string,
+  options: LoopbackOptions = {}
+): Promise<Loopback> {
+  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS
+  const bindPort = options.port ?? 0
+  const host = options.host ?? '127.0.0.1'
   let settle: { resolve: (code: string) => void; reject: (error: Error) => void } | null = null
   const code = new Promise<string>((resolve, reject) => {
     settle = { resolve, reject }
@@ -61,7 +78,10 @@ export async function openLoopback(state: string, timeoutMs = DEFAULT_TIMEOUT_MS
 
   await new Promise<void>((resolve, reject) => {
     server.once('error', reject)
-    server.listen(0, '127.0.0.1', () => resolve())
+    // Bind on the loopback interface whatever host is advertised: a registered
+    // `http://localhost:<port>` still resolves here, and binding wider would
+    // expose the code listener to the network for no reason.
+    server.listen(bindPort, '127.0.0.1', () => resolve())
   })
   const port = (server.address() as AddressInfo).port
 
@@ -78,7 +98,7 @@ export async function openLoopback(state: string, timeoutMs = DEFAULT_TIMEOUT_MS
   // One answer is enough; the listener never serves a second authorize.
   void code.finally(() => void close()).catch(() => undefined)
 
-  return { port, redirectUri: `http://127.0.0.1:${port}`, code, close }
+  return { port, redirectUri: `http://${host}:${port}`, code, close }
 }
 
 /** A fresh state value, compared when the browser returns. */
