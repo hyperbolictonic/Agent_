@@ -21,7 +21,12 @@ let mainWindow: BrowserWindow | null = null
 let background: BackgroundService | null = null
 
 if (is.dev) {
-  app.commandLine.appendSwitch('remote-debugging-port', '9222')
+  // Overridable because a stale socket can hold the default port on Windows, and
+  // then devtools never binds again until a reboot. AGENT_DEBUG_PORT moves it.
+  app.commandLine.appendSwitch(
+    'remote-debugging-port',
+    process.env.AGENT_DEBUG_PORT ?? '9222'
+  )
 }
 
 function broadcast(event: AppEvent): void {
