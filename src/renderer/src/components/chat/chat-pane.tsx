@@ -2,7 +2,6 @@ import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
 import type { Chat } from '../../../../shared/chat-types'
 import type { ChatTurn } from '../../../../shared/types'
-import { SelectionQuote } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import {
   Empty,
@@ -12,44 +11,14 @@ import {
   EmptyMedia,
   EmptyTitle
 } from '@/components/ui/empty'
-import {
-  MessageScroller,
-  MessageScrollerContent,
-  MessageScrollerItem,
-  MessageScrollerProvider,
-  MessageScrollerViewport
-} from '@/components/ui/message-scroller'
 import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
 import { useActiveSession, useActiveTurns } from '@/hooks/use-active-session'
 import type { AgentOption, Bot } from '../../../../shared/types'
 import { ApprovalCard } from './approval-card'
 import { Composer } from './composer'
-import { turnSpeaker } from './turn-speaker'
-import { TurnView } from './turn-view'
-
-/** The user message that opens the window a reply at `index` ran in. */
-function lastUserBefore(turns: ChatTurn[], index: number): string | null {
-  for (let cursor = index - 1; cursor >= 0; cursor -= 1) {
-    if (turns[cursor].role === 'user') return turns[cursor].id
-  }
-  return null
-}
-
-/** The user message that closes that window, when one follows. */
-function nextUserAfter(turns: ChatTurn[], index: number): string | null {
-  for (let cursor = index + 1; cursor < turns.length; cursor += 1) {
-    if (turns[cursor].role === 'user') return turns[cursor].id
-  }
-  return null
-}
-
-/**
- * A resize strip covers each edge of this column, so the viewport stops short of
- * both: a scrollbar or a line of text under a drag handle is something nobody can
- * grab or click.
- */
-const VIEWPORT_INSET = 'ms-2.5 w-[calc(100%-1.25rem)]'
+import { Transcript } from './transcript'
+import { useTurnAnchor, type TurnAnchorTarget } from './use-turn-anchor'
 
 function ChatBody({
   activeSessionID,
@@ -58,6 +27,7 @@ function ChatBody({
   bots,
   agents,
   sessionBotID,
+  anchor,
   onNewSession
 }: {
   activeSessionID: string | null
@@ -66,6 +36,7 @@ function ChatBody({
   bots: Bot[]
   agents: AgentOption[]
   sessionBotID?: string
+  anchor: TurnAnchorTarget | null
   onNewSession: () => void
 }): React.JSX.Element {
   if (!activeSessionID) {
@@ -101,50 +72,14 @@ function ChatBody({
   }
 
   return (
-    <div className="pane-fill">
-      <SelectionQuote
-        name={chat?.name ?? bots.find((bot) => bot.id === sessionBotID)?.name ?? 'this session'}
-      >
-        <MessageScrollerProvider autoScroll defaultScrollPosition="end">
-          <MessageScroller>
-            <MessageScrollerViewport className={VIEWPORT_INSET}>
-              <MessageScrollerContent role="list" className="mx-auto w-full max-w-3xl px-4 py-6">
-                {turns.map((turn, index) => {
-                  const speaker = turnSpeaker(turn, { chat, bots, agents, sessionBotID })
-                  const previous = index > 0 ? turns[index - 1] : undefined
-                  const previousSpeaker =
-                    previous && previous.role === 'assistant'
-                      ? turnSpeaker(previous, { chat, bots, agents, sessionBotID })
-                      : undefined
-                  const showHeader = !previousSpeaker || previousSpeaker.key !== speaker?.key
-                  // OpenCode diffs between user messages, so a reply's window is
-                  // bracketed by the user turn before it and the one after.
-                  const paths = turn.snapshot?.files ?? []
-                  const from = paths.length > 0 ? lastUserBefore(turns, index) : null
-                  const to = paths.length > 0 ? nextUserAfter(turns, index) : null
-                  const changes = from ? { from, ...(to ? { to } : {}), paths } : undefined
-                  return (
-                    <MessageScrollerItem
-                      key={turn.id}
-                      messageId={turn.id}
-                      role="listitem"
-                      scrollAnchor={index === turns.length - 1}
-                    >
-                      <TurnView
-                        turn={turn}
-                        speaker={speaker}
-                        showHeader={showHeader}
-                        changes={changes}
-                      />
-                    </MessageScrollerItem>
-                  )
-                })}
-              </MessageScrollerContent>
-            </MessageScrollerViewport>
-          </MessageScroller>
-        </MessageScrollerProvider>
-      </SelectionQuote>
-    </div>
+    <Transcript
+      turns={turns}
+      chat={chat}
+      bots={bots}
+      agents={agents}
+      sessionBotID={sessionBotID}
+      anchor={anchor}
+    />
   )
 }
 
@@ -162,6 +97,7 @@ export function ChatPane({ dimmed }: { dimmed?: boolean }): React.JSX.Element {
   const approvals = useAppStore((state) => state.approvals)
   const setNewSessionOpen = useAppStore((state) => state.setNewSessionOpen)
   const resolveApproval = useAppStore((state) => state.resolveApproval)
+  const anchor = useTurnAnchor()
   const pending = Object.values(approvals).filter(
     (approval) => approval.sessionID === activeSessionID
   )
@@ -184,12 +120,17 @@ export function ChatPane({ dimmed }: { dimmed?: boolean }): React.JSX.Element {
           bots={bots}
           agents={agents}
           sessionBotID={session?.botID}
+          anchor={anchor.target}
           onNewSession={() => setNewSessionOpen(true)}
         />
       </div>
 
       <p role="status" aria-live="polite" className="sr-only">
         {pending.length > 0 ? label('chat.approvalPending', { count: pending.length }) : ''}
+      </p>
+
+      <p role="status" aria-live="polite" className="sr-only">
+        {anchor.announcement}
       </p>
 
       {pending.length > 0 ? (

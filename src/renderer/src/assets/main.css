@@ -290,6 +290,29 @@ body {
 }
 
 /*
+ * The turn the Back control just revealed. `true` is the wash; flipping it to
+ * `false` fades it back out, after which the reveal drops the attribute. With
+ * reduced motion the wash still appears, it just stops fading.
+ */
+[data-turn-anchor='true'] {
+  border-radius: var(--radius-sm);
+  background-color: color-mix(in oklab, var(--muted) 60%, transparent);
+  transition: background-color 320ms ease-out;
+}
+
+[data-turn-anchor='false'] {
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  transition: background-color 320ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-turn-anchor] {
+    transition: none;
+  }
+}
+
+/*
  * Group colour tints: the chip, each child tab and each pane carry --group-color
  * (legacy chart tokens resolve to var(--chart-N)), and these rules tint from it
  * without knowing which colour was picked.

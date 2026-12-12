@@ -1,11 +1,10 @@
 import { useEffect, useRef } from 'react'
-import { XIcon } from 'lucide-react'
+import { ArrowLeftIcon, XIcon } from 'lucide-react'
 import { label } from '../../../../shared/labels'
 import type { Bot, SessionSummary } from '../../../../shared/types'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAppStore } from '@/stores/app-store'
-import { sessionAncestorIDs } from '@/stores/session-ancestors'
 import {
   tabsForSession,
   useSessionTabsStore,
@@ -91,6 +90,37 @@ function SessionTab({
   )
 }
 
+/**
+ * The Back control at the strip's left edge: it returns to the turn that spawned
+ * this thread. When the parent is no longer listed the control stays disabled,
+ * with its explanation on the wrapper because a disabled button takes no hover.
+ */
+function BackToParent({
+  parent,
+  onBack
+}: {
+  parent?: SessionSummary
+  onBack: () => void
+}): React.JSX.Element {
+  const name = parent
+    ? label('threads.back', { title: parent.title })
+    : label('threads.parentUnavailable')
+  return (
+    <span className="relative z-10 me-1 inline-flex shrink-0" title={name}>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={name}
+        aria-disabled={!parent}
+        className={parent ? undefined : 'opacity-50'}
+        onClick={onBack}
+      >
+        <ArrowLeftIcon />
+      </Button>
+    </span>
+  )
+}
+
 /** The mapped tabs, kept separate so the strip shell stays small. */
 function TabItems({
   ids,
@@ -167,19 +197,21 @@ export function SessionTabs(): React.JSX.Element | null {
   const selectSession = useAppStore((state) => state.selectSession)
   const groups = useSessionTabsStore((state) => state.groups)
   const close = useSessionTabsStore((state) => state.close)
+  const requestAnchor = useSessionTabsStore((state) => state.requestAnchor)
+  const cancelAnchor = useSessionTabsStore((state) => state.cancelAnchor)
   const tabRefs = useRef(new Map<string, HTMLButtonElement>())
   const scrollRef = useRef<HTMLDivElement>(null)
   const focusRef = useRef<string | null>(null)
 
   const session = activeSessionID ? sessions.find((item) => item.id === activeSessionID) : undefined
   const ids = activeSessionID ? tabsForSession(groups, sessions, activeSessionID) : []
-  const hasParent =
-    activeSessionID !== null && sessionAncestorIDs(sessions, activeSessionID).length > 0
+  const parentID = session?.parentID ?? null
+  const parent = parentID ? sessions.find((item) => item.id === parentID) : undefined
   const order = ids.join('\n')
 
   useTabScrolling(activeSessionID, order, groups, scrollRef, focusRef, tabRefs)
 
-  if (!activeSessionID || !session || (ids.length <= 1 && !hasParent)) return null
+  if (!activeSessionID || !session || (ids.length <= 1 && parentID === null)) return null
 
   const closeTab = (id: string): void => {
     const index = ids.indexOf(id)
@@ -190,12 +222,22 @@ export function SessionTabs(): React.JSX.Element | null {
     if (id === activeSessionID) void selectSession(next)
   }
 
+  // Follow the parent tab once the switch has happened, and let the chat pane
+  // find the spawning turn; a request queued here is what it waits on.
+  const backToParent = (): void => {
+    if (!parent || !activeSessionID) return
+    requestAnchor(parent.id, activeSessionID)
+    focusRef.current = parent.id
+    void selectSession(parent.id)
+  }
+
   return (
     <div className="relative flex h-8 shrink-0 items-center px-2">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-border/60"
       />
+      {parentID ? <BackToParent parent={parent} onBack={backToParent} /> : null}
       <div
         ref={scrollRef}
         className="relative z-10 flex min-w-0 items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -203,7 +245,9 @@ export function SessionTabs(): React.JSX.Element | null {
         <Tabs
           value={activeSessionID}
           onValueChange={(value) => {
-            if (value !== activeSessionID) void selectSession(String(value))
+            if (value === activeSessionID) return
+            cancelAnchor()
+            void selectSession(String(value))
           }}
           className="h-8 min-w-0"
         >
