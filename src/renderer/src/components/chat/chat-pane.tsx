@@ -44,6 +44,13 @@ function nextUserAfter(turns: ChatTurn[], index: number): string | null {
   return null
 }
 
+/**
+ * A resize strip covers each edge of this column, so the viewport stops short of
+ * both: a scrollbar or a line of text under a drag handle is something nobody can
+ * grab or click.
+ */
+const VIEWPORT_INSET = 'ms-2.5 w-[calc(100%-1.25rem)]'
+
 function ChatBody({
   activeSessionID,
   turns,
@@ -100,7 +107,7 @@ function ChatBody({
       >
         <MessageScrollerProvider autoScroll defaultScrollPosition="end">
           <MessageScroller>
-            <MessageScrollerViewport>
+            <MessageScrollerViewport className={VIEWPORT_INSET}>
               <MessageScrollerContent role="list" className="mx-auto w-full max-w-3xl px-4 py-6">
                 {turns.map((turn, index) => {
                   const speaker = turnSpeaker(turn, { chat, bots, agents, sessionBotID })
