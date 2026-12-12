@@ -14,6 +14,7 @@ import { OpenCodeSupervisor } from './opencode/supervisor'
 import { ProjectRegistry } from './projects/registry'
 import { RoleRegistry } from './roles/registry'
 import { McpRegistry } from './mcp/registry'
+import { McpBrokerService } from './mcp/broker/service'
 import { McpMaterializer } from './mcp/materializer'
 import { McpDiscovery } from './mcp/discovery-service'
 import { McpBridge } from './mcp/bridge'
@@ -64,6 +65,8 @@ export interface Services {
   mcpDiscovery: McpDiscovery
   /** OAuth client credentials used when a server's env vars are absent. */
   credentials: CredentialStore
+  /** Runs OAuth for preset servers, keeping tokens in the keychain and memory. */
+  broker: McpBrokerService
   locations: WorkspaceLocations
   terminal: TerminalRuntime
   scheduler: SchedulerService
@@ -277,11 +280,16 @@ function createCore(root: string): Core {
   }
 }
 
-/** Construct the main-process services once at app startup. */
-export function createServices(): Services {
-  const root = join(app.getPath('userData'), 'bots')
-  const core = createCore(root)
-  const { settings, locations, registry, roles, teams, projects, chats } = core
+/**
+ * The services that face MCP: the credential store, the adapter port that reads
+ * it, and the broker. They are built together because each later one needs the
+ * secret path the first provides.
+ */
+function createMcpWiring(settings: SettingsService): {
+  credentials: CredentialStore
+  adapterPort: OpenCodePort
+  broker: McpBrokerService
+} {
   const credentials = new CredentialStore(
     join(app.getPath('userData'), 'credentials.json'),
     new SafeStorageCipher()
@@ -290,6 +298,22 @@ export function createServices(): Services {
     const { mcpServers } = await settings.read()
     return oauthServiceEnv(mcpServers, credentials)
   })
+  const broker = new McpBrokerService({
+    settings,
+    credentials,
+    cipher: new SafeStorageCipher(),
+    refreshFile: join(app.getPath('userData'), 'mcp-refresh.json'),
+    open: async (url) => shell.openExternal(url)
+  })
+  return { credentials, adapterPort, broker }
+}
+
+/** Construct the main-process services once at app startup. */
+export function createServices(): Services {
+  const root = join(app.getPath('userData'), 'bots')
+  const core = createCore(root)
+  const { settings, locations, registry, roles, teams, projects, chats } = core
+  const { credentials, adapterPort, broker } = createMcpWiring(settings)
   const toolbox = new ToolboxService(
     join(app.getPath('userData'), 'tools'),
     join(app.getPath('userData'), 'tools.db')
@@ -337,9 +361,11 @@ export function createServices(): Services {
   })
   review.bind(scheduling.scheduler)
   void core.mcpConfig.reconcile().catch((error) => console.error('[mcp] reconcile failed', error))
+  void broker.start().catch((error) => console.error('[mcp] broker failed to start', error))
   return {
     ...core,
     credentials,
+    broker,
     chatRunner,
     port,
     supervisor,

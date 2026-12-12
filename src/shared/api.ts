@@ -225,6 +225,16 @@ export interface DesktopApi {
   /** Shows one workspace file or folder selected in its parent folder. */
   revealWorkspaceItem(input: WorkspaceFileRef): Promise<void>
   listMcpServers(input: { botID: string } | { chatID: string }): Promise<McpServerInfo[]>
+  /**
+   * Signs in to one brokered server. The app owns this flow, so the token never
+   * leaves the keychain and no plaintext is written.
+   */
+  authorizeMcpBroker(input: { name: string; presetID?: string }): Promise<void>
+  /** Whether a brokered server holds a refresh token, and when access expires. */
+  mcpBrokerStatus(input: {
+    name: string
+    presetID?: string
+  }): Promise<{ authorised: boolean; expiresAt: number | null }>
   /** Begins OAuth sign-in for one server and returns where the user must go. */
   startMcpAuth(
     input: { botID: string; server: string } | { chatID: string; server: string }

@@ -4,6 +4,7 @@ import {
   mcpAuthCompleteSchema,
   mcpAuthStartSchema,
   mcpAuthStatusSchema,
+  mcpBrokerAuthorizeSchema,
   mcpEnvStatusSchema
 } from '../../../shared/mcp-settings'
 import { workspaceListSchema } from '../../../shared/workspace-contracts'
@@ -54,6 +55,14 @@ export function registerMcpHandlers(services: Services): void {
     return services.port.mcpServers(await directoryFor(services, parsed))
   })
   ipcMain.handle('mcp:discover', () => services.mcpDiscovery.list())
+  ipcMain.handle('mcp:brokerAuthorize', async (_event, input: unknown) => {
+    const { name } = mcpBrokerAuthorizeSchema.parse(input)
+    await services.broker.authorize(name)
+  })
+  ipcMain.handle('mcp:brokerStatus', async (_event, input: unknown) => {
+    const { name } = mcpBrokerAuthorizeSchema.parse(input)
+    return services.broker.status(name)
+  })
   ipcMain.handle('mcp:envStatus', async (_event, input: unknown) => {
     const { presetID } = mcpEnvStatusSchema.parse(input ?? {})
     const profiles = await services.credentials.list()

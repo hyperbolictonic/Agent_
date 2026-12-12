@@ -123,6 +123,15 @@ export const mcpAuthCancelSchema = z
   })
   .refine(inOneWorkspace, { message: 'Provide exactly one of botID or chatID' })
 
+/**
+ * Validate a brokered sign-in: the app runs the OAuth itself for a preset server,
+ * because OpenCode's own flow cannot use a static redirect the provider demands.
+ */
+export const mcpBrokerAuthorizeSchema = z.object({
+  name: z.string().min(1),
+  presetID: z.string().min(1).optional()
+})
+
 /** Inferred input for toggling an app-owned MCP server. */
 export type SetMcpServerEnabledInput = z.infer<typeof setMcpServerEnabledSchema>
 /** Inferred input for toggling an OpenCode-installed MCP server. */
