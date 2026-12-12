@@ -7,6 +7,11 @@ existing bots, chats, teams and settings survive the rename.
 
 ![Agent_ with the view nav, session list, and the mascot empty state](docs/app-screenshot.png)
 
+**Early development.** Everything described below runs, and the Windows installer
+builds, but the product is still being shaped: features land, get reconsidered,
+and are sometimes removed. It is past the experimental stage — the architecture,
+the gates and the tests are deliberate — but not yet something to depend on.
+
 ## What works
 
 - Electron + React + TypeScript + Tailwind v4 + shadcn/ui.
@@ -174,27 +179,60 @@ pnpm dev
 
 ## Scripts
 
-| Script                             | Purpose                              |
-| ---------------------------------- | ------------------------------------ |
-| `pnpm dev`                         | Electron + Vite dev with HMR         |
-| `pnpm build`                       | Typecheck + production build         |
-| `pnpm build:win`                   | Windows installer                    |
-| `pnpm test`                        | Vitest                               |
-| `pnpm typecheck`                   | Main and renderer types              |
-| `pnpm lint`                        | ESLint                               |
-| `pnpm index:components`            | Regenerate `docs/COMPONENT_INDEX.md` |
-| `pnpm check:modularity`            | Anti-slop size and class budgets     |
-| `pnpm check:imports`               | Import direction and cycles          |
-| `pnpm check:docs`                  | Exported-symbol documentation        |
-| `pnpm check:class-literals`        | Repeated className literals          |
-| `pnpm check:ipc`                   | Preload ↔ main IPC wiring gate       |
-| `pnpm check:surfaces`              | One surface per capability           |
-| `pnpm check:surfaces --candidates` | Advisory candidate discovery         |
-| `pnpm find:surface "job"`          | Rank surfaces before building one    |
-| `pnpm reuse "job"`                 | Rank surfaces, exports, dependencies |
-| `pnpm reuse:scope`                 | Reuse trigger for the current diff   |
-| `pnpm upgrade:check`               | Compare the vendored kit with npm    |
-| `pnpm check:dupes`                 | Duplicate-code gate                  |
+Scripts fall into three groups: the app's own commands, the gates that come from
+the anti-slop kit, and the gates this project writes on top of it. The split
+matters when one fails — a kit gate is upgraded, not patched here.
+
+### App
+
+| Script           | Purpose                                 |
+| ---------------- | --------------------------------------- |
+| `pnpm dev`       | Electron + Vite dev with HMR            |
+| `pnpm build`     | Typecheck + production build            |
+| `pnpm build:win` | Windows installer                       |
+| `pnpm test`      | Vitest, after the IPC and surface gates |
+| `pnpm typecheck` | Main and renderer types                 |
+| `pnpm lint`      | ESLint                                  |
+
+### Gates from the anti-slop kit
+
+[anti-slop](https://github.com/hyperbolictonic/opencode-anti-slop) is a separate
+project: deterministic gates for the ways an AI coding agent re-implements what
+already exists. It is vendored under `scripts/anti-slop/` and upgraded as a unit,
+so a local fix to one of these scripts is undone by the next upgrade — report it
+upstream instead.
+
+| Script                             | Purpose                                                   |
+| ---------------------------------- | --------------------------------------------------------- |
+| `pnpm gates`                       | Every gate in one run, which is what the hook and CI call |
+| `pnpm check:modularity`            | File, function, and class size budgets                    |
+| `pnpm check:imports`               | Import direction across layers, and cycles                |
+| `pnpm check:docs`                  | Exported-symbol documentation                             |
+| `pnpm check:class-literals`        | Repeated className literals                               |
+| `pnpm check:dupes`                 | Duplicate code against a baseline                         |
+| `pnpm check:surfaces`              | One user-facing surface per capability                    |
+| `pnpm check:surfaces --candidates` | Advisory candidate discovery                              |
+| `pnpm find:surface "job"`          | Rank surfaces before building another                     |
+| `pnpm reuse "job"`                 | Semantic search for something that already does the job   |
+| `pnpm reuse:scope`                 | Reuse prompt for the current diff                         |
+| `pnpm index:components`            | Regenerate `docs/COMPONENT_INDEX.md`                      |
+| `pnpm upgrade:check`               | Compare the vendored kit with npm                         |
+
+### Gates this project adds
+
+These live in `scripts/checks/` and are written against the kit's helpers. The
+three marked blocking are registered in `anti-slop.config.json`, so `pnpm gates`
+runs them; `check:ipc` runs as part of `pnpm test`.
+
+| Script                      | Purpose                                                          |
+| --------------------------- | ---------------------------------------------------------------- |
+| `pnpm check:doc-hygiene`    | No real email or home path in published prose (blocking)         |
+| `pnpm check:ui-contract`    | Every modal declares the shell it uses (blocking)                |
+| `pnpm check:class-families` | className drift across opacity variants (blocking)               |
+| `pnpm check:ipc`            | Every channel the renderer invokes is registered, and vice versa |
+| `pnpm check:jsx-skeletons`  | Shared JSX skeletons across pages (advisory)                     |
+
+The git hook runs `pnpm gates` on the staged tree; CI runs it on the whole tree.
 
 ## Architecture
 
@@ -239,12 +277,16 @@ working rules.
 ## Design rules
 
 Ports and adapters, one source of truth per state, a pure event reducer, thin
-IPC, feature public surfaces, and no speculative abstraction. The anti-slop
-gates enforce import direction, modularity, docs, duplicates, encoding, and one
-user-facing surface per capability (`docs/SURFACES.md`).
+IPC, feature public surfaces, and no speculative abstraction. The
+[anti-slop](https://github.com/hyperbolictonic/opencode-anti-slop) gates enforce
+import direction, modularity, docs, duplicates, encoding, and one user-facing
+surface per capability (`docs/SURFACES.md`); `scripts/checks/` adds the rules that
+only make sense here, such as the IPC seam and the dialog chrome contract.
 
 ## Status
 
-The v1 vertical slice is complete and the Windows installer builds: chat,
-streaming, reasoning, tools, approvals, sessions, workspace files, and a
-packaged app. The Hypagon Gateway adapter is next.
+Early development. The v1 vertical slice works and the Windows installer builds:
+chat, streaming, reasoning, tools, approvals, sessions, workspace files, and a
+packaged app. It is past the experimental stage — the architecture, the gates and
+the tests are deliberate — but interfaces and stored data still change, so expect
+to revisit anything built against it. The Hypagon Gateway adapter is next.
