@@ -8,3 +8,19 @@ data/
 *.tsbuildinfo
 anti-slop.local.json
 .anti-slop/
+
+# Secrets never belong in the tree. The app reads credentials from the OS
+# keychain, so an .env here is a developer's local override at most.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+*.kdbx
+.npmrc
+.yarnrc
