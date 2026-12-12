@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { label } from '../../../../shared/labels'
 import type { McpAuthAttempt, McpServerConfig } from '../../../../shared/mcp'
 import type { PresetOutcome } from './mcp-presets-data'
+import { usesMcpBroker } from './google-workspace-setup'
 import { useCodePrompt, type CodePromptApi } from './mcp-sign-in-code'
 import {
   cancelAttempt,
@@ -86,6 +87,69 @@ interface SingleSignIn {
   cancel: (server: string) => void
 }
 
+/**
+ * Sign one Google row in through the app's broker. No attempt is opened: main
+ * runs the flow in the browser and keeps the token, so `after` says what still
+ * has to happen here once it settles. A stop during the call cannot abort it;
+ * the caller sees `still` turn false and leaves the rest of the queue.
+ */
+async function brokerSignIn(args: {
+  server: string
+  alive: React.RefObject<boolean>
+  attemptToken: AttemptToken
+  /** What the caller still needs, e.g. a row reload; skipped once stopped. */
+  after?: (still: () => boolean) => Promise<void>
+  /** Given when this call owns the attempt slot; the bulk run releases its own. */
+  release?: (token: AttemptToken) => void
+}): Promise<void> {
+  const still = (): boolean => live(args.alive, args.attemptToken)
+  try {
+    await window.api.authorizeMcpBroker({ name: args.server })
+    if (still() && args.after) await args.after(still)
+  } finally {
+    if (args.release) args.release(args.attemptToken)
+  }
+}
+
+/** Settle one row flow: a failure lands on the page, the busy flag always clears. */
+function guardRowFlow(
+  flow: Promise<void>,
+  state: {
+    alive: React.RefObject<boolean>
+    attemptToken: AttemptToken
+    setError: (message: string | null) => void
+    setStarting: (starting: boolean) => void
+  }
+): void {
+  void flow
+    .catch((cause: unknown) => {
+      if (state.alive.current && !state.attemptToken.stopped) state.setError(messageOf(cause))
+    })
+    .finally(() => {
+      // Unmount writes nothing; a cancelled flow only clears its busy flag.
+      if (state.alive.current) state.setStarting(false)
+    })
+}
+
+/** Report a waited attempt: clear the row it succeeded for, keep its failure. */
+async function settleWait(args: {
+  outcome: WaitOutcome
+  server: string
+  shown: string
+  still: () => boolean
+  setRows: React.Dispatch<React.SetStateAction<Record<string, RowSignIn>>>
+  reload: () => Promise<void>
+  announce: (outcome: PresetOutcome) => void
+}): Promise<void> {
+  if (args.outcome.status === 'complete') {
+    args.setRows((current) => withoutRow(current, args.server))
+    await confirmSignedIn(args.shown, args.reload, args.announce, args.still)
+  } else if (args.outcome.status !== 'cancelled') {
+    const message = failureCopy(args.outcome)
+    args.setRows((current) => ({ ...current, [args.server]: { kind: 'failed', message } }))
+  }
+}
+
 /** The attempt of one server: start it, wait for it, or stop waiting. */
 function useSingleSignIn({
   target,
@@ -136,16 +200,8 @@ function useSingleSignIn({
       setRows((current) => ({ ...current, [server]: { kind: 'waiting', attempt } }))
       const outcome = await waitForAttempt(target, attempt, attemptToken)
       if (!alive.current) return
-      if (outcome.status === 'complete') {
-        if (!still()) return
-        setRows((current) => withoutRow(current, server))
-        await confirmSignedIn(shown, reload, announce, still)
-      } else if (outcome.status !== 'cancelled') {
-        if (!still()) return
-        setRows((current) => ({
-          ...current,
-          [server]: { kind: 'failed', message: failureCopy(outcome) }
-        }))
+      if (still()) {
+        await settleWait({ outcome, server, shown, still, setRows, reload, announce })
       }
     } finally {
       token.release(attemptToken)
@@ -160,14 +216,16 @@ function useSingleSignIn({
     setError(null)
     setRows((current) => withoutRow(current, server))
     setStarting(true)
-    void run(attemptToken, server, shown)
-      .catch((cause: unknown) => {
-        if (alive.current && !attemptToken.stopped) setError(messageOf(cause))
-      })
-      .finally(() => {
-        // Unmount writes nothing; a cancelled flow only clears its busy flag.
-        if (alive.current) setStarting(false)
-      })
+    const flow = usesMcpBroker(server)
+      ? brokerSignIn({
+          server,
+          alive,
+          attemptToken,
+          release: token.release,
+          after: (still) => confirmSignedIn(shown, reload, announce, still)
+        })
+      : run(attemptToken, server, shown)
+    guardRowFlow(flow, { alive, attemptToken, setError, setStarting })
   }
 
   const cancel = (server: string): void => {
@@ -194,6 +252,35 @@ async function memberOutcome(
   if (result.status === 'complete') return { status: 'complete' }
   if (result.status === 'cancelled') return { status: 'cancelled' }
   return { status: 'failed', message: result.message }
+}
+
+/**
+ * One member of a bulk run: Google's servers are signed in by the app's broker,
+ * which opens no attempt and leaves nothing to cancel; the rest open one.
+ */
+async function runMember(args: {
+  auth: McpAuthTarget
+  server: string
+  alive: React.RefObject<boolean>
+  attemptToken: AttemptToken
+  code: CodePromptApi
+  /** The attempt of the member in flight, so Cancel can stop it. */
+  current: { current: McpAuthAttempt | null }
+}): Promise<WaitOutcome> {
+  if (usesMcpBroker(args.server)) {
+    await brokerSignIn({ server: args.server, alive: args.alive, attemptToken: args.attemptToken })
+    return { status: args.attemptToken.stopped ? 'cancelled' : 'complete' }
+  }
+  const attempt = await window.api.startMcpAuth({ ...args.auth, server: args.server })
+  // An attempt nobody will wait for is cancelled, never dropped on main.
+  if (!args.alive.current || args.attemptToken.stopped) {
+    await cancelAttempt(args.auth, attempt)
+    return { status: 'cancelled' }
+  }
+  args.current.current = attempt
+  const outcome = await memberOutcome(args.auth, attempt, args.attemptToken, args.code, args.server)
+  args.current.current = null
+  return outcome
 }
 
 /** The runs of a preset: one attempt at a time, in preset order. */
@@ -237,20 +324,14 @@ function useSignInAll({
           cancelled = true
           break
         }
-        const attempt = await window.api.startMcpAuth({ ...auth, server })
-        // An attempt nobody will wait for is cancelled, never dropped on main.
-        if (!alive.current) {
-          await cancelAttempt(auth, attempt)
-          return
-        }
-        if (attemptToken.stopped) {
-          await cancelAttempt(auth, attempt)
-          cancelled = true
-          break
-        }
-        current.current = attempt
-        const outcome = await memberOutcome(auth, attempt, attemptToken, code, server)
-        current.current = null
+        const outcome = await runMember({
+          auth,
+          server,
+          alive,
+          attemptToken,
+          code,
+          current
+        })
         if (!alive.current) return
         if (attemptToken.stopped) {
           cancelled = true

@@ -165,7 +165,7 @@
     "settings.mcp.google.description": "Connect the Workspace products agents may use.",
     "settings.mcp.google.credentials": "Credentials",
     "settings.mcp.google.clientId": "Client ID",
-    "settings.mcp.google.desktopClientHint": "Create a Desktop app OAuth client in Google Cloud, tick \"Use this client for an AI-powered agent\", and paste its Client ID. It has no secret, so nothing sensitive is stored.",
+    "settings.mcp.google.desktopClientHint": "Create a Desktop app OAuth client in Google Cloud, tick \"Use this client for an AI-powered agent\", and paste its Client ID. Leave the secret empty unless your client asks for one at sign-in; if it does, the app keeps it in the OS keychain, never in config.",
     "settings.mcp.google.clientSecret": "Client secret",
     "settings.mcp.google.keychainHint": "Stored in your OS keychain when available; otherwise kept only for this app session.",
     "settings.mcp.google.memoryHint": "No keychain was available, so the secret is kept in memory for this session only.",

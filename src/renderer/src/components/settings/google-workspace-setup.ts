@@ -2,12 +2,16 @@ import { useState } from 'react'
 import { label } from '../../../../shared/labels'
 import { MCP_PRESETS } from '../../../../shared/mcp-presets'
 import { useAppStore } from '@/stores/app-store'
+import { messageOf } from './mcp-sign-in'
 
 /** The preset this flow sets up. */
 const PRESET_ID = 'google-workspace'
 
 /** Ids the dialog's fields, hints and messages point at. */
-export const GOOGLE_IDS = { clientId: 'google-client-id' }
+export const GOOGLE_IDS = {
+  clientId: 'google-client-id',
+  secret: 'google-client-secret'
+}
 
 /** One Workspace product: its server name and the scopes the preset gives it. */
 export interface GoogleProduct {
@@ -27,17 +31,26 @@ export function productScopes(name: string): string[] {
   return GOOGLE_PRODUCTS.find((product) => product.name === name)?.scopes ?? []
 }
 
+/** The server names the app runs OAuth for itself, so its broker signs them in. */
+const BROKER_NAMES = new Set(GOOGLE_PRODUCTS.map((product) => product.name))
+
+/** When to use: check whether a server row signs in through the app's broker. */
+export function usesMcpBroker(name: string): boolean {
+  return BROKER_NAMES.has(name)
+}
+
 /** What the stored servers say about the Google client right now. */
 export type Access =
-  | { kind: 'loading' }
-  | { kind: 'error' }
-  | { kind: 'ready'; clientId: string | null }
+  { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; clientId: string | null }
 
 /** How the credentials section presents itself. */
 export type Mode = 'loading' | 'error' | 'stored' | 'form'
 
-/** When to use: name which step failed, so retry can keep the applied servers. */
-export type Failure = 'save' | 'apply'
+/**
+ * When to use: name why the last apply stopped — the step that failed so retry
+ * can keep the applied servers, or the credential write's own sentence.
+ */
+export type Failure = { kind: 'save' } | { kind: 'apply' } | { kind: 'credential'; message: string }
 
 /** One product's choice: whether it is on, and which of its scopes are chosen. */
 export interface ProductChoice {
@@ -51,18 +64,21 @@ type CredentialErrors = { clientId?: string }
 
 type CredentialField = keyof CredentialErrors
 
-/** The client ID field, its message, and the blur rule. */
+/** The client ID and secret fields, their messages, and the blur rule. */
 export interface CredentialDraft {
   clientId: string
+  /** Optional; empty means the client has no secret to store. */
+  secret: string
   errors: CredentialErrors
   setClientId: (value: string) => void
+  setSecret: (value: string) => void
   blur: (field: CredentialField) => void
   validate: () => CredentialErrors
   reset: () => void
 }
 
 /** How one gated commit ended. */
-export type CommitStep = 'ok' | 'save' | 'apply'
+export type CommitStep = { kind: 'ok' } | Failure
 
 /** Everything the dialog shell needs from one opening of the form. */
 export interface GoogleSetup {
@@ -100,9 +116,9 @@ export function accessMode(access: Access, replacing: boolean): Mode {
 }
 
 /**
- * Read the client ID already stored on the preset's servers. A Desktop-app
- * client is public, so this ID is the whole credential; there is no secret and
- * no environment state to check.
+ * Read the client ID already stored on the preset's servers. A secret, when the
+ * provider asked for one, lives in the keychain and is never read back, so the
+ * ID is what says this client is set up.
  */
 function useGoogleAccess(open: boolean): Access {
   const servers = useAppStore((state) => state.mcpServers)
@@ -114,8 +130,7 @@ function useGoogleAccess(open: boolean): Access {
   if (open && !opened) setOpened(true)
 
   if (!opened) return { kind: 'loading' }
-  const names = new Set(GOOGLE_PRODUCTS.map((product) => product.name))
-  const match = servers.find((server) => names.has(server.name) && server.oauth?.clientId)
+  const match = servers.find((server) => BROKER_NAMES.has(server.name) && server.oauth?.clientId)
   return { kind: 'ready', clientId: match?.oauth?.clientId ?? null }
 }
 
@@ -146,9 +161,10 @@ function useGoogleProducts(): GoogleSetup['products'] {
   }
 }
 
-/** The client ID field, its message, and the blur rule. */
+/** The client ID and secret fields, their messages, and the blur rule. */
 function useCredentialDraft(required: boolean): CredentialDraft {
   const [clientId, setClientId] = useState('')
+  const [secret, setSecret] = useState('')
   const [errors, setErrors] = useState<CredentialErrors>({})
 
   const clear = (field: CredentialField): void =>
@@ -160,9 +176,7 @@ function useCredentialDraft(required: boolean): CredentialDraft {
     })
 
   const validate = (): CredentialErrors =>
-    required && clientId.trim() === ''
-      ? { clientId: label('settings.mcp.google.required') }
-      : {}
+    required && clientId.trim() === '' ? { clientId: label('settings.mcp.google.required') } : {}
 
   const blur = (field: CredentialField): void => {
     const found = validate()[field]
@@ -172,15 +186,19 @@ function useCredentialDraft(required: boolean): CredentialDraft {
 
   return {
     clientId,
+    secret,
     errors,
     setClientId: (value) => {
       setClientId(value)
       clear('clientId')
     },
+    // The secret has no message of its own: empty is a valid answer.
+    setSecret,
     blur,
     validate,
     reset: () => {
       setClientId('')
+      setSecret('')
       setErrors({})
     }
   }
@@ -207,34 +225,62 @@ function blockedReason(args: {
   return null
 }
 
+/** The credential write this flow needs; main owns the keychain, not us. */
+type SaveCredential = (credential: {
+  id: string
+  provider: 'google'
+  label: string
+  clientId: string
+  secret: string
+}) => Promise<unknown>
+
 /**
- * Apply the selection, then store the client ID on the servers it added. The ID
- * is written afterwards because it patches members that must already exist.
+ * Store the client secret when there is one, apply the selection, then store the
+ * client ID on the servers it added. The ID is written last because it patches
+ * members that must already exist; a secret that will not store stops the rest.
  */
 async function commitSetup(input: {
   runWrite: (action: () => Promise<unknown>) => Promise<void>
   mode: Mode
   clientId: string
+  secret: string
   selected: ProductChoice[]
   applyPreset: (id: string, selection: { name: string; scope?: string[] }[]) => Promise<void>
   storeClientId: (id: string, clientId: string) => Promise<void>
+  saveCredential: SaveCredential
 }): Promise<CommitStep> {
-  let step: CommitStep = 'ok'
+  let step: CommitStep = { kind: 'ok' }
+  const form = input.mode === 'form'
   await input.runWrite(async () => {
+    if (form && input.secret.trim() !== '') {
+      try {
+        await input.saveCredential({
+          id: PRESET_ID,
+          provider: 'google',
+          label: label('settings.mcp.preset.google.name'),
+          clientId: input.clientId.trim(),
+          secret: input.secret.trim()
+        })
+      } catch (cause) {
+        // Main's own sentence is the only useful one here, so it is kept.
+        step = { kind: 'credential', message: messageOf(cause) }
+        return
+      }
+    }
     try {
       await input.applyPreset(
         PRESET_ID,
         input.selected.map((choice) => ({ name: choice.name, scope: choice.scopes }))
       )
     } catch {
-      step = 'apply'
+      step = { kind: 'apply' }
       return
     }
-    if (input.mode !== 'form') return
+    if (!form) return
     try {
       await input.storeClientId(PRESET_ID, input.clientId.trim())
     } catch {
-      step = 'save'
+      step = { kind: 'save' }
     }
   })
   return step
@@ -269,6 +315,10 @@ function useEditedDraft(draft: CredentialDraft, onEdit: () => void): CredentialD
     ...draft,
     setClientId: (value) => {
       draft.setClientId(value)
+      onEdit()
+    },
+    setSecret: (value) => {
+      draft.setSecret(value)
       onEdit()
     }
   }
@@ -319,12 +369,14 @@ function useSetupCommit({
       runWrite,
       mode,
       clientId: draft.clientId,
+      secret: draft.secret,
       selected: products.selected,
       applyPreset,
-      storeClientId
+      storeClientId,
+      saveCredential: (credential) => window.api.saveCredential(credential)
     })
     setSaving(false)
-    if (step !== 'ok') {
+    if (step.kind !== 'ok') {
       setFailure(step)
       return
     }

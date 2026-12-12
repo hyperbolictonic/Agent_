@@ -1,13 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { label, type LabelKey } from '../../../../shared/labels'
-import {
-  CreateDialog,
-  HintText,
-  LabeledField,
-  MetaText,
-  Stack,
-  Title
-} from '@/components/common'
+import { CreateDialog, HintText, LabeledField, MetaText, Stack, Title } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -25,6 +18,13 @@ import {
 
 /** The callback every Google Workspace MCP client registers. */
 const REDIRECT_URI = 'http://127.0.0.1:19877/mcp/oauth/callback'
+
+/**
+ * Not a label key yet: the labels live in app.config.json, which this change
+ * does not touch, so the copy waits here until it moves there.
+ */
+const SECRET_HINT =
+  'Optional. Some providers ask for one at the token exchange; it is stored in the OS keychain, never in config.'
 
 /** Matches the native checkbox in the toolbox forms. */
 const CHECKBOX =
@@ -100,14 +100,20 @@ export function GoogleWorkspaceMcpDialog(props: GoogleSetupProps): React.JSX.Ele
   )
 }
 
-/** The inline reason the last apply failed, with no credential values echoed. */
-function FailureLine({ failure }: { failure: Failure }): React.JSX.Element {
+/** The sentence a stopped apply shows; a credential failure keeps main's own. */
+function failureText(failure: Failure): string {
+  if (failure.kind === 'credential') return failure.message
   const key =
-    failure === 'save' ? 'settings.mcp.google.saveError' : 'settings.mcp.google.applyError'
+    failure.kind === 'save' ? 'settings.mcp.google.saveError' : 'settings.mcp.google.applyError'
+  return label(key)
+}
+
+/** The inline reason the last apply failed, in the one place the form reads. */
+function FailureLine({ failure }: { failure: Failure }): React.JSX.Element {
   return (
     <div role="alert">
       <HintText tone="danger" className="p-0">
-        {label(key)}
+        {failureText(failure)}
       </HintText>
     </div>
   )
@@ -191,7 +197,7 @@ function CredentialsSection({
   )
 }
 
-/** The Client ID input, with its own message. */
+/** The Client ID input with its own message, and the optional secret below it. */
 function CredentialFields({
   draft,
   locked
@@ -200,26 +206,45 @@ function CredentialFields({
   locked: boolean
 }): React.JSX.Element {
   return (
-    <Stack gap={1}>
-      <LabeledField as="label" label={label('settings.mcp.google.clientId')}>
-        <Input
-          id={IDS.clientId}
-          value={draft.clientId}
-          autoComplete="off"
-          spellCheck={false}
-          disabled={locked}
-          aria-required
-          aria-invalid={draft.errors.clientId ? true : undefined}
-          aria-describedby={draft.errors.clientId ? `${IDS.clientId}-error` : undefined}
-          onChange={(event) => draft.setClientId(event.target.value)}
-          onBlur={() => draft.blur('clientId')}
-        />
-      </LabeledField>
-      {draft.errors.clientId ? (
-        <HintText id={`${IDS.clientId}-error`} tone="danger" className="p-0">
-          {draft.errors.clientId}
+    <Stack gap={3}>
+      <Stack gap={1}>
+        <LabeledField as="label" label={label('settings.mcp.google.clientId')}>
+          <Input
+            id={IDS.clientId}
+            value={draft.clientId}
+            autoComplete="off"
+            spellCheck={false}
+            disabled={locked}
+            aria-required
+            aria-invalid={draft.errors.clientId ? true : undefined}
+            aria-describedby={draft.errors.clientId ? `${IDS.clientId}-error` : undefined}
+            onChange={(event) => draft.setClientId(event.target.value)}
+            onBlur={() => draft.blur('clientId')}
+          />
+        </LabeledField>
+        {draft.errors.clientId ? (
+          <HintText id={`${IDS.clientId}-error`} tone="danger" className="p-0">
+            {draft.errors.clientId}
+          </HintText>
+        ) : null}
+      </Stack>
+      <Stack gap={1}>
+        <LabeledField as="label" label={label('settings.mcp.google.clientSecret')}>
+          <Input
+            id={IDS.secret}
+            type="password"
+            value={draft.secret}
+            autoComplete="new-password"
+            spellCheck={false}
+            disabled={locked}
+            aria-describedby={`${IDS.secret}-hint`}
+            onChange={(event) => draft.setSecret(event.target.value)}
+          />
+        </LabeledField>
+        <HintText id={`${IDS.secret}-hint`} className="p-0">
+          {SECRET_HINT}
         </HintText>
-      ) : null}
+      </Stack>
     </Stack>
   )
 }
