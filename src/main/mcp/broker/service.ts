@@ -91,7 +91,8 @@ export class McpBrokerService {
           refresh: this.refresh,
           cache: this.cache,
           open: this.deps.open,
-          callback: await this.callback(),
+          // Read per sign-in: the stored callback can change without a restart.
+          callback: () => this.callback(),
           ...(this.deps.port === undefined ? {} : { port: this.deps.port })
         })
         const port = await broker.start()
