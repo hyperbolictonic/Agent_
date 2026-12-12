@@ -21,6 +21,30 @@ export interface SessionAttentionApi {
   isActive: (session: SessionSummary) => boolean
 }
 
+/** Urgency rank per state; higher wins when several states are folded into one mark. */
+const ATTENTION_RANK: Record<SessionAttention, number> = {
+  unread: 1,
+  failed: 2,
+  approval: 3
+}
+
+/**
+ * The most urgent state in the list, or undefined when none is set.
+ * Used to fold a collapsed thread's hidden descendants into its own mark, and
+ * to fold a project's sessions into its folder mark.
+ */
+export function worstAttention(
+  attentions: (SessionAttention | undefined)[]
+): SessionAttention | undefined {
+  let worst: SessionAttention | undefined
+  for (const attention of attentions) {
+    if (attention && ATTENTION_RANK[attention] > (worst ? ATTENTION_RANK[worst] : 0)) {
+      worst = attention
+    }
+  }
+  return worst
+}
+
 /** Derive running, unread, failed, and recency from the stores' event state. */
 export function sessionAttention(state: SessionAttentionState): SessionAttentionApi {
   const approvals = new Set(Object.values(state.approvals).map((item) => item.sessionID))

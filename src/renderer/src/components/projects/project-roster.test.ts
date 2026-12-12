@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Project } from '../../../../shared/project-types'
-import { rosterSummary } from './project-group'
+import { rosterSummary } from './project-roster'
 
 const project = (patch: Partial<Project>): Project =>
   ({

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ApprovalPart, SessionSummary } from '../../../../shared/types'
-import { sessionAttention, type SessionAttentionApi } from './session-attention'
+import { sessionAttention, worstAttention, type SessionAttentionApi } from './session-attention'
 
 function session(id: string, updatedAt = 0): SessionSummary {
   return { id, botID: 'alpha', title: id, createdAt: 0, updatedAt }
@@ -31,6 +31,26 @@ function state(partial: {
     finishedAt: partial.finishedAt ?? {}
   })
 }
+
+describe('worstAttention', () => {
+  it('returns undefined when the list is empty or holds only undefined', () => {
+    expect(worstAttention([])).toBeUndefined()
+    expect(worstAttention([undefined, undefined])).toBeUndefined()
+  })
+
+  it('keeps the only state that is set', () => {
+    expect(worstAttention([undefined, 'unread', undefined])).toBe('unread')
+  })
+
+  it('ranks approval over failed over unread regardless of order', () => {
+    expect(worstAttention(['unread', 'failed'])).toBe('failed')
+    expect(worstAttention(['failed', 'unread'])).toBe('failed')
+    expect(worstAttention(['failed', 'approval'])).toBe('approval')
+    expect(worstAttention(['approval', 'failed'])).toBe('approval')
+    expect(worstAttention(['unread', 'failed', 'approval'])).toBe('approval')
+    expect(worstAttention(['unread', undefined, 'approval'])).toBe('approval')
+  })
+})
 
 describe('sessionAttention', () => {
   it('prioritises approval over failed and unread', () => {

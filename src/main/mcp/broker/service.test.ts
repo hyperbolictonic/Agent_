@@ -13,7 +13,9 @@ const cipher: SecretCipher = {
 }
 
 /** A settings service holding one server with a client id stored. */
-function settingsWith(clientId?: string) {
+function settingsWith(
+  clientId?: string
+): ConstructorParameters<typeof McpBrokerService>[0]['settings'] {
   return {
     read: async () => ({
       mcpServers: clientId ? [{ name: 'gmail', oauth: { mode: 'static', clientId } }] : []
@@ -22,7 +24,9 @@ function settingsWith(clientId?: string) {
 }
 
 /** A credential store whose secret is known, or missing. */
-function credentialsWith(secret?: string) {
+function credentialsWith(
+  secret?: string
+): ConstructorParameters<typeof McpBrokerService>[0]['credentials'] {
   return {
     secret: async (id: string) => {
       if (id !== GOOGLE_CREDENTIAL_ID || !secret) throw new Error('no credential')
@@ -31,7 +35,11 @@ function credentialsWith(secret?: string) {
   } as unknown as ConstructorParameters<typeof McpBrokerService>[0]['credentials']
 }
 
-function service(options: { clientId?: string; secret?: string; open?: () => Promise<void> }) {
+function service(options: {
+  clientId?: string
+  secret?: string
+  open?: () => Promise<void>
+}): McpBrokerService {
   const dir = mkdtempSync(join(tmpdir(), 'broker-service-'))
   return new McpBrokerService({
     settings: settingsWith(options.clientId),

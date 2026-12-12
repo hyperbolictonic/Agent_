@@ -4,7 +4,7 @@ import { label } from '../../../../shared/labels'
 import type { Bot, SessionSummary } from '../../../../shared/types'
 import { Button } from '@/components/ui/button'
 import { SidebarMenu } from '@/components/ui/sidebar'
-import type { SessionAttentionApi } from './session-attention'
+import { worstAttention, type SessionAttentionApi } from './session-attention'
 import { SessionRow } from './session-row'
 import type { SessionThreadNode } from './session-threads'
 
@@ -15,6 +15,11 @@ const CHILD_INDENT = ['ps-0', 'ps-4', 'ps-8'] as const
 function indentOf(level: number): string {
   if (level >= CHILD_INDENT.length) return 'ps-12'
   return CHILD_INDENT[level]
+}
+
+/** Every session below this row, depth first, for folding a collapsed thread's urgency. */
+function threadDescendants(node: SessionThreadNode): SessionSummary[] {
+  return node.children.flatMap((child) => [child.session, ...threadDescendants(child)])
 }
 
 /** What every row in one thread tree needs from the Sessions view. */
@@ -40,14 +45,24 @@ export function SessionThreadRow({
   const toggleLabel = label(open ? 'threads.collapse' : 'threads.expand', {
     title: session.title
   })
+  // An open row shows its own state because the children show theirs. A
+  // collapsed row also folds in what its hidden descendants would show, so a
+  // waiting approval cannot disappear behind a closed thread.
+  const hidden = open ? [] : threadDescendants(node)
+  const mark = worstAttention([
+    view.attention.attentionOf(session),
+    ...hidden.map((child) => view.attention.attentionOf(child))
+  ])
+  const running =
+    view.attention.isRunning(session) || hidden.some((child) => view.attention.isRunning(child))
 
   return (
     <SessionRow
       session={session}
       bots={view.bots}
       active={session.id === view.activeSessionID}
-      running={view.attention.isRunning(session)}
-      attention={view.attention.attentionOf(session)}
+      running={running}
+      attention={mark}
       detail={depth === 0 ? view.detailOf(session) : undefined}
       depth={depth}
       context={context}

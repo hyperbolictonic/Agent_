@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi, type Mock } from 'vitest'
 
 import type { Chat } from '../../shared/chat-types'
 import type { Project } from '../../shared/project-types'
@@ -26,7 +26,12 @@ const chat = {
   updatedAt: 0
 } as Chat
 
-function deps(existing: Chat | null) {
+function deps(existing: Chat | null): {
+  deps: never
+  moveSession: Mock
+  linkToProject: Mock
+  list: Mock
+} {
   const moveSession = vi.fn(async () => undefined)
   const linkToProject = vi.fn(async (input: Record<string, unknown>) => ({ ...chat, ...input }))
   const list = vi.fn(async () => (existing ? [existing] : []))

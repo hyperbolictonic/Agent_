@@ -2,7 +2,6 @@ import { FolderPlusIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { label } from '../../../../shared/labels'
 import type { Project } from '../../../../shared/project-types'
-import type { SessionSummary } from '../../../../shared/types'
 import { HintText, SearchField } from '@/components/common'
 import { ProjectCreateDialog } from '@/components/settings/project-create-dialog'
 import { Button } from '@/components/ui/button'
@@ -188,7 +187,7 @@ function ProjectGroups({
   groupProps: ProjectGroupBase
   isOpen: (projectID: string) => boolean
   onToggle: (projectID: string) => void
-  onSelect: (session: SessionSummary) => void
+  onSelect: (sessionID: string) => void
   onManage: () => void
   onDelete: (project: Project) => void
 }): React.JSX.Element {
@@ -201,7 +200,7 @@ function ProjectGroups({
           sessions={group.sessions}
           open={isOpen(group.project.id)}
           onToggle={() => onToggle(group.project.id)}
-          onSelect={(session) => onSelect(session)}
+          onSelect={onSelect}
           onManage={onManage}
           onDelete={() => onDelete(group.project)}
           {...groupProps}
@@ -281,12 +280,11 @@ export function ProjectsView(): React.JSX.Element {
               chats,
               bots,
               activeSessionID,
-              run,
-              attentionOf: attention.attentionOf
+              attention
             }}
             isOpen={(projectID) => view.query.trim() !== '' || !view.collapsed.has(projectID)}
             onToggle={view.toggle}
-            onSelect={(session) => void selectSession(session.id)}
+            onSelect={(sessionID) => void selectSession(sessionID)}
             onManage={() => openProjectSettings(setSettingsSection, setSettingsOpen)}
             onDelete={(project) => view.setDeleting(project)}
           />
