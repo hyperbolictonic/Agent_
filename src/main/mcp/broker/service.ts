@@ -26,6 +26,24 @@ export function brokerRoutes(presetId: string = GOOGLE_PRESET_ID): BrokerServer[
     }))
 }
 
+/**
+ * When to use: take the secret for the client in use, refusing one saved for a
+ * different client, since that pair fails as invalid_client and names nothing.
+ */
+export function secretForClient(
+  stored: { clientId: string; secret: string },
+  currentClientId: string
+): string {
+  if (stored.clientId !== currentClientId) {
+    throw new Error(
+      'The stored client secret belongs to a different OAuth client (' +
+        `${stored.clientId.slice(0, 24)}…). Re-enter the secret for the current client in ` +
+        'Settings → MCP → Google Workspace.'
+    )
+  }
+  return stored.secret
+}
+
 /** Whether a server is authorised, and when its access token stops working. */
 export interface BrokerStatus {
   /** True when a refresh token is held, so the route can recover on its own. */
@@ -122,13 +140,18 @@ export class McpBrokerService {
 
   /**
    * The optional secret, from the keychain. Absent is not an error: whether a
-   * provider demands one is only known when its token endpoint answers.
+   * provider demands one is only known when its token endpoint answers. A secret
+   * saved for a *different* client is an error, because sending one pair's secret
+   * with another pair's id fails as invalid_client and says nothing useful.
    */
   private async clientSecret(): Promise<string | null> {
+    let stored: { clientId: string; secret: string }
     try {
-      return (await this.deps.credentials.secret(GOOGLE_CREDENTIAL_ID)).secret
+      stored = await this.deps.credentials.secret(GOOGLE_CREDENTIAL_ID)
     } catch {
       return null
     }
+    const current = await this.clientId()
+    return secretForClient(stored, current)
   }
 }

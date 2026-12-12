@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { SecretCipher } from '../../credentials/store'
-import { brokerRoutes, GOOGLE_CREDENTIAL_ID, McpBrokerService } from './service'
+import { brokerRoutes, GOOGLE_CREDENTIAL_ID, McpBrokerService, secretForClient } from './service'
 
 const cipher: SecretCipher = {
   available: async () => false,
@@ -42,6 +42,18 @@ function service(options: { clientId?: string; secret?: string; open?: () => Pro
     port: 0
   })
 }
+
+describe('secretForClient', () => {
+  it('returns the secret when it belongs to the client in use', () => {
+    expect(secretForClient({ clientId: 'a', secret: 's' }, 'a')).toBe('s')
+  })
+
+  it('refuses a secret saved for another client, and names the fix', () => {
+    expect(() => secretForClient({ clientId: 'old-client', secret: 's' }, 'new-client')).toThrow(
+      /different OAuth client.*Re-enter the secret/s
+    )
+  })
+})
 
 describe('brokerRoutes', () => {
   it('gives every google server a proxy path and its own upstream', () => {
