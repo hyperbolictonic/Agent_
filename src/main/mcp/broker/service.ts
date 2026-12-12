@@ -51,6 +51,19 @@ export function secretForClient(
   return stored.secret
 }
 
+/**
+ * When to use: after a brokered server is authorised, keep the app running in the
+ * tray. Closing the window would otherwise stop the proxy and every tool call with
+ * it, and that failure looks like the provider going down.
+ */
+export async function ensureTray(
+  settings: Pick<SettingsService, 'read' | 'setPreference'>
+): Promise<void> {
+  const current = await settings.read()
+  if (current.keepRunningInTray) return
+  await settings.setPreference({ keepRunningInTray: true })
+}
+
 /** Whether a server is authorised, and when its access token stops working. */
 export interface BrokerStatus {
   /** True when a refresh token is held, so the route can recover on its own. */
@@ -146,6 +159,7 @@ export class McpBrokerService {
     const broker = this.broker
     if (!broker) throw new Error('The MCP broker did not start')
     await broker.authorize(name)
+    await ensureTray(this.deps.settings)
   }
 
   async status(name: string): Promise<BrokerStatus> {

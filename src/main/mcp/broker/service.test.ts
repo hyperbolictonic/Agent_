@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { SecretCipher } from '../../credentials/store'
-import { brokerRoutes, GOOGLE_CREDENTIAL_ID, McpBrokerService, secretForClient } from './service'
+import { brokerRoutes, ensureTray, GOOGLE_CREDENTIAL_ID, McpBrokerService, secretForClient } from './service'
 
 const cipher: SecretCipher = {
   available: async () => false,
@@ -42,6 +42,28 @@ function service(options: { clientId?: string; secret?: string; open?: () => Pro
     port: 0
   })
 }
+
+describe('ensureTray', () => {
+  it('turns the preference on when it is off', async () => {
+    const write = vi.fn(async () => ({}) as never)
+    const settings = {
+      read: async () => ({ keepRunningInTray: false }) as never,
+      setPreference: write
+    }
+    await ensureTray(settings)
+    expect(write).toHaveBeenCalledWith({ keepRunningInTray: true })
+  })
+
+  it('leaves it alone when it is already on, so a user choice is not rewritten', async () => {
+    const write = vi.fn(async () => ({}) as never)
+    const settings = {
+      read: async () => ({ keepRunningInTray: true }) as never,
+      setPreference: write
+    }
+    await ensureTray(settings)
+    expect(write).not.toHaveBeenCalled()
+  })
+})
 
 describe('secretForClient', () => {
   it('returns the secret when it belongs to the client in use', () => {
