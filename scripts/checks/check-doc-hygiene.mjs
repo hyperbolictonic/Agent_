@@ -32,7 +32,8 @@
  *   node scripts/checks/check-doc-hygiene.mjs [--summary] [--list]
  *     --summary  one line per rule instead of every finding
  *     --list     print the documents this run judged, then exit
- * Config: anti-slop.config.json "docHygiene" section (paths, allow), all optional.
+ * Config: a sibling scripts/checks/doc-hygiene.json (paths, allow), all optional.
+ * It is not in anti-slop.config.json because the kit validates that file's keys.
  */
 
 import { readFileSync } from 'node:fs'
@@ -174,11 +175,11 @@ export function walkedDocs(root) {
 }
 
 function loadConfig() {
+  // Beside this gate rather than in anti-slop.config.json: the kit validates the
+  // keys of that file and would report this section as unknown.
   try {
-    const parsed = JSON.parse(
-      readFileSync(path.join(process.cwd(), 'anti-slop.config.json'), 'utf8').replace(/^\uFEFF/, '')
-    )
-    const section = parsed?.docHygiene
+    const file = path.join(path.dirname(path.resolve(process.argv[1] ?? import.meta.filename)), 'doc-hygiene.json')
+    const section = JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, ''))
     return section && typeof section === 'object' ? section : {}
   } catch {
     return {}
@@ -249,7 +250,7 @@ function main() {
     `\n  by rule: ${rules}\n` +
       '  Fix: use a reserved domain (example.com) and a placeholder account (user);\n' +
       '  a document can show a command without naming anyone who exists.\n' +
-      '  Deliberate exceptions go in anti-slop.config.json "docHygiene.allow".'
+      '  Deliberate exceptions go in scripts/checks/doc-hygiene.json "allow".'
   )
   process.exit(1)
 }
