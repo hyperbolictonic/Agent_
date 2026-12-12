@@ -103,6 +103,13 @@ if (files.length > 0 && filesWithExports === 0) {
   );
 }
 
+// The arming line is printed on every exit that judges the tree, including the
+// two baseline exits below: a baseline-accepted run scanned and passed, so
+// saying nothing would make the batch report a working gate as `unknown` (#93).
+const arming = args.reportOnly
+  ? { state: 'report-only', reason: 'flag', scanned: files.length }
+  : { state: 'armed', scanned: files.length };
+
 // --- baseline (ratchet) mode ---------------------------------------------------
 const decision = baselineGate({
   args,
@@ -111,8 +118,14 @@ const decision = baselineGate({
   unit: 'undocumented export(s)',
   fixLine: 'Fix: add the one-line "/** When to use ... */" JSDoc — it feeds the component index.',
 });
-if (decision === 'ok') process.exit(0);
-if (decision === 'fail') process.exit(args.reportOnly ? 0 : 1);
+if (decision === 'ok') {
+  reportArming(arming);
+  process.exit(0);
+}
+if (decision === 'fail') {
+  reportArming(arming);
+  process.exit(args.reportOnly ? 0 : 1);
+}
 
 if (files.length === 0 && positionals.length > 0) {
   console.log(
@@ -122,12 +135,16 @@ if (files.length === 0 && positionals.length > 0) {
 }
 
 if (missing === 0) {
-  reportArming({ state: 'armed', scanned: files.length });
+  reportArming(arming);
 console.log(`[ok] Docs check passed (${files.length} file(s), every export documented).`);
   process.exit(0);
 }
 
-console.log(`${missing} undocumented export(s) in ${detail.length} file(s):`);
+if (missing > 0) {
+  // Reported before the verdict: this path judges too (#102).
+  reportArming(arming);
+  console.log(`${missing} undocumented export(s) in ${detail.length} file(s):`);
+}
 if (mode === 'summary') {
   const { shown, hidden } = capRows(detail, mode);
   for (const d of shown) console.log(`  ${d.rel}: ${d.names.join(', ')}`);
