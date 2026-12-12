@@ -20,6 +20,12 @@ export interface BrokerServer {
 export interface BrokerDeps {
   /** The public client ID, read when a flow needs it. */
   clientId: () => Promise<string>
+  /**
+   * Optional client secret. Some providers demand one at the token endpoint even
+   * for an installed app, where PKCE is what actually proves the exchange. It is
+   * never written to config: the app keeps it in the keychain and hands it here.
+   */
+  clientSecret?: () => Promise<string | null>
   /** Where the refresh token lives between runs. */
   refresh: Pick<RefreshTokenStore, 'has' | 'read' | 'write' | 'remove'>
   /** Where the access token lives, in memory only. */
@@ -128,8 +134,15 @@ export class McpBroker {
       })
       await this.deps.open(url)
       const code = await listener.code
+      const secret = (await this.deps.clientSecret?.()) ?? undefined
       const tokens = await exchangeCode(
-        { clientId, code, verifier: pkce.verifier, redirectUri: listener.redirectUri },
+        {
+          clientId,
+          code,
+          verifier: pkce.verifier,
+          redirectUri: listener.redirectUri,
+          ...(secret ? { clientSecret: secret } : {})
+        },
         requestDeps(this.deps)
       )
       await persistTokens(this.deps, name, tokens)
@@ -149,8 +162,13 @@ export class McpBroker {
     const stored = await this.deps.refresh.read(server.name)
     if (!stored) return null
     try {
+      const secret = (await this.deps.clientSecret?.()) ?? undefined
       const tokens = await refreshTokens(
-        { clientId: await this.deps.clientId(), refreshToken: stored },
+        {
+          clientId: await this.deps.clientId(),
+          refreshToken: stored,
+          ...(secret ? { clientSecret: secret } : {})
+        },
         requestDeps(this.deps)
       )
       await persistTokens(this.deps, server.name, tokens)

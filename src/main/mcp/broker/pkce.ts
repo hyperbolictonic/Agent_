@@ -37,6 +37,8 @@ export interface AuthorizeInput {
 /** A code-for-token exchange, or a refresh, at the token endpoint. */
 export interface ExchangeInput {
   clientId: string
+  /** Optional: some providers demand it even for a public client, despite PKCE. */
+  clientSecret?: string
   code: string
   verifier: string
   redirectUri: string
@@ -137,7 +139,10 @@ export async function exchangeCode(
       code: input.code,
       client_id: input.clientId,
       redirect_uri: input.redirectUri,
-      code_verifier: input.verifier
+      code_verifier: input.verifier,
+      // Sent only when the client actually has one: a public client that does
+      // not need a secret must not be sent an empty field.
+      ...(input.clientSecret ? { client_secret: input.clientSecret } : {})
     },
     input.tokenEndpoint,
     deps.fetch ?? fetch,
@@ -147,14 +152,15 @@ export async function exchangeCode(
 
 /** When to use: trade a stored refresh token for a new access token. */
 export async function refreshTokens(
-  input: { clientId: string; refreshToken: string; tokenEndpoint?: string },
+  input: { clientId: string; clientSecret?: string; refreshToken: string; tokenEndpoint?: string },
   deps: TokenDeps = {}
 ): Promise<BrokerTokens> {
   const tokens = await postToken(
     {
       grant_type: 'refresh_token',
       refresh_token: input.refreshToken,
-      client_id: input.clientId
+      client_id: input.clientId,
+      ...(input.clientSecret ? { client_secret: input.clientSecret } : {})
     },
     input.tokenEndpoint,
     deps.fetch ?? fetch,

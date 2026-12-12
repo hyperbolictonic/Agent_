@@ -99,6 +99,36 @@ describe('exchangeCode', () => {
       )
     ).rejects.toThrow(/Bad Request/)
   })
+
+  it('omits client_secret for a public client rather than sending an empty one', async () => {
+    const sent = vi.fn(async () => tokenResponse({ access_token: 'at', expires_in: 3600 }))
+
+    await exchangeCode(
+      { clientId, code: 'c', verifier: 'v', redirectUri },
+      { fetch: sent as unknown as typeof fetch }
+    )
+
+    const body = new URLSearchParams(
+      (sent.mock.calls[0] as unknown as [string, RequestInit])[1].body as string
+    )
+    expect(body.has('client_secret')).toBe(false)
+  })
+
+  it('sends client_secret when the provider insists on one despite PKCE', async () => {
+    const sent = vi.fn(async () => tokenResponse({ access_token: 'at', expires_in: 3600 }))
+
+    await exchangeCode(
+      { clientId, clientSecret: 'secret-1', code: 'c', verifier: 'v', redirectUri },
+      { fetch: sent as unknown as typeof fetch }
+    )
+
+    const body = new URLSearchParams(
+      (sent.mock.calls[0] as unknown as [string, RequestInit])[1].body as string
+    )
+    expect(body.get('client_secret')).toBe('secret-1')
+    // The verifier still goes: the secret is not a substitute for PKCE.
+    expect(body.get('code_verifier')).toBe('v')
+  })
 })
 
 describe('refreshTokens', () => {
@@ -125,5 +155,19 @@ describe('refreshTokens', () => {
     )
 
     expect(tokens.refreshToken).toBe('rotated')
+  })
+
+  it('sends the secret on a refresh when the provider needs one there too', async () => {
+    const sent = vi.fn(async () => tokenResponse({ access_token: 'new', expires_in: 3600 }))
+
+    await refreshTokens(
+      { clientId, clientSecret: 'secret-1', refreshToken: 'kept' },
+      { fetch: sent as unknown as typeof fetch, now: () => 0 }
+    )
+
+    const body = new URLSearchParams(
+      (sent.mock.calls[0] as unknown as [string, RequestInit])[1].body as string
+    )
+    expect(body.get('client_secret')).toBe('secret-1')
   })
 })
