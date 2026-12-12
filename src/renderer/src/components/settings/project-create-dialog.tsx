@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { NewSessionTeam } from '@/components/shell/new-session-team'
 import { RosterMultiSelect } from '@/components/shell/roster-multi-select'
+import { useProjectAgents } from './use-project-agents'
 import { useAppStore } from '@/stores/app-store'
 import { useProjectStore } from '@/stores/project-store'
 import { useTeamStore } from '@/stores/team-store'
@@ -33,30 +34,6 @@ interface ProjectDraft {
   choose: (kind: 'folder' | 'parent') => Promise<void>
   create: () => Promise<Project | undefined>
   reset: () => void
-}
-
-/** The agents attached to a new project, drawn from the app's bot list. */
-function useProjectAgents(bots: Bot[]): {
-  bots: Bot[]
-  agents: Bot[]
-  ids: string[]
-  add: (id: string) => void
-  remove: (id: string) => void
-  clear: () => void
-} {
-  const [ids, setIDs] = useState<string[]>([])
-  const agents = ids
-    .map((id) => bots.find((bot) => bot.id === id))
-    .filter((bot): bot is Bot => Boolean(bot))
-
-  return {
-    bots,
-    agents,
-    ids,
-    add: (id) => setIDs((current) => (current.includes(id) ? current : [...current, id])),
-    remove: (id) => setIDs((current) => current.filter((item) => item !== id)),
-    clear: () => setIDs([])
-  }
 }
 
 /** Where the project folder comes from: an existing one or a new child folder. */
@@ -106,8 +83,7 @@ function useFolderChoice(): {
 function useProjectDraft(): ProjectDraft {
   const createProject = useProjectStore((state) => state.create)
   const teams = useTeamStore((state) => state.teams)
-  const bots = useAppStore((state) => state.bots)
-  const agentDraft = useProjectAgents(bots)
+  const agentDraft = useProjectAgents()
   const place = useFolderChoice()
   const [name, setName] = useState('')
   const [teamIDs, setTeamIDs] = useState<string[]>([])
@@ -154,7 +130,7 @@ function useProjectDraft(): ProjectDraft {
     removeTeam: (id) => setTeamIDs((current) => current.filter((item) => item !== id)),
     clearTeams: () => setTeamIDs([]),
     bots: agentDraft.bots,
-    agents: agentDraft.agents,
+    agents: agentDraft.applied,
     addAgent: agentDraft.add,
     removeAgent: agentDraft.remove,
     clearAgents: agentDraft.clear,

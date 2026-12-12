@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { NewSessionTeam } from '@/components/shell/new-session-team'
+import { RosterMultiSelect } from '@/components/shell/roster-multi-select'
+import { useProjectAgents, type AgentDraft } from './use-project-agents'
 import { useTeamStore } from '@/stores/team-store'
 
 /** The editable fields of a project. */
@@ -14,12 +16,14 @@ export interface ProjectPatch {
   name: string
   brief: string
   teams: ProjectTeamRef[]
+  agents: string[]
 }
 
 function teamIDs(project: Project): string[] {
   return (project.teams ?? []).map((team) => team.id)
 }
 
+/** Agents attached to the project itself, drawn from the app bot list. */
 function useProjectDraft(
   project: Project,
   onDirtyChange: (dirty: boolean) => void
@@ -31,6 +35,7 @@ function useProjectDraft(
   allTeams: Team[]
   applied: Team[]
   teams: ProjectTeamRef[]
+  agents: AgentDraft
   dirty: boolean
   add: (id: string) => void
   remove: (id: string) => void
@@ -40,6 +45,7 @@ function useProjectDraft(
   const [name, setName] = useState(project.name)
   const [brief, setBrief] = useState(project.brief)
   const [selected, setSelected] = useState<string[]>(() => teamIDs(project))
+  const agents = useProjectAgents(project.agents ?? [])
 
   const applied = selected
     .map((id) => allTeams.find((team) => team.id === id))
@@ -48,7 +54,8 @@ function useProjectDraft(
   const dirty =
     name.trim() !== project.name ||
     brief.trim() !== project.brief ||
-    selected.join('|') !== teamIDs(project).join('|')
+    selected.join('|') !== teamIDs(project).join('|') ||
+    agents.ids.join('|') !== (project.agents ?? []).join('|')
 
   useEffect(() => {
     onDirtyChange(dirty)
@@ -62,6 +69,7 @@ function useProjectDraft(
     allTeams,
     applied,
     teams,
+    agents,
     dirty,
     add: (id) => setSelected((current) => (current.includes(id) ? current : [...current, id])),
     remove: (id) => setSelected((current) => current.filter((item) => item !== id)),
@@ -69,7 +77,49 @@ function useProjectDraft(
   }
 }
 
-/** Edit a project's name, brief, and attached teams. */
+/** Everything the editor's fields render from. */
+type ProjectDraft = ReturnType<typeof useProjectDraft>
+
+/** The teams and agents pickers, side by side, with their hints. */
+function ProjectRosterFields({ draft }: { draft: ProjectDraft }): React.JSX.Element {
+  const teamBrief = draft.applied
+    .map((team) => team.brief)
+    .filter(Boolean)
+    .join('\n\n')
+
+  return (
+    <>
+      <div className="grid gap-4 @lg:grid-cols-2">
+        <Stack gap={2}>
+          <NewSessionTeam
+            teams={draft.allTeams}
+            applied={draft.applied}
+            brief={teamBrief}
+            missingMembers={0}
+            onAdd={draft.add}
+            onRemove={draft.remove}
+            onClear={draft.clear}
+          />
+          <HintText className="p-0">{label('projects.teamsHint')}</HintText>
+        </Stack>
+        <RosterMultiSelect
+          label={label('projects.agents')}
+          addLabel={label('projects.agentsAdd')}
+          clearLabel={label('projects.agentsClear')}
+          emptyHint={label('projects.agentsNone')}
+          options={draft.agents.bots}
+          applied={draft.agents.applied}
+          onAdd={draft.agents.add}
+          onRemove={draft.agents.remove}
+          onClear={draft.agents.clear}
+        />
+      </div>
+      <HintText className="p-0">{label('projects.agentsHint')}</HintText>
+    </>
+  )
+}
+
+/** Edit a project's name, brief, attached teams, and agents. */
 export function ProjectEditor({
   project,
   onSave,
@@ -82,10 +132,6 @@ export function ProjectEditor({
   onDirtyChange: (dirty: boolean) => void
 }): React.JSX.Element {
   const draft = useProjectDraft(project, onDirtyChange)
-  const teamBrief = draft.applied
-    .map((team) => team.brief)
-    .filter(Boolean)
-    .join('\n\n')
 
   return (
     <form
@@ -93,7 +139,12 @@ export function ProjectEditor({
       onSubmit={(event) => {
         event.preventDefault()
         if (!draft.name.trim()) return
-        onSave({ name: draft.name.trim(), brief: draft.brief.trim(), teams: draft.teams })
+        onSave({
+          name: draft.name.trim(),
+          brief: draft.brief.trim(),
+          teams: draft.teams,
+          agents: draft.agents.ids
+        })
       }}
     >
       <Stack>
@@ -121,16 +172,7 @@ export function ProjectEditor({
         <HintText className="p-0">{label('projects.briefHint')}</HintText>
       </Stack>
 
-      <NewSessionTeam
-        teams={draft.allTeams}
-        applied={draft.applied}
-        brief={teamBrief}
-        missingMembers={0}
-        onAdd={draft.add}
-        onRemove={draft.remove}
-        onClear={draft.clear}
-      />
-      <HintText className="p-0">{label('projects.teamsHint')}</HintText>
+      <ProjectRosterFields draft={draft} />
 
       <div className="flex items-center justify-between gap-2">
         <Button variant="destructive" type="button" size="sm" onClick={onDelete}>

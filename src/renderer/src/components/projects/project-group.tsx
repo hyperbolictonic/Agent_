@@ -10,7 +10,7 @@ import { label } from '../../../../shared/labels'
 import type { Chat } from '../../../../shared/chat-types'
 import type { Project } from '../../../../shared/project-types'
 import type { Bot, SessionSummary } from '../../../../shared/types'
-import { HintText } from '@/components/common'
+import { HintText, MetaText } from '@/components/common'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -64,6 +64,30 @@ function ProjectActions({
   )
 }
 
+/** "2 agents · 1 team" for the project's own roster, or empty when it has none. */
+function rosterSummary(project: Project): string {
+  const agents = project.agents?.length ?? 0
+  const teams = project.teams?.length ?? 0
+  const parts: string[] = []
+
+  if (agents > 0) {
+    parts.push(
+      label(agents === 1 ? 'projects.roster.agentsOne' : 'projects.roster.agents', {
+        count: agents
+      })
+    )
+  }
+  if (teams > 0) {
+    parts.push(
+      label(teams === 1 ? 'projects.roster.teamsOne' : 'projects.roster.teams', {
+        count: teams
+      })
+    )
+  }
+
+  return parts.join(' · ')
+}
+
 /** A project folder with its sessions nested underneath and management actions. */
 export function ProjectGroup({
   project,
@@ -93,6 +117,7 @@ export function ProjectGroup({
   onDelete: () => void
 }): React.JSX.Element {
   const running = sessions.some((session) => run[session.id] === 'running')
+  const roster = rosterSummary(project)
   const selected = sessions.some((session) => session.id === activeSessionID)
   const attention = sessions.reduce<SessionAttention | undefined>((current, session) => {
     const next = attentionOf(session)
@@ -124,7 +149,10 @@ export function ProjectGroup({
             )}
           />
           <FolderIcon className="size-3.5 shrink-0 text-muted-foreground" />
-          <span className="min-w-0 flex-1 truncate">{project.name}</span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate">{project.name}</span>
+            {roster ? <MetaText className="truncate">{roster}</MetaText> : null}
+          </span>
           <StatusMark attention={attention} running={running} />
           <span className="shrink-0 text-[10px] text-muted-foreground">{sessions.length}</span>
         </button>
