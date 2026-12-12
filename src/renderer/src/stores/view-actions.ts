@@ -64,11 +64,16 @@ export function createViewActions(
     },
 
     quoteReply(quote) {
-      set({ quote })
+      set((state) => ({ quotes: { ...state.quotes, [quote.sessionID]: quote } }))
     },
 
-    clearQuote() {
-      set({ quote: null })
+    clearQuote(sessionID) {
+      set((state) => {
+        if (!(sessionID in state.quotes)) return {}
+        const quotes = { ...state.quotes }
+        delete quotes[sessionID]
+        return { quotes }
+      })
     }
   }
 }

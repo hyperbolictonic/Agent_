@@ -194,6 +194,11 @@ function QuoteStrip({
   )
 }
 
+/** The active session's quote; every other session keeps its own. */
+function useSessionQuote(sessionID: string | null): QuotedReply | null {
+  return useAppStore((state) => (sessionID ? (state.quotes[sessionID] ?? null) : null))
+}
+
 /** Capture a prompt and submit it to the active session, or to a `#session`. */
 export function Composer(): React.JSX.Element {
   const activeSessionID = useAppStore((state) => state.activeSessionID)
@@ -207,8 +212,8 @@ export function Composer(): React.JSX.Element {
   const interrupt = useAppStore((state) => state.interrupt)
   const selectSession = useAppStore((state) => state.selectSession)
   const clearError = useAppStore((state) => state.clearError)
-  const quote = useAppStore((state) => state.quote)
   const clearQuote = useAppStore((state) => state.clearQuote)
+  const activeQuote = useSessionQuote(activeSessionID)
   const link = useLinkStore((state) => (activeSessionID ? state.links[activeSessionID] : undefined))
   const setDelivery = useLinkStore((state) => state.setDelivery)
   const unlink = useLinkStore((state) => state.unlink)
@@ -235,10 +240,10 @@ export function Composer(): React.JSX.Element {
       void sendToSession(submission.sessionID, submission.text, delivery)
     } else if (submission.kind === 'command') runCommand(submission.name, submission.args)
     else void send(submission.text)
-    clearQuote()
+    // The quote belongs to the session it was taken in, which is the active one;
+    // a `#session` submit hands the text elsewhere but still consumes that quote.
+    if (activeQuote) clearQuote(activeQuote.sessionID)
   }
-
-  const activeQuote = quote && quote.sessionID === activeSessionID ? quote : null
 
   return (
     <div className="shrink-0 border-t border-border/60 bg-background px-4 py-3">
@@ -253,7 +258,9 @@ export function Composer(): React.JSX.Element {
             onUnlink={() => unlink(link.ownerID)}
           />
         ) : null}
-        {activeQuote ? <QuoteStrip quote={activeQuote} onClear={clearQuote} /> : null}
+        {activeQuote ? (
+          <QuoteStrip quote={activeQuote} onClear={() => clearQuote(activeQuote.sessionID)} />
+        ) : null}
         <ComposerInput
           key={activeSessionID ?? 'none'}
           sessionID={activeSessionID}

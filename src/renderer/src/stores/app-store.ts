@@ -34,7 +34,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
   sidebarView: 'sessions',
   toolPanelTab: 'explorer',
   selectedFile: null,
-  quote: null,
+  quotes: {},
   moduleOverrides: {},
   settingsOpen: false,
   settingsSection: 'general',

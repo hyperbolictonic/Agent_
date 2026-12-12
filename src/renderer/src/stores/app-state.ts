@@ -86,8 +86,8 @@ export interface AppState {
   sidebarView: string
   toolPanelTab: string
   selectedFile: string | null
-  /** The message the composer is quoting, if any. */
-  quote: QuotedReply | null
+  /** The message each session's composer is quoting, keyed by session id. */
+  quotes: Record<string, QuotedReply>
   moduleOverrides: Record<string, boolean>
   settingsOpen: boolean
   settingsSection: SettingsTab
@@ -140,7 +140,8 @@ export interface AppState {
   setToolPanelTab(tab: string): void
   selectFile(path: string | null): void
   quoteReply(quote: QuotedReply): void
-  clearQuote(): void
+  /** Drop one session's quote; every other session keeps theirs. */
+  clearQuote(sessionID: string): void
   setSettingsOpen(open: boolean): void
   setSettingsSection(section: SettingsTab): void
   setNewSessionOpen(open: boolean): void
