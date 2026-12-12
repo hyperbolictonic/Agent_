@@ -10,6 +10,14 @@ export type Completion =
   | { kind: 'session'; session: SessionCandidate }
   | { kind: 'command'; command: SlashCommand }
 
+/** Where the composer's text comes from and where each change goes. */
+export interface MentionsOptions {
+  /** Text to restore when the composer mounts. The caret starts after it. */
+  initial?: string
+  /** Called with the new text on every edit, including reset. */
+  onChange?: (text: string) => void
+}
+
 /** Text, caret, and the completion list the composer shows above it. */
 export interface Mentions {
   text: string
@@ -54,10 +62,11 @@ function completionsFor(
 export function useMentions(
   participants: ChatParticipant[],
   sessions: SessionCandidate[] = [],
-  commands: SlashCommand[] = SLASH_COMMANDS
+  commands: SlashCommand[] = SLASH_COMMANDS,
+  options: MentionsOptions = {}
 ): Mentions {
-  const [text, setText] = useState('')
-  const [caret, setCaret] = useState(0)
+  const [text, setText] = useState(options.initial ?? '')
+  const [caret, setCaret] = useState(options.initial?.length ?? 0)
   const [active, setActive] = useState(0)
   const [dismissed, setDismissed] = useState<string | null>(null)
 
@@ -71,6 +80,7 @@ export function useMentions(
     setCaret(next)
     setActive(0)
     setDismissed(null)
+    options.onChange?.(value)
   }
 
   const select = (next: number): void => setCaret(next)
@@ -91,6 +101,7 @@ export function useMentions(
     // Keep the list closed for the token just inserted, even if the caret
     // repaints a character earlier and lands back inside it.
     setDismissed(next ? `${next.sigil}${next.start}:${next.query}` : null)
+    options.onChange?.(result.text)
   }
 
   const keyDown = (event: KeyboardEvent<HTMLTextAreaElement>): boolean => {
@@ -127,6 +138,7 @@ export function useMentions(
     setCaret(0)
     setActive(0)
     setDismissed(null)
+    options.onChange?.('')
   }
 
   return { text, caret, items, open, active, change, select, pick, keyDown, dismiss, reset }

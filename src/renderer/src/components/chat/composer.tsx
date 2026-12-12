@@ -1,11 +1,12 @@
 import { CircleStopIcon, SendIcon, XIcon } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 import type { ChatParticipant } from '../../../../shared/chat-types'
 import { Grow } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
+import { draftText, useDraftStore } from '@/stores/draft-store'
 import { useLinkStore } from '@/stores/link-store'
 import { useProjectStore } from '@/stores/project-store'
 import type { QuotedReply } from '@/stores/app-state'
@@ -13,6 +14,7 @@ import { ComposerError } from './composer-error'
 import { ComposerHint } from './composer-hint'
 import { LinkedSession } from './linked-session'
 import { MentionMenu } from './mention-menu'
+import { SLASH_COMMANDS } from './commands'
 import {
   sessionCandidates,
   resolveSubmission,
@@ -20,9 +22,54 @@ import {
   type Submission
 } from './session-candidates'
 import { useComposerCommands } from './use-composer-commands'
-import { useMentions } from './use-mentions'
+import { useMentions, type Mentions } from './use-mentions'
+
+/**
+ * Composer text seeded from the session's draft and written back on every edit.
+ * A restored draft keeps its caret at the end, not before the first word.
+ */
+function useComposerDraft(
+  sessionID: string | null,
+  participants: ChatParticipant[],
+  sessions: SessionCandidate[],
+  textarea: RefObject<HTMLTextAreaElement | null>
+): Mentions {
+  const draft = useDraftStore((state) => draftText(state.drafts, sessionID))
+  const setDraft = useDraftStore((state) => state.setDraft)
+  const mentions = useMentions(participants, sessions, SLASH_COMMANDS, {
+    initial: draft,
+    onChange: (value) => {
+      if (sessionID) setDraft(sessionID, value)
+    }
+  })
+  const caretAtMount = useRef(mentions.caret)
+
+  useEffect(() => {
+    textarea.current?.setSelectionRange(caretAtMount.current, caretAtMount.current)
+  }, [textarea])
+
+  return mentions
+}
+
+/** Send what was typed, unless it is blank or the session cannot take it. */
+function submitInput(
+  text: string,
+  blocked: boolean,
+  quote: QuotedReply | null,
+  sessions: SessionCandidate[],
+  reset: () => void,
+  onSubmit: (submission: Submission) => void
+): boolean {
+  const value = text.trim()
+  if (!value || blocked) return false
+  const quoted = quote ? `> ${quote.text.replace(/\n/g, '\n> ')}\n\n` : ''
+  reset()
+  onSubmit(resolveSubmission(`${quoted}${value}`, sessions))
+  return true
+}
 
 function ComposerInput({
+  sessionID,
   disabled,
   running,
   placeholder,
@@ -32,6 +79,7 @@ function ComposerInput({
   onSubmit,
   onStop
 }: {
+  sessionID: string | null
   disabled: boolean
   running: boolean
   placeholder: string
@@ -43,7 +91,7 @@ function ComposerInput({
 }): React.JSX.Element {
   const textarea = useRef<HTMLTextAreaElement>(null)
   const { text, caret, items, open, active, change, select, pick, keyDown, dismiss, reset } =
-    useMentions(participants, sessions)
+    useComposerDraft(sessionID, participants, sessions, textarea)
   const listID = 'mention-list'
 
   useEffect(() => {
@@ -52,11 +100,7 @@ function ComposerInput({
   }, [caret])
 
   const submit = (): void => {
-    const value = text.trim()
-    if (!value || disabled || running) return
-    const quoted = quote ? `> ${quote.text.replace(/\n/g, '\n> ')}\n\n` : ''
-    reset()
-    onSubmit(resolveSubmission(`${quoted}${value}`, sessions))
+    if (!submitInput(text, disabled || running, quote, sessions, reset, onSubmit)) return
     textarea.current?.focus()
   }
 
@@ -212,6 +256,7 @@ export function Composer(): React.JSX.Element {
         {activeQuote ? <QuoteStrip quote={activeQuote} onClear={clearQuote} /> : null}
         <ComposerInput
           key={activeSessionID ?? 'none'}
+          sessionID={activeSessionID}
           disabled={!activeSessionID}
           running={running}
           placeholder={activeSessionID ? 'Ask anything' : 'Create a session to start'}
