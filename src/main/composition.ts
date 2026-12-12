@@ -14,7 +14,7 @@ import { OpenCodeSupervisor } from './opencode/supervisor'
 import { ProjectRegistry } from './projects/registry'
 import { RoleRegistry } from './roles/registry'
 import { McpRegistry } from './mcp/registry'
-import { McpBrokerService } from './mcp/broker/service'
+import { McpBrokerService, BROKER_PROXY_PORT } from './mcp/broker/service'
 import { McpMaterializer } from './mcp/materializer'
 import { McpDiscovery } from './mcp/discovery-service'
 import { McpBridge } from './mcp/bridge'
@@ -303,7 +303,8 @@ function createMcpWiring(settings: SettingsService): {
     credentials,
     cipher: new SafeStorageCipher(),
     refreshFile: join(app.getPath('userData'), 'mcp-refresh.json'),
-    open: async (url) => shell.openExternal(url)
+    open: async (url) => shell.openExternal(url),
+    port: BROKER_PROXY_PORT
   })
   return { credentials, adapterPort, broker }
 }
@@ -360,8 +361,14 @@ export function createServices(): Services {
     toolbox
   })
   review.bind(scheduling.scheduler)
-  void core.mcpConfig.reconcile().catch((error) => console.error('[mcp] reconcile failed', error))
-  void broker.start().catch((error) => console.error('[mcp] broker failed to start', error))
+  // Configs must point at the port the broker actually bound, so reconcile runs
+  // once it is listening; before that, `urlFor` answers null and a server would
+  // be written with its upstream instead of the proxy.
+  core.mcpConfig.useBroker((name) => broker.urlFor(name))
+  void broker
+    .start()
+    .then(() => core.mcpConfig.reconcile())
+    .catch((error) => console.error('[mcp] broker failed to start', error))
   return {
     ...core,
     credentials,

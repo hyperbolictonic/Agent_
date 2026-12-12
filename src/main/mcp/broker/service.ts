@@ -12,6 +12,13 @@ export const GOOGLE_PRESET_ID = 'google-workspace'
 export const GOOGLE_CREDENTIAL_ID = 'google-workspace'
 
 /**
+ * The proxy port written into every workspace config. It must be stable across
+ * restarts: the URL in those files is how OpenCode reaches the broker, and a
+ * new port each launch would leave every config pointing at nothing.
+ */
+export const BROKER_PROXY_PORT = 19879
+
+/**
  * The proxy routes for one preset: every server that authenticates gets a path,
  * and the upstream and scopes come from the preset rather than being copied.
  */

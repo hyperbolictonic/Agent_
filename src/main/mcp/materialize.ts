@@ -56,8 +56,16 @@ function remoteExtras(server: McpServerConfig): {
 }
 
 /** One app-owned server as OpenCode expects it; null when it cannot be written. */
-function toEntry(server: McpServerConfig): ServerEntry | null {
+function toEntry(
+  server: McpServerConfig,
+  brokered?: (name: string) => string | null
+): ServerEntry | null {
   if (server.transport === 'remote') {
+    // A brokered server is reached through the app's proxy, which injects the
+    // bearer. `oauth: false` is what stops OpenCode running its own flow, which
+    // cannot work here: it holds the callback port and has no static client.
+    const proxy = brokered?.(server.name) ?? null
+    if (proxy) return { type: 'remote', url: proxy, oauth: false }
     if (!server.url) return null
     return { type: 'remote', url: server.url, ...remoteExtras(server) }
   }
@@ -105,7 +113,8 @@ function toOverride(server: McpOpenCodeServer, prior: unknown): ServerEntry | nu
 function mergeServers(
   config: Config,
   servers: McpServerConfig[],
-  overrides: McpOpenCodeServer[]
+  overrides: McpOpenCodeServer[],
+  brokered?: (name: string) => string | null
 ): Config {
   const existingMcp = isObject(config.mcp) ? config.mcp : {}
   const existingServers = isObject(existingMcp.servers) ? { ...existingMcp.servers } : {}
@@ -124,7 +133,7 @@ function mergeServers(
 
   for (const server of servers) {
     if (!server.enabled) continue
-    const entry = toEntry(server)
+    const entry = toEntry(server, brokered)
     if (entry) existingServers[server.name] = entry
   }
   for (const server of overrides) {
@@ -143,12 +152,13 @@ function mergeServers(
 export async function writeMcpConfig(
   directory: string,
   servers: McpServerConfig[],
-  overrides: McpOpenCodeServer[] = []
+  overrides: McpOpenCodeServer[] = [],
+  brokered?: (name: string) => string | null
 ): Promise<void> {
   const folder = join(directory, '.opencode')
   const file = join(folder, 'opencode.json')
   await mkdir(folder, { recursive: true })
   const config = readConfig(existsSync(file) ? await readFile(file, 'utf8') : '')
-  const next = mergeServers(config, servers, overrides)
+  const next = mergeServers(config, servers, overrides, brokered)
   await writeFile(file, `${JSON.stringify(next, null, 2)}\n`, 'utf8')
 }

@@ -11,6 +11,9 @@ import { writeMcpConfig } from './materialize'
  * to write the app's servers and its disable overrides into every workspace.
  */
 export class McpMaterializer {
+  /** Resolves a brokered server to its proxy URL; null when it is not brokered. */
+  private brokered: (name: string) => string | null = () => null
+
   constructor(
     private readonly deps: {
       settings: Pick<SettingsService, 'read'>
@@ -21,12 +24,21 @@ export class McpMaterializer {
     }
   ) {}
 
+  /**
+   * When to use: point brokered servers at the proxy instead of their upstream, so
+   * OpenCode never performs the OAuth the app now owns. Set once the broker is
+   * listening, because the URL carries the port it actually bound.
+   */
+  useBroker(resolve: (name: string) => string | null): void {
+    this.brokered = resolve
+  }
+
   /** Materialize a fixed set into every known workspace. */
   async apply(servers: McpServerConfig[]): Promise<void> {
     const overrides = await this.overrides()
     for (const directory of await this.directories()) {
       try {
-        await writeMcpConfig(directory, servers, overrides)
+        await writeMcpConfig(directory, servers, overrides, this.brokered)
       } catch (error) {
         // One unwritable workspace must not stop the others from updating.
         console.error(`[mcp] could not write ${directory}/.opencode/opencode.json`, error)
@@ -43,7 +55,7 @@ export class McpMaterializer {
   /** Read settings and apply to one workspace directory (used after create). */
   async applyTo(directory: string): Promise<void> {
     const settings = await this.deps.settings.read()
-    await writeMcpConfig(directory, settings.mcpServers, await this.overrides())
+    await writeMcpConfig(directory, settings.mcpServers, await this.overrides(), this.brokered)
   }
 
   /** The discovered servers the app disables through a workspace override. */
