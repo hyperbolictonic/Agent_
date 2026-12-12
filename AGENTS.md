@@ -36,6 +36,13 @@ runs_). The stages, the tiering and the review limit live in
 `.opencode/commands/design-ui.md` — it is ours, not the kit's, so that file is the
 source of truth for the pipeline.
 
+Wizard-shaped dialogs follow **docs/UI.md → Progressive disclosure**: one step
+unless the next genuinely depends on the previous one, and the simple path always
+completes. Add the dialog to that file's _Applied_ table when you build one, and to
+_Candidates_ when you find one that might deserve a step. The pattern exists
+because a dialog once refused to move a session until the project had an agent the
+session already had.
+
 Screenshots are reviewed by subagents, not by `build`. Do not `read` a `.png`,
 `.jpg` or `.pdf` in the main session: hand the path to `ui-critic` (or `explore`)
 and ask for findings as text. A screenshot re-read from a fixed path in

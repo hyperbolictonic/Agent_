@@ -46,6 +46,46 @@ footer         mx-0 mb-0 shrink-0 rounded-none border-t bg-muted px-4 py-3
 The body owns the only scrollbar. A dialog whose content scrolls as a whole while
 its footer overlays the scrollbar is the bug this contract exists to prevent.
 
+## Progressive disclosure
+
+A `form` dialog stays one step until a choice genuinely depends on an earlier one.
+Then, and only then, does it become a wizard. The failure this prevents is a dialog
+that demands configuration before it will perform the operation the user already
+asked for — the move that refused because the project had no agent, when the session
+had one all along.
+
+1. **One step unless the next is conditional.** "Choose a project" then "choose a
+   team, when that project has teams" earns a second step. "Name" then "folder"
+   does not.
+2. **The simple path always completes.** The final step offers the action that
+   needs no configuration, as the default choice. A wizard is never the only route
+   to the outcome.
+3. **A step is a question, not a gate.** Cancelling, skipping or changing your mind
+   leaves the original action available.
+4. **No partial writes before submit** — except an explicit "do this first" choice,
+   which must be idempotent, because the user may reach it twice.
+5. Declare `@chrome form`. A dialog with panes, rather than ordered steps, is
+   `review`.
+
+### Applied
+
+| Dialog | Steps | Second step appears when |
+| --- | --- | --- |
+| `session-move-dialog` | target → agent | the chosen project has no agents and no teams; the default keeps the session's own agent |
+
+### Candidates
+
+Recorded as they are found, with what would make a step conditional. A candidate is
+not a todo: if the precondition can be answered from what is already known, the
+dialog should stay one step.
+
+| Dialog | Step that might be earned | Status |
+| --- | --- | --- |
+| `project-create-dialog` | agents and teams together | single step; the choice is not conditional |
+| `new-session-dialog` | agent, then a team that needs members | check whether the team choice genuinely depends on the agent |
+| `schedule-dialog` | agent, then tools and cost | cost depends on the model, not on a missing record |
+| `toolbox-dialog` | runtime, then paths | undecided |
+
 ## Chrome declaration
 
 `@chrome <role> - <summary>` goes on the exported component's JSDoc, beside
