@@ -49,7 +49,10 @@ function ServerRow({
       <div className="min-w-0 flex-1 break-words">
         <Row wrap>
           <Title>{displayed}</Title>
-          {status ? (
+          {status && !brokerText ? (
+            // One verdict per row: a brokered server's badge would say
+            // `needs_auth` while the line below says Authorised, because
+            // OpenCode no longer performs that sign-in at all.
             <Badge variant={MCP_STATUS[status].variant}>{label(MCP_STATUS[status].key)}</Badge>
           ) : null}
         </Row>

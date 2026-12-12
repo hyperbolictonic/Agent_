@@ -35,6 +35,9 @@ export function useActiveMcpScope(): { botID: string | null; chatID: string | nu
 /** Shown while no workspace is selected; a stable value keeps renders flat. */
 const NO_STATUS: Record<string, McpServerState> = {}
 
+/** How often a `pending` server is re-read; it settles on OpenCode's clock, not ours. */
+const PENDING_POLL_MS = 3000
+
 /**
  * Read the live state of the servers this page knows. A failed read is an empty
  * map, never a throw: status is decoration, so the rows stay unbadged.
@@ -130,11 +133,25 @@ export function useMcpStatuses({
 
   // Resolves once this read is the one applied, so a caller can announce a
   // finished sign-in beside the rows that already show it.
-  const reload = async (): Promise<void> => {
+  const reload = useCallback(async (): Promise<void> => {
     if (!scope) return
     const { input, known } = snapshot()
     await enqueue(scope, input, known)
-  }
+  }, [scope, snapshot, enqueue])
+
+  /**
+   * Re-read while anything is `pending`. OpenCode answers `pending` until it has
+   * connected, so a single read at panel load leaves the row saying "connecting"
+   * long after the server settled — the browser finished and the app never asked
+   * again. Polling stops by itself once nothing is pending.
+   */
+  useEffect(() => {
+    if (!scope) return
+    const current = result?.scope === scope ? result.statuses : {}
+    if (!Object.values(current).some((state) => state === 'pending')) return
+    const timer = setInterval(() => void reload(), PENDING_POLL_MS)
+    return () => clearInterval(timer)
+  }, [scope, result, reload])
 
   // A result for another workspace says nothing about this one.
   return {
