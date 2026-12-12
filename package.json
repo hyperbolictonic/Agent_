@@ -32,6 +32,7 @@
     "check:class-literals": "node scripts/anti-slop/check-class-literals.mjs",
     "check:ui-contract": "node scripts/checks/check-ui-contract.mjs",
     "check:class-families": "node scripts/checks/check-class-families.mjs",
+    "check:doc-hygiene": "node scripts/checks/check-doc-hygiene.mjs",
     "check:jsx-skeletons": "node scripts/checks/check-jsx-skeletons.mjs",
     "check:ipc": "node scripts/checks/check-ipc.mjs",
     "gates": "node scripts/anti-slop/run-gates.mjs",

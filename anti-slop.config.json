@@ -57,10 +57,14 @@
       "models": ["qwen3-embedding-8b"]
     }
   },
+  "docHygiene": {
+    "allow": []
+  },
   "gates": {
     "extra": [
       { "name": "ui-contract", "script": "scripts/checks/check-ui-contract.mjs" },
-      { "name": "class-families", "script": "scripts/checks/check-class-families.mjs" }
+      { "name": "class-families", "script": "scripts/checks/check-class-families.mjs" },
+      { "name": "doc-hygiene", "script": "scripts/checks/check-doc-hygiene.mjs" }
     ]
   }
 }
