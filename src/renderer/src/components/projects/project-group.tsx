@@ -65,7 +65,8 @@ function ProjectActions({
 }
 
 /** "2 agents · 1 team" for the project's own roster, or empty when it has none. */
-function rosterSummary(project: Project): string {
+/** The roster line for a project: agents, teams, both, or nothing. */
+export function rosterSummary(project: Project): string {
   const agents = project.agents?.length ?? 0
   const teams = project.teams?.length ?? 0
   const parts: string[] = []
