@@ -23,6 +23,8 @@ import {
 } from './session-candidates'
 import { useComposerCommands } from './use-composer-commands'
 import { useMentions, type Mentions } from './use-mentions'
+import { SpeakAsSelect } from './speak-as-select'
+import { useSpeakAs, type SpeakAs } from './use-speak-as'
 
 /**
  * Composer text seeded from the session's draft and written back on every edit.
@@ -58,13 +60,18 @@ function submitInput(
   quote: QuotedReply | null,
   sessions: SessionCandidate[],
   reset: () => void,
+  blocks: (kind: Submission['kind']) => boolean,
   onSubmit: (submission: Submission) => void
 ): boolean {
   const value = text.trim()
   if (!value || blocked) return false
   const quoted = quote ? `> ${quote.text.replace(/\n/g, '\n> ')}\n\n` : ''
+  const submission = resolveSubmission(`${quoted}${value}`, sessions)
+  // A command or another session is not the chosen specialist's to take; the
+  // draft stays put so the message can be sent once the lead is back.
+  if (blocks(submission.kind)) return false
   reset()
-  onSubmit(resolveSubmission(`${quoted}${value}`, sessions))
+  onSubmit(submission)
   return true
 }
 
@@ -76,6 +83,7 @@ function ComposerInput({
   participants,
   sessions,
   quote,
+  speakAs,
   onSubmit,
   onStop
 }: {
@@ -86,6 +94,7 @@ function ComposerInput({
   participants: ChatParticipant[]
   sessions: SessionCandidate[]
   quote: QuotedReply | null
+  speakAs: SpeakAs
   onSubmit: (submission: Submission) => void
   onStop: () => void
 }): React.JSX.Element {
@@ -100,7 +109,8 @@ function ComposerInput({
   }, [caret])
 
   const submit = (): void => {
-    if (!submitInput(text, disabled || running, quote, sessions, reset, onSubmit)) return
+    if (!submitInput(text, disabled || running, quote, sessions, reset, speakAs.blocks, onSubmit))
+      return
     textarea.current?.focus()
   }
 
@@ -130,7 +140,7 @@ function ComposerInput({
           aria-expanded={open}
           aria-controls={open ? listID : undefined}
           aria-activedescendant={open ? `${listID}-${active}` : undefined}
-          className="max-h-40 min-h-9 resize-none border-0 bg-transparent px-2 py-2 shadow-none focus-visible:ring-0"
+          className="max-h-40 min-h-9 min-w-0 resize-none border-0 bg-transparent px-2 py-2 shadow-none focus-visible:ring-0"
           onChange={(event) => change(event.target.value, event.target.selectionStart)}
           onKeyUp={(event) => {
             if (event.key.startsWith('Arrow') || event.key === 'Home' || event.key === 'End') {
@@ -146,22 +156,48 @@ function ComposerInput({
             }
           }}
         />
-        {running ? (
-          <Button size="icon" variant="outline" aria-label="Stop" onClick={onStop}>
-            <CircleStopIcon />
-          </Button>
-        ) : (
-          <Button
-            size="icon"
-            aria-label="Send"
-            disabled={disabled || !text.trim()}
-            onClick={submit}
-          >
-            <SendIcon />
-          </Button>
-        )}
+        <SpeakAsSelect
+          options={speakAs.options}
+          value={speakAs.value}
+          disabled={speakAs.disabled || disabled}
+          onChange={speakAs.choose}
+        />
+        <ComposerAction
+          running={running}
+          empty={!text.trim()}
+          disabled={disabled}
+          onSend={submit}
+          onStop={onStop}
+        />
       </div>
     </div>
+  )
+}
+
+/** Send the draft, or stop the run that holds the session. */
+function ComposerAction({
+  running,
+  empty,
+  disabled,
+  onSend,
+  onStop
+}: {
+  running: boolean
+  empty: boolean
+  disabled: boolean
+  onSend: () => void
+  onStop: () => void
+}): React.JSX.Element {
+  if (running)
+    return (
+      <Button size="icon" variant="outline" aria-label="Stop" onClick={onStop}>
+        <CircleStopIcon />
+      </Button>
+    )
+  return (
+    <Button size="icon" aria-label="Send" disabled={disabled || empty} onClick={onSend}>
+      <SendIcon />
+    </Button>
   )
 }
 
@@ -207,7 +243,6 @@ export function Composer(): React.JSX.Element {
     state.activeSessionID ? state.run[state.activeSessionID] === 'running' : false
   )
   const error = useAppStore((state) => state.error)
-  const send = useAppStore((state) => state.send)
   const sendToSession = useAppStore((state) => state.sendToSession)
   const interrupt = useAppStore((state) => state.interrupt)
   const selectSession = useAppStore((state) => state.selectSession)
@@ -234,12 +269,13 @@ export function Composer(): React.JSX.Element {
     targets,
     current ? { id: current.id, title: current.title } : undefined
   )
+  const speakAs = useSpeakAs()
   const submit = (submission: Submission): void => {
     if (submission.kind === 'session') {
       const delivery = link?.sessionID === submission.sessionID ? link.delivery : 'queue'
       void sendToSession(submission.sessionID, submission.text, delivery)
     } else if (submission.kind === 'command') runCommand(submission.name, submission.args)
-    else void send(submission.text)
+    else void speakAs.send(submission.text)
     // The quote belongs to the session it was taken in, which is the active one;
     // a `#session` submit hands the text elsewhere but still consumes that quote.
     if (activeQuote) clearQuote(activeQuote.sessionID)
@@ -270,6 +306,7 @@ export function Composer(): React.JSX.Element {
           participants={chat?.participants ?? []}
           sessions={targets}
           quote={activeQuote}
+          speakAs={speakAs}
           onSubmit={submit}
           onStop={() => void interrupt()}
         />
