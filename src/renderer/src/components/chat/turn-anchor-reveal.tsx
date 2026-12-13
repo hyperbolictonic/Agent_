@@ -70,6 +70,11 @@ export function TurnAnchorReveal({ anchor }: { anchor: TurnAnchorTarget | null }
     const turnID = anchor.turnID
 
     const wash = (element: HTMLElement): void => {
+      // A second reveal inside the first one's window would otherwise be faded by
+      // the previous timers, which still address the node they lit.
+      if (litTimer.current !== null) window.clearTimeout(litTimer.current)
+      if (fadeTimer.current !== null) window.clearTimeout(fadeTimer.current)
+      lit.current?.removeAttribute(ATTR)
       const target = washTarget(element)
       lit.current = target
       target.setAttribute(ATTR, 'true')

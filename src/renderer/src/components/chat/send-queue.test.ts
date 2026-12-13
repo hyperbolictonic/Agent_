@@ -75,4 +75,41 @@ describe('serialise', () => {
     await serialise(queues, 'session', async () => {})
     expect(queues.size).toBe(0)
   })
+
+  it('keeps the tail when another task is queued before the first settles', async () => {
+    const queues = new Map<string, Promise<unknown>>()
+    const held = deferred()
+    const order: string[] = []
+
+    const first = serialise(queues, 'session', async () => {
+      order.push('a')
+      await held.promise
+    })
+    const second = serialise(queues, 'session', async () => {
+      order.push('b')
+    })
+    const third = serialise(queues, 'session', async () => {
+      order.push('c')
+    })
+
+    await Promise.resolve()
+    expect(order).toEqual(['a'])
+
+    held.resolve()
+    await Promise.all([first, second, third])
+    expect(order).toEqual(['a', 'b', 'c'])
+    expect(queues.size).toBe(0)
+  })
+
+  it('forgets a key even when the tail rejected', async () => {
+    const queues = new Map<string, Promise<unknown>>()
+
+    await expect(
+      serialise(queues, 'session', async () => {
+        throw new Error('boom')
+      })
+    ).rejects.toThrow('boom')
+
+    expect(queues.size).toBe(0)
+  })
 })

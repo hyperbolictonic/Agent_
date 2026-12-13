@@ -336,7 +336,7 @@
     "chat.replyAgent.leadDetail": "Lead · @{handle}",
     "chat.replyAgent.waiting": "Agent choice unavailable until the session agent is known",
     "chat.replyAgent.notice": "{name} will answer your next message in this session.",
-    "chat.replyAgent.restoreFailed": "The session could not return to its lead. Choose the lead before sending again.",
+    "chat.replyAgent.restoreFailed": "The session could not return to its lead. Set the agent back in the session settings before sending again.",
     "chat.replyAgent.unavailable": "{name} is no longer available. The lead is selected.",
     "chat.replyAgent.specialSubmission": "Choose the lead before sending a command or addressing another session.",
     "agentAvatar.title": "Change avatar",
