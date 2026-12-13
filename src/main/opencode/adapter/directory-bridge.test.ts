@@ -57,7 +57,15 @@ function fakePort(options: { sessionDirectory?: (id: string) => Promise<string |
     forkSession: async () => {
       events.push('forkSession')
       return { id: 'ses_child', title: 'child' }
-    }
+    },
+    compactSession: async () => {
+      events.push('compactSession')
+      return { id: 'msg_1' }
+    },
+    waitSession: async () => {
+      events.push('waitSession')
+    },
+    compactionPending: async () => false
   } as unknown as OpenCodePort
   return { port, events, handles, clientMcp, sessionDirectory }
 }
@@ -179,6 +187,45 @@ describe('withMcpBridges', () => {
 
     expect(sessionDirectory).toHaveBeenCalledWith('ses_9')
     expect(events).toEqual(['forkSession', ...registrations(directory)])
+  })
+
+  it('resolves and registers every bridge when compacting an uncached session', async () => {
+    const { port, events, sessionDirectory } = fakePort()
+    const wrapped = wrappedPort(port)
+    const directory = join(ROOT, 'ses_9')
+
+    await wrapped.compactSession('ses_9')
+
+    expect(sessionDirectory).toHaveBeenCalledWith('ses_9')
+    expect(events).toEqual([...registrations(directory), 'compactSession'])
+  })
+
+  it('compacts a fresh fork through the directory its parent cached', async () => {
+    const { port, events, sessionDirectory } = fakePort()
+    const wrapped = wrappedPort(port)
+
+    await wrapped.createSession({ botID: 'bot-1', directory: ROOT })
+    await wrapped.forkSession('ses_1')
+    await wrapped.compactSession('ses_child')
+
+    expect(events).toEqual([
+      ...registrations(ROOT),
+      'createSession',
+      'forkSession',
+      'compactSession'
+    ])
+    expect(sessionDirectory).not.toHaveBeenCalled()
+  })
+
+  it('resolves and registers every bridge when waiting on an uncached session', async () => {
+    const { port, events, sessionDirectory } = fakePort()
+    const wrapped = wrappedPort(port)
+    const directory = join(ROOT, 'ses_9')
+
+    await wrapped.waitSession('ses_9')
+
+    expect(sessionDirectory).toHaveBeenCalledWith('ses_9')
+    expect(events).toEqual([...registrations(directory), 'waitSession'])
   })
 
   it('warns once and still prompts when no directory can be resolved', async () => {

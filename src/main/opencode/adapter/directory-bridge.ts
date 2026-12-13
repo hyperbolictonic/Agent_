@@ -95,7 +95,18 @@ export function withMcpBridges(port: OpenCodePort, bridges: DirectoryBridge[]): 
     if (warned.has(id)) return
     warned.add(id)
     const names = bridges.map((bridge) => bridge.name).join(', ')
-    console.warn(`[${names}] No directory for session ${id}; prompting without ${names} tools.`)
+    console.warn(`[${names}] No directory for session ${id}; running without ${names} tools.`)
+  }
+
+  /** Register every bridge for a known session's directory before it is used. */
+  const ensureFor = async (id: string): Promise<void> => {
+    const directory = directories.get(id) ?? (await lookup(id))
+    if (directory) {
+      directories.set(id, directory)
+      await ensureAll(directory)
+    } else {
+      miss(id)
+    }
   }
 
   return {
@@ -107,14 +118,16 @@ export function withMcpBridges(port: OpenCodePort, bridges: DirectoryBridge[]): 
       return session
     },
     prompt: async (id, text, delivery) => {
-      const directory = directories.get(id) ?? (await lookup(id))
-      if (directory) {
-        directories.set(id, directory)
-        await ensureAll(directory)
-      } else {
-        miss(id)
-      }
+      await ensureFor(id)
       return port.prompt(id, text, delivery)
+    },
+    compactSession: async (id) => {
+      await ensureFor(id)
+      return port.compactSession(id)
+    },
+    waitSession: async (id) => {
+      await ensureFor(id)
+      return port.waitSession(id)
     },
     moveSession: async (id, directory) => {
       await port.moveSession(id, directory)

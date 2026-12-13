@@ -42,6 +42,8 @@ import { ScheduleToolRunner } from './schedules/tool-runner'
 import { ScheduleEstimator } from './schedules/estimate'
 import { RunWatcher } from './schedules/watcher'
 import { withMcpBridges } from './opencode/adapter/directory-bridge'
+import { ForkService } from './sessions/fork-service'
+import { SessionForkStore } from './sessions/forks'
 import { listSessions, sessionDirectories } from './sessions/owned'
 import { ToolboxBridge } from './tools/bridge'
 import { ToolboxService } from './tools/service'
@@ -56,6 +58,10 @@ export interface Services {
   chatRunner: ChatRunner
   port: OpenCodePort
   supervisor: OpenCodeSupervisor
+  /** The app-owned link from each fork back to the session it copied. */
+  forks: SessionForkStore
+  /** Forks a session and records that link in one call. */
+  forkService: ForkService
   settings: SettingsService
   /** The app-owned MCP server list, persisted with settings. */
   mcp: McpRegistry
@@ -309,6 +315,23 @@ function createMcpWiring(settings: SettingsService): {
   return { credentials, adapterPort, broker }
 }
 
+/**
+ * The fork store and the service that records every fork it creates. They are
+ * built together so no caller can create a fork without its source link.
+ */
+function createSessionForks(port: OpenCodePort): Pick<Services, 'forks' | 'forkService'> {
+  const forks = new SessionForkStore(join(app.getPath('userData'), 'session-forks.json'))
+  return { forks, forkService: new ForkService(port, forks) }
+}
+
+/** Start the broker, then reconcile configs so their URLs point at its proxy. */
+function startBroker(broker: McpBrokerService, config: McpMaterializer): void {
+  void broker
+    .start()
+    .then(() => config.reconcile())
+    .catch((error) => console.error('[mcp] broker failed to start', error))
+}
+
 /** Construct the main-process services once at app startup. */
 export function createServices(): Services {
   const root = join(app.getPath('userData'), 'bots')
@@ -365,12 +388,10 @@ export function createServices(): Services {
   // once it is listening; before that, `urlFor` answers null and a server would
   // be written with its upstream instead of the proxy.
   core.mcpConfig.useBroker((name) => broker.urlFor(name))
-  void broker
-    .start()
-    .then(() => core.mcpConfig.reconcile())
-    .catch((error) => console.error('[mcp] broker failed to start', error))
+  startBroker(broker, core.mcpConfig)
   return {
     ...core,
+    ...createSessionForks(port),
     credentials,
     broker,
     chatRunner,

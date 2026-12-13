@@ -8,6 +8,7 @@ import {
   setAgentSchema,
   setModelSchema
 } from '../../../shared/contracts'
+import { createForkSchema, forgetForkSchema } from '../../../shared/fork-contracts'
 import { moveSessionToProjectSchema } from '../../../shared/project-contracts'
 import { resolveModel } from '../../../shared/agent-config'
 import type { SessionSummary } from '../../../shared/types'
@@ -36,9 +37,28 @@ function registerReadHandlers(services: Services): void {
   })
 }
 
+/**
+ * Forks that remember their source. They sit beside `session:fork` so a caller
+ * that needs the link uses these, while the plain copy stays available.
+ */
+function registerForkHandlers(services: Services): void {
+  ipcMain.handle('session:createFork', async (_event, input: unknown) => {
+    const { sessionID, mode } = createForkSchema.parse(input)
+    return services.forkService.create({ sourceSessionID: sessionID, mode })
+  })
+
+  ipcMain.handle('session:listForks', () => services.forks.list())
+
+  ipcMain.handle('session:forgetFork', async (_event, input: unknown) => {
+    const { forkID } = forgetForkSchema.parse(input)
+    await services.forks.forget(forkID)
+  })
+}
+
 /** Register session lifecycle and prompt handlers. */
 export function registerSessionHandlers(services: Services): void {
   registerReadHandlers(services)
+  registerForkHandlers(services)
   ipcMain.handle('session:list', () => allSessions(services))
 
   ipcMain.handle('session:create', async (_event, input: unknown) => {

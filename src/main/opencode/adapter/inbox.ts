@@ -6,3 +6,17 @@ export async function inbox(connection: OpenCodeConnection, sessionID: string): 
   const items = await client.session.inbox.list({ sessionID })
   return items.length
 }
+
+/**
+ * Whether a compaction is still queued for a session. The inbox lists work the
+ * agent loop has not taken yet, so a completed compaction is not reported here;
+ * this answers "still waiting to run", not "still summarising".
+ */
+export async function compactionPending(
+  connection: OpenCodeConnection,
+  sessionID: string
+): Promise<boolean> {
+  const client = await connection.connect()
+  const items = await client.session.inbox.list({ sessionID })
+  return items.some((item) => item.type === 'compaction')
+}

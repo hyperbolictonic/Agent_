@@ -1,16 +1,19 @@
 import type { OpenCodePort } from '../port'
 import { OpenCodeAuth } from './auth'
 import { OpenCodeCatalog } from './catalog'
+import { compactSession } from './compact'
+import { compactionState } from './compaction-state'
 import { OpenCodeConnection } from './connection'
 import { sessionDiff } from './diff'
 import { OpenCodeEvents } from './events'
 import { forkSession } from './fork'
-import { inbox } from './inbox'
+import { compactionPending, inbox } from './inbox'
 import { setInstruction } from './instructions'
 import { moveSession } from './move'
 import { clientMcp } from './mcp'
 import { OpenCodePermissions } from './permissions'
 import { OpenCodeSessions, sessionDirectory } from './sessions'
+import { waitSession } from './wait'
 
 /** Compose the OpenCode adapters into the port the supervisor consumes. */
 export function createOpenCodeAdapter(
@@ -42,6 +45,10 @@ export function createOpenCodeAdapter(
     prompt: (sessionID, text, delivery) => sessions.prompt(sessionID, text, delivery),
     inbox: (sessionID) => inbox(connection, sessionID),
     forkSession: (sessionID) => forkSession(connection, sessionID),
+    compactSession: (sessionID) => compactSession(connection, sessionID),
+    waitSession: (sessionID) => waitSession(connection, sessionID),
+    compactionPending: (sessionID) => compactionPending(connection, sessionID),
+    compactionState: (sessionID, messageID) => compactionState(connection, sessionID, messageID),
     interrupt: (sessionID) => sessions.interrupt(sessionID),
     setModel: (sessionID, model) => sessions.setModel(sessionID, model),
     setAgent: (sessionID, agent) => sessions.setAgent(sessionID, agent),

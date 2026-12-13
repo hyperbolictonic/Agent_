@@ -12,6 +12,9 @@ import type {
   SessionSummary
 } from '../../shared/types'
 
+/** What became of one admitted compaction, as its transcript message shows. */
+export type CompactionState = 'completed' | 'failed' | 'running' | 'unknown'
+
 /** A live client-MCP registration; closing it removes the tools. */
 export interface ClientMcpHandle {
   close(): Promise<void>
@@ -43,6 +46,14 @@ export interface OpenCodePort {
   inbox(sessionID: string): Promise<number>
   /** Copy a session's history into a child that can run separately. */
   forkSession(sessionID: string): Promise<{ id: string; title: string }>
+  /** Admit a compaction and return the queued message's id. */
+  compactSession(sessionID: string): Promise<{ id: string }>
+  /** Resolve when the session's agent loop is idle, so steered work has run. */
+  waitSession(sessionID: string): Promise<void>
+  /** Whether a compaction is still queued, not yet delivered to the agent loop. */
+  compactionPending(sessionID: string): Promise<boolean>
+  /** What became of the compaction message with this id. */
+  compactionState(sessionID: string, messageID: string): Promise<CompactionState>
   interrupt(sessionID: string): Promise<void>
   setModel(sessionID: string, model: ModelRef): Promise<void>
   setAgent(sessionID: string, agent: string): Promise<void>

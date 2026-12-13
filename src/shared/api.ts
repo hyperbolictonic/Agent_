@@ -1,4 +1,5 @@
 import type { AppEvent } from './events'
+import type { CreatedFork, SessionFork, SessionForkMode } from './fork-types'
 import type {
   TerminalAttachInput,
   TerminalCreateInput,
@@ -200,6 +201,12 @@ export interface DesktopApi {
   prompt(input: { sessionID: string; text: string; delivery?: 'queue' | 'steer' }): Promise<void>
   inbox(sessionID: string): Promise<number>
   forkSession(sessionID: string): Promise<{ id: string; title: string }>
+  /** Copy a session, remember where it came from, and report the mode that applies. */
+  createFork(input: { sessionID: string; mode: SessionForkMode }): Promise<CreatedFork>
+  /** Every fork this app recorded a source for. */
+  listForks(): Promise<SessionFork[]>
+  /** Drop one fork's source link without touching the fork itself. */
+  forgetFork(input: { forkID: string }): Promise<void>
   interrupt(sessionID: string): Promise<void>
   setModel(input: { sessionID: string; model: ModelRef }): Promise<void>
   setAgent(input: { sessionID: string; agent: string }): Promise<void>
