@@ -2,6 +2,14 @@ import { TerminalIcon, XIcon } from 'lucide-react'
 import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
 import type { TerminalTabInfo } from '../../../../shared/terminal'
+import {
+  TAB_CLOSE,
+  TAB_CLOSE_IDLE,
+  TAB_FACE,
+  TAB_SHELL,
+  TAB_TINT,
+  tabShellTint
+} from '@/components/ui/tab-shell'
 import { TAB_DRAG_TYPE } from './terminal-drag'
 import { GROUP_TAB_TINT, groupColorStyle } from './terminal-group-colors'
 import type { GroupColor, SelectMode } from './terminal-groups'
@@ -24,12 +32,7 @@ function TabClose({
       title={label('terminal.closeTab', { title: tab.title })}
       onClick={() => onClose(tab.id)}
       onMouseDown={(event) => event.preventDefault()}
-      className={cn(
-        'relative z-10 mr-1 grid size-6 shrink-0 cursor-pointer place-items-center rounded-sm text-muted-foreground hover:bg-background/60 hover:text-foreground',
-        active
-          ? ''
-          : 'pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100'
-      )}
+      className={cn(TAB_CLOSE, active ? '' : TAB_CLOSE_IDLE)}
     >
       <XIcon className="size-3" />
     </span>
@@ -47,16 +50,14 @@ function shellClass(
     const tint = active ? GROUP_TAB_TINT.active : GROUP_TAB_TINT.idle
     return cn(
       tint,
-      active && merged && 'border-b-0',
+      active && merged && TAB_TINT.merged,
       // Selection stays visible on a grouped tab without fighting the group tint.
       selected &&
         !active &&
         'shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_45%,transparent)]'
     )
   }
-  if (active) return cn('border-border/70 bg-background', merged && 'border-b-0')
-  if (selected) return 'border-foreground/30 bg-accent/60'
-  return 'border-border/40 bg-muted/70 group-hover:bg-muted'
+  return tabShellTint({ active, selected, merged })
 }
 
 /** The tab's label, exited marker and click/keyboard behaviour. */
@@ -103,11 +104,7 @@ function TabFace({
         event.dataTransfer.setData('text/plain', dragIDs.join('\n'))
         event.dataTransfer.effectAllowed = 'move'
       }}
-      className={cn(
-        'relative z-10 flex h-full min-w-0 flex-1 cursor-default items-center gap-1 rounded-sm pr-1 pl-2 text-[10.5px] leading-[14px] outline-none',
-        active ? 'font-medium' : 'group-hover:text-foreground',
-        insetRing
-      )}
+      className={cn(TAB_FACE, active ? 'font-medium' : 'group-hover:text-foreground', insetRing)}
       onClick={(event) => onSelect(tab.id, modeOf(event))}
       onKeyDown={(event) => {
         if (event.key === 'F2') {
@@ -191,10 +188,7 @@ export function TerminalTab({
     >
       <span
         aria-hidden="true"
-        className={cn(
-          'absolute inset-0 -skew-x-[9deg] rounded-t-[4px] border transition-colors duration-150 motion-reduce:transition-none',
-          shellClass(active, selected, merged, groupColor)
-        )}
+        className={cn(TAB_SHELL, shellClass(active, selected, merged, groupColor))}
       />
       {drop.side ? (
         <span
