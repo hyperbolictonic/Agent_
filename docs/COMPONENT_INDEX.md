@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 457 files, 1166 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 495 files, 1264 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -21,7 +21,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-layout-store.ts` | `rememberLayout` | Persist a workspace's groups for a reload or crash, if storage allows. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (239)
+## Components (249)
 
 | File | Export | When to use |
 |---|---|---|
@@ -44,8 +44,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/mention-menu.tsx` | `MentionMenu` | The `@`/`#` completion listbox above the composer. Keyboard is the textarea's. |
 | `renderer/src/components/chat/quote-button.tsx` | `QuoteButton` | Quote this reply into the composer. The header uses the quiet icon; the row |
 | `renderer/src/components/chat/session-config-panel.tsx` | `SessionConfigPanel` | When to use: change the active session's agents or models after it has |
+| `renderer/src/components/chat/speak-as-select.tsx` | `SpeakAsSelect` | When to use: pick a roster participant to answer the next message, beside the |
+| `renderer/src/components/chat/transcript.tsx` | `Transcript` | When to use: render one session's transcript, with the speaker headers, reply |
+| `renderer/src/components/chat/turn-anchor-reveal.tsx` | `TurnAnchorReveal` | When to use: reveal the turn that spawned a thread, from inside the message |
 | `renderer/src/components/chat/turn-diff.tsx` | `TurnDiff` | A reply's changes, expanded in the transcript: the file list and each patch |
-| `renderer/src/components/chat/turn-view.tsx` | `TurnView` | Render one chat turn with the speaking agent's identity and its parts.  * @primitive Renders one chat turn. |
+| `renderer/src/components/chat/turn-view.tsx` | `TurnView` | Render one chat bubble from the turns an agent wrote.  * @primitive Renders one chat turn. |
 | `renderer/src/components/common/background-swatches.tsx` | `BackgroundSwatches` | Swatches for transparent, preset, and custom avatar backgrounds. |
 | `renderer/src/components/common/color-picker.tsx` | `ColorPicker` | A controlled colour picker: preset swatches, an optional transparent swatch and a |
 | `renderer/src/components/common/create-dialog.tsx` | `CreateDialog` | Dialog chrome for "name it, then create it" flows. |
@@ -74,9 +77,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/explorer/viewer-header.tsx` | `ViewerHeader` | The viewer's header: the path, one-click file work, and the view switch. |
 | `renderer/src/components/projects/project-delete-dialog.tsx` | `ProjectDeleteDialog` | Delete a project and choose, in one place, what happens to its sessions and |
 | `renderer/src/components/projects/project-delete-dialog.tsx` | `ProjectDeleteChoice` *(type)* | What to do with a project's sessions and schedules when it is deleted. |
-| `renderer/src/components/projects/project-group.tsx` | `ProjectGroup` | A project folder with its sessions nested underneath and management actions. |
+| `renderer/src/components/projects/project-group.tsx` | `ProjectGroup` | A project folder with its root sessions underneath and management actions. |
 | `renderer/src/components/projects/project-schedules.tsx` | `ProjectSchedules` | The schedules attached to one project, shown beneath its sessions. Rows are |
-| `renderer/src/components/projects/projects-view.tsx` | `ProjectsView` | Project folders with their sessions nested, plus project management.  * @surface view.projects - Project folders, nested sessions, and management actions. |
+| `renderer/src/components/projects/projects-view.tsx` | `ProjectsView` | Project folders with their sessions, plus project management.  * @surface view.projects - Project folders, their sessions and management actions. |
 | `renderer/src/components/schedules/cron-builder-field.tsx` | `CronBuilderField` | Human-friendly repeat controls that still produce one five-field cron. |
 | `renderer/src/components/schedules/schedule-dialog.tsx` | `ScheduleDialog` | Create or edit a recurring schedule. |
 | `renderer/src/components/schedules/schedule-estimate.tsx` | `ScheduleEstimate` | A pre-save projection of one schedule's cost, shown as muted meta text. |
@@ -118,7 +121,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/settings/mcp-sign-in-dialog.tsx` | `McpSignInDialog` | Paste the authorization code an MCP OAuth provider returned. |
 | `renderer/src/components/settings/mcp-sign-in-dialog.tsx` | `McpSignInDialogProps` *(type)* | What the paste-code dialog needs from the page. |
 | `renderer/src/components/settings/mcp-sign-in-flow.tsx` | `useMcpSignIn` | When to use: drive MCP sign-in from the settings page — the attempt of one row, a |
-| `renderer/src/components/settings/mcp-sign-in-flow.tsx` | `rowSignIn` | When to use: build the sign-in props for one app-owned server row. |
+| `renderer/src/components/settings/mcp-sign-in-flow.tsx` | `rowSignIn` | When to use: build the sign-in props for one server row. `attemptOnly` is set |
 | `renderer/src/components/settings/mcp-sign-in-flow.tsx` | `MCP_SETTINGS_ID` | Where the page container waits for focus when no row or list is left. |
 | `renderer/src/components/settings/mcp-sign-in.tsx` | `messageOf` | When to use: turn a thrown value into the sentence a status region shows. |
 | `renderer/src/components/settings/mcp-sign-in.tsx` | `withoutRow` | When to use: drop the state of one row, keeping the same object when it had none. |
@@ -145,7 +148,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/settings/panel-flow.tsx` | `DetailHeader` | Back control at the top of a detail panel; focuses itself on open. |
 | `renderer/src/components/settings/project-browser.tsx` | `ProjectBrowser` | Project cards with a New project card first. |
 | `renderer/src/components/settings/project-create-dialog.tsx` | `ProjectCreateDialog` | Name a new project and choose an existing or new folder. |
-| `renderer/src/components/settings/project-editor.tsx` | `ProjectEditor` | Edit a project's name, brief, and attached teams. |
+| `renderer/src/components/settings/project-editor.tsx` | `ProjectEditor` | Edit a project's name, brief, attached teams, and agents. |
 | `renderer/src/components/settings/project-editor.tsx` | `ProjectPatch` *(type)* | The editable fields of a project. |
 | `renderer/src/components/settings/projects-settings.tsx` | `ProjectsSettings` | Project folders: browse the cards, then edit one project at a time. |
 | `renderer/src/components/settings/role-browser.tsx` | `RoleBrowser` | Search and filter the role cards, with a New role card first. |
@@ -169,6 +172,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/agent-picker.tsx` | `AgentPicker` | Change the active session's OpenCode agent. |
 | `renderer/src/components/shell/agent-preset-picker.tsx` | `AgentPresetPicker` | Preset chooser for the create-agent dialog. |
 | `renderer/src/components/shell/agents-view.tsx` | `AgentsView` | List the app agents for management and show OpenCode agents read-only.  * @surface view.agents - Roster of app agents and OpenCode agents. |
+| `renderer/src/components/shell/app-notice.tsx` | `AppNotice` | When to use: show the app's one transient notice under the conversation tabs. |
 | `renderer/src/components/shell/app-sidebar.tsx` | `AppSidebar` | Host the active view heading and its panel. |
 | `renderer/src/components/shell/chat-participant-picker.tsx` | `ParticipantRow` | One roster line: identity, an optional detail line, controls, and trailing actions. |
 | `renderer/src/components/shell/chat-participant-picker.tsx` | `RosterHeading` | The persistent column-heading bar above the roster rows; the action cell stays blank. |
@@ -186,16 +190,22 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/new-session-dialog.tsx` | `NewSessionDialog` | Choose one or many agents for a new conversation. |
 | `renderer/src/components/shell/new-session-team.tsx` | `NewSessionTeam` | Teams applied to the conversation roster, with a way to add more or clear. |
 | `renderer/src/components/shell/review-action.tsx` | `ReviewAction` | Hover action that opens a session waiting for a review or an answer. |
+| `renderer/src/components/shell/roster-multi-select.tsx` | `RosterMultiSelect` | When to use: attach a handful of named agents or teams to a record — an add |
+| `renderer/src/components/shell/roster-multi-select.tsx` | `RosterOption` *(type)* | One attachable entry in a compact roster picker. |
 | `renderer/src/components/shell/select-field.tsx` | `SelectField` | Render a compact native select used by the session controls. |
 | `renderer/src/components/shell/select-field.tsx` | `SelectOption` *(type)* | One option in a compact select control. |
-| `renderer/src/components/shell/session-actions.tsx` | `SessionActions` | Offer rename, move, and delete actions for a session. |
+| `renderer/src/components/shell/session-actions.tsx` | `SessionActions` | Offer rename, move, and delete actions for a session, plus the two fork |
+| `renderer/src/components/shell/session-chip.tsx` | `TabChip` | One chip drawn as a physical tab: the shell behind, the button face on top. |
+| `renderer/src/components/shell/session-chip.tsx` | `GroupChip` | The group chip between the root and its threads: it shows how many there are |
 | `renderer/src/components/shell/session-delete-dialog.tsx` | `SessionDeleteDialog` | Confirm deleting a session, naming the transcript that goes with it and what |
 | `renderer/src/components/shell/session-empty.tsx` | `SessionEmptyState` | Empty state for the sessions navigator, with a way out of active filters. |
 | `renderer/src/components/shell/session-filter-panel.tsx` | `SessionFilterPanel` | Faceted filters for projects, agents, and session status. |
 | `renderer/src/components/shell/session-filters.tsx` | `SessionFilters` | Search, faceted filters, sort, and new-session actions for the session list. |
 | `renderer/src/components/shell/session-move-dialog.tsx` | `SessionMoveDialog` | Move a session to a project, keeping its transcript. |
 | `renderer/src/components/shell/session-rename-dialog.tsx` | `SessionRenameDialog` | Edit a session's title, keeping the previous title until the dialog reopens. |
-| `renderer/src/components/shell/session-row.tsx` | `SessionRow` | One session row with its agent icon and hover actions. |
+| `renderer/src/components/shell/session-row.tsx` | `SessionRow` | One root session row with its agent icon and hover actions. Threads are not |
+| `renderer/src/components/shell/session-row.tsx` | `SessionRowList` | The root rows of a session column. Both columns show roots and only roots, so |
+| `renderer/src/components/shell/session-tabs.tsx` | `SessionTabs` | The thread the active session belongs to: its root chip, a group chip with the |
 | `renderer/src/components/shell/sessions-view.tsx` | `SessionsView` | Every session in one list, with its project, sort, and faceted filters.  * @surface view.sessions - Sessions with project subtitles, sorting, and filters. |
 | `renderer/src/components/shell/sidebar-action-group.tsx` | `SidebarActionGroup` | A sidebar group holding one action, with an optional hint underneath. |
 | `renderer/src/components/shell/sidebar-column-handle.tsx` | `SidebarColumnHandle` | The navigation column's shared resize edge and filing tab. |
@@ -265,12 +275,14 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/viewer/pdf-view.tsx` | `PdfView` | When to use: preview a workspace PDF as one centered page with page |
 | `renderer/src/components/viewer/table-view.tsx` | `TableView` | A parsed CSV or TSV as a scrollable table with a sticky header. |
 
-## Services (20)
+## Services (25)
 
 | File | Export | When to use |
 |---|---|---|
-| `main/opencode/adapter/auth.ts` | `OpenCodeAuth` | Run an MCP server's OAuth sign-in through OpenCode, without a terminal. |
+| `main/opencode/adapter/auth.ts` | `OpenCodeAuth` | Run an MCP server's OAuth sign-in as `opencode mcp auth <server>`. |
 | `main/opencode/adapter/catalog.ts` | `OpenCodeCatalog` | Read models, agents and MCP servers for a workspace from OpenCode. |
+| `main/opencode/adapter/compact.ts` | `compactSession` | Ask OpenCode to compact a session's history into one summary. |
+| `main/opencode/adapter/compaction-state.ts` | `compactionState` | What became of one admitted compaction. The message may not exist yet when the |
 | `main/opencode/adapter/connection.ts` | `OpenCodeConnection` | Discover or start the service and hold one authenticated client. |
 | `main/opencode/adapter/connection.ts` | `Client` *(type)* | The generated OpenCode client type shared by the adapters. |
 | `main/opencode/adapter/diff.ts` | `sessionDiff` | The files a session changed between two snapshots. Without a range OpenCode |
@@ -279,6 +291,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/adapter/events.ts` | `OpenCodeEvents` | Turn the OpenCode SSE stream into normalized app events. |
 | `main/opencode/adapter/fork.ts` | `forkSession` | Fork a session, copying its history into a child that can run separately. |
 | `main/opencode/adapter/inbox.ts` | `inbox` | Count the messages a session has queued but not delivered yet. |
+| `main/opencode/adapter/inbox.ts` | `compactionPending` | Whether a compaction is still queued for a session. The inbox lists work the |
+| `main/opencode/adapter/inbox.ts` | `clearInbox` | Drop every message a session has queued but not delivered; returns how many. |
 | `main/opencode/adapter/index.ts` | `createOpenCodeAdapter` | Compose the OpenCode adapters into the port the supervisor consumes. |
 | `main/opencode/adapter/instructions.ts` | `setInstruction` | Set one API-managed instruction entry on a session. |
 | `main/opencode/adapter/mcp.ts` | `clientMcp` | Expose app-side tools to one session directory over client MCP, resolving |
@@ -289,6 +303,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/adapter/ready-socket.ts` | `ReadySocket` *(type)* | A socket constructor plus the signal that the server has asked for the tools. |
 | `main/opencode/adapter/sessions.ts` | `sessionDirectory` | The session's own directory, which scopes its client-MCP tools. |
 | `main/opencode/adapter/sessions.ts` | `OpenCodeSessions` | Own session lifecycle, prompts, and model/agent switching. |
+| `main/opencode/adapter/wait.ts` | `waitSession` | Resolve when a session's agent loop is idle, so work that was steered into it |
 
 ## Utils (50)
 
@@ -345,7 +360,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/view-options.ts` | `Mode` *(type)* | Which body the viewer shows for the selected file. |
 | `renderer/src/lib/view-options.ts` | `ViewOption` *(type)* | When to use: one switch chip in the file viewer header (Rendered, Source, Diff). |
 
-## Types (615)
+## Types (684)
 
 | File | Export | When to use |
 |---|---|---|
@@ -353,11 +368,13 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/background.ts` | `BackgroundHooks` *(type)* | What the tray needs from the app shell. |
 | `main/bots/registry.ts` | `BotRegistry` | Store and create bots, and keep every bot workspace scaffolded. |
 | `main/bots/registry.ts` | `BotPatch` *(type)* | A partial update to an agent profile. |
+| `main/chats/adopt.ts` | `adoptIntoEmptyProject` | When to use: move a session into a project that has no agent of its own. The |
+| `main/chats/adopt.ts` | `AdoptDeps` *(type)* | What adopting a session needs; passed in so this stays a plain function. |
 | `main/chats/convert.ts` | `convertSession` | Give a one-agent session a roster: create its own workspace, move the live |
 | `main/chats/convert.ts` | `ConvertDeps` *(type)* | What a session conversion needs: the same pieces the chat runner holds. |
 | `main/chats/registry.ts` | `chatHandle` | Turn a display name into the handle and file stem used for delegation. |
 | `main/chats/registry.ts` | `buildChatDocument` | The AGENTS.md brief that tells the coordinator who it can delegate to. |
-| `main/chats/registry.ts` | `buildParticipantAgent` | The subagent file that makes an app agent callable from the chat. |
+| `main/chats/registry.ts` | `buildParticipantAgent` | The managed agent file that makes an app agent callable from the chat. |
 | `main/chats/registry.ts` | `ChatRegistry` | Store chats and materialise their workspace into callable agents. |
 | `main/chats/registry.ts` | `ResolvedParticipant` *(type)* | One participant plus the body its subagent file should carry. |
 | `main/composition.ts` | `createServices` | Construct the main-process services once at app startup. |
@@ -371,6 +388,38 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/mcp/bridge.ts` | `enabledMcpRows` | When to use: an agent asks which MCP servers it can reach. Only enabled |
 | `main/mcp/bridge.ts` | `McpBridge` | Exposes a read-only MCP lookup to OpenCode beside the Toolbox and schedule |
 | `main/mcp/bridge.ts` | `McpLookupRow` *(type)* | One MCP server as the lookup tool reports it. |
+| `main/mcp/broker/broker.ts` | `McpBroker` | When to use: own the OAuth and tokens for remote MCP servers, so OpenCode only |
+| `main/mcp/broker/broker.ts` | `BrokerServer` *(type)* | One server the broker will authorise and serve. |
+| `main/mcp/broker/broker.ts` | `BrokerDeps` *(type)* | What the broker needs from the app. |
+| `main/mcp/broker/loopback.ts` | `openLoopback` | When to use: receive the authorization code from a consent page. The listener |
+| `main/mcp/broker/loopback.ts` | `createState` | A fresh state value, compared when the browser returns. |
+| `main/mcp/broker/loopback.ts` | `Loopback` *(type)* | A loopback listener waiting for one authorization code. |
+| `main/mcp/broker/loopback.ts` | `LoopbackOptions` *(type)* | Where the listener binds, and which host it advertises in the redirect. |
+| `main/mcp/broker/pkce.ts` | `createPkce` | When to use: make the verifier and its S256 challenge for one authorize. |
+| `main/mcp/broker/pkce.ts` | `challengeOf` | When to use: derive the S256 challenge of a verifier, which PKCE requires. |
+| `main/mcp/broker/pkce.ts` | `authorizeUrl` | When to use: build the consent page for one server. `access_type=offline` and |
+| `main/mcp/broker/pkce.ts` | `exchangeCode` | When to use: turn the code from the loopback callback into tokens. |
+| `main/mcp/broker/pkce.ts` | `refreshTokens` | When to use: trade a stored refresh token for a new access token. |
+| `main/mcp/broker/pkce.ts` | `GOOGLE_OAUTH` | Google's authorization and token endpoints. |
+| `main/mcp/broker/pkce.ts` | `BrokerTokens` *(type)* | What one authorize round produces for a server. |
+| `main/mcp/broker/pkce.ts` | `PkcePair` *(type)* | A PKCE pair; the verifier never leaves this process. |
+| `main/mcp/broker/pkce.ts` | `AuthorizeInput` *(type)* | A request to build a consent page for one server. |
+| `main/mcp/broker/pkce.ts` | `ExchangeInput` *(type)* | A code-for-token exchange, or a refresh, at the token endpoint. |
+| `main/mcp/broker/pkce.ts` | `TokenDeps` *(type)* | Dependencies a caller can replace in a test. |
+| `main/mcp/broker/proxy.ts` | `BrokerProxy` | When to use: give OpenCode an authorised endpoint for a remote MCP server |
+| `main/mcp/broker/proxy.ts` | `ProxyRoute` *(type)* | One server the proxy will forward, identified by the path in its URL. |
+| `main/mcp/broker/proxy.ts` | `ProxyDeps` *(type)* | What the proxy needs from the broker. |
+| `main/mcp/broker/refresh-store.ts` | `RefreshTokenStore` | When to use: keep one MCP server's refresh token between runs. The token is |
+| `main/mcp/broker/refresh-store.ts` | `RefreshCipher` *(type)* | Encryption the store needs; injected so tests need no Electron. |
+| `main/mcp/broker/service.ts` | `brokerRoutes` | The proxy routes for one preset: every server that authenticates gets a path, |
+| `main/mcp/broker/service.ts` | `secretForClient` | When to use: take the secret for the client in use, refusing one saved for a |
+| `main/mcp/broker/service.ts` | `ensureTray` | When to use: after a brokered server is authorised, keep the app running in the |
+| `main/mcp/broker/service.ts` | `GOOGLE_PRESET_ID` | The preset whose servers the broker fronts. |
+| `main/mcp/broker/service.ts` | `GOOGLE_CREDENTIAL_ID` | The stored credential holding this preset's client id and, if given, secret. |
+| `main/mcp/broker/service.ts` | `BROKER_PROXY_PORT` | The proxy port written into every workspace config. It must be stable across |
+| `main/mcp/broker/service.ts` | `McpBrokerService` | When to use: run the token broker inside the app, so a Google sign-in happens |
+| `main/mcp/broker/service.ts` | `BrokerStatus` *(type)* | Whether a server is authorised, and when its access token stops working. |
+| `main/mcp/broker/service.ts` | `BrokerServiceDeps` *(type)* | Everything the broker needs, injected so it runs without Electron in a test. |
 | `main/opencode/normalize/types.ts` | `RawEvent` *(type)* | The minimal event shape the normalizer reads from OpenCode. |
 | `main/opencode/normalize/types.ts` | `RawSessionInfo` *(type)* | The session fields the sidebar actually uses. |
 | `main/opencode/normalize/types.ts` | `RawToolState` *(type)* | The tool-state fields shared by live events and persisted messages. |
@@ -378,6 +427,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/opencode/normalize/types.ts` | `RawUserMessage` *(type)* | A persisted user message. |
 | `main/opencode/normalize/types.ts` | `RawAssistantMessage` *(type)* | A persisted assistant message and its content blocks. |
 | `main/opencode/normalize/types.ts` | `RawMessage` *(type)* | Any persisted message the normalizer may encounter. |
+| `main/opencode/port.ts` | `CompactionState` *(type)* | What became of one admitted compaction, as its transcript message shows. |
 | `main/opencode/port.ts` | `ClientMcpHandle` *(type)* | A live client-MCP registration; closing it removes the tools. |
 | `main/opencode/port.ts` | `CreateSessionRequest` *(type)* | What the app must provide to start a session. |
 | `main/opencode/port.ts` | `OpenCodePort` *(type)* | The OpenCode surface the rest of main depends on; adapters implement it. |
@@ -493,14 +543,27 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/session-handoff.ts` | `HandoffResult` *(type)* | A created handoff session and the project that owns it. |
 | `renderer/src/components/chat/session-handoff.ts` | `HandoffPlan` *(type)* | A checked handoff: the project, the goal and who will work on it. |
 | `renderer/src/components/chat/session-handoff.ts` | `HandoffDecision` *(type)* | Either a plan to carry out, or the reason nothing was created. |
-| `renderer/src/components/chat/turn-speaker.ts` | `turnSpeaker` | Resolve who is speaking, preferring an explicit participant over the host. |
+| `renderer/src/components/chat/speak-as-options.ts` | `chatHost` | The chat's host: the app agent that owns the session. |
+| `renderer/src/components/chat/speak-as-options.ts` | `speakAsOptions` | The choices the selector offers, lead first, in roster order. Empty when the |
+| `renderer/src/components/chat/speak-as-options.ts` | `lastTurnAgent` | The agent id the last assistant turn records, or nothing before the first |
+| `renderer/src/components/chat/speak-as-options.ts` | `LEAD` | The option that leaves the session on the agent it already has. |
+| `renderer/src/components/chat/speak-as-options.ts` | `SpeakAsOption` *(type)* | One agent the next message can be answered by. |
+| `renderer/src/components/chat/turn-groups.ts` | `groupTurns` | When to use: render a transcript as bubbles instead of one bubble per turn. |
+| `renderer/src/components/chat/turn-groups.ts` | `TurnGroup` *(type)* | The turns one chat bubble shows. |
+| `renderer/src/components/chat/turn-speaker.ts` | `turnSpeaker` | Resolve who is speaking from the OpenCode agent a turn records, then the host. |
 | `renderer/src/components/chat/turn-speaker.ts` | `TurnSpeaker` *(type)* | The identity shown above one assistant turn group. |
 | `renderer/src/components/chat/turn-speaker.ts` | `TurnSpeakerContext` *(type)* | The chat, bots, and session fallback used to identify a speaker. |
 | `renderer/src/components/chat/use-mentions.ts` | `useMentions` | Track the composer text and complete `@handle`, `#session` and `/command`. |
 | `renderer/src/components/chat/use-mentions.ts` | `Completion` *(type)* | One row in the composer's completion list. |
+| `renderer/src/components/chat/use-mentions.ts` | `MentionsOptions` *(type)* | Where the composer's text comes from and where each change goes. |
 | `renderer/src/components/chat/use-mentions.ts` | `Mentions` *(type)* | Text, caret, and the completion list the composer shows above it. |
 | `renderer/src/components/chat/use-reply-diff.ts` | `useReplyDiff` | The files one reply changed, read from its snapshot pair. |
 | `renderer/src/components/chat/use-reply-diff.ts` | `ReplyDiffRequest` *(type)* | Which reply the Changes panel should show, bracketed by user messages. |
+| `renderer/src/components/chat/use-speak-as.ts` | `useSpeakAs` | Ephemeral "who answers next" state, reset by every send and every switch. |
+| `renderer/src/components/chat/use-speak-as.ts` | `SpeakAs` *(type)* | Who answers the next message, plus the switch that makes it true. |
+| `renderer/src/components/chat/use-turn-anchor.ts` | `useTurnAnchor` | When to use: host the Back-to-parent reveal in the chat pane. Turns the tab |
+| `renderer/src/components/chat/use-turn-anchor.ts` | `TurnAnchorTarget` *(type)* | The turn a Back request revealed, and how to report that it was reached. |
+| `renderer/src/components/chat/use-turn-anchor.ts` | `TurnAnchorState` *(type)* | What the chat pane needs to finish a Back-to-parent request. |
 | `renderer/src/components/explorer/target.ts` | `TreeTarget` *(type)* | The workspace a tree browses: exactly one of an agent or a chat. |
 | `renderer/src/components/explorer/use-file-open.ts` | `useFileOsActions` | When to use: a viewer header or tree surface needs Open / Open file |
 | `renderer/src/components/explorer/use-file-open.ts` | `OsPending` *(type)* | The OS action currently in flight for one surface. |
@@ -549,29 +612,36 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/schedules/use-schedules.ts` | `CronPreviewState` *(type)* | How the cron preview resolved for the dialog. |
 | `renderer/src/components/schedules/use-schedules.ts` | `CronPreview` *(type)* | The preview plus the exact expression it describes. |
 | `renderer/src/components/settings/google-workspace-setup.ts` | `productScopes` | When to use: read every permission a product ships, selected or not. |
-| `renderer/src/components/settings/google-workspace-setup.ts` | `accessMode` | When to use: decide whether the dialog shows env, stored, or empty credentials. |
+| `renderer/src/components/settings/google-workspace-setup.ts` | `usesMcpBroker` | When to use: check whether a server row signs in through the app's broker. |
+| `renderer/src/components/settings/google-workspace-setup.ts` | `accessMode` | When to use: decide whether the dialog shows a stored client or the form. |
 | `renderer/src/components/settings/google-workspace-setup.ts` | `useGoogleSetup` | When to use: drive one opening of the Google Workspace setup dialog. |
 | `renderer/src/components/settings/google-workspace-setup.ts` | `GOOGLE_IDS` | Ids the dialog's fields, hints and messages point at. |
 | `renderer/src/components/settings/google-workspace-setup.ts` | `GOOGLE_PRODUCTS` | When to use: list the Workspace products the preset ships, in preset order. |
 | `renderer/src/components/settings/google-workspace-setup.ts` | `GoogleProduct` *(type)* | One Workspace product: its server name and the scopes the preset gives it. |
-| `renderer/src/components/settings/google-workspace-setup.ts` | `Access` *(type)* | What the environment and the credential store say right now. |
+| `renderer/src/components/settings/google-workspace-setup.ts` | `Access` *(type)* | What the stored servers say about the Google client right now. |
 | `renderer/src/components/settings/google-workspace-setup.ts` | `Mode` *(type)* | How the credentials section presents itself. |
-| `renderer/src/components/settings/google-workspace-setup.ts` | `Failure` *(type)* | When to use: name which step failed, so retry can keep a saved credential. |
+| `renderer/src/components/settings/google-workspace-setup.ts` | `Failure` *(type)* | When to use: name why the last apply stopped — the step that failed so retry |
 | `renderer/src/components/settings/google-workspace-setup.ts` | `ProductChoice` *(type)* | One product's choice: whether it is on, and which of its scopes are chosen. |
-| `renderer/src/components/settings/google-workspace-setup.ts` | `CredentialDraft` *(type)* | The two credential fields, their messages, and the blur rule. |
+| `renderer/src/components/settings/google-workspace-setup.ts` | `CredentialDraft` *(type)* | The client ID and secret fields, their messages, and the blur rule. |
 | `renderer/src/components/settings/google-workspace-setup.ts` | `CommitStep` *(type)* | How one gated commit ended. |
 | `renderer/src/components/settings/google-workspace-setup.ts` | `GoogleSetup` *(type)* | Everything the dialog shell needs from one opening of the form. |
 | `renderer/src/components/settings/google-workspace-setup.ts` | `GoogleSetupProps` *(type)* | When to use: carry the dialog's shared props from the page into the form hooks. |
+| `renderer/src/components/settings/mcp-broker-status.ts` | `useMcpBrokerStatus` | When to use: read which brokered servers hold a refresh token, so a Google row |
+| `renderer/src/components/settings/mcp-broker-status.ts` | `brokerLine` | When to use: the line a brokered row shows, or null when there is nothing to say. |
+| `renderer/src/components/settings/mcp-broker-status.ts` | `BrokerState` *(type)* | What the app's broker holds for one server, as a row can show it. |
 | `renderer/src/components/settings/mcp-presets-data.ts` | `presetLabel` | When to use: resolve a preset's label key, which arrives as plain data. |
 | `renderer/src/components/settings/mcp-presets-data.ts` | `googleSuccess` | When to use: announce a finished Google Workspace setup where presets report. |
 | `renderer/src/components/settings/mcp-presets-data.ts` | `MCP_ROW` | The one row frame shared by a server row and a preset row. |
 | `renderer/src/components/settings/mcp-presets-data.ts` | `PresetOutcome` *(type)* | The last preset write, announced inline under the preset rows. |
 | `renderer/src/components/settings/role-filter.ts` | `filterRoles` | Filter roles by a case-insensitive name/summary query and built-in/custom origin. |
 | `renderer/src/components/settings/role-filter.ts` | `RoleKind` *(type)* | Which role origins a filter keeps. |
+| `renderer/src/components/settings/use-project-agents.ts` | `useProjectAgents` | When to use: hold the agents a project form is editing. Both the create dialog |
+| `renderer/src/components/settings/use-project-agents.ts` | `AgentDraft` *(type)* | The agents a project form holds while it is open, and the bots behind them. |
 | `renderer/src/components/shell/chat-candidates.ts` | `botCandidate` | One app agent as a picker candidate. |
 | `renderer/src/components/shell/chat-candidates.ts` | `openCodeCandidate` | One OpenCode agent as a picker candidate. |
 | `renderer/src/components/shell/chat-candidates.ts` | `chatCandidates` | Build picker candidates from app agents and OpenCode agents. |
 | `renderer/src/components/shell/chat-candidates.ts` | `ChatCandidate` *(type)* | One conversation candidate: an app agent or an OpenCode agent. |
+| `renderer/src/components/shell/session-attention.ts` | `worstAttention` | The most urgent state in the list, or undefined when none is set. |
 | `renderer/src/components/shell/session-attention.ts` | `sessionAttention` | Derive running, unread, failed, and recency from the stores' event state. |
 | `renderer/src/components/shell/session-attention.ts` | `SessionAttentionState` *(type)* | The store slices needed to derive a session's attention state. |
 | `renderer/src/components/shell/session-attention.ts` | `SessionAttentionApi` *(type)* | The derived predicates and timestamps shared by the two session views. |
@@ -583,11 +653,14 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/shell/session-filter.ts` | `NO_PROJECT` | Value of the project filter that keeps sessions without a project. |
 | `renderer/src/components/shell/session-filter.ts` | `SessionFilterContext` *(type)* | Lookups the session list needs, supplied by the view that owns the stores. |
 | `renderer/src/components/shell/session-filter.ts` | `SessionSortInput` *(type)* | Everything the sort needs to order sessions and compare their projects. |
+| `renderer/src/components/shell/session-list.ts` | `rootSessions` | The rows that stand alone in column one: a session whose parent is absent |
 | `renderer/src/components/shell/session-list.ts` | `buildSessionList` | Filter and order the flat session list, including project-level recency. |
 | `renderer/src/components/shell/session-list.ts` | `SessionListInput` *(type)* | Everything needed to filter and order the flat session list. |
 | `renderer/src/components/shell/session-list.ts` | `SessionListResult` *(type)* | The ordered rows and whether any facet is narrowing the list. |
 | `renderer/src/components/shell/session-projects.ts` | `sessionProjectIndex` | Map sessions to their project through the chat record that owns them. |
 | `renderer/src/components/shell/session-projects.ts` | `SessionProjectIndex` *(type)* | Resolve a session's project ID and name without repeating chat lookups. |
+| `renderer/src/components/shell/use-session-fork.ts` | `useSessionFork` | When to use: prepare a copy of a delegated thread from its row actions. A fork |
+| `renderer/src/components/shell/use-session-fork.ts` | `SessionForkState` *(type)* | What a row's fork menu needs: the busy mode and the action. |
 | `renderer/src/components/toolbox/toolbox-flow.ts` | `isNarrowSplit` | Whether the split's own container is too narrow for two panes. Read when a |
 | `renderer/src/components/toolbox/toolbox-flow.ts` | `usePendingFocus` | Queue a focus target and apply it after a render; an element that is not |
 | `renderer/src/components/toolbox/toolbox-flow.ts` | `useToolboxNavigation` | Selection handlers that move focus with the responsive panes. |
@@ -743,6 +816,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/stores/session-relay.ts` | `withOrigin` | Prefix a relayed message so the target can answer the session that sent it. |
 | `renderer/src/stores/session-relay.ts` | `relayToSession` | Send a prompt to another session and track its run state here. |
 | `renderer/src/stores/session-relay.ts` | `RelayOrigin` *(type)* | The session a relayed message came from. |
+| `renderer/src/stores/session-tabs-store.ts` | `useSessionTabsStore` | The one pending Back-to-parent reveal the chat pane is working through. The |
+| `renderer/src/stores/session-tabs-store.ts` | `AnchorRequest` *(type)* | A Back-to-parent request waiting for the parent's transcript to settle. The |
 | `renderer/src/stores/toolbox-run-store.ts` | `useToolboxRunStore` | Run state for the Toolbox, owned outside React so a slow run keeps its guard |
 | `renderer/src/stores/toolbox-run-store.ts` | `ToolRunState` *(type)* | One tool's run panel state: the in-flight guard and the latest two results. |
 | `shared/agent-config.ts` | `resolveInstructions` | A role's instructions, the agent's own sections, and each extra skill. |
@@ -787,6 +862,13 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/contracts.ts` | `PermissionReplyInput` *(type)* | Inferred input for replying to a permission request. |
 | `shared/events.ts` | `ToolUpdate` *(type)* | A partial tool update merged into an existing tool part. |
 | `shared/events.ts` | `AppEvent` *(type)* | The normalized event union the renderer consumes. |
+| `shared/fork-contracts.ts` | `createForkSchema` | Validate a request to copy a session into an independently running fork. |
+| `shared/fork-contracts.ts` | `forgetForkSchema` | Validate a fork id whose source link is being removed. |
+| `shared/fork-contracts.ts` | `CreateForkInput` *(type)* | Inferred input for creating a fork. |
+| `shared/fork-contracts.ts` | `ForgetForkInput` *(type)* | Inferred input for forgetting a fork's source link. |
+| `shared/fork-types.ts` | `SessionForkMode` *(type)* | How a fork's history was prepared before the caller received it. |
+| `shared/fork-types.ts` | `CreatedFork` *(type)* | A created fork and the mode that actually applies. It can differ from the |
+| `shared/fork-types.ts` | `SessionFork` *(type)* | The app-owned link from a fork back to the session it was copied from. |
 | `shared/git.ts` | `GitChange` *(type)* | One uncommitted change in a workspace, as the Changes panel lists it. |
 | `shared/git.ts` | `GitChangesResult` *(type)* | The change list plus whether the workspace is a git repository at all. |
 | `shared/git.ts` | `GitDiff` *(type)* | One file's diff: unified patch text, or a note when git has none to show. |
@@ -803,10 +885,12 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/mcp-settings.ts` | `applyMcpPresetSchema` | Validate an MCP preset application, optionally limited to chosen products. |
 | `shared/mcp-settings.ts` | `mcpEnvStatusSchema` | Validate an env-status query, optionally for one preset's servers. |
 | `shared/mcp-settings.ts` | `setMcpPresetEnabledSchema` | Validate switching a shipped preset's members on or off. |
+| `shared/mcp-settings.ts` | `setMcpClientIdSchema` | Validate storing one public client ID on a preset's members. |
 | `shared/mcp-settings.ts` | `mcpAuthStartSchema` | Validate starting sign-in for one server in one workspace. |
 | `shared/mcp-settings.ts` | `mcpAuthStatusSchema` | Validate a sign-in state query for one attempt. |
 | `shared/mcp-settings.ts` | `mcpAuthCompleteSchema` | Validate submitting the pasted code for one attempt. |
 | `shared/mcp-settings.ts` | `mcpAuthCancelSchema` | Validate abandoning one attempt. |
+| `shared/mcp-settings.ts` | `mcpBrokerAuthorizeSchema` | Validate a brokered sign-in: the app runs the OAuth itself for a preset server, |
 | `shared/mcp-settings.ts` | `SetMcpServerEnabledInput` *(type)* | Inferred input for toggling an app-owned MCP server. |
 | `shared/mcp-settings.ts` | `SetMcpDiscoveredInput` *(type)* | Inferred input for toggling an OpenCode-installed MCP server. |
 | `shared/mcp-settings.ts` | `AddMcpServerInput` *(type)* | Inferred input for adding an app-owned MCP server. |
@@ -965,7 +1049,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `FileInfo` *(type)* | Metadata about one workspace file, without its contents. |
 | `shared/workspace.ts` | `WorkspaceFileRef` *(type)* | One workspace-relative path scoped to an agent or a chat. |
 
-## Modules (232)
+## Modules (246)
 
 | File | Export | When to use |
 |---|---|---|
@@ -1001,6 +1085,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/ipc/handlers/workspace.ts` | `registerWorkspaceHandlers` | Register read-only workspace access plus the workspace-folder picker. |
 | `main/ipc/require-bot.ts` | `requireBot` | Resolve a bot by id, throwing when the id is unknown. |
 | `main/ipc/router.ts` | `registerIpc` | Register every IPC handler group against the main-process services. |
+| `main/mcp/broker/token-cache.ts` | `TokenCache` | When to use: hold the access tokens the broker has minted, one per server, and |
 | `main/mcp/discovery-service.ts` | `McpDiscovery` | When to use: the Settings tab asks which MCP servers OpenCode already has |
 | `main/mcp/discovery.ts` | `parseOpenCodeServers` | Read OpenCode's installed servers from a config file's text, sorted by name. |
 | `main/mcp/discovery.ts` | `discoverOpenCodeServers` | When to use: the Settings tab lists servers the user installed in OpenCode's |
@@ -1025,7 +1110,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/projects/config.ts` | `removeProjectConfig` | Remove the managed AGENTS.md block and managed agent files from a project. |
 | `main/projects/config.ts` | `applyManagedBlock` | Replace the managed block, preserving anything the project already had. |
 | `main/projects/config.ts` | `writeProjectConfig` | Write the project's AGENTS.md block and managed subagent files in place. |
-| `main/projects/config.ts` | `writeManagedAgents` | Write the subagent files for a roster without deleting anything: a project |
+| `main/projects/config.ts` | `writeManagedAgents` | Write the managed agent files for a roster without deleting anything: a project |
 | `main/projects/handoff.ts` | `writeHandoffBrief` | Write HANDOFF.md into a project folder, touching nothing else. |
 | `main/schedules/bridge.ts` | `ScheduleBridge` | Exposes the schedule proposal tool to OpenCode beside the Toolbox bridge, so an |
 | `main/schedules/cron.ts` | `assertCron` | Refuse an invalid cron before it is saved. |
@@ -1041,6 +1126,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/schedules/session-policy.ts` | `startsFresh` | When to use: decide whether the next run should start a new session. A zero |
 | `main/schedules/ticker.ts` | `SchedulerTicker` | The clock and run loop behind the scheduler: a light tick that starts due |
 | `main/schedules/usage.ts` | `sumUsage` | Sum one run's assistant-turn usage. Cost stays null unless at least one turn |
+| `main/sessions/fork-service.ts` | `ForkService` | Copy a session and own the link from the copy back to its source. A briefing |
+| `main/sessions/forks.ts` | `SessionForkStore` | Persist the app-owned link from each fork back to its source. OpenCode answers |
 | `main/settings.ts` | `SettingsService` | Persist per-user settings (module overrides, visibility, avatar packs, models). |
 | `main/storage/json-store.ts` | `JsonStore` | Small atomic JSON persistence for bots and settings. |
 | `main/storage/sqlite.ts` | `openDatabase` | Open a WAL SQLite database under a created folder, then apply the schema. |
@@ -1071,10 +1158,12 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/workspaces/locations.ts` | `folderName` | Turn a display name into a safe single-folder name. |
 | `main/workspaces/locations.ts` | `workspaceFolder` | A stable, readable folder for one workspace, suffixed to avoid collisions. |
 | `main/workspaces/locations.ts` | `WorkspaceLocations` | Resolve the configured or default workspace root and its subfolders. |
+| `renderer/src/components/chat/delegation-anchor.ts` | `findDelegationTurn` | When to use: find the turn that spawned a child thread, to scroll a returning |
 | `renderer/src/components/chat/roster-edits.ts` | `rosterOf` | The roster as the update request wants it: identity, no resolved details. |
 | `renderer/src/components/chat/roster-edits.ts` | `withSpendMode` | The same roster with one participant's model slot switched. |
 | `renderer/src/components/chat/roster-edits.ts` | `withModel` | The same roster with one participant's model chosen for this session. |
 | `renderer/src/components/chat/roster-edits.ts` | `withoutParticipant` | The same roster without one participant. |
+| `renderer/src/components/chat/send-queue.ts` | `serialise` | Run work for one key at a time, in order. |
 | `renderer/src/components/chat/use-composer-commands.ts` | `useComposerCommands` | Wire the composer's slash commands to the app stores. |
 | `renderer/src/components/common/color-value.ts` | `isHexColor` | True when the value is a six-digit `#rrggbb` hex colour. |
 | `renderer/src/components/common/color-value.ts` | `normalizeHexColor` | Lowercase a valid hex colour; anything else, including legacy tokens, is not emitted. |
@@ -1084,13 +1173,16 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/explorer/status-mark.ts` | `statusTone` | The mark's colour: additions green, deletions red, the rest neutral. |
 | `renderer/src/components/explorer/use-file-diff.ts` | `useFileDiff` | The working-tree diff for one file, loaded only while the Diff view asks. |
 | `renderer/src/components/explorer/use-file-info.ts` | `useFileInfo` | When to use: the viewer header needs a file's size without decoding it, |
+| `renderer/src/components/projects/project-roster.ts` | `rosterSummary` | The roster line for a project: agents, teams, both, or nothing when it has none. |
 | `renderer/src/components/schedules/schedule-format.ts` | `formatCost` | "$0.0042" below one cent, "$0.12" from there up, so small spend never reads as zero. |
 | `renderer/src/components/schedules/schedule-format.ts` | `formatTokens` | "340", "1.2k", "45k", "2.3m" — compact token counts. |
 | `renderer/src/components/schedules/schedule-presets.ts` | `DEFAULT_CRON` | The cron a fresh schedule starts from: every hour on the hour. |
 | `renderer/src/components/schedules/schedule-time.ts` | `absoluteTime` | Absolute local time for tooltips. |
 | `renderer/src/components/schedules/schedule-time.ts` | `scheduleStatusText` | One compact status line for a schedule, as text: run state over next run. |
+| `renderer/src/components/settings/mcp-attempt-start.ts` | `startAttempt` | When to use: begin one sign-in attempt, bounded. A start that arrives after the |
 | `renderer/src/components/settings/role-icon.ts` | `roleIcon` | Resolve a role's icon role to the default pack asset and colour. |
 | `renderer/src/components/settings/use-panel-flow.ts` | `usePanelFlow` | Track which item in a collection is open in a detail panel, and hand focus |
+| `renderer/src/components/shell/session-initials.ts` | `sessionInitials` | Up to two initials for a chip too narrow for a title: the first letter of the |
 | `renderer/src/components/shell/use-new-conversation.ts` | `useNewConversation` | The conversation roster: pick one or many, and one of your agents hosts it. |
 | `renderer/src/components/toolbox/toolbox-proposal-format.ts` | `kindLabel` | "New tool" or "New version" in words, for a row chip or a detail heading. |
 | `renderer/src/components/toolbox/toolbox-proposal-format.ts` | `verdictLabel` | The discovery verdict in words; the UI never relies on colour alone. |
@@ -1137,8 +1229,12 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/stores/agent-settings-store.ts` | `useAgentSettingsStore` | Role library, avatar packs, and the global model defaults. |
 | `renderer/src/stores/app-store.ts` | `useAppStore` | The renderer app store; select narrow slices from it. |
 | `renderer/src/stores/chat-store.ts` | `useChatStore` | Chats with invited participants, keyed to their OpenCode sessions. |
+| `renderer/src/stores/draft-store.ts` | `draftText` | The text a composer should start with; no entry reads as empty. |
+| `renderer/src/stores/draft-store.ts` | `useDraftStore` | Composer drafts, keyed by session id. Ephemeral: not persisted or sent anywhere. |
 | `renderer/src/stores/project-store.ts` | `useProjectStore` | Projects: a folder plus the roster and brief that run inside it. |
 | `renderer/src/stores/read-store.ts` | `useReadStore` | When each session was last opened and when its last run finished. |
+| `renderer/src/stores/session-ancestors.ts` | `sessionAncestorIDs` | A session's ancestors, root first, stopping at an unknown parent or a repeat. |
+| `renderer/src/stores/session-ancestors.ts` | `sessionDescendantIDs` | Every session below `rootID`, in the list's own order, root excluded. Depth is |
 | `renderer/src/stores/settings-actions.ts` | `createSettingsActions` | Settings reads and writes shared by the app store. |
 | `renderer/src/stores/store-utils.ts` | `messageOf` | Turn an unknown thrown value into a display string. |
 | `renderer/src/stores/store-utils.ts` | `localID` | Generate a temporary id for an optimistic local row. |
@@ -1146,7 +1242,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/stores/team-store.ts` | `useTeamStore` | Reusable teams: a named roster plus the brief it works from. |
 | `renderer/src/stores/tool-presence-store.ts` | `useToolPresenceStore` | How much the schedule entry points need from the toolbox: whether a tool |
 | `renderer/src/stores/toolbox-store.ts` | `useToolboxStore` | The one piece of Toolbox state the sidebar and the page both need. Tool data |
-| `renderer/src/stores/view-actions.ts` | `createViewActions` | Navigation, panel and selection setters; no IO, no model turns. |
+| `renderer/src/stores/view-actions.ts` | `createViewActions` | Navigation, panel, selection and notice setters; no IO, no model turns. |
+| `shared/agent-context.ts` | `withAgentContext` | Prefix a message with the agent that wrote the reply before it. |
+| `shared/agent-context.ts` | `stripAgentContext` | The user's text without the marker, or the text unchanged when there is none. |
 | `shared/config.ts` | `appConfig` | Build-time configuration: user-facing labels and module defaults. |
 | `shared/links.ts` | `openExternalSchema` | Validate a web link before handing it to the operating system. |
 | `shared/mcp-presets.ts` | `requirePreset` | Resolve one shipped preset by id; an unknown id is a caller error. |

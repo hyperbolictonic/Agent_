@@ -2,13 +2,14 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-457 modules, 1166 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+495 modules, 1264 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
 | `main/background.ts` | 2: BackgroundService, BackgroundHooks |
 | `main/bots/registry.ts` | 2: BotRegistry, BotPatch |
 | `main/bots/workspace.ts` | 3: buildAgentsDocument, scaffoldWorkspace, writeAgentsDocument |
+| `main/chats/adopt.ts` | 2: adoptIntoEmptyProject, AdoptDeps |
 | `main/chats/convert.ts` | 2: convertSession, ConvertDeps |
 | `main/chats/participants.ts` | 1: resolveParticipants |
 | `main/chats/project-session.ts` | 4: projectTeams, resolveProjectPool, teamParticipants, requireTeam |
@@ -41,6 +42,13 @@
 | `main/ipc/require-bot.ts` | 1: requireBot |
 | `main/ipc/router.ts` | 1: registerIpc |
 | `main/mcp/bridge.ts` | 3: enabledMcpRows, McpBridge, McpLookupRow |
+| `main/mcp/broker/broker.ts` | 3: McpBroker, BrokerServer, BrokerDeps |
+| `main/mcp/broker/loopback.ts` | 4: openLoopback, createState, Loopback, LoopbackOptions |
+| `main/mcp/broker/pkce.ts` | 11: createPkce, challengeOf, authorizeUrl, exchangeCode, refreshTokens, GOOGLE_OAUTH, BrokerTokens, PkcePair, … (11) |
+| `main/mcp/broker/proxy.ts` | 3: BrokerProxy, ProxyRoute, ProxyDeps |
+| `main/mcp/broker/refresh-store.ts` | 2: RefreshTokenStore, RefreshCipher |
+| `main/mcp/broker/service.ts` | 9: brokerRoutes, secretForClient, ensureTray, GOOGLE_PRESET_ID, GOOGLE_CREDENTIAL_ID, BROKER_PROXY_PORT, McpBrokerService, BrokerStatus, … (9) |
+| `main/mcp/broker/token-cache.ts` | 1: TokenCache |
 | `main/mcp/discovery-service.ts` | 1: McpDiscovery |
 | `main/mcp/discovery.ts` | 2: parseOpenCodeServers, discoverOpenCodeServers |
 | `main/mcp/materialize.ts` | 1: writeMcpConfig |
@@ -49,12 +57,14 @@
 | `main/mcp/registry.ts` | 1: McpRegistry |
 | `main/opencode/adapter/auth.ts` | 1: OpenCodeAuth |
 | `main/opencode/adapter/catalog.ts` | 1: OpenCodeCatalog |
+| `main/opencode/adapter/compact.ts` | 1: compactSession |
+| `main/opencode/adapter/compaction-state.ts` | 1: compactionState |
 | `main/opencode/adapter/connection.ts` | 2: OpenCodeConnection, Client |
 | `main/opencode/adapter/diff.ts` | 1: sessionDiff |
 | `main/opencode/adapter/directory-bridge.ts` | 2: withMcpBridges, DirectoryBridge |
 | `main/opencode/adapter/events.ts` | 1: OpenCodeEvents |
 | `main/opencode/adapter/fork.ts` | 1: forkSession |
-| `main/opencode/adapter/inbox.ts` | 1: inbox |
+| `main/opencode/adapter/inbox.ts` | 3: inbox, compactionPending, clearInbox |
 | `main/opencode/adapter/index.ts` | 1: createOpenCodeAdapter |
 | `main/opencode/adapter/instructions.ts` | 1: setInstruction |
 | `main/opencode/adapter/mcp.ts` | 1: clientMcp |
@@ -62,11 +72,12 @@
 | `main/opencode/adapter/permissions.ts` | 1: OpenCodePermissions |
 | `main/opencode/adapter/ready-socket.ts` | 3: readySocket, readyWhenListed, ReadySocket |
 | `main/opencode/adapter/sessions.ts` | 2: sessionDirectory, OpenCodeSessions |
+| `main/opencode/adapter/wait.ts` | 1: waitSession |
 | `main/opencode/normalize/content.ts` | 1: textFromContent |
 | `main/opencode/normalize/event.ts` | 1: normalizeEvent |
 | `main/opencode/normalize/session.ts` | 5: toSessionSummary, toModelOption, toAgentOption, toApprovalPart, toChatTurns |
 | `main/opencode/normalize/types.ts` | 7: RawEvent, RawSessionInfo, RawToolState, RawAssistantContent, RawUserMessage, RawAssistantMessage, RawMessage |
-| `main/opencode/port.ts` | 3: ClientMcpHandle, CreateSessionRequest, OpenCodePort |
+| `main/opencode/port.ts` | 4: CompactionState, ClientMcpHandle, CreateSessionRequest, OpenCodePort |
 | `main/opencode/supervisor.ts` | 1: OpenCodeSupervisor |
 | `main/projects/config.ts` | 6: teamInstruction, rosterInstruction, removeProjectConfig, applyManagedBlock, writeProjectConfig, writeManagedAgents |
 | `main/projects/handoff.ts` | 1: writeHandoffBrief |
@@ -90,6 +101,8 @@
 | `main/schedules/tool-tick.ts` | 2: runToolSchedule, ToolTickDeps |
 | `main/schedules/usage.ts` | 1: sumUsage |
 | `main/schedules/watcher.ts` | 3: RunWatcher, RunOutcome, RunWaitResult |
+| `main/sessions/fork-service.ts` | 1: ForkService |
+| `main/sessions/forks.ts` | 1: SessionForkStore |
 | `main/sessions/owned.ts` | 3: sessionDirectories, listSessions, SessionWorkspace |
 | `main/settings.ts` | 1: SettingsService |
 | `main/storage/json-store.ts` | 1: JsonStore |
@@ -113,22 +126,9 @@
 | `main/tools/manifest.ts` | 9: hashCode, assertToolID, assertEntry, runtimeForEntry, assertEntryRuntime, toolPaths, isToolManifest, toSummary, … (9) |
 | `main/tools/proposals.ts` | 1: ToolProposals |
 | `main/tools/runner.ts` | 1: ToolRunner |
-| `main/tools/search.ts` | 3: searchTools, SearchHit, SearchOptions |
-| `main/tools/service.ts` | 1: ToolboxService |
-| `main/tools/store.ts` | 1: ToolStore |
-| `main/tools/taxonomy.ts` | 3: normaliseTag, normaliseTags, searchTerms |
-| `main/workspace-protocol.ts` | 2: registerWorkspaceScheme, registerWorkspaceProtocol |
-| `main/workspaces/git.ts` | 2: initializeWorkspaceRepo, ensureWorkspaceRepo |
-| `main/workspaces/locations.ts` | 3: folderName, workspaceFolder, WorkspaceLocations |
-| `main/workspaces/repos.ts` | 2: backfillWorkspaceRepos, WorkspaceRoots |
-| `renderer/src/App.tsx` | 1: App |
-| `renderer/src/components/activity/activity-list.tsx` | 1: ActivityList |
-| `renderer/src/components/agents/agent-avatar-dialog.tsx` | 1: AgentAvatarDialog |
-| `renderer/src/components/agents/agent-definition.tsx` | 1: AgentDefinition |
-| `renderer/src/components/agents/agent-manager.tsx` | 1: AgentManager |
 
-… and 320 more module(s) — grep the full index.
+… and 358 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 
-> 31 user-facing surface(s) (+26 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).
+> 31 user-facing surface(s) (+27 primitive(s)) are catalogued in [SURFACES.md](SURFACES.md) — one surface per capability; find one before adding one (`check-surfaces.mjs --find "<job>"`).
