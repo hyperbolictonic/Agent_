@@ -290,3 +290,7 @@ chat, streaming, reasoning, tools, approvals, sessions, workspace files, and a
 packaged app. It is past the experimental stage — the architecture, the gates and
 the tests are deliberate — but interfaces and stored data still change, so expect
 to revisit anything built against it. The Hypagon Gateway adapter is next.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
