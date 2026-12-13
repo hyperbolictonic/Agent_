@@ -48,7 +48,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/transcript.tsx` | `Transcript` | When to use: render one session's transcript, with the speaker headers, reply |
 | `renderer/src/components/chat/turn-anchor-reveal.tsx` | `TurnAnchorReveal` | When to use: reveal the turn that spawned a thread, from inside the message |
 | `renderer/src/components/chat/turn-diff.tsx` | `TurnDiff` | A reply's changes, expanded in the transcript: the file list and each patch |
-| `renderer/src/components/chat/turn-view.tsx` | `TurnView` | Render one chat bubble from the turns an agent wrote.  * @primitive Renders one chat turn. |
+| `renderer/src/components/chat/turn-view.tsx` | `TurnView` | Render the chat bubble made of the turns one speaker wrote. |
 | `renderer/src/components/common/background-swatches.tsx` | `BackgroundSwatches` | Swatches for transparent, preset, and custom avatar backgrounds. |
 | `renderer/src/components/common/color-picker.tsx` | `ColorPicker` | A controlled colour picker: preset swatches, an optional transparent swatch and a |
 | `renderer/src/components/common/create-dialog.tsx` | `CreateDialog` | Dialog chrome for "name it, then create it" flows. |

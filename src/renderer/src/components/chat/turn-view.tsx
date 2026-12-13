@@ -186,7 +186,10 @@ function AgentBubble({
   )
 }
 
-/** Render one chat bubble from the turns an agent wrote.  * @primitive Renders one chat turn.
+/**
+ * Render the chat bubble made of the turns one speaker wrote.
+ *
+ * @primitive Renders one chat turn group.
  */
 export function TurnView({
   turns,

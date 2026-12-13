@@ -469,10 +469,10 @@ when its team brief or roster changes, and workspace migration.
 - Center: chat thread in a `MessageScroller`, composer pinned at the bottom. The
   header shows **Project / Session** for project sessions and the session title
   alone otherwise. Assistant messages carry the speaking agent's avatar and name
-  once per consecutive group, with a group-level timestamp and no bubble around
-  long-form output; user messages keep their bubble. A polite live region
-  announces pending approvals. When **Agents** is selected, the agent manager
-  replaces the chat and tool panel.
+  once per consecutive group, with a group-level timestamp; replies from one
+  speaker share a single lightly tinted bubble, and user messages keep theirs. A
+  polite live region announces pending approvals. When **Agents** is selected,
+  the agent manager replaces the chat and tool panel.
 - Settings: the cog replaces the main column (chat and tool panel) with a
   full-width Settings pane and collapses the view sidebar, restoring it when
   Settings closes. The rail lists **General**, **Agents**, and **Modules**;
