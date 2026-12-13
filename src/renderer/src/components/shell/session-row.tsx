@@ -5,38 +5,15 @@ import { Grow } from '@/components/common'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import type { Bot, SessionSummary } from '../../../../shared/types'
-import { SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar'
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar'
 import { agentIconFor } from '@/lib/agent-icons'
 import { useAppStore } from '@/stores/app-store'
 import { unreadCount, unreadForSession, useScheduleStore } from '@/stores/schedule-store'
 import { AgentAvatar } from './agent-avatar'
 import { ReviewAction } from './review-action'
 import { SessionActions } from './session-actions'
+import type { SessionAttentionApi } from './session-attention'
 import { StatusMark, type SessionAttention } from './status-mark'
-
-/** The muted second line: a project or agent name, plus the visible thread count. */
-function RowDetail({
-  detail,
-  childCount
-}: {
-  detail?: string
-  childCount: number
-}): React.JSX.Element | null {
-  if (!detail && childCount === 0) return null
-  const count =
-    childCount > 0
-      ? label(childCount === 1 ? 'threads.childCountOne' : 'threads.childCount', {
-          count: childCount
-        })
-      : ''
-  return (
-    <span className="flex min-w-0 items-center gap-1 text-[10px] text-muted-foreground">
-      {detail ? <span className="truncate">{detail}</span> : null}
-      {detail && count ? <span aria-hidden="true">·</span> : null}
-      {count ? <span className="shrink-0">{count}</span> : null}
-    </span>
-  )
-}
 
 /** The unread bell, review shortcut and hover actions at the end of a row. */
 function RowActions({
@@ -77,7 +54,10 @@ function RowActions({
   )
 }
 
-/** One session row with its agent icon and hover actions. */
+/**
+ * One root session row with its agent icon and hover actions. Threads are not
+ * rows: a thread belongs to the conversation strip, so this row never nests.
+ */
 export function SessionRow({
   session,
   bots,
@@ -85,11 +65,6 @@ export function SessionRow({
   running,
   attention,
   detail,
-  depth = 0,
-  context = false,
-  childCount = 0,
-  disclosure,
-  subtree,
   onSelect
 }: {
   session: SessionSummary
@@ -97,18 +72,8 @@ export function SessionRow({
   active: boolean
   running: boolean
   attention?: SessionAttention
-  /** The project or team the session belongs to; child rows show their agent instead. */
+  /** The project or team the session belongs to, on the muted second line. */
   detail?: string
-  /** Nesting depth, 0 for a top-level session. Goes in the accessible description. */
-  depth?: number
-  /** True when the row is only shown as the path to a filtered descendant. */
-  context?: boolean
-  /** Direct children that are currently visible, for the second line. */
-  childCount?: number
-  /** The thread chevron, a sibling of the row button rather than nested inside it. */
-  disclosure?: React.ReactNode
-  /** Nested rows, rendered below this row inside the same list item. */
-  subtree?: React.ReactNode
   onSelect: () => void
 }): React.JSX.Element {
   const bot = bots.find((item) => item.id === session.botID)
@@ -117,15 +82,6 @@ export function SessionRow({
   const setSidebarView = useAppStore((state) => state.setSidebarView)
   const unread = unreadForSession(schedules, session.id)
   const unreadTotal = unread.reduce((count, schedule) => count + unreadCount(schedule), 0)
-  const secondLine = depth > 0 ? (session.agent ?? bot?.name) : detail
-  const nested = Boolean(secondLine) || childCount > 0
-  const description = [
-    depth > 0 ? label('threads.depth', { depth }) : '',
-    context ? label('threads.contextAncestor') : ''
-  ]
-    .filter(Boolean)
-    .join(' ')
-  const descriptionID = `session-thread-description-${session.id}`
 
   const openScheduledLog = (): void => {
     const target = unread[0]
@@ -137,13 +93,11 @@ export function SessionRow({
   return (
     <SidebarMenuItem className="group/session">
       <div className="flex items-center gap-1">
-        {disclosure}
         <SidebarMenuButton
-          className={cn('basis-0 flex-1 min-w-0', nested && 'h-auto py-1')}
+          className={cn('basis-0 flex-1 min-w-0', detail && 'h-auto py-1')}
           isActive={active}
           onClick={onSelect}
           tooltip={session.title}
-          aria-describedby={description ? descriptionID : undefined}
         >
           {bot ? (
             <AgentAvatar
@@ -162,14 +116,11 @@ export function SessionRow({
           <StatusMark attention={attention} running={running} />
           <Grow>
             <span className="block truncate">{session.title}</span>
-            <RowDetail detail={secondLine} childCount={childCount} />
+            {detail ? (
+              <span className="block truncate text-[10px] text-muted-foreground">{detail}</span>
+            ) : null}
           </Grow>
         </SidebarMenuButton>
-        {description ? (
-          <span id={descriptionID} className="sr-only">
-            {description}
-          </span>
-        ) : null}
         <RowActions
           session={session}
           active={active}
@@ -179,7 +130,44 @@ export function SessionRow({
           onSelect={onSelect}
         />
       </div>
-      {subtree}
     </SidebarMenuItem>
+  )
+}
+
+/**
+ * The root rows of a session column. Both columns show roots and only roots, so
+ * the list, its attention marks and its subtitles are spelled once.
+ */
+export function SessionRowList({
+  rows,
+  bots,
+  activeSessionID,
+  attention,
+  detailOf,
+  onSelect
+}: {
+  rows: SessionSummary[]
+  bots: Bot[]
+  activeSessionID: string | null
+  attention: SessionAttentionApi
+  /** The project or team line for one row, when it has one. */
+  detailOf: (session: SessionSummary) => string | undefined
+  onSelect: (sessionID: string) => void
+}): React.JSX.Element {
+  return (
+    <SidebarMenu>
+      {rows.map((session) => (
+        <SessionRow
+          key={session.id}
+          session={session}
+          bots={bots}
+          active={session.id === activeSessionID}
+          running={attention.isRunning(session)}
+          attention={attention.attentionOf(session)}
+          detail={detailOf(session)}
+          onSelect={() => onSelect(session.id)}
+        />
+      ))}
+    </SidebarMenu>
   )
 }

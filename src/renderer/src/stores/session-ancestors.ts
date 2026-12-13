@@ -16,14 +16,32 @@ export function sessionAncestorIDs(sessions: SessionSummary[], sessionID: string
   return chain
 }
 
-/** The expansion map with each given session expanded, unchanged when it already is. */
-export function expandSessions(
-  expanded: Record<string, boolean>,
-  sessionIDs: string[]
-): Record<string, boolean> {
-  const pending = sessionIDs.filter((sessionID) => expanded[sessionID] !== true)
-  if (pending.length === 0) return expanded
-  const next = { ...expanded }
-  for (const sessionID of pending) next[sessionID] = true
-  return next
+/** True when following raw parent links from `session` reaches `rootID`. */
+function descendsFrom(
+  byID: Map<string, SessionSummary>,
+  session: SessionSummary,
+  rootID: string
+): boolean {
+  const seen = new Set<string>([session.id])
+  let parentID = session.parentID
+  while (parentID) {
+    if (parentID === rootID) return true
+    if (seen.has(parentID)) return false
+    seen.add(parentID)
+    parentID = byID.get(parentID)?.parentID
+  }
+  return false
+}
+
+/**
+ * Every session below `rootID`, in the list's own order, root excluded. Depth is
+ * not flattened away: a grandchild is included, so a child that delegates does
+ * not hide its own thread. A parent missing from the list ends that chain, so a
+ * session orphaned by a deletion never appears here.
+ */
+export function sessionDescendantIDs(sessions: SessionSummary[], rootID: string): string[] {
+  const byID = new Map(sessions.map((session) => [session.id, session]))
+  return sessions
+    .filter((session) => session.id !== rootID && descendsFrom(byID, session, rootID))
+    .map((session) => session.id)
 }

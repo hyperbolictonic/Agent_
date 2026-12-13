@@ -1,14 +1,12 @@
 import { create } from 'zustand'
 import { withAgentContext } from '../../../shared/agent-context'
-import type { ChatTurn } from '../../../shared/types'
+import type { ChatTurn, SessionSummary } from '../../../shared/types'
 import type { AppState } from './app-state'
 import { EMPTY_SESSION_FACETS } from './app-state'
 import { useAgentSettingsStore } from './agent-settings-store'
 import { applyEvent } from './event-reducer'
 import { localID, messageOf } from './store-utils'
 import { relayToSession } from './session-relay'
-import { expandSessions, sessionAncestorIDs } from './session-ancestors'
-import { useSessionTabsStore } from './session-tabs-store'
 import { useChatStore } from './chat-store'
 import { useProjectStore } from './project-store'
 import { useReadStore } from './read-store'
@@ -18,6 +16,14 @@ import { createViewActions } from './view-actions'
 
 let started = false
 let sessionRefreshTimer: ReturnType<typeof setTimeout> | null = null
+
+/**
+ * Keep the selected session while the list still holds it, otherwise let the
+ * column empty. The session list is the only record of what is open.
+ */
+function survivingActive(sessions: SessionSummary[], previous: string | null): string | null {
+  return previous && sessions.some((session) => session.id === previous) ? previous : null
+}
 
 /** The renderer app store; select narrow slices from it. */
 export const useAppStore = create<AppState>()((set, get) => ({
@@ -49,7 +55,6 @@ export const useAppStore = create<AppState>()((set, get) => ({
   sessionQuery: '',
   sessionFacets: EMPTY_SESSION_FACETS,
   sessionSort: 'recent',
-  expandedSessions: {},
   appVersion: '',
   error: null,
   notice: null,
@@ -116,9 +121,8 @@ export const useAppStore = create<AppState>()((set, get) => ({
     try {
       const sessions = await window.api.listSessions()
       const previous = get().activeSessionID
-      const activeSessionID = useSessionTabsStore.getState().recover(sessions, previous)
+      const activeSessionID = survivingActive(sessions, previous)
       set({ sessions, activeSessionID })
-      if (activeSessionID && activeSessionID !== previous) await get().selectSession(activeSessionID)
     } catch (error) {
       set({ error: messageOf(error) })
     }
@@ -180,15 +184,12 @@ export const useAppStore = create<AppState>()((set, get) => ({
     const session = get().sessions.find((item) => item.id === sessionID)
     const botID = session?.botID ?? get().activeBotID
     const botChanged = botID !== get().activeBotID
-    const ancestors = sessionAncestorIDs(get().sessions, sessionID)
-    useSessionTabsStore.getState().open(sessionID, get().sessions)
-    set((state) => ({
+    set({
       activeSessionID: sessionID,
       activeBotID: botID,
       settingsOpen: false,
-      expandedSessions: expandSessions(state.expandedSessions, ancestors),
       ...(botChanged ? { approvals: {}, selectedFile: null } : {})
-    }))
+    })
     await get().reloadTurns(sessionID)
     void get().loadApprovals()
   },
@@ -196,7 +197,6 @@ export const useAppStore = create<AppState>()((set, get) => ({
   async openSession(session) {
     useReadStore.getState().markRead(session.id)
     const botChanged = session.botID !== get().activeBotID
-    const ancestors = sessionAncestorIDs(get().sessions, session.id)
     set((state) => ({
       sessions: state.sessions.some((item) => item.id === session.id)
         ? state.sessions.map((item) => (item.id === session.id ? session : item))
@@ -208,10 +208,8 @@ export const useAppStore = create<AppState>()((set, get) => ({
       newSessionOpen: false,
       sessionQuery: '',
       sessionFacets: EMPTY_SESSION_FACETS,
-      expandedSessions: expandSessions(state.expandedSessions, ancestors),
       ...(botChanged ? { approvals: {}, selectedFile: null } : {})
     }))
-    useSessionTabsStore.getState().open(session.id, get().sessions)
     await get().reloadTurns(session.id)
     void get().loadApprovals()
   },
@@ -247,8 +245,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
     try {
       await window.api.removeSession(sessionID)
       const sessions = get().sessions.filter((session) => session.id !== sessionID)
-      const previous = get().activeSessionID
-      const activeSessionID = useSessionTabsStore.getState().recover(sessions, previous)
+      const activeSessionID = survivingActive(sessions, get().activeSessionID)
       set((state) => {
         const turns = { ...state.turns }
         delete turns[sessionID]
@@ -256,8 +253,6 @@ export const useAppStore = create<AppState>()((set, get) => ({
       })
       await useChatStore.getState().load()
       useReadStore.getState().forget(sessionID)
-      if (activeSessionID && activeSessionID !== previous)
-        await get().selectSession(activeSessionID)
     } catch (error) {
       set({ error: messageOf(error) })
     }

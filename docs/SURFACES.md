@@ -32,7 +32,7 @@ One row per user-facing entry point. A capability owns exactly one surface.
 | `toolbox.edit` | `ToolboxDialog` | Create or edit one local tool. |
 | `toolbox.proposals` | `ToolboxProposalsDialog` | Review and decide an agent's tool proposal. |
 | `view.agents` | `AgentsView` | Roster of app agents and OpenCode agents. |
-| `view.projects` | `ProjectsView` | Project folders, nested sessions, and management actions. |
+| `view.projects` | `ProjectsView` | Project folders, their sessions and management actions. |
 | `view.schedules` | `SchedulesView` | Manage recurring agent prompts or tool runs and their run status. |
 | `view.sessions` | `SessionsView` | Sessions with project subtitles, sorting, and filters. |
 | `view.settings` | `SettingsPane` | Settings surface with General, Toolbox, MCP, Agents, and Modules. |

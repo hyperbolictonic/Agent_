@@ -38,11 +38,13 @@ export function ChatWorkspace(): React.JSX.Element {
     <>
       <div className="flex min-h-0 flex-1">
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          {/* The thread strip sits above the session title: its tabs describe
+              where this conversation came from, before the title names it. */}
+          <SessionTabs />
           <TopBar
             configOpen={configOpen}
             onToggleConfig={() => setConfigFor(configOpen ? null : activeSessionID)}
           />
-          <SessionTabs />
           <AppNotice />
           <SessionConfigPanel open={configOpen} />
           <ChatPane dimmed={configOpen} />

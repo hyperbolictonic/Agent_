@@ -30,8 +30,7 @@ const ATTENTION_RANK: Record<SessionAttention, number> = {
 
 /**
  * The most urgent state in the list, or undefined when none is set.
- * Used to fold a collapsed thread's hidden descendants into its own mark, and
- * to fold a project's sessions into its folder mark.
+ * Used to fold a project's sessions into its folder mark.
  */
 export function worstAttention(
   attentions: (SessionAttention | undefined)[]

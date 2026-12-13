@@ -23,6 +23,16 @@ export interface SessionListResult {
   filtering: boolean
 }
 
+/**
+ * The rows that stand alone in column one: a session whose parent is absent
+ * from the list. A thread whose parent is filtered out, or deleted, is its own
+ * root here rather than disappearing with the parent.
+ */
+export function rootSessions(sessions: SessionSummary[]): SessionSummary[] {
+  const listed = new Set(sessions.map((session) => session.id))
+  return sessions.filter((session) => !session.parentID || !listed.has(session.parentID))
+}
+
 /** Filter and order the flat session list, including project-level recency. */
 export function buildSessionList(input: SessionListInput): SessionListResult {
   const { projectIDOf } = sessionProjectIndex(input.projects, input.chats)

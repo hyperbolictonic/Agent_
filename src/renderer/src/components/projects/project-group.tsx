@@ -19,11 +19,10 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { ReviewAction } from '@/components/shell/review-action'
-import { SessionThreadList } from '@/components/shell/session-thread-row'
-import { buildSessionThreads } from '@/components/shell/session-threads'
+import { rootSessions } from '@/components/shell/session-list'
+import { SessionRowList } from '@/components/shell/session-row'
 import { worstAttention, type SessionAttentionApi } from '@/components/shell/session-attention'
 import { StatusMark, type SessionAttention } from '@/components/shell/status-mark'
-import { useAppStore } from '@/stores/app-store'
 import { ProjectSchedules } from './project-schedules'
 import { rosterSummary } from './project-roster'
 
@@ -132,7 +131,7 @@ function ProjectHeader({
   )
 }
 
-/** A project folder with its sessions threaded underneath and management actions. */
+/** A project folder with its root sessions underneath and management actions. */
 export function ProjectGroup({
   project,
   sessions,
@@ -158,17 +157,10 @@ export function ProjectGroup({
   onManage: () => void
   onDelete: () => void
 }): React.JSX.Element {
-  const expandedSessions = useAppStore((state) => state.expandedSessions)
-  const setSessionExpanded = useAppStore((state) => state.setSessionExpanded)
-  // Same forest and the same shared expansion map as the Sessions view, so a
-  // thread opened in one column is open in the other. A parent outside this
-  // project is not in the group, so its child correctly becomes a root here.
-  const threads = buildSessionThreads({
-    sessions,
-    ordered: sessions,
-    filtering: false,
-    expanded: expandedSessions
-  })
+  // Only the project's roots are rows: a thread belongs to the conversation
+  // strip. A parent outside this project is not in the group, so its child
+  // correctly becomes a root here.
+  const rows = rootSessions(sessions)
   const approvalTarget = sessions.find((session) => attention.attentionOf(session) === 'approval')
   const reviewTarget =
     approvalTarget ??
@@ -197,17 +189,13 @@ export function ProjectGroup({
       {open ? (
         sessions.length > 0 ? (
           <div className="ms-4 border-s border-border/60 ps-1">
-            <SessionThreadList
-              nodes={threads.roots}
+            <SessionRowList
+              rows={rows}
               bots={bots}
               activeSessionID={activeSessionID}
               attention={attention}
               detailOf={(session) =>
                 chats.find((chat) => chat.sessionID === session.id)?.projectTeamName
-              }
-              expanded={threads.expanded}
-              onToggle={(sessionID) =>
-                setSessionExpanded(sessionID, !threads.expanded.has(sessionID))
               }
               onSelect={onSelect}
             />

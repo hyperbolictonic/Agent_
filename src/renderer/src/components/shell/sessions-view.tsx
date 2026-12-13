@@ -6,13 +6,12 @@ import { EMPTY_SESSION_FACETS } from '@/stores/app-state'
 import { useChatStore } from '@/stores/chat-store'
 import { useProjectStore } from '@/stores/project-store'
 import { useReadStore } from '@/stores/read-store'
-import { buildSessionList } from './session-list'
+import { buildSessionList, rootSessions } from './session-list'
 import { SessionEmptyState } from './session-empty'
 import { SessionFilters } from './session-filters'
 import { sessionProjectIndex } from './session-projects'
+import { SessionRowList } from './session-row'
 import { sessionAttention, type SessionAttentionApi } from './session-attention'
-import { SessionThreadList } from './session-thread-row'
-import { buildSessionThreads, type SessionThreadResult } from './session-threads'
 
 /** The filters and rows the Sessions view lays out. */
 interface SessionsViewState {
@@ -20,7 +19,7 @@ interface SessionsViewState {
   body: React.ComponentProps<typeof SessionListBody>
 }
 
-/** Read the stores once and derive the flat list, thread forest and filters. */
+/** Read the stores once and derive the root rows and the filters. */
 function useSessionsView(): SessionsViewState {
   const sessions = useAppStore((state) => state.sessions)
   const roster = useAgentRoster()
@@ -34,8 +33,6 @@ function useSessionsView(): SessionsViewState {
   const setFacets = useAppStore((state) => state.setSessionFacets)
   const sort = useAppStore((state) => state.sessionSort)
   const setSort = useAppStore((state) => state.setSessionSort)
-  const expandedSessions = useAppStore((state) => state.expandedSessions)
-  const setSessionExpanded = useAppStore((state) => state.setSessionExpanded)
   const setNewSessionOpen = useAppStore((state) => state.setNewSessionOpen)
   const chats = useChatStore((state) => state.chats)
   const projects = useProjectStore((state) => state.projects)
@@ -59,12 +56,6 @@ function useSessionsView(): SessionsViewState {
     attention
   })
   const { projectNameOf } = sessionProjectIndex(projects, chats)
-  const threads = buildSessionThreads({
-    sessions,
-    ordered: visible,
-    filtering,
-    expanded: expandedSessions
-  })
 
   const clearFilters = (): void => {
     setQuery('')
@@ -86,13 +77,11 @@ function useSessionsView(): SessionsViewState {
       onNewSession: () => setNewSessionOpen(true)
     },
     body: {
-      nodes: threads.roots,
+      rows: rootSessions(visible),
       bots: roster.bots,
       activeSessionID,
       attention,
       detailOf: (session) => projectNameOf(session) || undefined,
-      expanded: threads.expanded,
-      onToggle: (sessionID) => setSessionExpanded(sessionID, !threads.expanded.has(sessionID)),
       onSelect: (sessionID) => void selectSession(sessionID),
       empty: visible.length === 0,
       filtering,
@@ -115,27 +104,23 @@ export function SessionsView(): React.JSX.Element {
   )
 }
 
-/** The thread rows, or the empty state when no session matches. */
+/** The root session rows, or the empty state when no session matches. */
 function SessionListBody({
-  nodes,
+  rows,
   bots,
   activeSessionID,
   attention,
   detailOf,
-  expanded,
-  onToggle,
   onSelect,
   empty,
   filtering,
   onClear
 }: {
-  nodes: SessionThreadResult['roots']
+  rows: SessionSummary[]
   bots: Bot[]
   activeSessionID: string | null
   attention: SessionAttentionApi
   detailOf: (session: SessionSummary) => string | undefined
-  expanded: SessionThreadResult['expanded']
-  onToggle: (sessionID: string) => void
   onSelect: (sessionID: string) => void
   empty: boolean
   filtering: boolean
@@ -143,14 +128,12 @@ function SessionListBody({
 }): React.JSX.Element {
   return (
     <>
-      <SessionThreadList
-        nodes={nodes}
+      <SessionRowList
+        rows={rows}
         bots={bots}
         activeSessionID={activeSessionID}
         attention={attention}
         detailOf={detailOf}
-        expanded={expanded}
-        onToggle={onToggle}
         onSelect={onSelect}
       />
       {empty ? <SessionEmptyState filtering={filtering} onClear={onClear} /> : null}

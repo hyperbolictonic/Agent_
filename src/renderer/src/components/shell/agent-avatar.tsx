@@ -6,6 +6,7 @@ import { useAgentSettingsStore } from '@/stores/agent-settings-store'
 export const OPEN_CODE_COLOR = '#6366f1'
 
 const SIZES = {
+  xs: 'size-4',
   sm: 'size-6',
   default: 'size-8',
   lg: 'size-10',
@@ -13,6 +14,7 @@ const SIZES = {
 }
 
 const RADII = {
+  xs: 'rounded',
   sm: 'rounded-md',
   default: 'rounded-lg',
   lg: 'rounded-xl',
@@ -33,7 +35,8 @@ export function AgentAvatar({
   src?: string
   background?: string | null
   badge?: string
-  size?: 'sm' | 'default' | 'lg' | 'xl'
+  /** `xs` fits a 24px tab chip; the rest are the row, card and dialog sizes. */
+  size?: 'xs' | 'sm' | 'default' | 'lg' | 'xl'
 }): React.JSX.Element {
   const defaultBackground = useAgentSettingsStore((state) => state.defaultAvatarBackground)
 
@@ -66,7 +69,11 @@ export function AgentAvatar({
   }
 
   return (
-    <Avatar size={size} aria-label={name}>
+    <Avatar
+      size={size === 'xs' ? 'default' : size}
+      className={size === 'xs' ? SIZES.xs : undefined}
+      aria-label={name}
+    >
       <AvatarFallback className="p-0.5" style={{ backgroundColor: color }}>
         <img
           src="brand/mascot.png"

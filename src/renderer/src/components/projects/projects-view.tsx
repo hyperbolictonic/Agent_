@@ -226,7 +226,7 @@ function openProjectSettings(
   setOpen(true)
 }
 
-/** Project folders with their sessions nested, plus project management.  * @surface view.projects - Project folders, nested sessions, and management actions.
+/** Project folders with their sessions, plus project management.  * @surface view.projects - Project folders, their sessions and management actions.
  */
 export function ProjectsView(): React.JSX.Element {
   const projects = useProjectStore((state) => state.projects)
