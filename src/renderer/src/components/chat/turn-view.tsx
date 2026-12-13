@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import {
   BrainIcon,
   FileTextIcon,
@@ -5,9 +6,11 @@ import {
   PencilIcon,
   SearchIcon,
   TerminalIcon,
+  UserRoundIcon,
   WrenchIcon
 } from 'lucide-react'
 import { Streamdown } from 'streamdown'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Bubble, BubbleContent } from '@/components/ui/bubble'
 import { CodeBlock, CodeBlockContent } from '@/components/ui/code-block'
 import { Message, MessageAvatar, MessageContent, MessageHeader } from '@/components/ui/message'
@@ -142,19 +145,60 @@ function PartView({ part }: { part: Part }): React.JSX.Element | null {
   return null
 }
 
-/** Render one chat turn with the speaking agent's identity and its parts.  * @primitive Renders one chat turn.
- */
-export function TurnView({
-  turn,
+/** One speaker's reply: every grouped turn's parts, then the diff and quote row. */
+function AgentBubble({
+  turns,
   speaker,
-  showHeader = true,
+  quoted,
   changes
 }: {
-  turn: ChatTurn
+  turns: ChatTurn[]
   speaker?: TurnSpeaker
-  showHeader?: boolean
+  quoted: ChatTurn
   changes?: { from: string; to?: string; paths: string[] }
 }): React.JSX.Element {
+  return (
+    <Bubble variant="agent" className="w-full max-w-full">
+      <BubbleContent className="flex w-full min-w-0 flex-col gap-3">
+        {turns.map((segment, index) => (
+          <Fragment key={segment.id}>
+            {/* A group shares one bubble, but a thread can anchor to any of its
+                turns: this zero-height marker sits where that turn's words
+                begin, so the reveal lands inside the bubble. */}
+            {index > 0 ? (
+              <span data-turn-id={segment.id} aria-hidden className="block h-0 -mt-3" />
+            ) : null}
+            {segment.parts.map((part) => (
+              <PartView key={part.id} part={part} />
+            ))}
+          </Fragment>
+        ))}
+        {changes && changes.paths.length > 0 ? (
+          <TurnDiff from={changes.from} to={changes.to} paths={changes.paths} />
+        ) : null}
+        {speaker ? (
+          <div className="flex">
+            <QuoteButton turn={quoted} name={speaker.name} showLabel alwaysVisible />
+          </div>
+        ) : null}
+      </BubbleContent>
+    </Bubble>
+  )
+}
+
+/** Render one chat bubble from the turns an agent wrote.  * @primitive Renders one chat turn.
+ */
+export function TurnView({
+  turns,
+  speaker,
+  changes
+}: {
+  /** The turns this bubble shows; the first names the speaker and the time. */
+  turns: ChatTurn[]
+  speaker?: TurnSpeaker
+  changes?: { from: string; to?: string; paths: string[] }
+}): React.JSX.Element {
+  const turn = turns[0]
   if (turn.role === 'user') {
     const text = turn.parts
       .filter((part) => part.type === 'text')
@@ -162,6 +206,13 @@ export function TurnView({
       .join('\n')
     return (
       <Message align="end">
+        <MessageAvatar aria-hidden>
+          <Avatar>
+            <AvatarFallback>
+              <UserRoundIcon className="size-4" />
+            </AvatarFallback>
+          </Avatar>
+        </MessageAvatar>
         <MessageContent>
           <Bubble align="end" variant="muted">
             <BubbleContent className="whitespace-pre-wrap">{text}</BubbleContent>
@@ -171,9 +222,13 @@ export function TurnView({
     )
   }
 
+  // A grouped reply is one bubble, so the quote action carries every turn in it.
+  const quoted: ChatTurn =
+    turns.length > 1 ? { ...turn, parts: turns.flatMap((item) => item.parts) } : turn
+
   return (
     <Message>
-      {speaker && showHeader ? (
+      {speaker ? (
         <MessageAvatar className="self-start" aria-hidden>
           <AgentAvatar
             name={speaker.name}
@@ -181,12 +236,12 @@ export function TurnView({
             src={speaker.src}
             background={speaker.background}
             badge={speaker.badge}
+            size="default"
           />
         </MessageAvatar>
       ) : null}
-      {speaker && !showHeader ? <div className="w-8 shrink-0" aria-hidden /> : null}
       <MessageContent className="gap-3">
-        {speaker && showHeader ? (
+        {speaker ? (
           <MessageHeader className="gap-1.5 px-0">
             <span className="font-medium text-foreground">{speaker.name}</span>
             {speaker.detail ? <span className="truncate">{speaker.detail}</span> : null}
@@ -199,24 +254,10 @@ export function TurnView({
                 minute: '2-digit'
               })}
             </time>
-            <QuoteButton turn={turn} name={speaker.name} />
+            <QuoteButton turn={quoted} name={speaker.name} />
           </MessageHeader>
         ) : null}
-        <Bubble variant="card" className="w-full max-w-full">
-          <BubbleContent className="flex w-full min-w-0 flex-col gap-3">
-            {turn.parts.map((part) => (
-              <PartView key={part.id} part={part} />
-            ))}
-            {changes && changes.paths.length > 0 ? (
-              <TurnDiff from={changes.from} to={changes.to} paths={changes.paths} />
-            ) : null}
-            {speaker ? (
-              <div className="flex">
-                <QuoteButton turn={turn} name={speaker.name} showLabel alwaysVisible />
-              </div>
-            ) : null}
-          </BubbleContent>
-        </Bubble>
+        <AgentBubble turns={turns} speaker={speaker} quoted={quoted} changes={changes} />
       </MessageContent>
     </Message>
   )

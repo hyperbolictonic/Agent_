@@ -9,6 +9,7 @@ import {
   MessageScrollerViewport
 } from '@/components/ui/message-scroller'
 import { TurnAnchorReveal } from './turn-anchor-reveal'
+import { groupTurns, type TurnGroup } from './turn-groups'
 import { turnSpeaker } from './turn-speaker'
 import { TurnView } from './turn-view'
 import type { TurnAnchorTarget } from './use-turn-anchor'
@@ -29,6 +30,15 @@ function nextUserAfter(turns: ChatTurn[], index: number): string | null {
   return null
 }
 
+/** Every file the group's replies touched, in the order the replies named them. */
+function groupPaths(group: TurnGroup): string[] {
+  const paths = new Set<string>()
+  for (const turn of group.turns) {
+    for (const path of turn.snapshot?.files ?? []) paths.add(path)
+  }
+  return [...paths]
+}
+
 /**
  * A resize strip covers each edge of this column, so the viewport stops short of
  * both: a scrollbar or a line of text under a drag handle is something nobody can
@@ -38,8 +48,9 @@ const VIEWPORT_INSET = 'ms-2.5 w-[calc(100%-1.25rem)]'
 
 /**
  * When to use: render one session's transcript, with the speaker headers, reply
- * diffs and the reveal that a Back-to-parent request scrolls through. Each turn
- * carries `data-turn-id` so the reveal can address it in the DOM.
+ * diffs and the reveal that a Back-to-parent request scrolls through. Replies
+ * from one speaker share a bubble; every turn still carries `data-turn-id` so
+ * the reveal can address it in the DOM.
  */
 export function Transcript({
   turns,
@@ -56,6 +67,9 @@ export function Transcript({
   sessionBotID?: string
   anchor: TurnAnchorTarget | null
 }): React.JSX.Element {
+  const groups = groupTurns(turns, (turn) =>
+    turnSpeaker(turn, { chat, bots, agents, sessionBotID })
+  )
   return (
     <div className="pane-fill">
       <SelectionQuote
@@ -66,34 +80,24 @@ export function Transcript({
           <MessageScroller>
             <MessageScrollerViewport className={VIEWPORT_INSET}>
               <MessageScrollerContent role="list" className="mx-auto w-full max-w-3xl px-4 py-6">
-                {turns.map((turn, index) => {
-                  const speaker = turnSpeaker(turn, { chat, bots, agents, sessionBotID })
-                  const previous = index > 0 ? turns[index - 1] : undefined
-                  const previousSpeaker =
-                    previous && previous.role === 'assistant'
-                      ? turnSpeaker(previous, { chat, bots, agents, sessionBotID })
-                      : undefined
-                  const showHeader = !previousSpeaker || previousSpeaker.key !== speaker?.key
-                  // OpenCode diffs between user messages, so a reply's window is
+                {groups.map((group, index) => {
+                  const first = group.turns[0].id
+                  // OpenCode diffs between user messages, so a group's window is
                   // bracketed by the user turn before it and the one after.
-                  const paths = turn.snapshot?.files ?? []
-                  const from = paths.length > 0 ? lastUserBefore(turns, index) : null
-                  const to = paths.length > 0 ? nextUserAfter(turns, index) : null
+                  const paths = groupPaths(group)
+                  const from = paths.length > 0 ? lastUserBefore(turns, group.start) : null
+                  const last = group.start + group.turns.length - 1
+                  const to = paths.length > 0 ? nextUserAfter(turns, last) : null
                   const changes = from ? { from, ...(to ? { to } : {}), paths } : undefined
                   return (
                     <MessageScrollerItem
-                      key={turn.id}
-                      messageId={turn.id}
-                      data-turn-id={turn.id}
+                      key={first}
+                      messageId={first}
+                      data-turn-id={first}
                       role="listitem"
-                      scrollAnchor={index === turns.length - 1}
+                      scrollAnchor={index === groups.length - 1}
                     >
-                      <TurnView
-                        turn={turn}
-                        speaker={speaker}
-                        showHeader={showHeader}
-                        changes={changes}
-                      />
+                      <TurnView turns={group.turns} speaker={group.speaker} changes={changes} />
                     </MessageScrollerItem>
                   )
                 })}
