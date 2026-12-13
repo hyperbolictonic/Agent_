@@ -109,6 +109,8 @@ export interface AppState {
   expandedSessions: Record<string, boolean>
   appVersion: string
   error: string | null
+  /** One transient line the whole app shares; it clears itself or by the user. */
+  notice: string | null
   initialised: boolean
 
   init(): Promise<void>
@@ -173,4 +175,8 @@ export interface AppState {
   clearError(): void
   /** Surface a refusal or failure in the composer's error banner. */
   fail(message: string): void
+  /** Show one transient notice; it replaces any current one and restarts its timer. */
+  notify(text: string): void
+  /** Drop the notice at once, whether it expired or the user dismissed it. */
+  clearNotice(): void
 }

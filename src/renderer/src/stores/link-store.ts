@@ -84,10 +84,14 @@ export const useLinkStore = create<LinkState>()((set, get) => ({
     write(next)
   },
 
+  /**
+   * Copy the linked session and link the copy to this chat. Routed through
+   * `createFork` so the app records where the copy came from, like every other fork.
+   */
   async fork(ownerID) {
     const current = get().links[ownerID]
     if (!current) return
-    const child = await window.api.forkSession(current.sessionID)
+    const child = await window.api.createFork({ sessionID: current.sessionID, mode: 'history' })
     get().link(ownerID, child.id, child.title)
   },
 

@@ -48,7 +48,8 @@ export function useComposerCommands(
       rename: (sessionID, title) => void renameSession(sessionID, title),
       send: (text) => void send(text),
       link,
-      forkLinked: () => void fork(activeSessionID ?? '')
+      forkLinked: () =>
+        void fork(activeSessionID ?? '').then(() => useAppStore.getState().refreshSessions())
     })
   }
 }

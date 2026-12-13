@@ -2,7 +2,20 @@ import type { AppState } from './app-state'
 
 type SetState = (partial: Partial<AppState> | ((state: AppState) => Partial<AppState>)) => void
 
-/** Navigation, panel and selection setters; no IO, no model turns. */
+/** How long a transient notice stays on screen before it clears itself. */
+const NOTICE_MS = 10_000
+
+/** The pending expiry of the notice on screen; a newer notice replaces it. */
+let noticeTimer: ReturnType<typeof setTimeout> | null = null
+
+/** Stop the notice's pending expiry, if it has one. */
+function stopNoticeTimer(): void {
+  if (noticeTimer === null) return
+  clearTimeout(noticeTimer)
+  noticeTimer = null
+}
+
+/** Navigation, panel, selection and notice setters; no IO, no model turns. */
 export function createViewActions(
   set: SetState
 ): Pick<
@@ -19,6 +32,8 @@ export function createViewActions(
   | 'selectFile'
   | 'quoteReply'
   | 'clearQuote'
+  | 'notify'
+  | 'clearNotice'
 > {
   return {
     setSidebarView(view) {
@@ -74,6 +89,20 @@ export function createViewActions(
         delete quotes[sessionID]
         return { quotes }
       })
+    },
+
+    notify(text) {
+      stopNoticeTimer()
+      noticeTimer = setTimeout(() => {
+        noticeTimer = null
+        set({ notice: null })
+      }, NOTICE_MS)
+      set({ notice: text })
+    },
+
+    clearNotice() {
+      stopNoticeTimer()
+      set({ notice: null })
     }
   }
 }

@@ -6,6 +6,7 @@ import { TOOL_WIDTH_DEFAULT, TOOL_WIDTH_MAX, TOOL_WIDTH_MIN } from '@/lib/tool-w
 import { useAppStore } from '@/stores/app-store'
 import { useLayoutStore } from '@/stores/layout-store'
 import { ColumnHandle } from './column-handle'
+import { AppNotice } from './app-notice'
 import { SessionTabs } from './session-tabs'
 import { TopBar } from './top-bar'
 
@@ -42,6 +43,7 @@ export function ChatWorkspace(): React.JSX.Element {
             onToggleConfig={() => setConfigFor(configOpen ? null : activeSessionID)}
           />
           <SessionTabs />
+          <AppNotice />
           <SessionConfigPanel open={configOpen} />
           <ChatPane dimmed={configOpen} />
         </div>

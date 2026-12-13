@@ -51,6 +51,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
   expandedSessions: {},
   appVersion: '',
   error: null,
+  notice: null,
   initialised: false,
 
   async init() {
