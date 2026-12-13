@@ -128,7 +128,9 @@ function ComposerInput({
         />
       ) : null}
 
-      <div className="flex items-end gap-2 rounded-xl border border-border/70 bg-card/40 p-2 focus-within:border-ring">
+      {/* The row is a container so the picker drops its label in a narrow
+          column, rather than the window width deciding for it. */}
+      <div className="@container flex items-end gap-2 rounded-xl border border-border/70 bg-card/40 p-2 focus-within:border-ring">
         <Textarea
           ref={textarea}
           data-slot="composer-input"
@@ -160,6 +162,7 @@ function ComposerInput({
           options={speakAs.options}
           value={speakAs.value}
           disabled={speakAs.disabled || disabled}
+          leadKnown={speakAs.leadKnown}
           onChange={speakAs.choose}
         />
         <ComposerAction

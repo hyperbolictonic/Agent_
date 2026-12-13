@@ -202,17 +202,21 @@ export function TurnView({
             <QuoteButton turn={turn} name={speaker.name} />
           </MessageHeader>
         ) : null}
-        {turn.parts.map((part) => (
-          <PartView key={part.id} part={part} />
-        ))}
-        {changes && changes.paths.length > 0 ? (
-          <TurnDiff from={changes.from} to={changes.to} paths={changes.paths} />
-        ) : null}
-        {speaker ? (
-          <div className="flex">
-            <QuoteButton turn={turn} name={speaker.name} showLabel alwaysVisible />
-          </div>
-        ) : null}
+        <Bubble variant="card" className="w-full max-w-full">
+          <BubbleContent className="flex w-full min-w-0 flex-col gap-3">
+            {turn.parts.map((part) => (
+              <PartView key={part.id} part={part} />
+            ))}
+            {changes && changes.paths.length > 0 ? (
+              <TurnDiff from={changes.from} to={changes.to} paths={changes.paths} />
+            ) : null}
+            {speaker ? (
+              <div className="flex">
+                <QuoteButton turn={turn} name={speaker.name} showLabel alwaysVisible />
+              </div>
+            ) : null}
+          </BubbleContent>
+        </Bubble>
       </MessageContent>
     </Message>
   )

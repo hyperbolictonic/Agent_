@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { label } from '../../../../shared/labels'
+import { chatCandidates } from '@/components/shell/chat-candidates'
 import { useActiveSession } from '@/hooks/use-active-session'
 import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
 import type { Submission } from './session-candidates'
-import { LEAD, speakAsOptions, type SpeakAsOption } from './speak-as-options'
+import { LEAD, lastTurnAgent, speakAsOptions, type SpeakAsOption } from './speak-as-options'
 
 /** Who answers the next message, plus the switch that makes it true. */
 export interface SpeakAs {
@@ -14,6 +15,8 @@ export interface SpeakAs {
   value: string
   /** True while a run is in flight: Send is Stop, so the choice waits. */
   disabled: boolean
+  /** False before any agent id is known, so a specialist could never be restored. */
+  leadKnown: boolean
   choose(value: string): void
   /** Send one message, putting the session back on its lead afterwards. */
   send(text: string): Promise<void>
@@ -84,7 +87,16 @@ export function useSpeakAs(): SpeakAs {
   const notify = useAppStore((state) => state.notify)
   const fail = useAppStore((state) => state.fail)
   const [pick, setPick] = useState<SpeakAsPick | null>(null)
-  const options = speakAsOptions(chat, Boolean(session?.agent))
+  const bots = useAppStore((state) => state.bots)
+  const agents = useAppStore((state) => state.agents)
+  // The last assistant turn's agent is the only fallback that is a real runtime
+  // id: a participant's handle or the chat's bot id proves nothing about what
+  // OpenCode actually runs, and restoring to either would be a silent no-op.
+  const fallback = useAppStore((state) =>
+    lastTurnAgent(state.activeSessionID ? state.turns[state.activeSessionID] : undefined)
+  )
+  const lead = session?.agent || fallback
+  const options = speakAsOptions(chat, chatCandidates(bots, agents, true))
   const values = options.map((option) => option.value)
   const picked = pick && pick.sessionID === session?.id ? pick.option : null
   // A pick whose agent left the roster is not usable; the lead stands in for it.
@@ -106,7 +118,6 @@ export function useSpeakAs(): SpeakAs {
   }
 
   const speak = (text: string): Promise<void> => {
-    const lead = session?.agent
     if (!session || !chosen || !lead) {
       setPick(null)
       return send(text)
@@ -138,6 +149,7 @@ export function useSpeakAs(): SpeakAs {
     options,
     value: chosen ? chosen.value : LEAD,
     disabled: running,
+    leadKnown: Boolean(lead),
     choose,
     send: speak,
     blocks
