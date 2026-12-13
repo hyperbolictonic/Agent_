@@ -78,7 +78,7 @@ describe('project config', () => {
     expect(document).toContain(`This project owns \`${folder}\``)
 
     const agent = await readFile(join(folder, '.opencode', 'agents', 'ada-lovelace.md'), 'utf8')
-    expect(agent).toContain('mode: subagent')
+    expect(agent).toContain('mode: all')
     expect(agent).toContain('model: open/small')
     expect(agent).toContain('agent-platform:managed')
   })

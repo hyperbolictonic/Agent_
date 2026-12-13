@@ -85,7 +85,13 @@ it. Then wait for the user to hand it over.
 `
 }
 
-/** The subagent file that makes an app agent callable from the chat. */
+/**
+ * The managed agent file that makes an app agent callable from the chat.
+ *
+ * `mode: all` rather than `subagent`: a team member must be able to answer as a
+ * session's own agent for an in-session specialist turn, and must still be
+ * callable by delegation. `subagent` allows only the second.
+ */
 export function buildParticipantAgent(
   participant: ChatParticipant,
   instructions: string,
@@ -110,7 +116,7 @@ export function buildParticipantAgent(
     : ''
   return `---
 description: ${participant.description.replace(/\r?\n/g, ' ')}
-mode: subagent
+mode: all
 ${modelLine}${stepsLine}${permissionBlock}---
 
 ${body}

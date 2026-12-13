@@ -264,7 +264,7 @@ describe('chats', () => {
       join(created.chat.workspace, '.opencode', 'agents', 'ada-lovelace.md'),
       'utf8'
     )
-    expect(agent).toContain('mode: subagent')
+    expect(agent).toContain('mode: all')
     expect(agent).toContain('### Web research')
     expect(agent).toContain('model: open/small')
     expect(agent).toContain('description: Reviews changes before a merge.')

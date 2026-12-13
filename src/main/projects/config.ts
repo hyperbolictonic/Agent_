@@ -135,7 +135,7 @@ export async function writeProjectConfig(
 }
 
 /**
- * Write the subagent files for a roster without deleting anything: a project
+ * Write the managed agent files for a roster without deleting anything: a project
  * session can add participants, but the pool's files are shared by its peers.
  */
 export async function writeManagedAgents(
