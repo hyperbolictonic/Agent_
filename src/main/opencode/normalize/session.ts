@@ -1,3 +1,4 @@
+import { stripAgentContext } from '../../../shared/agent-context'
 import type {
   AgentOption,
   ApprovalPart,
@@ -155,7 +156,7 @@ function toUserTurn(user: RawUserMessage): ChatTurn {
       {
         type: 'text',
         id: `${user.id}:text`,
-        text: user.text,
+        text: stripAgentContext(user.text),
         streaming: false
       }
     ]

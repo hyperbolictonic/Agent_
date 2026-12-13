@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { withAgentContext } from '../../../shared/agent-context'
 import type { ChatTurn } from '../../../shared/types'
 import type { AppState } from './app-state'
 import { EMPTY_SESSION_FACETS } from './app-state'
@@ -279,7 +280,17 @@ export const useAppStore = create<AppState>()((set, get) => ({
       error: null
     }))
     try {
-      await window.api.prompt({ sessionID, text: trimmed })
+      // A reply written by a specialist is indistinguishable to the model without
+      // a marker, so the next message carries who wrote it.
+      const lead = get().sessions.find((item) => item.id === sessionID)?.agent
+      const prior = [...(get().turns[sessionID] ?? [])]
+        .reverse()
+        .find((item) => item.role === 'assistant')?.agent
+      const outbound =
+        lead && prior && prior.toLowerCase() !== lead.toLowerCase()
+          ? withAgentContext(trimmed, prior)
+          : trimmed
+      await window.api.prompt({ sessionID, text: outbound })
     } catch (error) {
       set((state) => ({
         error: messageOf(error),
