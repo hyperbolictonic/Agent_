@@ -20,3 +20,11 @@ export async function compactionPending(
   const items = await client.session.inbox.list({ sessionID })
   return items.some((item) => item.type === 'compaction')
 }
+
+/** Drop every message a session has queued but not delivered; returns how many. */
+export async function clearInbox(connection: OpenCodeConnection, sessionID: string): Promise<number> {
+  const client = await connection.connect()
+  const items = await client.session.inbox.list({ sessionID })
+  for (const item of items) await client.session.inbox.cancel({ sessionID, inboxID: item.id })
+  return items.length
+}

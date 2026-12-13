@@ -52,6 +52,8 @@ export interface OpenCodePort {
   waitSession(sessionID: string): Promise<void>
   /** Whether a compaction is still queued, not yet delivered to the agent loop. */
   compactionPending(sessionID: string): Promise<boolean>
+  /** Drop every queued message a session has not taken yet; returns how many. */
+  clearInbox(sessionID: string): Promise<number>
   /** What became of the compaction message with this id. */
   compactionState(sessionID: string, messageID: string): Promise<CompactionState>
   interrupt(sessionID: string): Promise<void>

@@ -200,6 +200,8 @@ export interface DesktopApi {
   sessionDiff(input: { sessionID: string; from?: string; to?: string }): Promise<TurnFileDiff[]>
   prompt(input: { sessionID: string; text: string; delivery?: 'queue' | 'steer' }): Promise<void>
   inbox(sessionID: string): Promise<number>
+  /** Drop queued messages a session has not taken yet; returns how many went. */
+  clearInbox(sessionID: string): Promise<number>
   forkSession(sessionID: string): Promise<{ id: string; title: string }>
   /** Copy a session, remember where it came from, and report the mode that applies. */
   createFork(input: { sessionID: string; mode: SessionForkMode }): Promise<CreatedFork>
