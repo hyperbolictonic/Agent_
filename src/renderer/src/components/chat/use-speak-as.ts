@@ -6,6 +6,10 @@ import { useAppStore } from '@/stores/app-store'
 import { useChatStore } from '@/stores/chat-store'
 import type { Submission } from './session-candidates'
 import { LEAD, lastTurnAgent, speakAsOptions, type SpeakAsOption } from './speak-as-options'
+import { serialise } from './send-queue'
+
+/** Sends per session, so a switch, send and restore sequence cannot interleave. */
+const queues = new Map<string, Promise<unknown>>()
 
 /** Who answers the next message, plus the switch that makes it true. */
 export interface SpeakAs {
@@ -50,6 +54,17 @@ async function switchAgent(
   return switchedTo(sessionID, agent)
 }
 
+/** Put the session back on its lead, saying so when that does not take. */
+async function restoreLead(input: {
+  sessionID: string
+  lead: string
+  setAgent: (agent: string) => Promise<void>
+  notify: (text: string) => void
+}): Promise<void> {
+  const restored = await switchAgent(input.sessionID, input.lead, input.setAgent)
+  if (!restored) input.notify(label('chat.replyAgent.restoreFailed'))
+}
+
 /**
  * Switch to the specialist, send, and put the session straight back on its
  * lead. The in-flight turn keeps the agent it started on.
@@ -71,8 +86,34 @@ async function sendWithSpecialist(input: {
   try {
     await input.send(input.text)
   } finally {
-    await input.setAgent(input.lead)
+    // Restoring is part of the turn: a silent failure leaves the session on the
+    // specialist while the picker says the lead is back.
+    await restoreLead(input)
   }
+}
+
+/** The sequence one message runs: the lead sends it, or the specialist does. */
+function speakWork(input: {
+  sessionID: string
+  lead: string
+  chosen: SpeakAsOption
+  text: string
+  send: (text: string) => Promise<void>
+  setAgent: (agent: string) => Promise<void>
+  notify: (text: string) => void
+}): () => Promise<void> {
+  if (input.chosen.value === input.lead) return () => input.send(input.text)
+  return () =>
+    sendWithSpecialist({
+      sessionID: input.sessionID,
+      lead: input.lead,
+      target: input.chosen.value,
+      name: input.chosen.name,
+      text: input.text,
+      send: input.send,
+      setAgent: input.setAgent,
+      notify: input.notify
+    })
 }
 
 /** Ephemeral "who answers next" state, reset by every send and every switch. */
@@ -122,20 +163,9 @@ export function useSpeakAs(): SpeakAs {
       setPick(null)
       return send(text)
     }
-    // Already on that agent: nothing to switch or restore, the label stays true.
-    if (chosen.value === lead) return send(text)
-    const target = chosen.value
-    const restored = (): void => setPick(null)
-    return sendWithSpecialist({
-      sessionID: session.id,
-      lead,
-      target,
-      name: chosen.name,
-      text,
-      send,
-      setAgent,
-      notify
-    }).finally(restored)
+    const sessionID = session.id
+    const work = speakWork({ sessionID, lead, chosen, text, send, setAgent, notify })
+    return serialise(queues, sessionID, work).finally(() => setPick(null))
   }
 
   const blocks = (kind: Submission['kind']): boolean => {

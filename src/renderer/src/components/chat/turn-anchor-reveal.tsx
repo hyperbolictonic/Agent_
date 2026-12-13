@@ -26,6 +26,16 @@ function placeAtTop(element: HTMLElement): void {
 }
 
 /**
+ * What the wash paints. A grouped reply's absorbed turns are marked by
+ * zero-height spans so the scroll can land between them; painting one of those
+ * would show nothing, so the wash goes on the message item holding them.
+ */
+function washTarget(element: HTMLElement): HTMLElement {
+  if (element.clientHeight > 0) return element
+  return element.closest<HTMLElement>('[data-slot="message-scroller-item"]') ?? element
+}
+
+/**
  * When to use: reveal the turn that spawned a thread, from inside the message
  * scroller. Scrolling through the scroller's own `scrollToMessage` takes it out
  * of follow-the-end mode, so later streaming does not pull the view away from
@@ -60,11 +70,12 @@ export function TurnAnchorReveal({ anchor }: { anchor: TurnAnchorTarget | null }
     const turnID = anchor.turnID
 
     const wash = (element: HTMLElement): void => {
-      lit.current = element
-      element.setAttribute(ATTR, 'true')
+      const target = washTarget(element)
+      lit.current = target
+      target.setAttribute(ATTR, 'true')
       litTimer.current = window.setTimeout(() => {
-        element.setAttribute(ATTR, 'false')
-        fadeTimer.current = window.setTimeout(() => element.removeAttribute(ATTR), FADE_MS)
+        target.setAttribute(ATTR, 'false')
+        fadeTimer.current = window.setTimeout(() => target.removeAttribute(ATTR), FADE_MS)
       }, LIT_MS)
     }
 
