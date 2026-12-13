@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeftIcon } from 'lucide-react'
 import { label } from '../../../../shared/labels'
 import type { Bot, SessionSummary } from '../../../../shared/types'
+import { groupColorStyle } from '@/components/tools/terminal-group-colors'
 import { Button } from '@/components/ui/button'
 import { useAppStore } from '@/stores/app-store'
 import { sessionAncestorIDs, sessionDescendantIDs } from '@/stores/session-ancestors'
@@ -79,6 +80,17 @@ function BackToParent({
   )
 }
 
+/**
+ * The colour a thread group is drawn in: its root session's agent colour. The
+ * group has no colour of its own, so the agent that owns the conversation
+ * supplies it; a bot the list no longer holds leaves the chips untinted.
+ */
+function groupColorOf(sessions: SessionSummary[], bots: Bot[], rootID: string): string | null {
+  const root = sessions.find((session) => session.id === rootID)
+  const color = root ? bots.find((bot) => bot.id === root.botID)?.color : undefined
+  return color ?? null
+}
+
 /** The chips to draw: the thread's root, its group chip, and the threads held. */
 interface ChipList {
   sessions: SessionSummary[]
@@ -101,9 +113,10 @@ function ChipItems({
   expanded,
   controlsID,
   activeID,
+  tinted,
   onSelect,
   onToggle
-}: ChipList): React.JSX.Element | null {
+}: ChipList & { tinted: boolean }): React.JSX.Element | null {
   const root = sessions.find((session) => session.id === rootID)
   if (!root) return null
 
@@ -121,6 +134,7 @@ function ChipItems({
         <GroupChip
           count={childIDs.length}
           expanded={expanded}
+          tinted={tinted}
           controlsID={controlsID}
           onToggle={onToggle}
         />
@@ -138,6 +152,7 @@ function ChipItems({
               active={activeID === id}
               depth={lineageDepth(sessions, id)}
               compact={!expanded}
+              tinted={tinted}
               onSelect={() => onSelect(id)}
             />
           )
@@ -171,7 +186,8 @@ interface StripBack {
 /**
  * The strip row: the hairline the active chip merges into, the Back control, and
  * the scrolling tablist. The scroller is the container queries measure, so a
- * narrow column condenses titles to initials without any script.
+ * narrow column condenses titles to initials without any script. The thread
+ * group's colour anchors `--group-color` here, where every chip can inherit it.
  */
 function TabStrip({
   back,
@@ -181,6 +197,7 @@ function TabStrip({
   back: StripBack
   scrollRef: React.RefObject<HTMLDivElement | null>
 } & ChipList): React.JSX.Element {
+  const groupColor = groupColorOf(chips.sessions, chips.bots, chips.rootID)
   return (
     <div className="relative flex h-8 shrink-0 items-center px-2">
       <div
@@ -197,9 +214,10 @@ function TabStrip({
           aria-orientation="horizontal"
           aria-label={label('threads.tabList')}
           className="flex h-full w-max items-end gap-0.5"
+          style={groupColor ? groupColorStyle(groupColor) : undefined}
           onKeyDown={handleChipKeys}
         >
-          <ChipItems {...chips} />
+          <ChipItems {...chips} tinted={groupColor !== null} />
         </div>
       </div>
     </div>

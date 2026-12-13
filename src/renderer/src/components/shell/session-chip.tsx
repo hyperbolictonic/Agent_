@@ -2,9 +2,14 @@ import { ChevronRightIcon } from 'lucide-react'
 import { cn } from 'cn'
 import { label } from '../../../../shared/labels'
 import type { Bot, SessionSummary } from '../../../../shared/types'
+import {
+  GROUP_CHIP_TINT,
+  GROUP_COLOR_DOT,
+  GROUP_TAB_TINT
+} from '@/components/tools/terminal-group-colors'
 import { insetRing } from '@/components/tools/terminal-focus'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { TAB_FACE, TAB_SHELL, tabShellTint } from '@/components/ui/tab-shell'
+import { TAB_FACE, TAB_SHELL, TAB_TINT, tabShellTint } from '@/components/ui/tab-shell'
 import { agentIconFor } from '@/lib/agent-icons'
 import { AgentAvatar } from './agent-avatar'
 import { sessionInitials } from './session-initials'
@@ -58,9 +63,11 @@ function ChipAvatar({
 }
 
 /**
- * What a thread chip shows: its title while the strip has room, its avatar and
- * initials when condensed. The width variants are container queries on the
- * scroller, so a narrow strip condenses without measuring anything in script.
+ * What a thread chip shows: its avatar and title while the strip has room, its
+ * avatar and initials when condensed. The width variants are container queries
+ * on the scroller, so a narrow strip condenses without measuring anything in
+ * script. The avatar is the identity cue and stays at every width but the very
+ * narrowest, where two initials are all that fit.
  */
 function ChipFace({
   session,
@@ -82,13 +89,31 @@ function ChipFace({
   }
   return (
     <>
-      <span className="hidden shrink-0 @max-[24rem]:inline-flex">
+      <span className="inline-flex shrink-0 @max-[12rem]:hidden">
         <ChipAvatar session={session} bots={bots} initials={initials} />
       </span>
       <span className="truncate @max-[24rem]:hidden">{session.title}</span>
       <span className="hidden tabular-nums @max-[24rem]:block">{initials}</span>
     </>
   )
+}
+
+/**
+ * A grouped thread chip's shell: the group wash while resting, the stronger
+ * wash and the merged bottom edge while it is the open thread, exactly as the
+ * terminal strip tints a tab inside a group.
+ */
+function groupTabShell(active: boolean): string {
+  return cn(active ? GROUP_TAB_TINT.active : GROUP_TAB_TINT.idle, active && TAB_TINT.merged)
+}
+
+/**
+ * The group chip's shell: open keeps the active tab face so it joins the pane,
+ * closed takes the group wash. Without a colour the plain idle tab shows instead.
+ */
+function groupChipShell(expanded: boolean, tinted: boolean): string {
+  if (expanded) return tabShellTint({ active: true, merged: true })
+  return tinted ? GROUP_CHIP_TINT : tabShellTint({ active: false, merged: true })
 }
 
 /**
@@ -103,6 +128,7 @@ export function TabChip({
   active,
   depth,
   compact = false,
+  tinted = false,
   onSelect
 }: {
   session: SessionSummary
@@ -112,6 +138,8 @@ export function TabChip({
   depth: number
   /** The group is condensed, so this thread shows its initials only. */
   compact?: boolean
+  /** The thread's group resolved a colour, so this chip takes the group tint. */
+  tinted?: boolean
   onSelect: () => void
 }): React.JSX.Element {
   return (
@@ -124,7 +152,13 @@ export function TabChip({
         !main && !compact && 'min-w-20 max-w-48 @max-[24rem]:min-w-12 @max-[24rem]:max-w-none'
       )}
     >
-      <span aria-hidden="true" className={cn(TAB_SHELL, tabShellTint({ active, merged: true }))} />
+      <span
+        aria-hidden="true"
+        className={cn(
+          TAB_SHELL,
+          tinted ? groupTabShell(active) : tabShellTint({ active, merged: true })
+        )}
+      />
       <button
         type="button"
         role="tab"
@@ -160,11 +194,14 @@ export function TabChip({
 export function GroupChip({
   count,
   expanded,
+  tinted,
   controlsID,
   onToggle
 }: {
   count: number
   expanded: boolean
+  /** The thread's group resolved a colour, so the closed chip takes its wash. */
+  tinted: boolean
   controlsID: string
   onToggle: () => void
 }): React.JSX.Element {
@@ -179,10 +216,7 @@ export function GroupChip({
         expanded ? 'text-foreground' : 'text-muted-foreground'
       )}
     >
-      <span
-        aria-hidden="true"
-        className={cn(TAB_SHELL, tabShellTint({ active: expanded, merged: true }))}
-      />
+      <span aria-hidden="true" className={cn(TAB_SHELL, groupChipShell(expanded, tinted))} />
       <button
         type="button"
         role="tab"
@@ -199,6 +233,12 @@ export function GroupChip({
         )}
         onClick={onToggle}
       >
+        {tinted ? (
+          <span
+            aria-hidden="true"
+            className={cn('size-1.5 shrink-0 rounded-full', GROUP_COLOR_DOT)}
+          />
+        ) : null}
         <span className="shrink-0 tabular-nums">{countLabel}</span>
         <ChevronRightIcon
           aria-hidden="true"
