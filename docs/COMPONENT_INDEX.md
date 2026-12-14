@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 495 files, 1264 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 496 files, 1269 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -360,7 +360,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/view-options.ts` | `Mode` *(type)* | Which body the viewer shows for the selected file. |
 | `renderer/src/lib/view-options.ts` | `ViewOption` *(type)* | When to use: one switch chip in the file viewer header (Rendered, Source, Diff). |
 
-## Types (684)
+## Types (689)
 
 | File | Export | When to use |
 |---|---|---|
@@ -401,11 +401,13 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/mcp/broker/pkce.ts` | `exchangeCode` | When to use: turn the code from the loopback callback into tokens. |
 | `main/mcp/broker/pkce.ts` | `refreshTokens` | When to use: trade a stored refresh token for a new access token. |
 | `main/mcp/broker/pkce.ts` | `GOOGLE_OAUTH` | Google's authorization and token endpoints. |
+| `main/mcp/broker/pkce.ts` | `TokenRequestError` | A token request the provider refused, carrying what it said about why. |
 | `main/mcp/broker/pkce.ts` | `BrokerTokens` *(type)* | What one authorize round produces for a server. |
 | `main/mcp/broker/pkce.ts` | `PkcePair` *(type)* | A PKCE pair; the verifier never leaves this process. |
 | `main/mcp/broker/pkce.ts` | `AuthorizeInput` *(type)* | A request to build a consent page for one server. |
 | `main/mcp/broker/pkce.ts` | `ExchangeInput` *(type)* | A code-for-token exchange, or a refresh, at the token endpoint. |
 | `main/mcp/broker/pkce.ts` | `TokenDeps` *(type)* | Dependencies a caller can replace in a test. |
+| `main/mcp/broker/proxy.ts` | `PROXY_KEY_HEADER` | The header the workspace config carries, so only the app's own client reaches the proxy. |
 | `main/mcp/broker/proxy.ts` | `BrokerProxy` | When to use: give OpenCode an authorised endpoint for a remote MCP server |
 | `main/mcp/broker/proxy.ts` | `ProxyRoute` *(type)* | One server the proxy will forward, identified by the path in its URL. |
 | `main/mcp/broker/proxy.ts` | `ProxyDeps` *(type)* | What the proxy needs from the broker. |
@@ -420,6 +422,9 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/mcp/broker/service.ts` | `McpBrokerService` | When to use: run the token broker inside the app, so a Google sign-in happens |
 | `main/mcp/broker/service.ts` | `BrokerStatus` *(type)* | Whether a server is authorised, and when its access token stops working. |
 | `main/mcp/broker/service.ts` | `BrokerServiceDeps` *(type)* | Everything the broker needs, injected so it runs without Electron in a test. |
+| `main/mcp/materialize.ts` | `writeMcpConfig` | Write the app's enabled MCP servers, and a `disabled` override per discovered |
+| `main/mcp/materialize.ts` | `BrokeredRoute` *(type)* | A brokered server as the config needs it: the proxy URL and its caller key. |
+| `main/mcp/materialize.ts` | `BrokeredResolve` *(type)* | Resolves a server name to its proxy route; null when it is not brokered. |
 | `main/opencode/normalize/types.ts` | `RawEvent` *(type)* | The minimal event shape the normalizer reads from OpenCode. |
 | `main/opencode/normalize/types.ts` | `RawSessionInfo` *(type)* | The session fields the sidebar actually uses. |
 | `main/opencode/normalize/types.ts` | `RawToolState` *(type)* | The tool-state fields shared by live events and persisted messages. |
@@ -1085,11 +1090,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/ipc/handlers/workspace.ts` | `registerWorkspaceHandlers` | Register read-only workspace access plus the workspace-folder picker. |
 | `main/ipc/require-bot.ts` | `requireBot` | Resolve a bot by id, throwing when the id is unknown. |
 | `main/ipc/router.ts` | `registerIpc` | Register every IPC handler group against the main-process services. |
+| `main/mcp/broker/proxy-key.ts` | `loadProxyKey` | The proxy's caller key, stable across runs. |
 | `main/mcp/broker/token-cache.ts` | `TokenCache` | When to use: hold the access tokens the broker has minted, one per server, and |
 | `main/mcp/discovery-service.ts` | `McpDiscovery` | When to use: the Settings tab asks which MCP servers OpenCode already has |
 | `main/mcp/discovery.ts` | `parseOpenCodeServers` | Read OpenCode's installed servers from a config file's text, sorted by name. |
 | `main/mcp/discovery.ts` | `discoverOpenCodeServers` | When to use: the Settings tab lists servers the user installed in OpenCode's |
-| `main/mcp/materialize.ts` | `writeMcpConfig` | Write the app's enabled MCP servers, and a `disabled` override per discovered |
 | `main/mcp/materializer.ts` | `McpMaterializer` | When to use: after enabling, adding or applying an MCP server, or at startup, |
 | `main/mcp/oauth.ts` | `credentialEnvFor` | The env names a static server reads: explicit names, else the credential's |
 | `main/mcp/oauth.ts` | `oauthBlock` | The OpenCode `oauth` block for one server, or undefined to omit it. |

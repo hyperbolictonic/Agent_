@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-495 modules, 1264 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+496 modules, 1269 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -44,14 +44,15 @@
 | `main/mcp/bridge.ts` | 3: enabledMcpRows, McpBridge, McpLookupRow |
 | `main/mcp/broker/broker.ts` | 3: McpBroker, BrokerServer, BrokerDeps |
 | `main/mcp/broker/loopback.ts` | 4: openLoopback, createState, Loopback, LoopbackOptions |
-| `main/mcp/broker/pkce.ts` | 11: createPkce, challengeOf, authorizeUrl, exchangeCode, refreshTokens, GOOGLE_OAUTH, BrokerTokens, PkcePair, … (11) |
-| `main/mcp/broker/proxy.ts` | 3: BrokerProxy, ProxyRoute, ProxyDeps |
+| `main/mcp/broker/pkce.ts` | 12: createPkce, challengeOf, authorizeUrl, exchangeCode, refreshTokens, GOOGLE_OAUTH, TokenRequestError, BrokerTokens, … (12) |
+| `main/mcp/broker/proxy-key.ts` | 1: loadProxyKey |
+| `main/mcp/broker/proxy.ts` | 4: PROXY_KEY_HEADER, BrokerProxy, ProxyRoute, ProxyDeps |
 | `main/mcp/broker/refresh-store.ts` | 2: RefreshTokenStore, RefreshCipher |
 | `main/mcp/broker/service.ts` | 9: brokerRoutes, secretForClient, ensureTray, GOOGLE_PRESET_ID, GOOGLE_CREDENTIAL_ID, BROKER_PROXY_PORT, McpBrokerService, BrokerStatus, … (9) |
 | `main/mcp/broker/token-cache.ts` | 1: TokenCache |
 | `main/mcp/discovery-service.ts` | 1: McpDiscovery |
 | `main/mcp/discovery.ts` | 2: parseOpenCodeServers, discoverOpenCodeServers |
-| `main/mcp/materialize.ts` | 1: writeMcpConfig |
+| `main/mcp/materialize.ts` | 3: writeMcpConfig, BrokeredRoute, BrokeredResolve |
 | `main/mcp/materializer.ts` | 1: McpMaterializer |
 | `main/mcp/oauth.ts` | 5: credentialEnvFor, oauthBlock, envRequirements, presetEnvRequirements, oauthServiceEnv |
 | `main/mcp/registry.ts` | 1: McpRegistry |
@@ -125,9 +126,8 @@
 | `main/tools/exec.ts` | 3: scriptInvocation, ScriptInvocation, CommandProbe |
 | `main/tools/manifest.ts` | 9: hashCode, assertToolID, assertEntry, runtimeForEntry, assertEntryRuntime, toolPaths, isToolManifest, toSummary, … (9) |
 | `main/tools/proposals.ts` | 1: ToolProposals |
-| `main/tools/runner.ts` | 1: ToolRunner |
 
-… and 358 more module(s) — grep the full index.
+… and 359 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 
