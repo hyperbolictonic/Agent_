@@ -76,10 +76,14 @@ export class OpenCodeSessions {
 
   async messages(sessionID: string): Promise<ChatTurn[]> {
     const client = await this.connection.connect()
-    const directory = await sessionDirectory(this.connection, sessionID)
     // The workspace root lets an image a tool saved be addressed as a relative
-    // path the renderer can fetch over `agent-file://`.
-    return toChatTurns(await readAllMessages(client, sessionID), directory)
+    // path the renderer can fetch over `agent-file://`. Asked for alongside the
+    // messages so a transcript read costs one round trip, not two.
+    const [directory, messages] = await Promise.all([
+      sessionDirectory(this.connection, sessionID),
+      readAllMessages(client, sessionID)
+    ])
+    return toChatTurns(messages, directory)
   }
 
   async prompt(sessionID: string, text: string, delivery?: 'queue' | 'steer'): Promise<void> {

@@ -4,6 +4,13 @@ import { imagesFromContent, textFromContent } from './content'
 /** The content parts one tool returned, as OpenCode reports them. */
 type Content = Parameters<typeof imagesFromContent>[0]
 
+/** Paths as this platform writes them, so the same cases hold everywhere. */
+const windows = process.platform === 'win32'
+const root = windows ? 'C:\\work\\chat' : '/work/chat'
+const inside = windows ? 'C:\\work\\chat\\out\\cat.png' : '/work/chat/out/cat.png'
+const outside = windows ? 'C:\\Users\\mike\\.codex\\cat.png' : '/home/mike/.codex/cat.png'
+const dotted = windows ? 'C:\\work\\chat\\..cache\\x.png' : '/work/chat/..cache/x.png'
+
 describe('imagesFromContent', () => {
   it('keeps a data URI the renderer can show directly', () => {
     const content: Content = [
@@ -17,21 +24,29 @@ describe('imagesFromContent', () => {
   })
 
   it('makes a path inside the workspace relative, so it can be served', () => {
-    const content: Content = [
-      { type: 'file', uri: 'C:\\work\\chat\\out\\cat.png', mime: 'image/png', name: 'cat.png' }
-    ]
+    const content: Content = [{ type: 'file', uri: inside, mime: 'image/png', name: 'cat.png' }]
 
-    expect(imagesFromContent(content, 'C:\\work\\chat')).toEqual([
-      { src: 'out/cat.png', name: 'cat.png' }
-    ])
+    expect(imagesFromContent(content, root)).toEqual([{ src: 'out/cat.png', name: 'cat.png' }])
   })
 
   it('drops an image outside the workspace rather than serving it', () => {
+    const content: Content = [{ type: 'file', uri: outside, mime: 'image/png', name: 'cat.png' }]
+
+    expect(imagesFromContent(content, root)).toBeUndefined()
+  })
+
+  it('keeps a folder whose name merely begins with two dots', () => {
+    const content: Content = [{ type: 'file', uri: dotted, mime: 'image/png' }]
+
+    expect(imagesFromContent(content, root)).toEqual([{ src: '..cache/x.png' }])
+  })
+
+  it('drops a remote URL, which the file protocol cannot serve', () => {
     const content: Content = [
-      { type: 'file', uri: 'C:\\Users\\mike\\.codex\\cat.png', mime: 'image/png', name: 'cat.png' }
+      { type: 'file', uri: 'https://example.com/cat.png', mime: 'image/png' }
     ]
 
-    expect(imagesFromContent(content, 'C:\\work\\chat')).toBeUndefined()
+    expect(imagesFromContent(content, root)).toBeUndefined()
   })
 
   it('ignores non-image files and text parts', () => {
@@ -40,7 +55,7 @@ describe('imagesFromContent', () => {
       { type: 'text', text: 'done' }
     ]
 
-    expect(imagesFromContent(content, 'C:\\work\\chat')).toBeUndefined()
+    expect(imagesFromContent(content, root)).toBeUndefined()
   })
 
   it('keeps every image in the order the tool listed them', () => {

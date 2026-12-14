@@ -18,10 +18,18 @@ export function textFromContent(content: RawToolState['content']): string | unde
 
 /** A path the workspace protocol can serve: relative, and not climbing out. */
 function workspacePath(root: string, uri: string): string | null {
-  if (!isAbsolute(uri)) return uri
-  const path = relative(root, uri)
-  if (!path || path.startsWith('..') || isAbsolute(path)) return null
-  return path.split(sep).join('/')
+  // An absolute path is a workspace path only when it sits under the root.
+  if (isAbsolute(uri)) {
+    const path = relative(root, uri)
+    // `..cache` is a real directory; only a parent step escapes.
+    if (!path || path === '..' || path.startsWith(`..${sep}`) || isAbsolute(path)) return null
+    return path.split(sep).join('/')
+  }
+  // A scheme of its own is not a workspace path; a remote image URL would
+  // otherwise become a bogus agent-file URL and quietly 404. Windows drive
+  // letters are absolute and have already been handled above.
+  if (/^[a-z][a-z0-9+.-]*:/i.test(uri)) return null
+  return uri
 }
 
 /**
