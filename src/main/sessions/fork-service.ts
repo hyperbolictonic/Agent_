@@ -21,14 +21,24 @@ const COMPACTION_CAP_MS = 120_000
 /** Timing knobs for the briefing wait; tests inject a clock so a cap is instant. */
 interface ForkTiming {
   now?: () => number
-  sleep?: (ms: number) => Promise<void>
+  sleep?: (ms: number) => PollDelay
   pollMs?: number
   capMs?: number
 }
 
-/** Resolve after a delay without depending on the service's own timer. */
-function defaultSleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms))
+/** One scheduled delay plus the handle that releases it before it fires. */
+interface PollDelay {
+  wait: Promise<void>
+  cancel: () => void
+}
+
+/** Schedule a delay a caller can release, so a poll cannot outlive the wait. */
+function pollDelay(ms: number): PollDelay {
+  let handle: ReturnType<typeof setTimeout> | undefined
+  const wait = new Promise<void>((resolve) => {
+    handle = setTimeout(resolve, ms)
+  })
+  return { wait, cancel: () => clearTimeout(handle) }
 }
 
 /**
@@ -38,7 +48,7 @@ function defaultSleep(ms: number): Promise<void> {
  */
 export class ForkService {
   private readonly now: () => number
-  private readonly sleep: (ms: number) => Promise<void>
+  private readonly sleep: (ms: number) => PollDelay
   private readonly pollMs: number
   private readonly capMs: number
 
@@ -48,7 +58,7 @@ export class ForkService {
     timing: ForkTiming = {}
   ) {
     this.now = timing.now ?? (() => Date.now())
-    this.sleep = timing.sleep ?? defaultSleep
+    this.sleep = timing.sleep ?? pollDelay
     this.pollMs = timing.pollMs ?? COMPACTION_POLL_MS
     this.capMs = timing.capMs ?? COMPACTION_CAP_MS
   }
@@ -86,12 +96,16 @@ export class ForkService {
   /**
    * Wait for the agent loop, capped like the queue check. A service that never
    * idles is a summarisation failure, not a reason to hold the caller forever.
+   * Only one poll delay is live at a time: it is released as soon as the race
+   * settles, so a slow wait cannot leave a timer behind per poll.
    */
   private async waitForIdle(sessionID: string): Promise<void> {
     const deadline = this.now() + this.capMs
     const idle = this.port.waitSession(sessionID).then(() => true)
     while (true) {
-      const settled = await Promise.race([idle, this.sleep(this.pollMs).then(() => false)])
+      const poll = this.sleep(this.pollMs)
+      const settled = await Promise.race([idle, poll.wait.then(() => false)])
+      poll.cancel()
       if (settled) return
       if (this.now() >= deadline) {
         throw new Error(`the session did not become idle within ${this.capMs}ms`)
@@ -110,7 +124,7 @@ export class ForkService {
       if (this.now() >= deadline) {
         throw new Error(`the compaction was still queued after ${this.capMs}ms`)
       }
-      await this.sleep(this.pollMs)
+      await this.sleep(this.pollMs).wait
     }
   }
 }

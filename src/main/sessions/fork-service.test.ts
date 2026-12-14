@@ -60,6 +60,12 @@ function fakePort(options: FakeOptions = {}): { port: FakePort; calls: string[] 
   return { port, calls }
 }
 
+/** A delay whose timer can be released, as the service's clock seam expects. */
+interface FakeDelay {
+  wait: Promise<void>
+  cancel: () => void
+}
+
 /** Record into the same event list as the port, so one sequence proves the order. */
 function spyRecord(store: SessionForkStore, calls: string[]): void {
   const record = store.record.bind(store)
@@ -67,6 +73,14 @@ function spyRecord(store: SessionForkStore, calls: string[]): void {
     calls.push(`record:${fork.forkID}`)
     await record(fork)
   })
+}
+
+/** A delay that moves the test clock and leaves nothing to release. */
+function clockSleep(advance: (ms: number) => void): (ms: number) => FakeDelay {
+  return (ms) => {
+    advance(ms)
+    return { wait: Promise.resolve(), cancel: () => undefined }
+  }
 }
 
 let root: string
@@ -86,7 +100,7 @@ afterEach(async () => {
 function fastService(port: FakePort): ForkService {
   return new ForkService(port, forks, {
     now: () => NOW,
-    sleep: () => new Promise<void>(() => undefined)
+    sleep: () => ({ wait: new Promise<void>(() => undefined), cancel: () => undefined })
   })
 }
 
@@ -145,9 +159,9 @@ describe('ForkService', () => {
     spyRecord(forks, calls)
     service = new ForkService(port, forks, {
       now: () => clock,
-      sleep: async (ms) => {
+      sleep: clockSleep((ms) => {
         clock += ms
-      },
+      }),
       pollMs: 10,
       capMs: 25
     })
@@ -171,14 +185,76 @@ describe('ForkService', () => {
     ])
   })
 
+  it('releases the poll delay when the session idles first', async () => {
+    let live = 0
+    let cancelled = 0
+    const { port } = fakePort()
+    service = new ForkService(port, forks, {
+      now: () => NOW,
+      sleep: () => {
+        live += 1
+        return {
+          wait: new Promise<void>(() => undefined),
+          cancel: () => {
+            live -= 1
+            cancelled += 1
+          }
+        }
+      }
+    })
+
+    const fork = await service.create({ sourceSessionID: 'ses_source_1', mode: 'briefing' })
+
+    expect(fork.mode).toBe('briefing')
+    expect(cancelled).toBe(1)
+    expect(live).toBe(0)
+  })
+
+  it('keeps at most one poll delay alive while the session never idles', async () => {
+    let clock = 0
+    let live = 0
+    let peak = 0
+    let created = 0
+    const { port } = fakePort({ waitHangs: true })
+    service = new ForkService(port, forks, {
+      now: () => clock,
+      sleep: (ms) => {
+        created += 1
+        live += 1
+        peak = Math.max(peak, live)
+        let settled = false
+        const settle = (advance: boolean): void => {
+          if (settled) return
+          settled = true
+          live -= 1
+          if (advance) clock += ms
+        }
+        return {
+          wait: Promise.resolve().then(() => settle(true)),
+          cancel: () => settle(false)
+        }
+      },
+      pollMs: 10,
+      capMs: 35
+    })
+
+    const fork = await service.create({ sourceSessionID: 'ses_source_1', mode: 'briefing' })
+
+    expect(fork.mode).toBe('history')
+    expect(clock).toBeGreaterThanOrEqual(35)
+    expect(created).toBe(4)
+    expect(peak).toBe(1)
+    expect(live).toBe(0)
+  })
+
   it('falls back to history when a queued compaction never clears', async () => {
     let clock = 0
     const { port } = fakePort({ pending: Array.from({ length: 10 }, () => true) })
     service = new ForkService(port, forks, {
       now: () => clock,
-      sleep: async (ms) => {
+      sleep: clockSleep((ms) => {
         clock += ms
-      },
+      }),
       pollMs: 10,
       capMs: 25
     })
