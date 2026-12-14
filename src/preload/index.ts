@@ -15,6 +15,7 @@ const api: DesktopApi = {
   workspaceInfo: () => ipcRenderer.invoke('workspace:info'),
   chooseWorkspaceFolder: () => ipcRenderer.invoke('workspace:chooseFolder'),
   setWorkspaceRoot: (input) => ipcRenderer.invoke('settings:setWorkspaceRoot', input),
+  setImagesRoot: (input) => ipcRenderer.invoke('settings:setImagesRoot', input),
   setModule: (input) => ipcRenderer.invoke('settings:setModule', input),
   setShowOpenCodeAgents: (input) => ipcRenderer.invoke('settings:setOpenCodeAgents', input),
   setAvatarPack: (input) => ipcRenderer.invoke('settings:setAvatarPack', input),

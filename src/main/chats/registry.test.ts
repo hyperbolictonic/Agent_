@@ -63,6 +63,25 @@ describe('buildChatDocument', () => {
     expect(doc).toContain('free models')
     expect(doc).toContain('Do not suggest starting a new chat')
   })
+
+  it('names the images folder once and says nothing without one', () => {
+    const roster = [
+      {
+        kind: 'agent' as const,
+        id: BOT.id,
+        name: 'Ada',
+        handle: 'ada',
+        description: 'Implements changes.',
+        spendMode: 'free' as const
+      }
+    ]
+    const folder = join('D:', 'Pictures')
+
+    const withFolder = buildChatDocument('Cost chat', roster, undefined, folder)
+    expect(withFolder).toContain(`- Save images you generate to \`${folder}\`.`)
+    expect(withFolder.match(/Save images/g)).toHaveLength(1)
+    expect(buildChatDocument('Cost chat', roster)).not.toContain('Save images')
+  })
 })
 
 let root: string

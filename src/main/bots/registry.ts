@@ -4,8 +4,9 @@ import type { AgentIconRef, AgentProfile, Bot, ModelRef } from '../../shared/typ
 import { DEFAULT_ROLE_ID } from '../../shared/roles'
 import { JsonStore } from '../storage/json-store'
 import { initializeWorkspaceRepo } from '../workspaces/git'
+import type { ImagesFolderResolver } from '../workspaces/images'
 import { workspaceFolder } from '../workspaces/locations'
-import { scaffoldWorkspace } from './workspace'
+import { scaffoldWorkspace, upsertImagesRule, writeAgentsDocument } from './workspace'
 
 const COLORS = ['#f97316', '#22d3ee', '#a3e635', '#f472b6', '#818cf8']
 
@@ -57,9 +58,15 @@ export class BotRegistry {
 
   constructor(
     root: string,
-    private readonly agentParent: () => Promise<string> = async () => join(root, 'agents')
+    private readonly agentParent: () => Promise<string> = async () => join(root, 'agents'),
+    private readonly images?: ImagesFolderResolver
   ) {
     this.store = new JsonStore(join(root, 'bots.json'), () => [])
+  }
+
+  /** The images folder this agent's AGENTS.md should name, when known. */
+  private async imagesFolder(): Promise<string | undefined> {
+    return this.images ? await this.images() : undefined
   }
 
   async list(): Promise<Bot[]> {
@@ -74,8 +81,15 @@ export class BotRegistry {
 
   async ensureDefault(): Promise<Bot[]> {
     const bots = await this.list()
+    const images = await this.imagesFolder()
     if (bots.length > 0) {
-      await Promise.all(bots.map((bot) => scaffoldWorkspace(bot)))
+      await Promise.all(
+        bots.map(async (bot) => {
+          await scaffoldWorkspace(bot, undefined, images)
+          // An existing AGENTS.md is the user's; the rule goes in its own block.
+          await upsertImagesRule(join(bot.workspace, 'AGENTS.md'), images)
+        })
+      )
       return bots
     }
     const bot = await this.create('Assistant')
@@ -94,10 +108,15 @@ export class BotRegistry {
       workspace,
       profile: { roleID: DEFAULT_ROLE_ID, skillIDs: [] }
     }
-    await scaffoldWorkspace(bot, instructions)
+    await scaffoldWorkspace(bot, instructions, await this.imagesFolder())
     await initializeWorkspaceRepo(bot.workspace)
     await this.store.write([...bots, bot])
     return bot
+  }
+
+  /** Rewrite an agent's AGENTS.md after its role or skills change. */
+  async writeAgents(bot: Bot, instructions: string): Promise<void> {
+    await writeAgentsDocument(bot, instructions, await this.imagesFolder())
   }
 
   async update(id: string, patch: BotPatch): Promise<Bot> {

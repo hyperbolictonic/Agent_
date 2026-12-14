@@ -23,6 +23,7 @@ import { CredentialStore } from './credentials/store'
 import { SafeStorageCipher } from './credentials/safe-storage'
 import { SettingsService } from './settings'
 import { TeamRegistry } from './teams/registry'
+import { imagesFolderOf, type ImagesFolderResolver } from './workspaces/images'
 import { WorkspaceLocations } from './workspaces/locations'
 import { createTerminal, type TerminalRuntime } from './terminal/runtime'
 import { broadcastTerminalActivity } from './terminal/activity'
@@ -78,6 +79,8 @@ export interface Services {
   scheduler: SchedulerService
   scheduleEstimator: ScheduleEstimator
   scheduleLog: ScheduleLog
+  /** The folder generated images belong in, resolved per project when given. */
+  images: ImagesFolderResolver
   /** The review queue for agent-authored schedules. */
   scheduleProposals: ScheduleProposalService
   toolbox: ToolboxService
@@ -120,6 +123,7 @@ interface SchedulingDeps {
   roles: RoleRegistry
   teams: TeamRegistry
   toolbox: ToolboxService
+  images: ImagesFolderResolver
 }
 
 /**
@@ -147,7 +151,8 @@ function createScheduling(deps: SchedulingDeps): {
       deps.projects,
       deps.roles,
       deps.teams,
-      new RunWatcher()
+      new RunWatcher(),
+      deps.images
     ),
     () => Date.now(),
     scheduleLog,
@@ -250,6 +255,7 @@ function proposalTools(toolbox: ToolboxService): ProposalTools {
 interface Core {
   settings: SettingsService
   locations: WorkspaceLocations
+  images: ImagesFolderResolver
   registry: BotRegistry
   roles: RoleRegistry
   teams: TeamRegistry
@@ -264,17 +270,19 @@ interface Core {
 function createCore(root: string): Core {
   const settings = new SettingsService(join(app.getPath('userData'), 'settings.json'))
   const locations = new WorkspaceLocations(documentsPath(), settings)
-  const registry = new BotRegistry(root, () => locations.agentParent())
+  const images = imagesFolderOf({ settings, locations })
+  const registry = new BotRegistry(root, () => locations.agentParent(), images)
   const roles = new RoleRegistry(join(app.getPath('userData'), 'roles.json'))
   const teams = new TeamRegistry(join(app.getPath('userData'), 'teams.json'))
   const projects = new ProjectRegistry(join(app.getPath('userData'), 'projects.json'))
-  const chats = new ChatRegistry(new ChatStore(join(app.getPath('userData'), 'chats')))
+  const chats = new ChatRegistry(new ChatStore(join(app.getPath('userData'), 'chats')), images)
   const discovery = new McpDiscovery(settings, join(app.getPath('home'), '.config', 'opencode'))
   const materializer = new McpMaterializer({ settings, bots: registry, chats, projects, discovery })
   const mcp = new McpRegistry(settings, () => materializer.reconcile())
   return {
     settings,
     locations,
+    images,
     registry,
     roles,
     teams,
@@ -337,7 +345,7 @@ function startBroker(broker: McpBrokerService, config: McpMaterializer): void {
 export function createServices(): Services {
   const root = join(app.getPath('userData'), 'bots')
   const core = createCore(root)
-  const { settings, locations, registry, roles, teams, projects, chats } = core
+  const { settings, locations, images, registry, roles, teams, projects, chats } = core
   const { credentials, adapterPort, broker } = createMcpWiring(settings)
   const toolbox = new ToolboxService(
     join(app.getPath('userData'), 'tools'),
@@ -365,7 +373,8 @@ export function createServices(): Services {
     port,
     (parent) => locations.chatParent(parent),
     projects,
-    teams
+    teams,
+    images
   )
   const supervisor = new OpenCodeSupervisor(port)
   const terminal = createTerminal({
@@ -382,7 +391,8 @@ export function createServices(): Services {
     projects,
     roles,
     teams,
-    toolbox
+    toolbox,
+    images
   })
   review.bind(scheduling.scheduler)
   // Configs must point at the port the broker actually bound, so reconcile runs

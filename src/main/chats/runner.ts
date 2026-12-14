@@ -19,6 +19,7 @@ import type { ProjectRegistry } from '../projects/registry'
 import type { RoleRegistry } from '../roles/registry'
 import type { SettingsService } from '../settings'
 import type { TeamRegistry } from '../teams/registry'
+import type { ImagesFolderResolver } from '../workspaces/images'
 import { resolveParticipants } from './participants'
 import { requireTeam, resolveProjectPool, teamParticipants } from './project-session'
 import type { ChatRegistry, ResolvedParticipant } from './registry'
@@ -88,7 +89,8 @@ export class ChatRunner {
     private readonly port: OpenCodePort,
     private readonly chatParent?: (override?: string) => Promise<string>,
     private readonly projects?: ProjectRegistry,
-    private readonly teams?: TeamRegistry
+    private readonly teams?: TeamRegistry,
+    private readonly images?: ImagesFolderResolver
   ) {}
 
   async create(input: CreateChatInput): Promise<CreatedChat> {
@@ -207,14 +209,23 @@ export class ChatRunner {
           info.resolved.map((item) => item.participant)
         )
       : project
-    await writeProjectConfig(updated, info.teams, info.resolved)
+    await writeProjectConfig(updated, info.teams, info.resolved, this.images)
     return { resolved, team }
   }
 
   /** Rewrite a project's managed files and return the refreshed union roster. */
   async syncProject(project: Project): Promise<Project> {
-    const { teams, resolved, updated } = await poolFor({ bots: this.bots, settings: this.settings, roles: this.roles, teams: this.teams, projects: this.projects }, project)
-    await writeProjectConfig(updated, teams, resolved)
+    const { teams, resolved, updated } = await poolFor(
+      {
+        bots: this.bots,
+        settings: this.settings,
+        roles: this.roles,
+        teams: this.teams,
+        projects: this.projects
+      },
+      project
+    )
+    await writeProjectConfig(updated, teams, resolved, this.images)
     const byTeam = new Map<string, ChatParticipant[]>()
     for (const team of teams) {
       byTeam.set(
@@ -229,14 +240,23 @@ export class ChatRunner {
   /** Move an existing session to a project and adopt one of its teams. */
   async moveToProject(input: MoveSessionToProjectInput): Promise<Chat> {
     const project = await this.requireProject(input.projectID)
-    const { teams, resolved, updated } = await poolFor({ bots: this.bots, settings: this.settings, roles: this.roles, teams: this.teams, projects: this.projects }, project)
+    const { teams, resolved, updated } = await poolFor(
+      {
+        bots: this.bots,
+        settings: this.settings,
+        roles: this.roles,
+        teams: this.teams,
+        projects: this.projects
+      },
+      project
+    )
     const team = teams.length > 0 ? requireTeam(teams, input.teamID) : undefined
     const moved = moveRoster(team, resolved)
     const roster = moved.roster
     const host = roster.find(isAgent)
     if (!host) return adoptIntoEmptyProject({ chats: this.chats, port: this.port }, input, project)
 
-    await writeProjectConfig(updated, teams, resolved)
+    await writeProjectConfig(updated, teams, resolved, this.images)
     await this.port.moveSession(input.sessionID, project.folder)
     if (team) {
       await this.port.setInstruction(

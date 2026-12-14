@@ -212,3 +212,23 @@ describe('McpRegistry', () => {
     expect((await service.read()).mcpDisabled).toEqual([])
   })
 })
+
+describe('SettingsService images folder', () => {
+  it('sets a trimmed folder and clears it again', async () => {
+    const service = new SettingsService(await tempFile())
+    const folder = join('D:', 'Pictures', 'Agent images')
+
+    expect((await service.setImagesRoot(`  ${folder}  `)).imagesRoot).toBe(folder)
+    expect((await service.read()).imagesRoot).toBe(folder)
+
+    expect((await service.setImagesRoot(null)).imagesRoot).toBeUndefined()
+    expect((await service.read()).imagesRoot).toBeUndefined()
+  })
+
+  it('rejects a relative images folder', async () => {
+    const service = new SettingsService(await tempFile())
+
+    await expect(service.setImagesRoot('relative/images')).rejects.toThrow('absolute path')
+    expect((await service.read()).imagesRoot).toBeUndefined()
+  })
+})

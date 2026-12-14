@@ -5,6 +5,7 @@ import type { PermissionRule } from '../../shared/agent-config'
 import type { Chat, ChatParticipant, ChatTeamRef } from '../../shared/chat-types'
 import type { ModelRef } from '../../shared/types'
 import { initializeWorkspaceRepo } from '../workspaces/git'
+import { imagesRule, type ImagesFolderResolver } from '../workspaces/images'
 import { workspaceFolder } from '../workspaces/locations'
 import type { ChatStore } from './store'
 
@@ -38,7 +39,8 @@ export function chatHandle(name: string, taken: Set<string> = new Set()): string
 export function buildChatDocument(
   name: string,
   participants: ChatParticipant[],
-  brief?: string
+  brief?: string,
+  imagesFolder?: string
 ): string {
   const roster = participants
     .map(
@@ -61,7 +63,7 @@ ${roster}
 - Bring their result back into the thread, in your own words, including any
   files or paths they produced.
 - If nobody is named, answer yourself or ask who should take it.
-
+${imagesRule(imagesFolder)}
 ## Where work runs
 
 A turn costs the whole conversation, not just what it produces, so mechanical work
@@ -123,9 +125,20 @@ ${body}
 `
 }
 
+/** The images folder a chat document should name, when a resolver is wired. */
+async function docImages(
+  images: ImagesFolderResolver | undefined,
+  projectFolder?: string
+): Promise<string | undefined> {
+  return images ? await images(projectFolder) : undefined
+}
+
 /** Store chats and materialise their workspace into callable agents. */
 export class ChatRegistry {
-  constructor(private readonly store: ChatStore) {}
+  constructor(
+    private readonly store: ChatStore,
+    private readonly images?: ImagesFolderResolver
+  ) {}
 
   async list(): Promise<Chat[]> {
     return this.store.read()
@@ -151,7 +164,7 @@ export class ChatRegistry {
       await mkdir(agentsDir, { recursive: true })
       await writeFile(
         join(workspace, 'AGENTS.md'),
-        buildChatDocument(name, participants, brief),
+        buildChatDocument(name, participants, brief, await docImages(this.images)),
         'utf8'
       )
       await writeFile(
@@ -317,7 +330,7 @@ export class ChatRegistry {
 
       await writeFile(
         join(current.workspace, 'AGENTS.md'),
-        buildChatDocument(current.name, participants, current.brief),
+        buildChatDocument(current.name, participants, current.brief, await docImages(this.images)),
         'utf8'
       )
     }
@@ -348,7 +361,12 @@ export class ChatRegistry {
     if (!current.projectID) {
       await writeFile(
         join(current.workspace, 'AGENTS.md'),
-        buildChatDocument(trimmed, current.participants, current.brief),
+        buildChatDocument(
+          trimmed,
+          current.participants,
+          current.brief,
+          await docImages(this.images)
+        ),
         'utf8'
       )
     }

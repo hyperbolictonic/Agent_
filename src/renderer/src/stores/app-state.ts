@@ -162,6 +162,7 @@ export interface AppState {
   setMcpPresetEnabled(id: string, enabled: boolean): Promise<void>
   setMcpClientId(id: string, clientId: string): Promise<void>
   setWorkspaceRoot(root: string | null): Promise<void>
+  setImagesRoot(root: string | null): Promise<void>
   setSessionQuery(query: string): void
   setSessionFacets(facets: SessionFacets): void
   setSessionSort(sort: SessionSort): void

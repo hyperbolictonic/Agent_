@@ -26,13 +26,18 @@ function Section({
   children: React.ReactNode
 }): React.JSX.Element {
   return (
-    <section className="rounded-lg border border-border p-4">
+    <section aria-label={title} className="rounded-lg border border-border p-4">
       <Title as="h2" className="mb-3">
         {title}
       </Title>
       <div className="flex flex-col gap-2 text-sm">{children}</div>
     </section>
   )
+}
+
+/** The buttons under one settings row, wrapping when the column is narrow. */
+function ActionRow({ children }: { children: React.ReactNode }): React.JSX.Element {
+  return <div className="flex flex-wrap gap-2">{children}</div>
 }
 
 function Note({ children }: { children: React.ReactNode }): React.JSX.Element {
@@ -62,7 +67,7 @@ function WorkspaceSettings(): React.JSX.Element {
           </span>
         </div>
       ) : null}
-      <div className="flex flex-wrap gap-2">
+      <ActionRow>
         <Button variant="outline" size="sm" onClick={() => void chooseFolder()}>
           {label('settings.general.chooseFolder')}
         </Button>
@@ -71,7 +76,37 @@ function WorkspaceSettings(): React.JSX.Element {
             {label('settings.general.useDefaultFolder')}
           </Button>
         ) : null}
-      </div>
+      </ActionRow>
+    </Section>
+  )
+}
+
+/** Where agents save generated images; a project's own images folder wins. */
+function ImagesSettings(): React.JSX.Element {
+  const workspaceInfo = useAppStore((state) => state.workspaceInfo)
+  const setImagesRoot = useAppStore((state) => state.setImagesRoot)
+  const override = workspaceInfo?.configuredImages
+  const folder = override ?? workspaceInfo?.images
+
+  const chooseFolder = async (): Promise<void> => {
+    const chosen = await window.api.chooseWorkspaceFolder()
+    if (chosen) await setImagesRoot(chosen)
+  }
+
+  return (
+    <Section title={label('settings.general.images')}>
+      <Field name={label('settings.general.imagesFolder')} value={folder ?? '…'} />
+      <Note>{label('settings.general.imagesDetail')}</Note>
+      <ActionRow>
+        <Button variant="outline" size="sm" onClick={() => void chooseFolder()}>
+          {label('settings.general.chooseFolder')}
+        </Button>
+        {override ? (
+          <Button variant="ghost" size="sm" onClick={() => void setImagesRoot(null)}>
+            {label('settings.general.useDefaultFolder')}
+          </Button>
+        ) : null}
+      </ActionRow>
     </Section>
   )
 }
@@ -201,6 +236,7 @@ export function GeneralSettings(): React.JSX.Element {
         <Field name={label('settings.general.appVersion')} value={appVersion} />
       </Section>
       <WorkspaceSettings />
+      <ImagesSettings />
       <Section title={label('settings.general.agents')}>
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">

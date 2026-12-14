@@ -15,6 +15,7 @@ import {
   setDefaultAvatarBackgroundSchema,
   setDefaultAvatarPackSchema,
   setEnabledSchema,
+  setImagesRootSchema,
   setModuleSchema,
   setTerminalPaletteSchema,
   setWorkspaceRootSchema
@@ -34,13 +35,18 @@ export function registerSettingsHandlers(services: Services): void {
     }
     return services.settings.setWorkspaceRoot(parsed.root)
   })
+  ipcMain.handle('settings:setImagesRoot', async (_event, input: unknown) => {
+    // The service rejects a relative path; the schema only shapes the input.
+    const parsed = setImagesRootSchema.parse(input)
+    return services.settings.setImagesRoot(parsed.root)
+  })
   ipcMain.handle('settings:setModule', async (_event, input: unknown) => {
     const parsed = setModuleSchema.parse(input)
     return services.settings.setModule(parsed.id, parsed.enabled)
   })
   ipcMain.handle('settings:setOpenCodeAgents', async (_event, input: unknown) => {
     const parsed = setEnabledSchema.parse(input)
-    return services.settings.setShowOpenCodeAgents(parsed.enabled)
+    return services.settings.setPreference({ showOpenCodeAgents: parsed.enabled })
   })
   ipcMain.handle('settings:setAvatarPack', async (_event, input: unknown) => {
     const parsed = setAvatarPackSchema.parse(input)

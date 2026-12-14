@@ -76,11 +76,28 @@ describe('project config', () => {
     expect(document).toContain('@ada-lovelace')
     expect(document).toContain('Ship the launch page.')
     expect(document).toContain(`This project owns \`${folder}\``)
+    expect(document).not.toContain('Save images')
 
     const agent = await readFile(join(folder, '.opencode', 'agents', 'ada-lovelace.md'), 'utf8')
     expect(agent).toContain('mode: all')
     expect(agent).toContain('model: open/small')
     expect(agent).toContain('agent-platform:managed')
+  })
+
+  it('names the images folder the resolver picks for the project', async () => {
+    const folder = await tempFolder()
+    await mkdir(join(folder, 'images'))
+    const asked: Array<string | undefined> = []
+
+    await writeProjectConfig(project(folder), [], [], async (projectFolder) => {
+      asked.push(projectFolder)
+      return join(projectFolder ?? folder, 'images')
+    })
+
+    expect(asked).toEqual([folder])
+    expect(await readFile(join(folder, 'AGENTS.md'), 'utf8')).toContain(
+      `- Save images you generate to \`${join(folder, 'images')}\`.`
+    )
   })
 
   it('refuses to overwrite an unmanaged agent file and removes managed ones', async () => {

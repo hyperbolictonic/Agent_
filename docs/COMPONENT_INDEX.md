@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 501 files, 1276 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 502 files, 1283 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -362,7 +362,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/view-options.ts` | `Mode` *(type)* | Which body the viewer shows for the selected file. |
 | `renderer/src/lib/view-options.ts` | `ViewOption` *(type)* | When to use: one switch chip in the file viewer header (Rendered, Source, Diff). |
 
-## Types (691)
+## Types (697)
 
 | File | Export | When to use |
 |---|---|---|
@@ -517,6 +517,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/tools/search.ts` | `searchTools` | Rank manifests against a query using only their metadata: exact tags and |
 | `main/tools/search.ts` | `SearchHit` *(type)* | One ranked manifest and the fields that matched. |
 | `main/tools/search.ts` | `SearchOptions` *(type)* | Filters and paging for a discovery query. |
+| `main/workspaces/images.ts` | `resolveImagesFolder` | The folder an agent should save a generated image to. A project's own |
+| `main/workspaces/images.ts` | `imagesRule` | The one bullet that tells an agent where images belong, or nothing. |
+| `main/workspaces/images.ts` | `imagesFolderOf` | Bind the resolver to one settings store and folder layout. |
+| `main/workspaces/images.ts` | `ImagesFolderDeps` *(type)* | What resolving a folder needs: the saved setting and the folder layout. |
+| `main/workspaces/images.ts` | `ImagesFolderResolver` *(type)* | Resolve the folder for one agent, optionally inside a project. |
 | `main/workspaces/repos.ts` | `backfillWorkspaceRepos` | Give workspaces created before git became mandatory their own repo, so |
 | `main/workspaces/repos.ts` | `WorkspaceRoots` *(type)* | The workspaces the app owns, grouped by the store that holds them. |
 | `renderer/src/components/chat/commands.ts` | `isComposerCommand` | True when the composer, not the model, executes the command. |
@@ -976,6 +981,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/settings.ts` | `setDefaultAvatarBackgroundSchema` | Validate a default avatar-background change. |
 | `shared/settings.ts` | `setAgentDefaultsSchema` | Validate a change to the global model defaults. |
 | `shared/settings.ts` | `setWorkspaceRootSchema` | Validate a change to the workspace parent folder; null restores the default. |
+| `shared/settings.ts` | `setImagesRootSchema` | Validate a change to the images folder; null restores the default. |
 | `shared/settings.ts` | `setTerminalPaletteSchema` | Validate a terminal palette change. |
 | `shared/settings.ts` | `TerminalPalette` *(type)* | The terminal ANSI palette: the muted default or the vivid alternative. |
 | `shared/settings.ts` | `Settings` *(type)* | Persisted per-user settings; module and agent overrides start empty. |
@@ -1058,12 +1064,13 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `FileInfo` *(type)* | Metadata about one workspace file, without its contents. |
 | `shared/workspace.ts` | `WorkspaceFileRef` *(type)* | One workspace-relative path scoped to an agent or a chat. |
 
-## Modules (249)
+## Modules (250)
 
 | File | Export | When to use |
 |---|---|---|
-| `main/bots/workspace.ts` | `buildAgentsDocument` | Compose the starter AGENTS.md, including optional standing instructions. |
+| `main/bots/workspace.ts` | `buildAgentsDocument` | Compose the starter AGENTS.md, including standing instructions and the images folder. |
 | `main/bots/workspace.ts` | `scaffoldWorkspace` | Create the files a new bot needs without overwriting user edits. |
+| `main/bots/workspace.ts` | `upsertImagesRule` | Put the images rule into an AGENTS.md that already exists. |
 | `main/bots/workspace.ts` | `writeAgentsDocument` | Rewrite AGENTS.md when the agent's role or skills change. |
 | `main/chats/participants.ts` | `resolveParticipants` | Turn a requested roster into participants plus the files each one needs. |
 | `main/chats/project-session.ts` | `projectTeams` | All teams attached to a project, skipping ones that no longer exist. |

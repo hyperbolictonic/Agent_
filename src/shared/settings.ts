@@ -21,6 +21,8 @@ export interface Settings {
   defaultSpendMode: SpendMode
   /** Parent folder for new agent and chat workspaces; absent means Documents/<app name>. */
   workspaceRoot?: string
+  /** Where generated images belong; absent means the default beside the workspace folders. */
+  imagesRoot?: string
   /** Terminal ANSI palette; absent means the pastel default. */
   terminalPalette?: TerminalPalette
   /** Keep the app and its scheduler alive in the tray when the window closes. */
@@ -49,6 +51,7 @@ export const settingsSchema = z.object({
   defaultPaidModel: modelRefSchema.optional(),
   defaultSpendMode: z.enum(['free', 'paid']).optional(),
   workspaceRoot: z.string().trim().min(1).max(1024).optional(),
+  imagesRoot: z.string().trim().min(1).max(1024).optional(),
   terminalPalette: z.enum(['pastel', 'vivid']).optional(),
   keepRunningInTray: z.boolean().optional(),
   toolboxShortcut: z.boolean().optional(),
@@ -95,6 +98,11 @@ export const setAgentDefaultsSchema = z.object({
 
 /** Validate a change to the workspace parent folder; null restores the default. */
 export const setWorkspaceRootSchema = z.object({
+  root: z.string().trim().min(1).max(1024).nullable()
+})
+
+/** Validate a change to the images folder; null restores the default. */
+export const setImagesRootSchema = z.object({
   root: z.string().trim().min(1).max(1024).nullable()
 })
 

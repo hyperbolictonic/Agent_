@@ -20,6 +20,7 @@ export function createSettingsActions(
   | 'setMcpClientId'
   | 'setModuleEnabled'
   | 'setWorkspaceRoot'
+  | 'setImagesRoot'
 > {
   return {
     async loadSettings() {
@@ -81,6 +82,15 @@ export function createSettingsActions(
     async setWorkspaceRoot(root) {
       try {
         await window.api.setWorkspaceRoot({ root })
+        set({ workspaceInfo: await window.api.workspaceInfo() })
+      } catch (error) {
+        set({ error: messageOf(error) })
+      }
+    },
+
+    async setImagesRoot(root) {
+      try {
+        await window.api.setImagesRoot({ root })
         set({ workspaceInfo: await window.api.workspaceInfo() })
       } catch (error) {
         set({ error: messageOf(error) })

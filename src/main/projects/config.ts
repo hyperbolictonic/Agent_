@@ -9,6 +9,7 @@ import {
   buildParticipantAgent,
   type ResolvedParticipant
 } from '../chats/registry'
+import type { ImagesFolderResolver } from '../workspaces/images'
 
 const BEGIN = '<!-- agent-platform:begin -->'
 const END = '<!-- agent-platform:end -->'
@@ -83,8 +84,8 @@ function teamSection(team: Team, project: Project): string {
 }
 
 /** The project's managed block, including every team and its brief. */
-function projectDocument(project: Project, teams: Team[]): string {
-  const base = `${buildChatDocument(project.name, project.participants, project.brief)}
+function projectDocument(project: Project, teams: Team[], imagesFolder?: string): string {
+  const base = `${buildChatDocument(project.name, project.participants, project.brief, imagesFolder)}
 This project owns \`${project.folder}\`. Work in another repo belongs to that repo's session.
 `
   if (teams.length === 0) return base
@@ -96,16 +97,20 @@ This project owns \`${project.folder}\`. Work in another repo belongs to that re
 export async function writeProjectConfig(
   project: Project,
   teams: Team[],
-  resolved: ResolvedParticipant[]
+  resolved: ResolvedParticipant[],
+  images?: ImagesFolderResolver
 ): Promise<void> {
   const agentsDir = join(project.folder, '.opencode', 'agents')
   await mkdir(agentsDir, { recursive: true })
+  // The project's own folder is the override candidate: an `images` folder
+  // inside it wins over the saved setting.
+  const imagesFolder = images ? await images(project.folder) : undefined
 
   const document = applyManagedBlock(
     existsSync(join(project.folder, 'AGENTS.md'))
       ? await readFile(join(project.folder, 'AGENTS.md'), 'utf8')
       : '',
-    `${BEGIN}\n${projectDocument(project, teams)}${END}`
+    `${BEGIN}\n${projectDocument(project, teams, imagesFolder)}${END}`
   )
   await writeFile(join(project.folder, 'AGENTS.md'), document, 'utf8')
 

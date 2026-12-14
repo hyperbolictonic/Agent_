@@ -1,3 +1,4 @@
+import { isAbsolute } from 'node:path'
 import { settingsSchema } from '../shared/settings'
 import type { SetAgentDefaultsInput } from '../shared/settings'
 import type { Settings } from '../shared/settings'
@@ -41,6 +42,7 @@ export class SettingsService {
       defaultPaidModel: parsed.data.defaultPaidModel,
       defaultSpendMode: parsed.data.defaultSpendMode ?? 'free',
       workspaceRoot: parsed.data.workspaceRoot,
+      imagesRoot: parsed.data.imagesRoot,
       terminalPalette: parsed.data.terminalPalette ?? 'pastel',
       keepRunningInTray: parsed.data.keepRunningInTray ?? false,
       toolboxShortcut: parsed.data.toolboxShortcut ?? false,
@@ -52,12 +54,6 @@ export class SettingsService {
   async setModule(id: string, enabled: boolean): Promise<Settings> {
     const current = await this.read()
     const next: Settings = { ...current, modules: { ...current.modules, [id]: enabled } }
-    await this.store.write(next)
-    return next
-  }
-
-  async setShowOpenCodeAgents(enabled: boolean): Promise<Settings> {
-    const next: Settings = { ...(await this.read()), showOpenCodeAgents: enabled }
     await this.store.write(next)
     return next
   }
@@ -117,12 +113,31 @@ export class SettingsService {
     return next
   }
 
+  /** Set or clear the folder generated images are saved to. */
+  async setImagesRoot(root: string | null): Promise<Settings> {
+    const current = await this.read()
+    const next: Settings = { ...current }
+    const trimmed = root?.trim()
+    if (trimmed && !isAbsolute(trimmed)) {
+      throw new Error('Images folder must be an absolute path')
+    }
+    if (trimmed) next.imagesRoot = trimmed
+    else delete next.imagesRoot
+    await this.store.write(next)
+    return next
+  }
+
   /** Persist one or two small preferences and notify listeners. */
   async setPreference(
     patch: Partial<
       Pick<
         Settings,
-        'terminalPalette' | 'keepRunningInTray' | 'toolboxShortcut' | 'mcpServers' | 'mcpDisabled'
+        | 'showOpenCodeAgents'
+        | 'terminalPalette'
+        | 'keepRunningInTray'
+        | 'toolboxShortcut'
+        | 'mcpServers'
+        | 'mcpDisabled'
       >
     >
   ): Promise<Settings> {

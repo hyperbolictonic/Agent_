@@ -10,6 +10,10 @@ export interface WorkspaceInfo {
   chats: string
   /** Parent for projects created from scratch. */
   projects: string
+  /** The default images folder, beside the other workspace folders. */
+  images: string
+  /** The Settings override for the images folder, when one is saved. */
+  configuredImages?: string
 }
 
 /** One workspace file's contents as the viewer receives them. */

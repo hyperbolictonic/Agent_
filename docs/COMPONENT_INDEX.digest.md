@@ -2,13 +2,13 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-501 modules, 1276 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+502 modules, 1283 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
 | `main/background.ts` | 2: BackgroundService, BackgroundHooks |
 | `main/bots/registry.ts` | 2: BotRegistry, BotPatch |
-| `main/bots/workspace.ts` | 3: buildAgentsDocument, scaffoldWorkspace, writeAgentsDocument |
+| `main/bots/workspace.ts` | 4: buildAgentsDocument, scaffoldWorkspace, upsertImagesRule, writeAgentsDocument |
 | `main/chats/adopt.ts` | 2: adoptIntoEmptyProject, AdoptDeps |
 | `main/chats/convert.ts` | 2: convertSession, ConvertDeps |
 | `main/chats/participants.ts` | 1: resolveParticipants |
@@ -127,7 +127,7 @@
 | `main/tools/manifest.ts` | 9: hashCode, assertToolID, assertEntry, runtimeForEntry, assertEntryRuntime, toolPaths, isToolManifest, toSummary, … (9) |
 | `main/tools/proposals.ts` | 1: ToolProposals |
 
-… and 364 more module(s) — grep the full index.
+… and 365 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 

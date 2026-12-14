@@ -1,3 +1,4 @@
+import { mkdir } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 import { label } from '../../shared/labels'
 import type { WorkspaceInfo } from '../../shared/workspace'
@@ -34,16 +35,30 @@ export class WorkspaceLocations {
   ) {}
 
   async info(): Promise<WorkspaceInfo> {
-    const configured = (await this.settings.read()).workspaceRoot?.trim()
+    const settings = await this.settings.read()
+    const configured = settings.workspaceRoot?.trim()
     const override = configured && isAbsolute(configured) ? configured : undefined
     const root = override ?? join(this.documents, folderName(label('app.name')))
+    const savedImages = settings.imagesRoot?.trim()
     return {
       root,
       configuredRoot: override,
       agents: join(root, 'agents'),
       chats: join(root, 'chats'),
-      projects: join(root, 'projects')
+      projects: join(root, 'projects'),
+      images: join(root, 'images'),
+      configuredImages: savedImages && isAbsolute(savedImages) ? savedImages : undefined
     }
+  }
+
+  /**
+   * Create the default images folder, so an agent told to save there does not
+   * have to make it first. The saved override is the user's to prepare.
+   */
+  async ensureImages(): Promise<string> {
+    const info = await this.info()
+    await mkdir(info.images, { recursive: true })
+    return info.images
   }
 
   /** Parent for a new agent workspace. */

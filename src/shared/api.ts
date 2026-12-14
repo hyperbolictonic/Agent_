@@ -87,6 +87,8 @@ export interface DesktopApi {
   workspaceInfo(): Promise<WorkspaceInfo>
   chooseWorkspaceFolder(): Promise<string | null>
   setWorkspaceRoot(input: { root: string | null }): Promise<Settings>
+  /** The folder generated images belong in; null restores the default. */
+  setImagesRoot(input: { root: string | null }): Promise<Settings>
   setModule(input: { id: string; enabled: boolean }): Promise<Settings>
   setShowOpenCodeAgents(input: { enabled: boolean }): Promise<Settings>
   setAvatarPack(input: { id: string; enabled: boolean }): Promise<Settings>

@@ -16,6 +16,7 @@ import type { ProjectRegistry } from '../projects/registry'
 import type { RoleRegistry } from '../roles/registry'
 import type { SettingsService } from '../settings'
 import type { TeamRegistry } from '../teams/registry'
+import type { ImagesFolderResolver } from '../workspaces/images'
 import { reportTarget } from './report-sinks'
 import { startsFresh } from './session-policy'
 import { sumUsage } from './usage'
@@ -97,7 +98,8 @@ export class ScheduleRunner implements ScheduleRunnerPort {
     private readonly projects: ProjectRegistry,
     private readonly roles: RoleRegistry,
     private readonly teams: TeamRegistry,
-    private readonly runs: RunWatcher
+    private readonly runs: RunWatcher,
+    private readonly images?: ImagesFolderResolver
   ) {}
 
   observe(event: AppEvent): void {
@@ -147,7 +149,7 @@ export class ScheduleRunner implements ScheduleRunnerPort {
       project.id,
       resolved.map((item) => item.participant)
     )
-    await writeProjectConfig(updated, teams, resolved)
+    await writeProjectConfig(updated, teams, resolved, this.images)
 
     const session = await this.ensureSession(schedule, bot, model, title, project.folder, startedAt)
     try {
