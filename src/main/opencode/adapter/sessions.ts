@@ -76,7 +76,10 @@ export class OpenCodeSessions {
 
   async messages(sessionID: string): Promise<ChatTurn[]> {
     const client = await this.connection.connect()
-    return toChatTurns(await readAllMessages(client, sessionID))
+    const directory = await sessionDirectory(this.connection, sessionID)
+    // The workspace root lets an image a tool saved be addressed as a relative
+    // path the renderer can fetch over `agent-file://`.
+    return toChatTurns(await readAllMessages(client, sessionID), directory)
   }
 
   async prompt(sessionID: string, text: string, delivery?: 'queue' | 'steer'): Promise<void> {

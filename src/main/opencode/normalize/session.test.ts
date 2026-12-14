@@ -76,3 +76,57 @@ describe('toChatTurns usage', () => {
     expect(turn).not.toHaveProperty('usage')
   })
 })
+
+/** One completed tool call whose content includes an image file part. */
+function toolMessage(uri: string): RawAssistantMessage {
+  return assistant({
+    content: [
+      {
+        type: 'tool',
+        id: 'tool-1',
+        name: 'generate_image',
+        state: {
+          status: 'completed',
+          input: {},
+          content: [
+            { type: 'text', text: 'Saved inline.png' },
+            { type: 'file', uri, mime: 'image/png', name: 'inline.png' }
+          ]
+        }
+      }
+    ]
+  })
+}
+
+describe('toChatTurns tool images', () => {
+  it('keeps an image the tool returned, relative to the session workspace', () => {
+    const root = process.platform === 'win32' ? 'C:\\work\\chat' : '/work/chat'
+    const uri = process.platform === 'win32' ? 'C:\\work\\chat\\out\\inline.png' : '/work/chat/out/inline.png'
+    const [turn] = toChatTurns([toolMessage(uri)], root)
+
+    const part = turn.parts[0]
+    expect(part.type).toBe('tool')
+    expect(part.type === 'tool' ? part.images : undefined).toEqual([
+      { src: 'out/inline.png', name: 'inline.png' }
+    ])
+    expect(part.type === 'tool' ? part.output : undefined).toBe('Saved inline.png')
+  })
+
+  it('keeps a data URI without needing a workspace', () => {
+    const [turn] = toChatTurns([toolMessage('data:image/png;base64,AAAA')])
+
+    const part = turn.parts[0]
+    expect(part.type === 'tool' ? part.images : undefined).toEqual([
+      { src: 'data:image/png;base64,AAAA', name: 'inline.png' }
+    ])
+  })
+
+  it('drops an image from outside the workspace', () => {
+    const root = process.platform === 'win32' ? 'C:\\work\\chat' : '/work/chat'
+    const uri = process.platform === 'win32' ? 'C:\\temp\\inline.png' : '/tmp/inline.png'
+    const [turn] = toChatTurns([toolMessage(uri)], root)
+
+    const part = turn.parts[0]
+    expect(part.type === 'tool' ? part.images : undefined).toBeUndefined()
+  })
+})

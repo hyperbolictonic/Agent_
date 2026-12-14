@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 496 files, 1269 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 498 files, 1272 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -21,7 +21,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-layout-store.ts` | `rememberLayout` | Persist a workspace's groups for a reload or crash, if storage allows. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (249)
+## Components (250)
 
 | File | Export | When to use |
 |---|---|---|
@@ -45,6 +45,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/quote-button.tsx` | `QuoteButton` | Quote this reply into the composer. The header uses the quiet icon; the row |
 | `renderer/src/components/chat/session-config-panel.tsx` | `SessionConfigPanel` | When to use: change the active session's agents or models after it has |
 | `renderer/src/components/chat/speak-as-select.tsx` | `SpeakAsSelect` | When to use: pick a roster participant to answer the next message, beside the |
+| `renderer/src/components/chat/tool-images.tsx` | `ToolImages` | The images a tool produced, shown inline in the transcript so a generator's |
 | `renderer/src/components/chat/transcript.tsx` | `Transcript` | When to use: render one session's transcript, with the speaker headers, reply |
 | `renderer/src/components/chat/turn-anchor-reveal.tsx` | `TurnAnchorReveal` | When to use: reveal the turn that spawned a thread, from inside the message |
 | `renderer/src/components/chat/turn-diff.tsx` | `TurnDiff` | A reply's changes, expanded in the transcript: the file list and each patch |
@@ -1054,7 +1055,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `shared/workspace.ts` | `FileInfo` *(type)* | Metadata about one workspace file, without its contents. |
 | `shared/workspace.ts` | `WorkspaceFileRef` *(type)* | One workspace-relative path scoped to an agent or a chat. |
 
-## Modules (246)
+## Modules (248)
 
 | File | Export | When to use |
 |---|---|---|
@@ -1103,6 +1104,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `main/mcp/oauth.ts` | `oauthServiceEnv` | Env vars to add to the service process: a stored credential fills only the |
 | `main/mcp/registry.ts` | `McpRegistry` | When to use: enable, add or apply a preset for an app-owned MCP server, or |
 | `main/opencode/normalize/content.ts` | `textFromContent` | Flatten OpenCode tool content into displayable text. |
+| `main/opencode/normalize/content.ts` | `imagesFromContent` | The images a tool returned. OpenCode reports tool output as text parts and |
 | `main/opencode/normalize/event.ts` | `normalizeEvent` | Map one OpenCode event to one app event, or null when irrelevant. |
 | `main/opencode/normalize/session.ts` | `toSessionSummary` | Project an OpenCode session into the sidebar summary shape. |
 | `main/opencode/normalize/session.ts` | `toModelOption` | Project an OpenCode model into the picker shape. |
@@ -1169,6 +1171,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/roster-edits.ts` | `withModel` | The same roster with one participant's model chosen for this session. |
 | `renderer/src/components/chat/roster-edits.ts` | `withoutParticipant` | The same roster without one participant. |
 | `renderer/src/components/chat/send-queue.ts` | `serialise` | Run work for one key at a time, in order. |
+| `renderer/src/components/chat/tool-image-src.ts` | `toolImageSrc` | The URL one tool image renders from. |
 | `renderer/src/components/chat/use-composer-commands.ts` | `useComposerCommands` | Wire the composer's slash commands to the app stores. |
 | `renderer/src/components/common/color-value.ts` | `isHexColor` | True when the value is a six-digit `#rrggbb` hex colour. |
 | `renderer/src/components/common/color-value.ts` | `normalizeHexColor` | Lowercase a valid hex colour; anything else, including legacy tokens, is not emitted. |

@@ -309,6 +309,7 @@
     "chat.appAgents": "Your agents",
     "chat.openCodeAgents": "OpenCode agents",
     "chat.opencodeAgent": "OpenCode agent",
+    "chat.toolImage": "Generated image",
     "chat.participants": "Participants",
     "chat.settings": "Session settings",
     "chat.settings.empty": "One agent on this session. Add a participant to bring another in.",

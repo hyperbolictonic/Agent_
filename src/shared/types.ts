@@ -134,6 +134,11 @@ export interface ToolPart {
   input?: unknown
   output?: string
   error?: string
+  /**
+   * Images the tool returned, in the order it listed them. `src` is a `data:`
+   * URI or a path relative to the session's workspace.
+   */
+  images?: Array<{ src: string; name?: string }>
 }
 
 /** One pending or answered permission request. */

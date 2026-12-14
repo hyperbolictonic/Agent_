@@ -1,3 +1,8 @@
+import { isAbsolute, relative, sep } from 'node:path'
+import type { ToolPart } from '../../../shared/types'
+
+/** One image a tool returned, as the transcript carries it. */
+type ToolImage = NonNullable<ToolPart['images']>[number]
 import type { RawToolState } from './types'
 
 /** Flatten OpenCode tool content into displayable text. */
@@ -9,4 +14,38 @@ export function textFromContent(content: RawToolState['content']): string | unde
     .join('\n')
     .trim()
   return text || undefined
+}
+
+/** A path the workspace protocol can serve: relative, and not climbing out. */
+function workspacePath(root: string, uri: string): string | null {
+  if (!isAbsolute(uri)) return uri
+  const path = relative(root, uri)
+  if (!path || path.startsWith('..') || isAbsolute(path)) return null
+  return path.split(sep).join('/')
+}
+
+/**
+ * The images a tool returned. OpenCode reports tool output as text parts and
+ * file parts; an image result is a file part with an image mime. A `data:` URI
+ * is already displayable, an absolute path is made relative to the session's
+ * workspace so the renderer can fetch it over `agent-file://`, and anything
+ * outside that workspace is dropped rather than served.
+ *
+ * @param content - the tool's output parts
+ * @param root - the session's workspace, when known
+ */
+export function imagesFromContent(
+  content: RawToolState['content'],
+  root?: string | null
+): ToolImage[] | undefined {
+  if (!content) return undefined
+  const images: ToolImage[] = []
+  for (const item of content) {
+    if (item.type !== 'file' || typeof item.uri !== 'string') continue
+    if (!item.mime?.startsWith('image/')) continue
+    const src = item.uri.startsWith('data:') ? item.uri : root ? workspacePath(root, item.uri) : null
+    if (!src) continue
+    images.push({ src, ...(item.name ? { name: item.name } : {}) })
+  }
+  return images.length > 0 ? images : undefined
 }

@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/trace'
 import type { ChatTurn, Part, ToolPart } from '../../../../shared/types'
 import { QuoteButton } from './quote-button'
+import { ToolImages } from './tool-images'
 import { TurnDiff } from './turn-diff'
 import type { TurnSpeaker } from './turn-speaker'
 
@@ -85,6 +86,7 @@ function ToolView({ part }: { part: ToolPart }): React.JSX.Element {
           </TraceIcon>
           <TraceTitle>{title}</TraceTitle>
         </TraceLine>
+        <ToolImages images={part.images} />
       </Trace>
     )
   }
@@ -100,6 +102,9 @@ function ToolView({ part }: { part: ToolPart }): React.JSX.Element {
             <TraceTitle>{title}</TraceTitle>
           </TraceLine>
         </TraceCollapsibleTrigger>
+        {/* Outside the disclosure, so a generated image shows while the tool's
+            text output stays collapsed. */}
+        <ToolImages images={part.images} />
         <TraceCollapsibleContent>
           <CodeBlock size="sm" variant={part.status === 'error' ? 'destructive' : 'default'}>
             <CodeBlockContent wrap className="max-h-64">

@@ -19,7 +19,7 @@ export interface RawSessionInfo {
 export interface RawToolState {
   status: 'streaming' | 'running' | 'completed' | 'error'
   input?: unknown
-  content?: Array<{ type: string; text?: string }>
+  content?: Array<{ type: string; text?: string; uri?: string; mime?: string; name?: string | null }>
   error?: { message?: string }
 }
 

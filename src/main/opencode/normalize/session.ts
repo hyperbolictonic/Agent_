@@ -13,9 +13,10 @@ import type {
   RawAssistantMessage,
   RawMessage,
   RawSessionInfo,
+  RawToolState,
   RawUserMessage
 } from './types'
-import { textFromContent } from './content'
+import { imagesFromContent, textFromContent } from './content'
 
 /** One price tier as OpenCode lists it for a model. */
 interface RawModelCost {
@@ -105,7 +106,19 @@ export function toApprovalPart(request: {
   }
 }
 
-function toToolPart(content: RawAssistantContent): ToolPart | null {
+/** One image a tool returned, as the transcript carries it. */
+type ToolImage = NonNullable<ToolPart['images']>[number]
+
+/** The images field a tool part carries, when the tool returned any. */
+function imagesField(
+  content: RawToolState['content'],
+  root?: string | null
+): { images?: ToolImage[] } {
+  const images = imagesFromContent(content, root)
+  return images ? { images } : {}
+}
+
+function toToolPart(content: RawAssistantContent, root?: string | null): ToolPart | null {
   if (!content.id || !content.state) return null
   return {
     type: 'tool',
@@ -114,11 +127,12 @@ function toToolPart(content: RawAssistantContent): ToolPart | null {
     status: content.state.status,
     input: content.state.input,
     output: textFromContent(content.state.content),
-    error: content.state.error?.message
+    error: content.state.error?.message,
+    ...imagesField(content.state.content, root)
   }
 }
 
-function toAssistantParts(message: RawAssistantMessage): Part[] {
+function toAssistantParts(message: RawAssistantMessage, root?: string | null): Part[] {
   const parts: Part[] = []
   message.content.forEach((content, index) => {
     if (content.type === 'text' && typeof content.text === 'string') {
@@ -140,7 +154,7 @@ function toAssistantParts(message: RawAssistantMessage): Part[] {
       return
     }
     if (content.type === 'tool') {
-      const tool = toToolPart(content)
+      const tool = toToolPart(content, root)
       if (tool) parts.push(tool)
     }
   })
@@ -177,7 +191,7 @@ function usageOf(assistant: RawAssistantMessage): NonNullable<ChatTurn['usage']>
   }
 }
 
-function toAssistantTurn(assistant: RawAssistantMessage): ChatTurn {
+function toAssistantTurn(assistant: RawAssistantMessage, root?: string | null): ChatTurn {
   const usage = usageOf(assistant)
   return {
     id: assistant.id,
@@ -185,14 +199,14 @@ function toAssistantTurn(assistant: RawAssistantMessage): ChatTurn {
     createdAt: assistant.time.created,
     agent: assistant.agent,
     model: assistant.model,
-    parts: toAssistantParts(assistant),
+    parts: toAssistantParts(assistant, root),
     snapshot: assistant.snapshot,
     ...(usage ? { usage } : {})
   }
 }
 
 /** Project persisted OpenCode messages into renderable chat turns. */
-export function toChatTurns(messages: RawMessage[]): ChatTurn[] {
+export function toChatTurns(messages: RawMessage[], root?: string | null): ChatTurn[] {
   const turns: ChatTurn[] = []
   for (const message of messages) {
     if (message.type === 'user') {
@@ -200,7 +214,7 @@ export function toChatTurns(messages: RawMessage[]): ChatTurn[] {
       continue
     }
     if (message.type === 'assistant') {
-      turns.push(toAssistantTurn(message as RawAssistantMessage))
+      turns.push(toAssistantTurn(message as RawAssistantMessage, root))
     }
   }
   return turns

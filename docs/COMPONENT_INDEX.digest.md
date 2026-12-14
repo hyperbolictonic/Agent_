@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-496 modules, 1269 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+498 modules, 1272 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -74,7 +74,7 @@
 | `main/opencode/adapter/ready-socket.ts` | 3: readySocket, readyWhenListed, ReadySocket |
 | `main/opencode/adapter/sessions.ts` | 2: sessionDirectory, OpenCodeSessions |
 | `main/opencode/adapter/wait.ts` | 1: waitSession |
-| `main/opencode/normalize/content.ts` | 1: textFromContent |
+| `main/opencode/normalize/content.ts` | 2: textFromContent, imagesFromContent |
 | `main/opencode/normalize/event.ts` | 1: normalizeEvent |
 | `main/opencode/normalize/session.ts` | 5: toSessionSummary, toModelOption, toAgentOption, toApprovalPart, toChatTurns |
 | `main/opencode/normalize/types.ts` | 7: RawEvent, RawSessionInfo, RawToolState, RawAssistantContent, RawUserMessage, RawAssistantMessage, RawMessage |
@@ -127,7 +127,7 @@
 | `main/tools/manifest.ts` | 9: hashCode, assertToolID, assertEntry, runtimeForEntry, assertEntryRuntime, toolPaths, isToolManifest, toSummary, … (9) |
 | `main/tools/proposals.ts` | 1: ToolProposals |
 
-… and 359 more module(s) — grep the full index.
+… and 361 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 
