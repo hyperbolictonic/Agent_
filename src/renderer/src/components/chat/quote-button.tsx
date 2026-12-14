@@ -42,9 +42,9 @@ export function QuoteButton({
         quoteReply({ sessionID, turnID: turn.id, name, text, source: 'reply' })
         document.querySelector<HTMLTextAreaElement>('[data-slot="composer-input"]')?.focus()
       }}
-      className={`flex shrink-0 items-center gap-1 rounded-md p-1 text-muted-foreground/60 outline-none transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring/50 ${
+      className={`flex shrink-0 items-center gap-1 rounded-md p-1 text-muted-foreground/70 outline-none transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring/50 ${
         alwaysVisible
-          ? 'text-xs opacity-60 hover:opacity-100'
+          ? 'text-xs opacity-80 hover:opacity-100'
           : 'opacity-0 group-hover/message:opacity-100'
       }`}
     >

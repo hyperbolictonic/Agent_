@@ -56,8 +56,11 @@ function DiffHeader({
         </span>
         {showTotals ? (
           <span className="shrink-0 tabular-nums">
-            <span className="text-emerald-600 dark:text-emerald-300">+{additions}</span>{' '}
-            <span className="text-rose-600 dark:text-rose-300">−{deletions}</span>
+            {/* The reply bubble is a dark surface in both themes, so the diff
+                accents stay on their light tints rather than following the
+                app's theme. */}
+            <span className="text-emerald-300">+{additions}</span>{' '}
+            <span className="text-rose-300">−{deletions}</span>
           </span>
         ) : null}
         <span className="flex size-4 shrink-0 items-center justify-center">

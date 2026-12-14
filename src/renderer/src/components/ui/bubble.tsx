@@ -14,6 +14,47 @@ function BubbleGroup({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/*
+ * A bubble owns the tokens its contents resolve against. Nested parts — prose,
+ * code blocks, traces, timestamps — read `--foreground`, `--muted` and friends
+ * off the surface they actually sit on instead of the page's, so a reply stays
+ * legible whichever theme the app is in. The pairing is fixed, not themed: the
+ * user writes on paper, the reply arrives on ink.
+ */
+const humanPalette = cn(
+  "[--background:oklch(0.975_0.010_86)]",
+  "[--foreground:oklch(0.24_0.03_231)]",
+  "[--card:oklch(0.99_0.006_86)]",
+  "[--muted:oklch(0.92_0.015_86)]",
+  "[--muted-foreground:oklch(0.46_0.02_220)]",
+  "[--input:oklch(0.86_0.02_86)]",
+  // Paper on a cream page barely differs, so the edge carries the boundary in
+  // the light theme; the dark page needs no help.
+  "*:data-[slot=bubble-content]:border-[oklch(0.90_0.02_86)] dark:*:data-[slot=bubble-content]:border-transparent"
+)
+
+/*
+ * Ink in both themes, one step darker than the page when the app is dark. The
+ * diff accents come along because a patch's light-theme greens and reds are
+ * tuned for paper, not for this surface: emerald-700 and rose-700 are the same
+ * values as their 300 steps here, so an expanded diff keeps its contrast when
+ * the app is light.
+ */
+const agentPalette = cn(
+  "[--background:oklch(0.28_0.02_226)]",
+  "[--foreground:oklch(0.95_0.008_180)]",
+  "[--card:oklch(0.33_0.02_226)]",
+  "[--muted:oklch(0.34_0.02_226)]",
+  "[--muted-foreground:oklch(0.80_0.015_180)]",
+  "[--input:oklch(0.40_0.02_226)]",
+  "[--color-emerald-700:oklch(84.5%_0.143_164.978)]",
+  "[--color-rose-700:oklch(81%_0.117_11.638)]",
+  "dark:[--background:oklch(0.17_0.02_226)]",
+  "dark:[--card:oklch(0.22_0.02_226)]",
+  "dark:[--muted:oklch(0.24_0.02_226)]",
+  "dark:[--input:oklch(0.30_0.02_226)]"
+)
+
 const bubbleVariants = cva(
   "group/bubble relative flex w-fit max-w-[80%] min-w-0 flex-col gap-1 group-data-[align=end]/message:self-end data-[align=end]:self-end data-[variant=ghost]:max-w-full",
   {
@@ -23,8 +64,8 @@ const bubbleVariants = cva(
           "*:data-[slot=bubble-content]:bg-primary *:data-[slot=bubble-content]:text-primary-foreground [&>[data-slot=bubble-content]:is(button,a):hover]:bg-primary/80",
         secondary:
           "*:data-[slot=bubble-content]:bg-secondary *:data-[slot=bubble-content]:text-secondary-foreground [&>[data-slot=bubble-content]:is(button,a):hover]:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]",
-        muted:
-          "*:data-[slot=bubble-content]:bg-muted [&>[data-slot=bubble-content]:is(button,a):hover]:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_5%)]",
+        // The user's own words: paper, with the ink kept dark in both themes.
+        muted: `${humanPalette} *:data-[slot=bubble-content]:bg-background *:data-[slot=bubble-content]:text-foreground [&>[data-slot=bubble-content]:is(button,a):hover]:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_5%)]`,
         tinted:
           "*:data-[slot=bubble-content]:bg-[oklch(from_var(--primary)_0.93_calc(c*0.4)_h)] *:data-[slot=bubble-content]:text-foreground dark:*:data-[slot=bubble-content]:bg-[oklch(from_var(--primary)_0.3_calc(c*0.4)_h)] [&>[data-slot=bubble-content]:is(button,a):hover]:bg-[oklch(from_var(--primary)_0.88_calc(c*0.5)_h)] dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-[oklch(from_var(--primary)_0.35_calc(c*0.5)_h)]",
         outline:
@@ -35,10 +76,10 @@ const bubbleVariants = cva(
           "*:data-[slot=bubble-content]:border-border *:data-[slot=bubble-content]:bg-card [&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted [&>[data-slot=bubble-content]:is(button,a):hover]:text-foreground dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-input/30",
         ghost:
           "border-none *:data-[slot=bubble-content]:rounded-none *:data-[slot=bubble-content]:bg-transparent *:data-[slot=bubble-content]:p-0 [&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted [&>[data-slot=bubble-content]:is(button,a):hover]:text-foreground dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted/50",
-        // A reply's own block: a whisper of the primary hue, light enough to
-        // read prose on and borderless so grouped replies stack as one surface.
-        agent:
-          "*:data-[slot=bubble-content]:bg-[oklch(from_var(--primary)_0.97_0.015_h)] *:data-[slot=bubble-content]:text-foreground dark:*:data-[slot=bubble-content]:bg-[oklch(from_var(--primary)_0.3_0.02_h)]",
+        // A reply's own block: ink in both themes, so the words sit on a dark
+        // surface and the user's on paper. No hue is taken from --primary, and
+        // the borderless edge lets grouped replies stack as one surface.
+        agent: `${agentPalette} *:data-[slot=bubble-content]:bg-background *:data-[slot=bubble-content]:text-foreground`,
         destructive:
           "*:data-[slot=bubble-content]:bg-destructive/10 *:data-[slot=bubble-content]:text-destructive dark:*:data-[slot=bubble-content]:bg-destructive/20 [&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/20 dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/30",
       },
