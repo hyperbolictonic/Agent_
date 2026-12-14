@@ -3,6 +3,7 @@ import type { CredentialStore, SecretCipher } from '../../credentials/store'
 import type { SettingsService } from '../../settings'
 import { McpBroker, type BrokerServer } from './broker'
 import type { BrokeredRoute } from '../materialize'
+import { loadProxyKey } from './proxy-key'
 import { RefreshTokenStore } from './refresh-store'
 import { TokenCache } from './token-cache'
 
@@ -80,6 +81,8 @@ export interface BrokerServiceDeps {
   cipher: SecretCipher
   /** Where refresh tokens live between runs. */
   refreshFile: string
+  /** Where the proxy's caller key lives, so it survives a restart. */
+  keyFile: string
   /** Opens a consent page; injected so the service needs no Electron import. */
   open: (url: string) => Promise<void>
   /** Fixed proxy port, or 0 for an ephemeral one. */
@@ -106,7 +109,9 @@ export class McpBrokerService {
   async start(): Promise<number> {
     if (!this.listening) {
       this.listening = (async () => {
+        const key = await loadProxyKey(this.deps.keyFile)
         const broker = new McpBroker(brokerRoutes(), {
+          key,
           clientId: () => this.clientId(),
           clientSecret: () => this.clientSecret(),
           refresh: this.refresh,

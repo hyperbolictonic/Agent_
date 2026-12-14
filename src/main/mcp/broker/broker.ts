@@ -42,6 +42,12 @@ export interface BrokerDeps {
   callback?: () => Promise<{ port?: number; host?: string }>
   /** Proxy port; 0 lets the OS choose. */
   port?: number
+  /**
+   * The caller key the proxy requires. Passed in so it survives a restart;
+   * omitted, one is minted for this run (tests, and any caller that does not
+   * write a workspace config).
+   */
+  key?: string
 }
 
 /** Find a configured server by name, or null. */
@@ -80,13 +86,14 @@ async function persistTokens(
 export class McpBroker {
   private readonly proxy: BrokerProxy
   private port = 0
-  /** Per-run caller key: the workspace config carries it, nothing else knows it. */
-  private readonly key = randomBytes(32).toString('hex')
+  /** Caller key the workspace config carries, shared with the proxy. */
+  private readonly key: string
 
   constructor(
     private readonly servers: BrokerServer[],
     private readonly deps: BrokerDeps
   ) {
+    this.key = deps.key ?? randomBytes(32).toString('hex')
     this.proxy = new BrokerProxy(
       servers.map((server) => ({ path: server.path, upstream: server.upstream })),
       {

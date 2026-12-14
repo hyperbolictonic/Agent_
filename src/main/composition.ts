@@ -309,6 +309,7 @@ function createMcpWiring(settings: SettingsService): {
     credentials,
     cipher: new SafeStorageCipher(),
     refreshFile: join(app.getPath('userData'), 'mcp-refresh.json'),
+    keyFile: join(app.getPath('userData'), 'mcp-proxy-key'),
     open: async (url) => shell.openExternal(url),
     port: BROKER_PROXY_PORT
   })

@@ -195,4 +195,32 @@ describe('McpBroker tokens', () => {
     expect(await refresh.read('gmail')).toBe('rt-live')
     await broker.stop()
   })
+
+  it.each([
+    ['a refused client pair', 400, 'invalid_client'],
+    ['a 401 without a grant code', 401, undefined]
+  ])('keeps the grant on %s, which a settings fix can cure', async (_label, status, code) => {
+    const sent = vi.fn(
+      async () =>
+        ({
+          ok: false,
+          status,
+          json: async () => (code ? { error: code } : {})
+        }) as unknown as Response
+    )
+    const { broker, refresh } = await setup({
+      fetch: sent as unknown as typeof fetch,
+      stored: 'rt-live',
+      deadUpstream: true
+    })
+
+    await broker.start()
+    const route = broker.routeFor('gmail')!
+    await fetch(route.url, { method: 'POST', headers: route.headers })
+
+    // A wrong client secret is a configuration fault, not a dead grant: deleting
+    // the token here would cost a full consent once the secret is corrected.
+    expect(await refresh.read('gmail')).toBe('rt-live')
+    await broker.stop()
+  })
 })

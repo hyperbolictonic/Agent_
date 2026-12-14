@@ -107,16 +107,13 @@ export class TokenRequestError extends Error {
 
   /**
    * Whether the credential itself was refused, so keeping it would only fail
-   * again. Anything else - a timeout, a 5xx, a rate limit - is transient and the
-   * stored token stays usable.
+   * again. A refused client pair (`invalid_client`, 401) is a configuration
+   * fault, not a dead grant: the refresh token is still valid once the secret is
+   * fixed, so it does not count. Anything else - a timeout, a 5xx, a rate limit -
+   * is transient and the stored token stays usable.
    */
   get definitive(): boolean {
-    if (this.status === 401) return true
-    return (
-      this.code === 'invalid_grant' ||
-      this.code === 'invalid_client' ||
-      this.code === 'unauthorized_client'
-    )
+    return this.code === 'invalid_grant' || this.code === 'unauthorized_client'
   }
 }
 

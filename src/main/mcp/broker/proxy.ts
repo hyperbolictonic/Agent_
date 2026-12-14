@@ -29,6 +29,7 @@ const HOP_BY_HOP = new Set([
   'upgrade',
   'host',
   'authorization',
+  PROXY_KEY_HEADER,
   'content-length'
 ])
 
@@ -59,6 +60,9 @@ export interface ProxyDeps {
   /**
    * The caller key written into the workspace config. Loopback alone does not
    * authorise a caller: any local process could otherwise spend the user's token.
+   * The key also stops a browser page reaching the proxy cross-origin, since a
+   * preflight carries no custom header. It is not a secret from anything that can
+   * read the workspace's `opencode.json`, which is where it lives.
    */
   key: string
   /** Called when the upstream answered 401, so the broker can drop its token. */
@@ -123,7 +127,14 @@ export class BrokerProxy {
       this.reply(res, 404, { error: 'Unknown MCP route' })
       return
     }
-    const token = await this.deps.token(route.path)
+    let token: string | null
+    try {
+      token = await this.deps.token(route.path)
+    } catch {
+      // A broker that throws is as unauthorised as one that answers null; the
+      // request must still get a reply rather than hanging until it times out.
+      token = null
+    }
     if (!token) {
       // Distinct from an upstream 403: nothing was attempted, and a sign-in fixes it.
       res.setHeader('x-agent-mcp-auth', 'required')

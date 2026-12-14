@@ -66,14 +66,16 @@ function isAgent(item: ResolvedParticipant): boolean {
  * The roster a moved session runs with. A team with no agent of its own still
  * needs a host, so the project's own agents join that roster; adopting the
  * session's old agent instead would link a chat the project does not manage.
+ * That roster is not the team's own, so the chat is marked custom: project sync
+ * would otherwise replace it with the team's agent-less list.
  */
 function moveRoster(
   team: Team | undefined,
   resolved: ResolvedParticipant[]
-): ResolvedParticipant[] {
+): { roster: ResolvedParticipant[]; custom: boolean } {
   const roster = team ? teamParticipants(team, resolved) : resolved
-  if (roster.some(isAgent)) return roster
-  return [...roster, ...resolved.filter(isAgent)]
+  if (roster.some(isAgent)) return { roster, custom: false }
+  return { roster: [...roster, ...resolved.filter(isAgent)], custom: true }
 }
 
 /** Open a chat: materialise its participants and start the coordinating session. */
@@ -229,7 +231,8 @@ export class ChatRunner {
     const project = await this.requireProject(input.projectID)
     const { teams, resolved, updated } = await poolFor({ bots: this.bots, settings: this.settings, roles: this.roles, teams: this.teams, projects: this.projects }, project)
     const team = teams.length > 0 ? requireTeam(teams, input.teamID) : undefined
-    const roster = moveRoster(team, resolved)
+    const moved = moveRoster(team, resolved)
+    const roster = moved.roster
     const host = roster.find(isAgent)
     if (!host) return adoptIntoEmptyProject({ chats: this.chats, port: this.port }, input, project)
 
@@ -253,7 +256,8 @@ export class ChatRunner {
       projectID: project.id,
       teamID: team?.id,
       teamName: team?.name,
-      participants: roster.map((item) => item.participant)
+      participants: roster.map((item) => item.participant),
+      ...(moved.custom ? { customRoster: true } : {})
     })
   }
 

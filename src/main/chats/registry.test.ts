@@ -738,6 +738,8 @@ describe('chats', () => {
 
     expect(chat.botID).toBe(BOT.id)
     expect(chat.participants.map((item) => item.id)).toEqual(['plan', BOT.id])
+    // Marked custom so a later project sync cannot drop the host it falls back to.
+    expect(chat.customRoster).toBe(true)
     expect(instructions.at(-1)).toContain('@bot-1')
     const document = await readFile(join(folder, 'AGENTS.md'), 'utf8')
     expect(document).toContain('@bot-1')

@@ -207,6 +207,8 @@ export class ChatRegistry {
     teamID?: string
     teamName?: string
     participants: ChatParticipant[]
+    /** True when the roster is not the team's own, so project sync leaves it alone. */
+    customRoster?: boolean
   }): Promise<Chat> {
     const chats = await this.store.read()
     const index = chats.findIndex((chat) => chat.sessionID === input.sessionID)
@@ -219,6 +221,7 @@ export class ChatRegistry {
         projectTeamID: input.teamID,
         projectTeamName: input.teamName,
         participants: input.participants,
+        customRoster: input.customRoster ?? chats[index].customRoster,
         updatedAt: now
       }
       const next = [...chats]
@@ -237,6 +240,7 @@ export class ChatRegistry {
       projectTeamID: input.teamID,
       projectTeamName: input.teamName,
       participants: input.participants,
+      ...(input.customRoster ? { customRoster: true } : {}),
       createdAt: now,
       updatedAt: now
     }

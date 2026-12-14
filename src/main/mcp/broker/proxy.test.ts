@@ -136,6 +136,9 @@ describe('BrokerProxy', () => {
 
     const [seen] = target.requests
     expect(seen.headers.authorization).toBe('Bearer minted-token')
+    // The caller key authorises the app to the proxy; it is not the upstream's
+    // business and must not be logged by Google.
+    expect(seen.headers[PROXY_KEY_HEADER]).toBeUndefined()
     expect(seen.headers['content-type']).toBe('application/json')
     expect(seen.body).toContain('tools/list')
     await broker.close()

@@ -46,6 +46,7 @@ function service(options: {
     credentials: credentialsWith(options.secret),
     cipher,
     refreshFile: join(dir, 'refresh.json'),
+    keyFile: join(dir, 'proxy-key'),
     open: options.open ?? (async () => undefined),
     port: 0
   })
