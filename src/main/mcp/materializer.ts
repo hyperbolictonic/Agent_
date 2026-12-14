@@ -4,15 +4,15 @@ import type { ChatRegistry } from '../chats/registry'
 import type { ProjectRegistry } from '../projects/registry'
 import type { SettingsService } from '../settings'
 import type { McpDiscovery } from './discovery-service'
-import { writeMcpConfig } from './materialize'
+import { writeMcpConfig, type BrokeredResolve } from './materialize'
 
 /**
  * When to use: after enabling, adding or applying an MCP server, or at startup,
  * to write the app's servers and its disable overrides into every workspace.
  */
 export class McpMaterializer {
-  /** Resolves a brokered server to its proxy URL; null when it is not brokered. */
-  private brokered: (name: string) => string | null = () => null
+  /** Resolves a brokered server to its proxy route; null when it is not brokered. */
+  private brokered: BrokeredResolve = () => null
 
   constructor(
     private readonly deps: {
@@ -29,7 +29,7 @@ export class McpMaterializer {
    * OpenCode never performs the OAuth the app now owns. Set once the broker is
    * listening, because the URL carries the port it actually bound.
    */
-  useBroker(resolve: (name: string) => string | null): void {
+  useBroker(resolve: BrokeredResolve): void {
     this.brokered = resolve
   }
 

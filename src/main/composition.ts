@@ -387,7 +387,7 @@ export function createServices(): Services {
   // Configs must point at the port the broker actually bound, so reconcile runs
   // once it is listening; before that, `urlFor` answers null and a server would
   // be written with its upstream instead of the proxy.
-  core.mcpConfig.useBroker((name) => broker.urlFor(name))
+  core.mcpConfig.useBroker((name) => broker.routeFor(name))
   startBroker(broker, core.mcpConfig)
   return {
     ...core,

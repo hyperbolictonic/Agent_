@@ -137,9 +137,9 @@ describe('McpBrokerService', () => {
   it('stops cleanly and reports no route afterwards', async () => {
     const broker = service({ clientId: 'client-1' })
     await broker.start()
-    expect(broker.urlFor('gmail')).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/google\/gmail$/)
+    expect(broker.routeFor('gmail')?.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/google\/gmail$/)
     await broker.stop()
-    expect(broker.urlFor('gmail')).toBeNull()
+    expect(broker.routeFor('gmail')).toBeNull()
   })
 
   it('asks the keychain for the secret, and treats a missing one as null', async () => {

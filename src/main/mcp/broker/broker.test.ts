@@ -126,7 +126,8 @@ describe('McpBroker tokens', () => {
 
     expect(await broker.isAuthorized('gmail')).toBe(true)
     await broker.start()
-    const response = await fetch(`${broker.urlFor('gmail')}`, { method: 'POST' })
+    const route = broker.routeFor('gmail')!
+    const response = await fetch(route.url, { method: 'POST', headers: route.headers })
     // The upstream is unreachable in a test, so 502 proves the token step passed.
     expect(response.status).toBe(502)
     expect(sent).not.toHaveBeenCalled()
@@ -144,7 +145,8 @@ describe('McpBroker tokens', () => {
     })
 
     await broker.start()
-    const response = await fetch(`${broker.urlFor('gmail')}`, { method: 'POST' })
+    const route = broker.routeFor('gmail')!
+    const response = await fetch(route.url, { method: 'POST', headers: route.headers })
 
     expect(sent).toHaveBeenCalledTimes(1)
     expect(cache.usable('gmail')).toBe('fresh')
@@ -164,11 +166,33 @@ describe('McpBroker tokens', () => {
     })
 
     await broker.start()
-    const response = await fetch(`${broker.urlFor('gmail')}`, { method: 'POST' })
+    const route = broker.routeFor('gmail')!
+    const response = await fetch(route.url, { method: 'POST', headers: route.headers })
 
     expect(response.status).toBe(401)
     expect(response.headers.get('x-agent-mcp-auth')).toBe('required')
     expect(await refresh.read('gmail')).toBeNull()
+    await broker.stop()
+  })
+
+  it('keeps the refresh token when the token endpoint failed transiently', async () => {
+    const sent = vi.fn(
+      async () => ({ ok: false, status: 503, json: async () => ({}) }) as unknown as Response
+    )
+    const { broker, refresh } = await setup({
+      fetch: sent as unknown as typeof fetch,
+      stored: 'rt-live',
+      deadUpstream: true
+    })
+
+    await broker.start()
+    const route = broker.routeFor('gmail')!
+    const response = await fetch(route.url, { method: 'POST', headers: route.headers })
+
+    // The caller is told to re-authorise for now, but the stored grant survives,
+    // so the next attempt after the outage works without a sign-in.
+    expect(response.status).toBe(401)
+    expect(await refresh.read('gmail')).toBe('rt-live')
     await broker.stop()
   })
 })

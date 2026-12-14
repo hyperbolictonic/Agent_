@@ -1,7 +1,7 @@
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { BrokerProxy, type ProxyRoute } from './proxy'
+import { BrokerProxy, PROXY_KEY_HEADER, type ProxyRoute } from './proxy'
 
 /** A fake MCP upstream that records what reached it. */
 interface Upstream {
@@ -39,6 +39,15 @@ async function upstream(): Promise<Upstream> {
   }
 }
 
+/** The key a workspace config would carry for this proxy. */
+const KEY = 'test-caller-key'
+
+/** A request carrying that key, as OpenCode's client would. */
+function call(url: string, init: RequestInit = {}): Promise<Response> {
+  const headers = { ...(init.headers as Record<string, string> | undefined), [PROXY_KEY_HEADER]: KEY }
+  return fetch(url, { ...init, headers })
+}
+
 const route = (target: string): ProxyRoute => ({ path: '/google/gmail', upstream: target })
 
 async function proxyFor(
@@ -48,6 +57,7 @@ async function proxyFor(
 ): Promise<BrokerProxy> {
   const broker = new BrokerProxy([route(target)], {
     token: () => token,
+    key: KEY,
     ...(onUnauthorized ? { onUnauthorized } : {})
   })
   await broker.listen(0)
@@ -74,10 +84,20 @@ afterEach(async () => {
 })
 
 describe('BrokerProxy', () => {
+  it('refuses a caller that does not carry the configured key', async () => {
+    const broker = await proxyFor(target.url, 'at')
+
+    const response = await fetch(broker.url('/google/gmail')!, { method: 'POST' })
+
+    expect(response.status).toBe(403)
+    expect(target.requests).toHaveLength(0)
+    await broker.close()
+  })
+
   it('refuses a path it was not configured for, without calling upstream', async () => {
     const broker = await proxyFor(target.url, 'at')
 
-    const response = await fetch(`${broker.url('/google/gmail')!.replace('/google/gmail', '/other/x')}`, {
+    const response = await call(`${broker.url('/google/gmail')!.replace('/google/gmail', '/other/x')}`, {
       method: 'POST'
     })
 
@@ -97,7 +117,7 @@ describe('BrokerProxy', () => {
   it('asks for authorisation when no token exists, and does not reach upstream', async () => {
     const broker = await proxyFor(target.url, null)
 
-    const response = await fetch(broker.url('/google/gmail')!, { method: 'POST' })
+    const response = await call(broker.url('/google/gmail')!, { method: 'POST' })
 
     expect(response.status).toBe(401)
     expect(response.headers.get('x-agent-mcp-auth')).toBe('required')
@@ -108,7 +128,7 @@ describe('BrokerProxy', () => {
   it('injects the bearer token and drops any the client sent', async () => {
     const broker = await proxyFor(target.url, 'minted-token')
 
-    await fetch(broker.url('/google/gmail')!, {
+    await call(broker.url('/google/gmail')!, {
       method: 'POST',
       headers: { authorization: 'Bearer client-supplied', 'content-type': 'application/json' },
       body: '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
@@ -124,7 +144,7 @@ describe('BrokerProxy', () => {
   it('forwards the query string, which the MCP endpoint uses', async () => {
     const broker = await proxyFor(target.url, 'at')
 
-    await fetch(`${broker.url('/google/gmail')}?session=abc`, { method: 'POST' })
+    await call(`${broker.url('/google/gmail')}?session=abc`, { method: 'POST' })
 
     expect(target.requests[0].headers.host).toBe(new URL(target.url).host)
     await broker.close()
@@ -139,7 +159,7 @@ describe('BrokerProxy', () => {
     })
     const broker = await proxyFor(target.url, 'at')
 
-    const response = await fetch(broker.url('/google/gmail')!, { method: 'GET' })
+    const response = await call(broker.url('/google/gmail')!, { method: 'GET' })
 
     expect(response.headers.get('content-type')).toBe('text/event-stream')
     expect(await response.text()).toBe('data: first\n\ndata: second\n\n')
@@ -154,7 +174,7 @@ describe('BrokerProxy', () => {
     const onUnauthorized = vi.fn()
     const broker = await proxyFor(target.url, 'at', onUnauthorized)
 
-    const response = await fetch(broker.url('/google/gmail')!, { method: 'POST' })
+    const response = await call(broker.url('/google/gmail')!, { method: 'POST' })
 
     expect(response.status).toBe(401)
     expect(await response.text()).toContain('expired')
@@ -165,7 +185,7 @@ describe('BrokerProxy', () => {
   it('answers 502 when the upstream cannot be reached', async () => {
     const broker = await proxyFor('http://127.0.0.1:1/mcp/v1', 'at')
 
-    const response = await fetch(broker.url('/google/gmail')!, { method: 'POST' })
+    const response = await call(broker.url('/google/gmail')!, { method: 'POST' })
 
     expect(response.status).toBe(502)
     expect(await response.text()).toContain('MCP upstream failed')
@@ -183,7 +203,7 @@ describe('BrokerProxy', () => {
     const broker = await proxyFor(target.url, 'at')
     const controller = new AbortController()
 
-    const pending = fetch(broker.url('/google/gmail')!, {
+    const pending = call(broker.url('/google/gmail')!, {
       method: 'POST',
       signal: controller.signal
     }).catch(() => null)
@@ -199,7 +219,7 @@ describe('BrokerProxy', () => {
   it('sends no body for a GET, which the stream endpoint relies on', async () => {
     const broker = await proxyFor(target.url, 'at')
 
-    await fetch(broker.url('/google/gmail')!, { method: 'GET' })
+    await call(broker.url('/google/gmail')!, { method: 'GET' })
 
     expect(target.requests[0].method).toBe('GET')
     expect(target.requests[0].body).toBe('')

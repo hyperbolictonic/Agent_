@@ -2,6 +2,7 @@ import { requirePreset } from '../../../shared/mcp-presets'
 import type { CredentialStore, SecretCipher } from '../../credentials/store'
 import type { SettingsService } from '../../settings'
 import { McpBroker, type BrokerServer } from './broker'
+import type { BrokeredRoute } from '../materialize'
 import { RefreshTokenStore } from './refresh-store'
 import { TokenCache } from './token-cache'
 
@@ -148,9 +149,9 @@ export class McpBrokerService {
     if (broker) await broker.stop()
   }
 
-  /** The proxy URL for a server, once listening. */
-  urlFor(name: string): string | null {
-    return this.broker?.urlFor(name) ?? null
+  /** The proxy URL and caller key a workspace config needs for a server. */
+  routeFor(name: string): BrokeredRoute | null {
+    return this.broker?.routeFor(name) ?? null
   }
 
   /** Run consent for one server, keeping the refresh token it returns. */

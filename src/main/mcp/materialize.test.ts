@@ -255,4 +255,33 @@ describe('writeMcpConfig', () => {
       }
     })
   })
+
+  it('points a brokered server at the proxy with the caller key it needs', async () => {
+    const directory = await tempFolder()
+    const gmail: McpServerConfig = {
+      name: 'gmail',
+      transport: 'remote',
+      url: 'https://gmailmcp.googleapis.com/mcp/v1',
+      enabled: true
+    }
+
+    await writeMcpConfig(directory, [gmail], [], (name) =>
+      name === 'gmail'
+        ? {
+            url: 'http://127.0.0.1:41234/google/gmail',
+            headers: { 'x-agent-mcp-key': 'secret-key' }
+          }
+        : null
+    )
+
+    const config = await readConfig(directory)
+    expect(config.mcp.servers).toEqual({
+      gmail: {
+        type: 'remote',
+        url: 'http://127.0.0.1:41234/google/gmail',
+        oauth: false,
+        headers: { 'x-agent-mcp-key': 'secret-key' }
+      }
+    })
+  })
 })

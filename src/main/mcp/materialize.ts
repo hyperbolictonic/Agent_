@@ -4,6 +4,15 @@ import { join } from 'node:path'
 import { splitCommand, type McpOpenCodeServer, type McpServerConfig } from '../../shared/mcp'
 import { oauthBlock } from './oauth'
 
+/** A brokered server as the config needs it: the proxy URL and its caller key. */
+export interface BrokeredRoute {
+  url: string
+  headers?: Record<string, string>
+}
+
+/** Resolves a server name to its proxy route; null when it is not brokered. */
+export type BrokeredResolve = (name: string) => BrokeredRoute | null
+
 /** The OpenCode `oauth` value an entry may carry. */
 type OAuthEntry = Record<string, unknown> | false
 
@@ -58,14 +67,20 @@ function remoteExtras(server: McpServerConfig): {
 /** One app-owned server as OpenCode expects it; null when it cannot be written. */
 function toEntry(
   server: McpServerConfig,
-  brokered?: (name: string) => string | null
+  brokered?: BrokeredResolve
 ): ServerEntry | null {
   if (server.transport === 'remote') {
     // A brokered server is reached through the app's proxy, which injects the
     // bearer. `oauth: false` is what stops OpenCode running its own flow, which
     // cannot work here: it holds the callback port and has no static client.
     const proxy = brokered?.(server.name) ?? null
-    if (proxy) return { type: 'remote', url: proxy, oauth: false }
+    if (proxy)
+      return {
+        type: 'remote',
+        url: proxy.url,
+        oauth: false,
+        ...(proxy.headers ? { headers: proxy.headers } : {})
+      }
     if (!server.url) return null
     return { type: 'remote', url: server.url, ...remoteExtras(server) }
   }
@@ -114,7 +129,7 @@ function mergeServers(
   config: Config,
   servers: McpServerConfig[],
   overrides: McpOpenCodeServer[],
-  brokered?: (name: string) => string | null
+  brokered?: BrokeredResolve
 ): Config {
   const existingMcp = isObject(config.mcp) ? config.mcp : {}
   const existingServers = isObject(existingMcp.servers) ? { ...existingMcp.servers } : {}
@@ -153,7 +168,7 @@ export async function writeMcpConfig(
   directory: string,
   servers: McpServerConfig[],
   overrides: McpOpenCodeServer[] = [],
-  brokered?: (name: string) => string | null
+  brokered?: BrokeredResolve
 ): Promise<void> {
   const folder = join(directory, '.opencode')
   const file = join(folder, 'opencode.json')

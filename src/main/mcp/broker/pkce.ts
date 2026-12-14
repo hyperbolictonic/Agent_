@@ -92,6 +92,34 @@ function expiryOf(body: { expires_in?: number }, now: () => number): number {
 }
 
 /** Read one token response, turning a provider error into a printable message. */
+/** A token request the provider refused, carrying what it said about why. */
+export class TokenRequestError extends Error {
+  constructor(
+    message: string,
+    /** The provider's `error` code, such as `invalid_grant`. */
+    readonly code?: string,
+    /** The HTTP status, when the reply had one. */
+    readonly status?: number
+  ) {
+    super(message)
+    this.name = 'TokenRequestError'
+  }
+
+  /**
+   * Whether the credential itself was refused, so keeping it would only fail
+   * again. Anything else - a timeout, a 5xx, a rate limit - is transient and the
+   * stored token stays usable.
+   */
+  get definitive(): boolean {
+    if (this.status === 401) return true
+    return (
+      this.code === 'invalid_grant' ||
+      this.code === 'invalid_client' ||
+      this.code === 'unauthorized_client'
+    )
+  }
+}
+
 async function readTokens(response: Response, now: () => number): Promise<BrokerTokens> {
   const body = (await response.json().catch(() => ({}))) as {
     access_token?: string
@@ -103,7 +131,7 @@ async function readTokens(response: Response, now: () => number): Promise<Broker
   }
   if (!response.ok || !body.access_token) {
     const reason = body.error_description ?? body.error ?? `HTTP ${response.status}`
-    throw new Error(`Token request failed: ${reason}`)
+    throw new TokenRequestError(`Token request failed: ${reason}`, body.error, response.status)
   }
   return {
     accessToken: body.access_token,

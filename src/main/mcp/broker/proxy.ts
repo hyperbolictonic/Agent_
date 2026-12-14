@@ -1,9 +1,21 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
+import { timingSafeEqual } from 'node:crypto'
 
 /** A body larger than this is refused rather than buffered. */
 const MAX_BODY_BYTES = 32 * 1024 * 1024
+
+/** The header the workspace config carries, so only the app's own client reaches the proxy. */
+export const PROXY_KEY_HEADER = 'x-agent-mcp-key'
+
+/** A caller key that matches the one the config was written with. */
+function keyMatches(provided: string | string[] | undefined, expected: string): boolean {
+  if (typeof provided !== 'string') return false
+  const left = Buffer.from(provided)
+  const right = Buffer.from(expected)
+  return left.length === right.length && timingSafeEqual(left, right)
+}
 
 /** Request headers that belong to one hop and must not be forwarded. */
 const HOP_BY_HOP = new Set([
@@ -44,6 +56,11 @@ export interface ProxyDeps {
    * asynchronous so the broker can refresh an expired token before use.
    */
   token: (path: string) => string | null | Promise<string | null>
+  /**
+   * The caller key written into the workspace config. Loopback alone does not
+   * authorise a caller: any local process could otherwise spend the user's token.
+   */
+  key: string
   /** Called when the upstream answered 401, so the broker can drop its token. */
   onUnauthorized?: (path: string) => void
   /** Injectable for a test. */
@@ -94,6 +111,12 @@ export class BrokerProxy {
   }
 
   private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    // Refuse before looking at the route: an unauthenticated caller learns
+    // nothing about which servers exist.
+    if (!keyMatches(req.headers[PROXY_KEY_HEADER], this.deps.key)) {
+      this.reply(res, 403, { error: 'Caller is not authorised' })
+      return
+    }
     const url = new URL(req.url ?? '/', 'http://127.0.0.1')
     const route = this.routes.find((item) => item.path === url.pathname)
     if (!route) {

@@ -1,8 +1,9 @@
 import type { RefreshTokenStore } from './refresh-store'
 import type { TokenCache } from './token-cache'
+import { randomBytes } from 'node:crypto'
 import { createState, openLoopback } from './loopback'
-import { authorizeUrl, createPkce, exchangeCode, refreshTokens, type BrokerTokens } from './pkce'
-import { BrokerProxy } from './proxy'
+import { authorizeUrl, createPkce, exchangeCode, refreshTokens, TokenRequestError, type BrokerTokens } from './pkce'
+import { BrokerProxy, PROXY_KEY_HEADER } from './proxy'
 
 /** One server the broker will authorise and serve. */
 export interface BrokerServer {
@@ -79,6 +80,8 @@ async function persistTokens(
 export class McpBroker {
   private readonly proxy: BrokerProxy
   private port = 0
+  /** Per-run caller key: the workspace config carries it, nothing else knows it. */
+  private readonly key = randomBytes(32).toString('hex')
 
   constructor(
     private readonly servers: BrokerServer[],
@@ -88,6 +91,7 @@ export class McpBroker {
       servers.map((server) => ({ path: server.path, upstream: server.upstream })),
       {
         token: (path) => this.tokenFor(path),
+        key: this.key,
         onUnauthorized: (path) => this.forgetAccess(path)
       }
     )
@@ -108,6 +112,12 @@ export class McpBroker {
   urlFor(name: string): string | null {
     const server = this.servers.find((item) => item.name === name)
     return server ? this.proxy.url(server.path) : null
+  }
+
+  /** The URL and caller key a workspace config needs for a brokered server. */
+  routeFor(name: string): { url: string; headers: Record<string, string> } | null {
+    const url = this.urlFor(name)
+    return url ? { url, headers: { [PROXY_KEY_HEADER]: this.key } } : null
   }
 
   /** Whether a server has a usable token, or a refresh token that can make one. */
@@ -179,10 +189,14 @@ export class McpBroker {
       await persistTokens(this.deps, server.name, tokens)
       this.deps.cache.set(server.name, tokens)
       return tokens.accessToken
-    } catch {
-      // A refresh the provider rejected is dead; keeping it would retry forever.
-      await this.deps.refresh.remove(server.name)
+    } catch (error) {
+      // The access token is dead either way, but only a grant the provider
+      // refused is worth forgetting: a timeout or an outage would otherwise cost
+      // the user a fresh sign-in for a fault that fixed itself.
       this.deps.cache.clear(server.name)
+      if (error instanceof TokenRequestError && error.definitive) {
+        await this.deps.refresh.remove(server.name)
+      }
       return null
     }
   }
