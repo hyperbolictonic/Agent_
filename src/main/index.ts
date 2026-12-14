@@ -14,6 +14,14 @@ import { registerWorkspaceProtocol, registerWorkspaceScheme } from './workspace-
 // chats, teams, settings and sessions saved before the rename still load.
 app.setName('Agent_')
 app.setPath('userData', join(app.getPath('appData'), 'bot-factory'))
+
+// One instance per data folder. A second launch would share userData and let two
+// processes race the JSON stores, the fork links and the workspace configs, so it
+// exits before any of them is opened. The running instance is focused instead.
+if (!app.requestSingleInstanceLock()) {
+  app.exit(0)
+}
+
 registerWorkspaceScheme()
 
 const services = createServices()
@@ -134,8 +142,13 @@ app.whenReady().then(() => {
   registerWorkspaceProtocol(services)
   createWindow()
 
-  void services.registry
-    .ensureDefault()
+  // A second launch decided the folder was taken and exited; bring this window
+  // forward so the click that started it does something visible.
+  app.on('second-instance', () => showWindow())
+
+  void services.locations
+    .ensureImages()
+    .then(() => services.registry.ensureDefault())
     .then(() => backfillWorkspaces(services))
     .then(() => services.supervisor.start())
     .then(() => services.scheduler.ticker.start())
