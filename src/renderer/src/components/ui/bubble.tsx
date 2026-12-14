@@ -28,6 +28,9 @@ const humanPalette = cn(
   "[--muted:oklch(0.92_0.015_86)]",
   "[--muted-foreground:oklch(0.46_0.02_220)]",
   "[--input:oklch(0.86_0.02_86)]",
+  "[--destructive:oklch(0.50_0.17_28)]",
+  "[--border:oklch(0.88_0.02_86)]",
+  "[--sidebar:oklch(0.945_0.014_86)]",
   // Paper on a cream page barely differs, so the edge carries the boundary in
   // the light theme; the dark page needs no help.
   "*:data-[slot=bubble-content]:border-[oklch(0.90_0.02_86)] dark:*:data-[slot=bubble-content]:border-transparent"
@@ -47,12 +50,17 @@ const agentPalette = cn(
   "[--muted:oklch(0.34_0.02_226)]",
   "[--muted-foreground:oklch(0.80_0.015_180)]",
   "[--input:oklch(0.40_0.02_226)]",
+  "[--destructive:oklch(0.70_0.15_26)]",
+  "[--border:oklch(0.38_0.02_226)]",
+  "[--sidebar:oklch(0.33_0.02_226)]",
   "[--color-emerald-700:oklch(84.5%_0.143_164.978)]",
   "[--color-rose-700:oklch(81%_0.117_11.638)]",
   "dark:[--background:oklch(0.17_0.02_226)]",
   "dark:[--card:oklch(0.22_0.02_226)]",
   "dark:[--muted:oklch(0.24_0.02_226)]",
-  "dark:[--input:oklch(0.30_0.02_226)]"
+  "dark:[--input:oklch(0.30_0.02_226)]",
+  "dark:[--border:oklch(0.32_0.02_226)]",
+  "dark:[--sidebar:oklch(0.22_0.02_226)]"
 )
 
 const bubbleVariants = cva(
