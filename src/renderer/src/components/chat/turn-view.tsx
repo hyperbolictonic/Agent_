@@ -25,6 +25,8 @@ import {
   TraceTitle
 } from '@/components/ui/trace'
 import type { ChatTurn, Part, ToolPart } from '../../../../shared/types'
+import { MarkdownImage } from './markdown-image'
+import { safeUrl } from './safe-url'
 import { QuoteButton } from './quote-button'
 import { ToolImages } from './tool-images'
 import { TurnDiff } from './turn-diff'
@@ -121,7 +123,9 @@ function PartView({ part }: { part: Part }): React.JSX.Element | null {
   if (part.type === 'text') {
     return (
       <div className="min-w-0 text-sm leading-relaxed">
-        <Streamdown>{part.text}</Streamdown>
+        <Streamdown components={{ img: MarkdownImage }} urlTransform={safeUrl}>
+          {part.text}
+        </Streamdown>
       </div>
     )
   }
