@@ -1,53 +1,105 @@
 import { describe, expect, it } from 'vitest'
-import { splitMarkdownImages } from './split-images'
+import { groupMarkdownImages, splitMarkdownImages, type MarkdownBlock } from './split-images'
 
-describe('splitMarkdownImages', () => {
-  it('returns one text segment for a reply with no image', () => {
-    expect(splitMarkdownImages('Just a sentence.')).toEqual([
-      { kind: 'text', text: 'Just a sentence.' }
+/** Six images a reply shows one per line, the way an agent lists its examples. */
+const EXAMPLES = [
+  'gallery-wide.svg',
+  'gallery-tall.svg',
+  'gallery-square.svg',
+  'gallery-banner.svg',
+  'gallery-portrait.svg',
+  'gallery-panorama.svg'
+]
+
+/** The blocks one reply's text groups into. */
+function blocksOf(text: string): MarkdownBlock[] {
+  return groupMarkdownImages(splitMarkdownImages(text))
+}
+
+describe('groupMarkdownImages', () => {
+  it('merges six images on their own lines into one gallery', () => {
+    const text = EXAMPLES.map((name) => `![](${name})`).join('\n\n')
+
+    expect(blocksOf(text)).toEqual([
+      { kind: 'gallery', images: EXAMPLES.map((src) => ({ src, alt: '' })) }
     ])
   })
 
-  it('lifts an image out of the prose around it', () => {
-    expect(splitMarkdownImages('Here it is:\n\n![](out/cat.png)\n\nEnjoy.')).toEqual([
-      { kind: 'text', text: 'Here it is:\n\n' },
-      { kind: 'image', src: 'out/cat.png', alt: '' },
-      { kind: 'text', text: '\n\nEnjoy.' }
+  it('keeps a run of one as a gallery, and prose between two images as text', () => {
+    expect(blocksOf('![](a.png) and ![](b.png)')).toEqual([
+      { kind: 'gallery', images: [{ src: 'a.png', alt: '' }] },
+      { kind: 'text', text: ' and ' },
+      { kind: 'gallery', images: [{ src: 'b.png', alt: '' }] }
     ])
   })
 
-  it('keeps the alt text and accepts a path with spaces in angle brackets', () => {
-    expect(splitMarkdownImages('![a hero](<shots/my hero.png> "title")')).toEqual([
-      { kind: 'image', src: 'shots/my hero.png', alt: 'a hero' }
+  it('keeps prose between images as its own block, so they stay two galleries', () => {
+    expect(blocksOf('![](a.png)\n\nHere it is.\n\n![](b.png)')).toEqual([
+      { kind: 'gallery', images: [{ src: 'a.png', alt: '' }] },
+      { kind: 'text', text: '\n\nHere it is.\n\n' },
+      { kind: 'gallery', images: [{ src: 'b.png', alt: '' }] }
     ])
   })
 
-  it('leaves a fenced example alone, even when it looks like an image', () => {
-    const text = 'Example:\n\n```md\n![](cat.png)\n```\n\nDone.'
-    const segments = splitMarkdownImages(text)
-
-    expect(segments.every((segment) => segment.kind === 'text')).toBe(true)
-    const joined = segments.map((segment) => (segment.kind === 'text' ? segment.text : '')).join('')
-    expect(joined).toBe(text)
-  })
-
-  it('finds an image after a code fence', () => {
-    const segments = splitMarkdownImages('```\ncode\n```\n![](out/one.png)')
-
-    expect(segments.filter((segment) => segment.kind === 'image')).toEqual([
-      { kind: 'image', src: 'out/one.png', alt: '' }
+  it('makes a lone image a one-item gallery', () => {
+    expect(blocksOf('![](only.png)')).toEqual([
+      { kind: 'gallery', images: [{ src: 'only.png', alt: '' }] }
     ])
   })
 
-  it('finds several images in order', () => {
-    const images = splitMarkdownImages('![](a.png) and ![](b.png)')
-      .filter((segment) => segment.kind === 'image')
-      .map((segment) => (segment.kind === 'image' ? segment.src : ''))
-
-    expect(images).toEqual(['a.png', 'b.png'])
+  it('keeps the whitespace at a run’s edges and drops the whitespace between', () => {
+    expect(blocksOf('Before\n\n![](a.png)\n\n![](b.png)\n\nAfter')).toEqual([
+      { kind: 'text', text: 'Before\n\n' },
+      {
+        kind: 'gallery',
+        images: [
+          { src: 'a.png', alt: '' },
+          { src: 'b.png', alt: '' }
+        ]
+      },
+      { kind: 'text', text: '\n\nAfter' }
+    ])
   })
 
-  it('leaves a malformed image as text', () => {
-    expect(splitMarkdownImages('![]( )')).toEqual([{ kind: 'text', text: '![]( )' }])
+  it('keeps trailing whitespace after a run so the prose below it keeps its spacing', () => {
+    expect(blocksOf('![](a.png)\n\n![](b.png)\n\n')).toEqual([
+      {
+        kind: 'gallery',
+        images: [
+          { src: 'a.png', alt: '' },
+          { src: 'b.png', alt: '' }
+        ]
+      },
+      { kind: 'text', text: '\n\n' }
+    ])
+  })
+
+  it('keeps leading whitespace before a run', () => {
+    expect(blocksOf('\n\n![](a.png)')).toEqual([
+      { kind: 'text', text: '\n\n' },
+      { kind: 'gallery', images: [{ src: 'a.png', alt: '' }] }
+    ])
+  })
+
+  it('keeps a fenced example as text, with no gallery', () => {
+    const blocks = blocksOf('```md\n![](cat.png)\n```')
+
+    expect(blocks.every((block) => block.kind === 'text')).toBe(true)
+  })
+
+  it('carries the alt text of each image into the gallery', () => {
+    expect(blocksOf('![a hero](<shots/my hero.png>)\n\n![](b.png)')).toEqual([
+      {
+        kind: 'gallery',
+        images: [
+          { src: 'shots/my hero.png', alt: 'a hero' },
+          { src: 'b.png', alt: '' }
+        ]
+      }
+    ])
+  })
+
+  it('returns no block for no segments', () => {
+    expect(groupMarkdownImages([])).toEqual([])
   })
 })

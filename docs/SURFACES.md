@@ -8,6 +8,7 @@ One row per user-facing entry point. A capability owns exactly one surface.
 |---|---|---|
 | `agent.avatar` | `AgentAvatarDialog` | Choose an agent icon style, role, and background. |
 | `agent.create` | `CreateAgentDialog` | Create a new agent with its own workspace. |
+| `chat.image-lightbox` | `ImageLightbox` | View images from a transcript gallery at full size. |
 | `conversation.start` | `NewSessionDialog` | Choose one or many agents; one of yours hosts, extras make it a chat. |
 | `dialog.schedule` | `ScheduleDialog` | Create or edit a recurring agent or tool schedule. |
 | `mcp.create` | `McpCreateDialog` | Add an MCP server. |

@@ -26,7 +26,9 @@ describe('imagesFromContent', () => {
   it('makes a path inside the workspace relative, so it can be served', () => {
     const content: Content = [{ type: 'file', uri: inside, mime: 'image/png', name: 'cat.png' }]
 
-    expect(imagesFromContent(content, root)).toEqual([{ src: 'out/cat.png', name: 'cat.png' }])
+    expect(imagesFromContent(content, root)).toEqual([
+      { src: 'out/cat.png', name: 'cat.png', path: inside }
+    ])
   })
 
   it('drops an image outside the workspace rather than serving it', () => {
@@ -38,7 +40,7 @@ describe('imagesFromContent', () => {
   it('keeps a folder whose name merely begins with two dots', () => {
     const content: Content = [{ type: 'file', uri: dotted, mime: 'image/png' }]
 
-    expect(imagesFromContent(content, root)).toEqual([{ src: '..cache/x.png' }])
+    expect(imagesFromContent(content, root)).toEqual([{ src: '..cache/x.png', path: dotted }])
   })
 
   it('drops a remote URL, which the file protocol cannot serve', () => {

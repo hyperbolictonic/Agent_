@@ -1,4 +1,4 @@
-import { isAbsolute, relative, sep } from 'node:path'
+import { isAbsolute, relative, resolve, sep } from 'node:path'
 import type { ToolPart } from '../../../shared/types'
 
 /** One image a tool returned, as the transcript carries it. */
@@ -53,7 +53,13 @@ export function imagesFromContent(
     if (!item.mime?.startsWith('image/')) continue
     const src = item.uri.startsWith('data:') ? item.uri : root ? workspacePath(root, item.uri) : null
     if (!src) continue
-    images.push({ src, ...(item.name ? { name: item.name } : {}) })
+    // The absolute path is what a person copies; an inline image has none.
+    const path = src.startsWith('data:') ? undefined : resolve(root ?? '', src)
+    images.push({
+      src,
+      ...(item.name ? { name: item.name } : {}),
+      ...(path ? { path } : {})
+    })
   }
   return images.length > 0 ? images : undefined
 }

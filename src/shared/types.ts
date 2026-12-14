@@ -136,9 +136,10 @@ export interface ToolPart {
   error?: string
   /**
    * Images the tool returned, in the order it listed them. `src` is a `data:`
-   * URI or a path relative to the session's workspace.
+   * URI or a path relative to the session's workspace; `path` is the absolute
+   * file path when the image is a real file, so it can be copied.
    */
-  images?: Array<{ src: string; name?: string }>
+  images?: Array<{ src: string; name?: string; path?: string }>
 }
 
 /** One pending or answered permission request. */

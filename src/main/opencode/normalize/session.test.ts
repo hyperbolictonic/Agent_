@@ -107,7 +107,7 @@ describe('toChatTurns tool images', () => {
     const part = turn.parts[0]
     expect(part.type).toBe('tool')
     expect(part.type === 'tool' ? part.images : undefined).toEqual([
-      { src: 'out/inline.png', name: 'inline.png' }
+      { src: 'out/inline.png', name: 'inline.png', path: uri }
     ])
     expect(part.type === 'tool' ? part.output : undefined).toBe('Saved inline.png')
   })

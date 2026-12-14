@@ -1,7 +1,6 @@
 /** One piece of a reply: prose for the markdown renderer, or an image. */
 export type MarkdownSegment =
-  | { kind: 'text'; text: string }
-  | { kind: 'image'; src: string; alt: string }
+  { kind: 'text'; text: string } | { kind: 'image'; src: string; alt: string }
 
 /** `![alt](src)` with an optional title; `<src>` allows spaces. */
 const IMAGE = /!\[([^\]]*)\]\(\s*(?:<([^>\n]+)>|([^)\s]+))\s*(?:"[^"]*")?\s*\)/g
@@ -46,4 +45,61 @@ export function splitMarkdownImages(text: string): MarkdownSegment[] {
   scan(text.slice(cursor))
 
   return segments.length > 0 ? segments : [{ kind: 'text', text }]
+}
+
+/** One image a gallery block shows. */
+export interface MarkdownImageRef {
+  src: string
+  alt: string
+}
+
+/** What a reply renders as: prose for the markdown renderer, or one gallery. */
+export type MarkdownBlock =
+  { kind: 'text'; text: string } | { kind: 'gallery'; images: MarkdownImageRef[] }
+
+/**
+ * When to use: turn a reply's segments into what it renders, so several examples
+ * a reply shows one per line become one gallery the lightbox can step through.
+ *
+ * An image starts a run and a following image joins it while only whitespace
+ * separates them. Whitespace inside the run is layout, so it is dropped;
+ * whitespace at either edge is kept, so the prose around the gallery keeps its
+ * spacing. Text with any content ends the run. A run of one is still a gallery,
+ * which the gallery already draws at a single image's own size.
+ */
+export function groupMarkdownImages(segments: MarkdownSegment[]): MarkdownBlock[] {
+  const blocks: MarkdownBlock[] = []
+  let run: MarkdownImageRef[] = []
+  let gap = ''
+
+  // Close the run: the gallery first, then the whitespace that followed it.
+  const endRun = (): void => {
+    if (run.length === 0) return
+    blocks.push({ kind: 'gallery', images: run })
+    run = []
+    if (gap) blocks.push({ kind: 'text', text: gap })
+    gap = ''
+  }
+
+  for (const segment of segments) {
+    if (segment.kind === 'image') {
+      // Joining a run: the whitespace between the two images is not content.
+      if (run.length > 0) gap = ''
+      run.push({ src: segment.src, alt: segment.alt })
+      continue
+    }
+    if (run.length === 0) {
+      blocks.push({ kind: 'text', text: segment.text })
+      continue
+    }
+    if (segment.text.trim() === '') {
+      gap += segment.text
+      continue
+    }
+    endRun()
+    blocks.push({ kind: 'text', text: segment.text })
+  }
+  endRun()
+
+  return blocks
 }

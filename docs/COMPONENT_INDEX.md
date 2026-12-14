@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 502 files, 1283 exports.
+Inventory of shared layouts, components, hooks, services, and utilities under `src/`. 508 files, 1298 exports.
 
 > Rule of use: before creating any new component, hook, or utility, check this file first (see the `reuse-before-create` skill). When you add a shared abstraction, rerun the generator and fill in the "When to use" column.
 
@@ -21,7 +21,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/tools/terminal-layout-store.ts` | `rememberLayout` | Persist a workspace's groups for a reload or crash, if storage allows. |
 | `renderer/src/stores/layout-store.ts` | `useLayoutStore` | Layout preferences that outlive a session but are not app data. |
 
-## Components (251)
+## Components (254)
 
 | File | Export | When to use |
 |---|---|---|
@@ -40,13 +40,16 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/composer-error.tsx` | `ComposerError` | Show the last prompt error above the composer. |
 | `renderer/src/components/chat/composer-hint.tsx` | `ComposerHint` | The keyboard hint under the composer, trimmed to what the session offers. |
 | `renderer/src/components/chat/composer.tsx` | `Composer` | Capture a prompt and submit it to the active session, or to a `#session`. |
+| `renderer/src/components/chat/image-gallery.tsx` | `ImageGallery` | When to use: show one or several images in a transcript. Two or more flow as |
+| `renderer/src/components/chat/image-lightbox.tsx` | `ImageLightbox` | When to use: show one image from a gallery across the window, with the rest of |
+| `renderer/src/components/chat/image-lightbox.tsx` | `ImageLightboxProps` *(type)* | Props for the viewer; the gallery owns the state it shows. |
 | `renderer/src/components/chat/linked-session.tsx` | `LinkedSession` | The linked-session bar above the composer. |
 | `renderer/src/components/chat/markdown-image.tsx` | `MarkdownImage` | When to use: render an image a reply wrote as markdown. A relative path points |
 | `renderer/src/components/chat/mention-menu.tsx` | `MentionMenu` | The `@`/`#` completion listbox above the composer. Keyboard is the textarea's. |
 | `renderer/src/components/chat/quote-button.tsx` | `QuoteButton` | Quote this reply into the composer. The header uses the quiet icon; the row |
 | `renderer/src/components/chat/session-config-panel.tsx` | `SessionConfigPanel` | When to use: change the active session's agents or models after it has |
 | `renderer/src/components/chat/speak-as-select.tsx` | `SpeakAsSelect` | When to use: pick a roster participant to answer the next message, beside the |
-| `renderer/src/components/chat/tool-images.tsx` | `ToolImages` | The images a tool produced, shown inline in the transcript so a generator's |
+| `renderer/src/components/chat/tool-images.tsx` | `ToolImages` | When to use: show the images a tool produced inline in the transcript, so a |
 | `renderer/src/components/chat/transcript.tsx` | `Transcript` | When to use: render one session's transcript, with the speaker headers, reply |
 | `renderer/src/components/chat/turn-anchor-reveal.tsx` | `TurnAnchorReveal` | When to use: reveal the turn that spawned a thread, from inside the message |
 | `renderer/src/components/chat/turn-diff.tsx` | `TurnDiff` | A reply's changes, expanded in the transcript: the file list and each patch |
@@ -330,7 +333,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/file-kind.ts` | `FileKind` *(type)* | The kind of preview a path asks for, chosen from its extension. |
 | `renderer/src/lib/file-language.ts` | `languageForPath` | When to use: choose the Shiki language id for syntax highlighting; Markdown |
 | `renderer/src/lib/file-url.ts` | `fileUrl` | The `agent-file://` URL for a workspace file, served as a stream by main. |
-| `renderer/src/lib/file-url.ts` | `FileTarget` *(type)* | A workspace the file protocol can serve: exactly one of an agent or a chat. |
+| `renderer/src/lib/file-url.ts` | `FileTarget` *(type)* | A workspace the file protocol can serve: exactly one of an agent or a chat, |
 | `renderer/src/lib/model-options.ts` | `modelValue` | Stable value for one model in a select control. |
 | `renderer/src/lib/model-options.ts` | `modelFromValue` | Parse a select value back into a model reference. |
 | `renderer/src/lib/model-options.ts` | `modelSelectOptions` | Options for a grouped model select. |
@@ -362,7 +365,7 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/lib/view-options.ts` | `Mode` *(type)* | Which body the viewer shows for the selected file. |
 | `renderer/src/lib/view-options.ts` | `ViewOption` *(type)* | When to use: one switch chip in the file viewer header (Rendered, Source, Diff). |
 
-## Types (697)
+## Types (709)
 
 | File | Export | When to use |
 |---|---|---|
@@ -532,6 +535,11 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/commands.ts` | `SlashCommand` *(type)* | One slash command the composer offers. |
 | `renderer/src/components/chat/composer-commands.ts` | `runComposerCommand` | Run one local slash command. An unknown name is ignored. |
 | `renderer/src/components/chat/composer-commands.ts` | `CommandContext` *(type)* | What a local slash command needs from the app. |
+| `renderer/src/components/chat/gallery-image.ts` | `GalleryImage` *(type)* | One image a gallery can show. It lives apart from both the gallery and the |
+| `renderer/src/components/chat/gallery-nav.ts` | `stepIndex` | An index moved by `delta` and kept inside the list. Never wraps: the first |
+| `renderer/src/components/chat/gallery-nav.ts` | `viewerIndex` | Where one viewer key moves the selection, or null when the key belongs to |
+| `renderer/src/components/chat/gallery-nav.ts` | `wheelScroll` | The horizontal distance a wheel gesture scrolls a strip by, or null when the |
+| `renderer/src/components/chat/gallery-nav.ts` | `WheelScroll` *(type)* | What a wheel gesture offers a horizontal strip, in scroll pixels. |
 | `renderer/src/components/chat/mention.ts` | `inlineToken` | Find the inline token around the caret for one of `sigils`. |
 | `renderer/src/components/chat/mention.ts` | `mentionToken` | The `@` token around the caret. |
 | `renderer/src/components/chat/mention.ts` | `applyToken` | Replace a token with `@handle` or `#handle`, keeping a single trailing space. |
@@ -540,6 +548,8 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/mention.ts` | `matchSessions` | Sessions whose handle or title matches. An empty query lists every session, |
 | `renderer/src/components/chat/mention.ts` | `InlineToken` *(type)* | The `@query`, `#query` or `/query` the caret sits in, if any. |
 | `renderer/src/components/chat/mention.ts` | `MentionToken` *(type)* | The `@query` token, kept for callers that only complete agents. |
+| `renderer/src/components/chat/reply-image.ts` | `resolveReplyImage` | When to use: resolve the image a reply wrote as markdown, or a tool returned. |
+| `renderer/src/components/chat/reply-image.ts` | `ReplyImage` *(type)* | What a reply image renders from, and the file behind it when there is one. |
 | `renderer/src/components/chat/session-candidates.ts` | `sessionHandle` | Lowercase words joined by single hyphens, the same shape as chat handles. |
 | `renderer/src/components/chat/session-candidates.ts` | `addressedMessage` | Split a leading `#handle` into its session and the message body. |
 | `renderer/src/components/chat/session-candidates.ts` | `resolveSubmission` | Resolve one composer submission. `#handle message` and |
@@ -561,12 +571,17 @@ Inventory of shared layouts, components, hooks, services, and utilities under `s
 | `renderer/src/components/chat/speak-as-options.ts` | `LEAD` | The option that leaves the session on the agent it already has. |
 | `renderer/src/components/chat/speak-as-options.ts` | `SpeakAsOption` *(type)* | One agent the next message can be answered by. |
 | `renderer/src/components/chat/split-images.ts` | `splitMarkdownImages` | When to use: split a reply so its images bypass the markdown renderer. |
+| `renderer/src/components/chat/split-images.ts` | `groupMarkdownImages` | When to use: turn a reply's segments into what it renders, so several examples |
 | `renderer/src/components/chat/split-images.ts` | `MarkdownSegment` *(type)* | One piece of a reply: prose for the markdown renderer, or an image. |
+| `renderer/src/components/chat/split-images.ts` | `MarkdownImageRef` *(type)* | One image a gallery block shows. |
+| `renderer/src/components/chat/split-images.ts` | `MarkdownBlock` *(type)* | What a reply renders as: prose for the markdown renderer, or one gallery. |
 | `renderer/src/components/chat/turn-groups.ts` | `groupTurns` | When to use: render a transcript as bubbles instead of one bubble per turn. |
 | `renderer/src/components/chat/turn-groups.ts` | `TurnGroup` *(type)* | The turns one chat bubble shows. |
 | `renderer/src/components/chat/turn-speaker.ts` | `turnSpeaker` | Resolve who is speaking from the OpenCode agent a turn records, then the host. |
 | `renderer/src/components/chat/turn-speaker.ts` | `TurnSpeaker` *(type)* | The identity shown above one assistant turn group. |
 | `renderer/src/components/chat/turn-speaker.ts` | `TurnSpeakerContext` *(type)* | The chat, bots, and session fallback used to identify a speaker. |
+| `renderer/src/components/chat/use-copy-path.ts` | `useCopyPath` | When to use: give a copy-path control its check-mark feedback and polite |
+| `renderer/src/components/chat/use-copy-path.ts` | `CopyPathState` *(type)* | Copy-path feedback: which control just copied, and what a screen reader heard. |
 | `renderer/src/components/chat/use-mentions.ts` | `useMentions` | Track the composer text and complete `@handle`, `#session` and `/command`. |
 | `renderer/src/components/chat/use-mentions.ts` | `Completion` *(type)* | One row in the composer's completion list. |
 | `renderer/src/components/chat/use-mentions.ts` | `MentionsOptions` *(type)* | Where the composer's text comes from and where each change goes. |

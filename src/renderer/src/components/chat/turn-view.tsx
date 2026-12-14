@@ -15,6 +15,7 @@ import { Bubble, BubbleContent } from '@/components/ui/bubble'
 import { CodeBlock, CodeBlockContent } from '@/components/ui/code-block'
 import { Message, MessageAvatar, MessageContent, MessageHeader } from '@/components/ui/message'
 import { AgentAvatar } from '@/components/shell/agent-avatar'
+import { useWorkspaceTarget } from '@/hooks/use-workspace-target'
 import {
   Trace,
   TraceCollapsible,
@@ -25,9 +26,10 @@ import {
   TraceTitle
 } from '@/components/ui/trace'
 import type { ChatTurn, Part, ToolPart } from '../../../../shared/types'
-import { MarkdownImage } from './markdown-image'
+import { ImageGallery } from './image-gallery'
+import { resolveReplyImage } from './reply-image'
 import { safeUrl } from './safe-url'
-import { splitMarkdownImages } from './split-images'
+import { groupMarkdownImages, splitMarkdownImages, type MarkdownImageRef } from './split-images'
 import { QuoteButton } from './quote-button'
 import { ToolImages } from './tool-images'
 import { TurnDiff } from './turn-diff'
@@ -120,16 +122,35 @@ function ToolView({ part }: { part: ToolPart }): React.JSX.Element {
   )
 }
 
+/**
+ * One run of a reply's images, resolved against the workspace and laid out as a
+ * gallery, so a reply that shows several examples lets the viewer step between
+ * them. An image with no servable source is left out rather than drawn broken.
+ */
+function GalleryBlock({ images }: { images: MarkdownImageRef[] }): React.JSX.Element | null {
+  const target = useWorkspaceTarget()
+  const shown = images.flatMap((image) => {
+    const resolved = resolveReplyImage(image.src, target)
+    return resolved ? [{ ...resolved, alt: image.alt }] : []
+  })
+  if (shown.length === 0) return null
+  return (
+    <div className="my-2">
+      <ImageGallery images={shown} />
+    </div>
+  )
+}
+
 /** A reply's prose, with any image lifted out of the markdown renderer. */
 function TextView({ text, id }: { text: string; id: string }): React.JSX.Element {
   return (
     <div className="min-w-0 text-sm leading-relaxed">
-      {splitMarkdownImages(text).map((segment, index) =>
-        segment.kind === 'image' ? (
-          <MarkdownImage key={`${id}:img:${index}`} src={segment.src} alt={segment.alt} />
+      {groupMarkdownImages(splitMarkdownImages(text)).map((block, index) =>
+        block.kind === 'gallery' ? (
+          <GalleryBlock key={`${id}:gallery:${index}`} images={block.images} />
         ) : (
           <Streamdown key={`${id}:text:${index}`} urlTransform={safeUrl}>
-            {segment.text}
+            {block.text}
           </Streamdown>
         )
       )}
