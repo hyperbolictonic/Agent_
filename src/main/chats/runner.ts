@@ -57,6 +57,25 @@ async function poolFor(
   return { teams, resolved, updated }
 }
 
+/** Whether one resolved participant is an app agent, so it can host a session. */
+function isAgent(item: ResolvedParticipant): boolean {
+  return item.participant.kind === 'agent'
+}
+
+/**
+ * The roster a moved session runs with. A team with no agent of its own still
+ * needs a host, so the project's own agents join that roster; adopting the
+ * session's old agent instead would link a chat the project does not manage.
+ */
+function moveRoster(
+  team: Team | undefined,
+  resolved: ResolvedParticipant[]
+): ResolvedParticipant[] {
+  const roster = team ? teamParticipants(team, resolved) : resolved
+  if (roster.some(isAgent)) return roster
+  return [...roster, ...resolved.filter(isAgent)]
+}
+
 /** Open a chat: materialise its participants and start the coordinating session. */
 export class ChatRunner {
   constructor(
@@ -88,7 +107,7 @@ export class ChatRunner {
       resolved = await resolveParticipants(input.participants, settings, bots, this.roles)
     }
 
-    const host = resolved.find((item) => item.participant.kind === 'agent')
+    const host = resolved.find(isAgent)
     const hostID = host?.participant.id ?? bots[0]?.id
     if (!hostID) throw new Error('Create an agent before starting a chat')
 
@@ -210,8 +229,8 @@ export class ChatRunner {
     const project = await this.requireProject(input.projectID)
     const { teams, resolved, updated } = await poolFor({ bots: this.bots, settings: this.settings, roles: this.roles, teams: this.teams, projects: this.projects }, project)
     const team = teams.length > 0 ? requireTeam(teams, input.teamID) : undefined
-    const roster = team ? teamParticipants(team, resolved) : resolved
-    const host = roster.find((item) => item.participant.kind === 'agent')
+    const roster = moveRoster(team, resolved)
+    const host = roster.find(isAgent)
     if (!host) return adoptIntoEmptyProject({ chats: this.chats, port: this.port }, input, project)
 
     await writeProjectConfig(updated, teams, resolved)
@@ -253,9 +272,7 @@ export class ChatRunner {
       this.roles,
       chat.participants
     )
-    const host = resolved.find(
-      (item) => item.participant.kind === 'agent' && item.participant.id === chat.botID
-    )
+    const host = resolved.find((item) => isAgent(item) && item.participant.id === chat.botID)
     if (!host) throw new Error('The host agent has to stay in the chat')
 
     const project = chat.projectID ? await this.requireProject(chat.projectID) : undefined

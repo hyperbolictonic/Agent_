@@ -694,4 +694,99 @@ describe('chats', () => {
     expect(moved).toEqual([`${created.chat.sessionID}:${folder}`])
     expect(existsSync(created.chat.workspace)).toBe(true)
   })
+
+  it('hosts a team with no agent on a project agent instead of adopting an unmanaged bot', async () => {
+    const folder = join(root, 'Fallback')
+    await mkdir(folder)
+    const project: Project = {
+      ...projectAt(folder),
+      agents: [BOT.id],
+      teams: [{ id: 'team-a', name: 'Launch crew' }],
+      participants: []
+    }
+    const team: Team = {
+      id: 'team-a',
+      name: 'Launch crew',
+      brief: 'Ship the page.',
+      members: [{ kind: 'opencode', id: 'plan', name: 'Plan' }],
+      createdAt: 0,
+      updatedAt: 0
+    }
+    const instructions: string[] = []
+    const port = {
+      ...fakePort(),
+      setInstruction: async (_sessionID: string, _key: string, value: string) => {
+        instructions.push(value)
+      }
+    } as unknown as OpenCodePort
+    const runner = new ChatRunner(
+      fakeBots(),
+      chats,
+      fakeRoles(),
+      fakeSettings(),
+      port,
+      undefined,
+      fakeProjects(project),
+      fakeTeams([team])
+    )
+
+    const chat = await runner.moveToProject({
+      sessionID: 'ses_plain',
+      projectID: project.id,
+      teamID: team.id
+    })
+
+    expect(chat.botID).toBe(BOT.id)
+    expect(chat.participants.map((item) => item.id)).toEqual(['plan', BOT.id])
+    expect(instructions.at(-1)).toContain('@bot-1')
+    const document = await readFile(join(folder, 'AGENTS.md'), 'utf8')
+    expect(document).toContain('@bot-1')
+  })
+
+  it('still hosts a team with an agent on that team agent', async () => {
+    const folder = join(root, 'Scoped')
+    await mkdir(folder)
+    const helper: Bot = { ...BOT, id: 'bot-2', name: 'Grace Hopper' }
+    const project: Project = {
+      ...projectAt(folder),
+      agents: [BOT.id],
+      teams: [{ id: 'team-a', name: 'Launch crew' }],
+      participants: []
+    }
+    const team: Team = {
+      id: 'team-a',
+      name: 'Launch crew',
+      brief: 'Ship the page.',
+      members: [{ kind: 'agent', id: helper.id, name: helper.name }],
+      createdAt: 0,
+      updatedAt: 0
+    }
+    const bots = {
+      list: async () => [BOT, helper],
+      get: async (id: string) => [BOT, helper].find((bot) => bot.id === id)
+    } as unknown as BotRegistry
+    const port = {
+      ...fakePort(),
+      setInstruction: async () => undefined
+    } as unknown as OpenCodePort
+    const runner = new ChatRunner(
+      bots,
+      chats,
+      fakeRoles(),
+      fakeSettings(),
+      port,
+      undefined,
+      fakeProjects(project),
+      fakeTeams([team])
+    )
+
+    const chat = await runner.moveToProject({
+      sessionID: 'ses_plain',
+      projectID: project.id,
+      teamID: team.id
+    })
+
+    expect(chat.botID).toBe(helper.id)
+    expect(chat.participants.map((item) => item.id)).toEqual([helper.id])
+  })
 })

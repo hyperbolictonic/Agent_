@@ -72,7 +72,14 @@ export class SessionForkStore {
     return (await this.list()).find((fork) => fork.forkID === forkID)?.sourceID ?? null
   }
 
-  /** Run one read-modify-write at a time so two callers cannot clobber each other. */
+  /**
+   * Run one read-modify-write at a time, so two callers in this app cannot
+   * clobber each other. The queue orders writers inside this process only: the
+   * file belongs to one app instance, and a second instance pointed at the same
+   * file is not a supported writer. `JsonStore.write` swaps a temp file into
+   * place, so a reader never sees a half-written file, but of two racing writers
+   * the last one still wins.
+   */
   private mutate(change: (forks: SessionFork[]) => SessionFork[]): Promise<void> {
     const next = this.queue.then(async () => {
       const forks = readForks(await this.store.read())
