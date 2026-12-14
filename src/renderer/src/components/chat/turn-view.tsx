@@ -27,6 +27,7 @@ import {
 import type { ChatTurn, Part, ToolPart } from '../../../../shared/types'
 import { MarkdownImage } from './markdown-image'
 import { safeUrl } from './safe-url'
+import { splitMarkdownImages } from './split-images'
 import { QuoteButton } from './quote-button'
 import { ToolImages } from './tool-images'
 import { TurnDiff } from './turn-diff'
@@ -119,15 +120,26 @@ function ToolView({ part }: { part: ToolPart }): React.JSX.Element {
   )
 }
 
+/** A reply's prose, with any image lifted out of the markdown renderer. */
+function TextView({ text, id }: { text: string; id: string }): React.JSX.Element {
+  return (
+    <div className="min-w-0 text-sm leading-relaxed">
+      {splitMarkdownImages(text).map((segment, index) =>
+        segment.kind === 'image' ? (
+          <MarkdownImage key={`${id}:img:${index}`} src={segment.src} alt={segment.alt} />
+        ) : (
+          <Streamdown key={`${id}:text:${index}`} urlTransform={safeUrl}>
+            {segment.text}
+          </Streamdown>
+        )
+      )}
+    </div>
+  )
+}
+
 function PartView({ part }: { part: Part }): React.JSX.Element | null {
   if (part.type === 'text') {
-    return (
-      <div className="min-w-0 text-sm leading-relaxed">
-        <Streamdown components={{ img: MarkdownImage }} urlTransform={safeUrl}>
-          {part.text}
-        </Streamdown>
-      </div>
-    )
+    return <TextView text={part.text} id={part.id} />
   }
   if (part.type === 'reasoning') {
     return (

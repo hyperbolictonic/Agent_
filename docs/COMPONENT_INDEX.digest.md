@@ -2,7 +2,7 @@
 
 <!-- generated: run `node scripts/anti-slop/generate-component-index.mjs` to regenerate -->
 
-500 modules, 1274 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
+501 modules, 1276 exports under `src/`. Full "When to use" descriptions live in [docs/COMPONENT_INDEX.md](COMPONENT_INDEX.md) — grep it by concept before creating a component, hook, or utility (see `reuse-before-create`).
 
 | Module | Exports |
 |---|---|
@@ -127,7 +127,7 @@
 | `main/tools/manifest.ts` | 9: hashCode, assertToolID, assertEntry, runtimeForEntry, assertEntryRuntime, toolPaths, isToolManifest, toSummary, … (9) |
 | `main/tools/proposals.ts` | 1: ToolProposals |
 
-… and 363 more module(s) — grep the full index.
+… and 364 more module(s) — grep the full index.
 
 > Capped at 120 modules so it can be loaded into every session; the full index is the source of truth.
 
