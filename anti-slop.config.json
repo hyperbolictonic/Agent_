@@ -61,7 +61,9 @@
     "extra": [
       { "name": "ui-contract", "script": "scripts/checks/check-ui-contract.mjs" },
       { "name": "class-families", "script": "scripts/checks/check-class-families.mjs" },
-      { "name": "doc-hygiene", "script": "scripts/checks/check-doc-hygiene.mjs" }
+      { "name": "doc-hygiene", "script": "scripts/checks/check-doc-hygiene.mjs" },
+      { "name": "surfaces-sync", "script": "scripts/anti-slop/check-surfaces.mjs", "args": ["--check"] },
+      { "name": "affordances-sync", "script": "scripts/anti-slop/check-affordances.mjs", "args": ["--check"] }
     ]
   }
 }
