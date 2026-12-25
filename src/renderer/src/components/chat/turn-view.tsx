@@ -1,4 +1,5 @@
 import { Fragment } from 'react'
+import { cn } from 'cn'
 import {
   BrainIcon,
   FileTextIcon,
@@ -33,6 +34,7 @@ import { QuoteButton } from './quote-button'
 import { ReplyMarkdown } from './reply-markdown'
 import { resolveReplyImage } from './reply-image'
 import { groupMarkdownImages, splitMarkdownImages, type MarkdownImageRef } from './split-images'
+import { groupToolRuns, toolRunSummary, type PartGroup } from './tool-run'
 import { ToolImages } from './tool-images'
 import { TurnDiff } from './turn-diff'
 import type { TurnSpeaker } from './turn-speaker'
@@ -72,11 +74,47 @@ const TOOL_TRACE_TONE =
   'rounded-md border border-[var(--chat-tool-line)] bg-[var(--chat-tool-bg)] px-2 py-1 font-mono text-xs text-[var(--chat-tool)]'
 const TOOL_ERROR_TONE =
   'rounded-md border border-destructive/40 bg-destructive/10 px-2 py-1 font-mono text-xs text-destructive'
+const TOOL_STEP_TONE = 'rounded-md px-1.5 py-0.5 font-mono text-xs text-[var(--chat-tool)]'
+const TOOL_STEP_ERROR_TONE = 'rounded-md px-1.5 py-0.5 font-mono text-xs text-destructive'
 
 function toolTitle(part: ToolPart, target: string): string {
   if (part.status === 'completed') return label('chat.tool.ran', { target })
   if (part.status === 'error') return label('chat.tool.failed', { target })
   return label('chat.tool.running', { target })
+}
+
+function toolStatus(part: ToolPart): 'running' | 'error' | undefined {
+  if (part.status === 'running' || part.status === 'streaming') return 'running'
+  return part.status === 'error' ? 'error' : undefined
+}
+
+/** One tool's title row, tinted with the given tone or the default trace pill. */
+function ToolLine({ part, tone }: { part: ToolPart; tone?: string }): React.JSX.Element {
+  const title = toolTitle(part, toolInputLabel(part))
+  const fallback = part.status === 'error' ? TOOL_ERROR_TONE : TOOL_TRACE_TONE
+  return (
+    <TraceLine status={toolStatus(part)} className={cn(tone ?? fallback)}>
+      <TraceIcon>
+        <ToolIcon name={part.name} />
+      </TraceIcon>
+      <TraceTitle title={title}>{title}</TraceTitle>
+    </TraceLine>
+  )
+}
+
+/** A tool's text output in the technical tint, collapsed under its row. */
+function ToolOutput({ part, output }: { part: ToolPart; output: string }): React.JSX.Element {
+  return (
+    <CodeBlock
+      size="sm"
+      variant={part.status === 'error' ? 'destructive' : 'default'}
+      className={part.status === 'error' ? undefined : 'border-[var(--chat-tool-line)]'}
+    >
+      <CodeBlockContent wrap className="max-h-64">
+        {output}
+      </CodeBlockContent>
+    </CodeBlock>
+  )
 }
 
 function ToolView({
@@ -93,29 +131,11 @@ function ToolView({
     }
   }
 
-  const target = toolInputLabel(part)
-  const status =
-    part.status === 'running' || part.status === 'streaming'
-      ? 'running'
-      : part.status === 'error'
-        ? 'error'
-        : undefined
-  const title = toolTitle(part, target)
-  const tone = part.status === 'error' ? TOOL_ERROR_TONE : TOOL_TRACE_TONE
   const output = part.error ?? part.output
-  const trace = (
-    <TraceLine status={status} className={tone}>
-      <TraceIcon>
-        <ToolIcon name={part.name} />
-      </TraceIcon>
-      <TraceTitle title={title}>{title}</TraceTitle>
-    </TraceLine>
-  )
-
   if (!output) {
     return (
       <Trace>
-        {trace}
+        <ToolLine part={part} />
         <ToolImages images={part.images} />
       </Trace>
     )
@@ -124,20 +144,74 @@ function ToolView({
   return (
     <Trace>
       <TraceCollapsible>
-        <TraceCollapsibleTrigger>{trace}</TraceCollapsibleTrigger>
+        <TraceCollapsibleTrigger>
+          <ToolLine part={part} />
+        </TraceCollapsibleTrigger>
         {/* Outside the disclosure, so a generated image shows while the tool's
             text output stays collapsed. */}
         <ToolImages images={part.images} />
         <TraceCollapsibleContent>
-          <CodeBlock
-            size="sm"
-            variant={part.status === 'error' ? 'destructive' : 'default'}
-            className={part.status === 'error' ? undefined : 'border-[var(--chat-tool-line)]'}
+          <ToolOutput part={part} output={output} />
+        </TraceCollapsibleContent>
+      </TraceCollapsible>
+    </Trace>
+  )
+}
+
+/** One tool inside an aggregated run: a quiet mono row whose output opens on demand. */
+function ToolStep({ part }: { part: ToolPart }): React.JSX.Element {
+  const output = part.error ?? part.output
+  const tone = part.status === 'error' ? TOOL_STEP_ERROR_TONE : TOOL_STEP_TONE
+  if (!output) return <ToolLine part={part} tone={tone} />
+  return (
+    <Trace>
+      <TraceCollapsible>
+        <TraceCollapsibleTrigger>
+          <ToolLine part={part} tone={tone} />
+        </TraceCollapsibleTrigger>
+        <TraceCollapsibleContent className="border-[var(--chat-tool-line)]">
+          <ToolOutput part={part} output={output} />
+        </TraceCollapsibleContent>
+      </TraceCollapsible>
+    </Trace>
+  )
+}
+
+/**
+ * A run of tool calls between two thinking or text blocks, folded into one
+ * drawer. The header names the count, kinds and failures; opening it lists each
+ * call, and each call opens its own output.
+ */
+function ToolRunDrawer({ parts }: { parts: ToolPart[] }): React.JSX.Element {
+  const running = parts.some((part) => toolStatus(part) === 'running')
+  const failed = parts.filter((part) => part.status === 'error').length
+  const status = running ? 'running' : failed > 0 ? 'error' : undefined
+  const count = parts.length
+  const title = running
+    ? label(count === 1 ? 'chat.tools.runningOne' : 'chat.tools.running', { count })
+    : label(count === 1 ? 'chat.tools.ranOne' : 'chat.tools.ran', { count })
+  const failedNote = failed > 0 ? ` · ${label('chat.tools.failed', { count: failed })}` : ''
+  const summary = `${title} · ${toolRunSummary(parts)}${failedNote}`
+  return (
+    <Trace>
+      <TraceCollapsible>
+        <TraceCollapsibleTrigger>
+          <TraceLine
+            status={status}
+            className={status === 'error' ? TOOL_ERROR_TONE : TOOL_TRACE_TONE}
           >
-            <CodeBlockContent wrap className="max-h-64">
-              {output}
-            </CodeBlockContent>
-          </CodeBlock>
+            <TraceIcon>
+              <WrenchIcon />
+            </TraceIcon>
+            <TraceTitle title={summary}>{summary}</TraceTitle>
+          </TraceLine>
+        </TraceCollapsibleTrigger>
+        <TraceCollapsibleContent className="border-[var(--chat-tool-line)]">
+          <div className="grid gap-1.5">
+            {parts.map((part) => (
+              <ToolStep key={part.id} part={part} />
+            ))}
+          </div>
         </TraceCollapsibleContent>
       </TraceCollapsible>
     </Trace>
@@ -224,6 +298,20 @@ function PartView({
   return null
 }
 
+function PartGroupView({
+  group,
+  speakerName
+}: {
+  group: PartGroup
+  speakerName?: string
+}): React.JSX.Element | null {
+  if (group.kind === 'part') return <PartView part={group.part} speakerName={speakerName} />
+  if (group.parts.length === 1) {
+    return <ToolView part={group.parts[0]} speakerName={speakerName} />
+  }
+  return <ToolRunDrawer parts={group.parts} />
+}
+
 /** One speaker's reply: every grouped turn's parts, then the diff and quote row. */
 function AgentBubble({
   turns,
@@ -247,8 +335,12 @@ function AgentBubble({
             {index > 0 ? (
               <span data-turn-id={segment.id} aria-hidden className="block h-0 -mt-3" />
             ) : null}
-            {segment.parts.map((part) => (
-              <PartView key={part.id} part={part} speakerName={speaker?.name} />
+            {groupToolRuns(segment.parts).map((group) => (
+              <PartGroupView
+                key={group.kind === 'tools' ? `run:${group.parts[0].id}` : group.part.id}
+                group={group}
+                speakerName={speaker?.name}
+              />
             ))}
           </Fragment>
         ))}
