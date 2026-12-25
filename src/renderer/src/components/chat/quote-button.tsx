@@ -1,6 +1,8 @@
 import { MessageSquareQuoteIcon } from 'lucide-react'
+import { label } from '../../../../shared/labels'
 import { useAppStore } from '@/stores/app-store'
 import type { ChatTurn, Part } from '../../../../shared/types'
+import { quotePassage } from './quote-passage'
 
 /** The part of a reply worth quoting: its text, trimmed to a readable size. */
 function quotedText(turn: ChatTurn): string {
@@ -28,7 +30,6 @@ export function QuoteButton({
   alwaysVisible?: boolean
 }): React.JSX.Element | null {
   const sessionID = useAppStore((state) => state.activeSessionID)
-  const quoteReply = useAppStore((state) => state.quoteReply)
   const text = quotedText(turn)
 
   if (!sessionID || turn.role !== 'assistant' || !text) return null
@@ -39,8 +40,7 @@ export function QuoteButton({
       aria-label={`Quote ${name}`}
       title="Quote reply"
       onClick={() => {
-        quoteReply({ sessionID, turnID: turn.id, name, text, source: 'reply' })
-        document.querySelector<HTMLTextAreaElement>('[data-slot="composer-input"]')?.focus()
+        quotePassage({ sessionID, turnID: turn.id, name, text, source: 'reply' })
       }}
       className={`flex shrink-0 items-center gap-1 rounded-md p-1 text-muted-foreground/70 outline-none transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring/50 ${
         alwaysVisible
@@ -50,6 +50,33 @@ export function QuoteButton({
     >
       <MessageSquareQuoteIcon className="size-3.5" />
       {showLabel ? <span>Quote</span> : null}
+    </button>
+  )
+}
+
+/** Quote one question or passage from a reply into the composer. */
+export function QuoteTextButton({
+  text,
+  name
+}: {
+  text: string
+  name: string
+}): React.JSX.Element | null {
+  const sessionID = useAppStore((state) => state.activeSessionID)
+  const value = text.trim()
+  if (!sessionID || !value) return null
+  return (
+    <button
+      type="button"
+      aria-label={label('chat.question.quote')}
+      title={label('chat.question.quote')}
+      onClick={() => {
+        quotePassage({ sessionID, turnID: 'selection', name, text: value, source: 'selection' })
+      }}
+      className="flex shrink-0 items-center gap-1 rounded-md border border-[var(--chat-question-line)] bg-[var(--chat-question-bg)] px-1.5 py-1 text-[11px] font-medium text-[var(--chat-question)] outline-none transition-colors hover:border-[var(--chat-question)] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+    >
+      <MessageSquareQuoteIcon className="size-3.5" />
+      <span>{label('chat.quote')}</span>
     </button>
   )
 }

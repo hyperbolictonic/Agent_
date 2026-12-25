@@ -9,7 +9,7 @@ import {
   UserRoundIcon,
   WrenchIcon
 } from 'lucide-react'
-import { Streamdown } from 'streamdown'
+import { label } from '../../../../shared/labels'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Bubble, BubbleContent } from '@/components/ui/bubble'
 import { CodeBlock, CodeBlockContent } from '@/components/ui/code-block'
@@ -27,10 +27,12 @@ import {
 } from '@/components/ui/trace'
 import type { ChatTurn, Part, ToolPart } from '../../../../shared/types'
 import { ImageGallery } from './image-gallery'
-import { resolveReplyImage } from './reply-image'
-import { safeUrl } from './safe-url'
-import { groupMarkdownImages, splitMarkdownImages, type MarkdownImageRef } from './split-images'
+import { toolQuestions } from './question-tool'
+import { QuestionToolView } from './question-tool-view'
 import { QuoteButton } from './quote-button'
+import { ReplyMarkdown } from './reply-markdown'
+import { resolveReplyImage } from './reply-image'
+import { groupMarkdownImages, splitMarkdownImages, type MarkdownImageRef } from './split-images'
 import { ToolImages } from './tool-images'
 import { TurnDiff } from './turn-diff'
 import type { TurnSpeaker } from './turn-speaker'
@@ -66,31 +68,54 @@ function ToolIcon({ name }: { name: string }): React.JSX.Element {
   return <WrenchIcon />
 }
 
-function ToolView({ part }: { part: ToolPart }): React.JSX.Element {
-  const label = toolInputLabel(part)
+const TOOL_TRACE_TONE =
+  'rounded-md border border-[var(--chat-tool-line)] bg-[var(--chat-tool-bg)] px-2 py-1 font-mono text-xs text-[var(--chat-tool)]'
+const TOOL_ERROR_TONE =
+  'rounded-md border border-destructive/40 bg-destructive/10 px-2 py-1 font-mono text-xs text-destructive'
+
+function toolTitle(part: ToolPart, target: string): string {
+  if (part.status === 'completed') return label('chat.tool.ran', { target })
+  if (part.status === 'error') return label('chat.tool.failed', { target })
+  return label('chat.tool.running', { target })
+}
+
+function ToolView({
+  part,
+  speakerName
+}: {
+  part: ToolPart
+  speakerName?: string
+}): React.JSX.Element {
+  if (part.name === 'question') {
+    const questions = toolQuestions(part.input)
+    if (questions.length > 0) {
+      return <QuestionToolView questions={questions} speakerName={speakerName} />
+    }
+  }
+
+  const target = toolInputLabel(part)
   const status =
     part.status === 'running' || part.status === 'streaming'
       ? 'running'
       : part.status === 'error'
         ? 'error'
         : undefined
-  const title =
-    part.status === 'completed'
-      ? `Ran ${label}`
-      : part.status === 'error'
-        ? `Failed ${label}`
-        : `Running ${label}`
+  const title = toolTitle(part, target)
+  const tone = part.status === 'error' ? TOOL_ERROR_TONE : TOOL_TRACE_TONE
   const output = part.error ?? part.output
+  const trace = (
+    <TraceLine status={status} className={tone}>
+      <TraceIcon>
+        <ToolIcon name={part.name} />
+      </TraceIcon>
+      <TraceTitle title={title}>{title}</TraceTitle>
+    </TraceLine>
+  )
 
   if (!output) {
     return (
       <Trace>
-        <TraceLine status={status}>
-          <TraceIcon>
-            <ToolIcon name={part.name} />
-          </TraceIcon>
-          <TraceTitle>{title}</TraceTitle>
-        </TraceLine>
+        {trace}
         <ToolImages images={part.images} />
       </Trace>
     )
@@ -99,19 +124,16 @@ function ToolView({ part }: { part: ToolPart }): React.JSX.Element {
   return (
     <Trace>
       <TraceCollapsible>
-        <TraceCollapsibleTrigger>
-          <TraceLine status={status}>
-            <TraceIcon>
-              <ToolIcon name={part.name} />
-            </TraceIcon>
-            <TraceTitle>{title}</TraceTitle>
-          </TraceLine>
-        </TraceCollapsibleTrigger>
+        <TraceCollapsibleTrigger>{trace}</TraceCollapsibleTrigger>
         {/* Outside the disclosure, so a generated image shows while the tool's
             text output stays collapsed. */}
         <ToolImages images={part.images} />
         <TraceCollapsibleContent>
-          <CodeBlock size="sm" variant={part.status === 'error' ? 'destructive' : 'default'}>
+          <CodeBlock
+            size="sm"
+            variant={part.status === 'error' ? 'destructive' : 'default'}
+            className={part.status === 'error' ? undefined : 'border-[var(--chat-tool-line)]'}
+          >
             <CodeBlockContent wrap className="max-h-64">
               {output}
             </CodeBlockContent>
@@ -142,39 +164,54 @@ function GalleryBlock({ images }: { images: MarkdownImageRef[] }): React.JSX.Ele
 }
 
 /** A reply's prose, with any image lifted out of the markdown renderer. */
-function TextView({ text, id }: { text: string; id: string }): React.JSX.Element {
+function TextView({
+  text,
+  id,
+  quoteName
+}: {
+  text: string
+  id: string
+  quoteName?: string
+}): React.JSX.Element {
   return (
     <div className="min-w-0 text-sm leading-relaxed">
       {groupMarkdownImages(splitMarkdownImages(text)).map((block, index) =>
         block.kind === 'gallery' ? (
           <GalleryBlock key={`${id}:gallery:${index}`} images={block.images} />
         ) : (
-          <Streamdown key={`${id}:text:${index}`} urlTransform={safeUrl}>
-            {block.text}
-          </Streamdown>
+          <ReplyMarkdown key={`${id}:text:${index}`} text={block.text} quoteName={quoteName} />
         )
       )}
     </div>
   )
 }
 
-function PartView({ part }: { part: Part }): React.JSX.Element | null {
+function PartView({
+  part,
+  speakerName
+}: {
+  part: Part
+  speakerName?: string
+}): React.JSX.Element | null {
   if (part.type === 'text') {
-    return <TextView text={part.text} id={part.id} />
+    return <TextView text={part.text} id={part.id} quoteName={speakerName} />
   }
   if (part.type === 'reasoning') {
     return (
       <Trace>
         <TraceCollapsible>
           <TraceCollapsibleTrigger>
-            <TraceLine status={part.streaming ? 'running' : undefined}>
+            <TraceLine
+              status={part.streaming ? 'running' : undefined}
+              className="text-[var(--chat-thinking)]"
+            >
               <TraceIcon>
                 <BrainIcon />
               </TraceIcon>
-              <TraceTitle>Thinking</TraceTitle>
+              <TraceTitle>{label('chat.reasoning.thinking')}</TraceTitle>
             </TraceLine>
           </TraceCollapsibleTrigger>
-          <TraceCollapsibleContent>
+          <TraceCollapsibleContent className="border-[var(--chat-thinking-line)]">
             <div className="whitespace-pre-wrap text-xs leading-relaxed">{part.text}</div>
           </TraceCollapsibleContent>
         </TraceCollapsible>
@@ -182,7 +219,7 @@ function PartView({ part }: { part: Part }): React.JSX.Element | null {
     )
   }
   if (part.type === 'tool') {
-    return <ToolView part={part} />
+    return <ToolView part={part} speakerName={speakerName} />
   }
   return null
 }
@@ -211,7 +248,7 @@ function AgentBubble({
               <span data-turn-id={segment.id} aria-hidden className="block h-0 -mt-3" />
             ) : null}
             {segment.parts.map((part) => (
-              <PartView key={part.id} part={part} />
+              <PartView key={part.id} part={part} speakerName={speaker?.name} />
             ))}
           </Fragment>
         ))}

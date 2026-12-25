@@ -176,6 +176,24 @@
   --sidebar-ring: oklch(0.6914 0.1576 31.29);
 }
 
+/*
+ * Reply semantic accents: fixed against the agent bubble's ink surface in both
+ * themes, so a reply reads the same whichever theme the app is in. Violet marks
+ * reasoning, teal marks tools and code, amber marks questions and coral marks
+ * structure (labels, headings, emphasis and list markers).
+ */
+[data-slot='bubble'][data-variant='agent'] {
+  --chat-thinking: oklch(0.82 0.09 300);
+  --chat-thinking-line: oklch(0.82 0.09 300 / 0.35);
+  --chat-tool: oklch(0.83 0.09 195);
+  --chat-tool-bg: oklch(0.83 0.09 195 / 0.12);
+  --chat-tool-line: oklch(0.83 0.09 195 / 0.35);
+  --chat-question: oklch(0.85 0.12 85);
+  --chat-question-bg: oklch(0.85 0.12 85 / 0.1);
+  --chat-question-line: oklch(0.85 0.12 85 / 0.45);
+  --chat-label: oklch(0.8 0.12 45);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -287,6 +305,13 @@ body {
 [data-slot='column-handle']:hover [data-slot='resize-grip'],
 [data-slot='column-handle']:focus-within [data-slot='resize-grip'] {
   opacity: 1;
+}
+
+/* A reply's code blocks carry the same technical tint as its tool traces. The
+   fallback keeps other Streamdown surfaces, like the file viewer, unchanged. */
+[data-slot='bubble-content'] [data-streamdown='code-block'] {
+  border-color: var(--chat-tool-line, var(--border));
+  background-color: var(--chat-tool-bg, var(--sidebar));
 }
 
 /*
