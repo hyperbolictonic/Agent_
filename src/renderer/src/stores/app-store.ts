@@ -48,6 +48,8 @@ export const useAppStore = create<AppState>()((set, get) => ({
   newSessionOpen: false,
   showOpenCodeAgents: true,
   terminalPalette: 'pastel',
+  thinkingTextSize: 'small',
+  toolTextSize: 'small',
   keepRunningInTray: false,
   toolboxShortcut: false,
   mcpServers: [],

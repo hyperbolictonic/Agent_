@@ -26,6 +26,7 @@ import type {
 } from './chat-contracts'
 import type { Chat, CreatedChat } from './chat-types'
 import type { CreateRoleInput, UpdateRoleInput } from './role-contracts'
+import type { ReplyTextSize } from './reply-text-settings'
 import type { Settings, SetAgentDefaultsInput, TerminalPalette } from './settings'
 import type { CreateTeamInput, UpdateTeamInput } from './team-contracts'
 import type { Team } from './team-types'
@@ -96,6 +97,7 @@ export interface DesktopApi {
   setDefaultAvatarBackground(input: { color: string | null }): Promise<Settings>
   setAgentDefaults(input: SetAgentDefaultsInput): Promise<Settings>
   setTerminalPalette(input: { palette: TerminalPalette }): Promise<Settings>
+  setReplyTextSize(input: { target: 'thinking' | 'tools'; size: ReplyTextSize }): Promise<Settings>
   setKeepRunningInTray(input: { enabled: boolean }): Promise<Settings>
   setToolboxShortcut(input: { enabled: boolean }): Promise<Settings>
   setMcpServerEnabled(input: { name: string; enabled: boolean }): Promise<Settings>

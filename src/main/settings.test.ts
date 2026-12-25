@@ -213,6 +213,19 @@ describe('McpRegistry', () => {
   })
 })
 
+describe('SettingsService reply text sizes', () => {
+  it('defaults to small and persists each target independently', async () => {
+    const service = new SettingsService(await tempFile())
+
+    expect(await service.read()).toMatchObject({ thinkingTextSize: 'small', toolTextSize: 'small' })
+
+    const next = await service.setPreference({ thinkingTextSize: 'large' })
+    expect(next.thinkingTextSize).toBe('large')
+    expect(next.toolTextSize).toBe('small')
+    expect((await service.read()).thinkingTextSize).toBe('large')
+  })
+})
+
 describe('SettingsService images folder', () => {
   it('sets a trimmed folder and clears it again', async () => {
     const service = new SettingsService(await tempFile())

@@ -71,11 +71,12 @@ function ToolIcon({ name }: { name: string }): React.JSX.Element {
 }
 
 const TOOL_TRACE_TONE =
-  'rounded-md border border-[var(--chat-tool-line)] bg-[var(--chat-tool-bg)] px-2 py-1 font-mono text-xs text-[var(--chat-tool)]'
+  'rounded-md border border-[var(--chat-tool-line)] bg-[var(--chat-tool-bg)] px-2 py-1 font-mono text-[var(--chat-tool)]'
 const TOOL_ERROR_TONE =
-  'rounded-md border border-destructive/40 bg-destructive/10 px-2 py-1 font-mono text-xs text-destructive'
-const TOOL_STEP_TONE = 'rounded-md px-1.5 py-0.5 font-mono text-xs text-[var(--chat-tool)]'
-const TOOL_STEP_ERROR_TONE = 'rounded-md px-1.5 py-0.5 font-mono text-xs text-destructive'
+  'rounded-md border border-destructive/40 bg-destructive/10 px-2 py-1 font-mono text-destructive'
+const TOOL_STEP_TONE = 'rounded-md px-1.5 py-0.5 font-mono text-[var(--chat-tool)]'
+const TOOL_STEP_ERROR_TONE = 'rounded-md px-1.5 py-0.5 font-mono text-destructive'
+const TOOL_TEXT_STYLE = { fontSize: 'var(--reply-tool-size)' } as const
 
 function toolTitle(part: ToolPart, target: string): string {
   if (part.status === 'completed') return label('chat.tool.ran', { target })
@@ -93,7 +94,7 @@ function ToolLine({ part, tone }: { part: ToolPart; tone?: string }): React.JSX.
   const title = toolTitle(part, toolInputLabel(part))
   const fallback = part.status === 'error' ? TOOL_ERROR_TONE : TOOL_TRACE_TONE
   return (
-    <TraceLine status={toolStatus(part)} className={cn(tone ?? fallback)}>
+    <TraceLine status={toolStatus(part)} className={cn(tone ?? fallback)} style={TOOL_TEXT_STYLE}>
       <TraceIcon>
         <ToolIcon name={part.name} />
       </TraceIcon>
@@ -109,6 +110,7 @@ function ToolOutput({ part, output }: { part: ToolPart; output: string }): React
       size="sm"
       variant={part.status === 'error' ? 'destructive' : 'default'}
       className={part.status === 'error' ? undefined : 'border-[var(--chat-tool-line)]'}
+      style={TOOL_TEXT_STYLE}
     >
       <CodeBlockContent wrap className="max-h-64">
         {output}
@@ -199,6 +201,7 @@ function ToolRunDrawer({ parts }: { parts: ToolPart[] }): React.JSX.Element {
           <TraceLine
             status={status}
             className={status === 'error' ? TOOL_ERROR_TONE : TOOL_TRACE_TONE}
+            style={TOOL_TEXT_STYLE}
           >
             <TraceIcon>
               <WrenchIcon />
@@ -278,6 +281,7 @@ function PartView({
             <TraceLine
               status={part.streaming ? 'running' : undefined}
               className="text-[var(--chat-thinking)]"
+              style={{ fontSize: 'var(--reply-thinking-title)' }}
             >
               <TraceIcon>
                 <BrainIcon />
@@ -286,7 +290,12 @@ function PartView({
             </TraceLine>
           </TraceCollapsibleTrigger>
           <TraceCollapsibleContent className="border-[var(--chat-thinking-line)]">
-            <div className="whitespace-pre-wrap text-xs leading-relaxed">{part.text}</div>
+            <div
+              className="whitespace-pre-wrap leading-relaxed"
+              style={{ fontSize: 'var(--reply-thinking-body)' }}
+            >
+              {part.text}
+            </div>
           </TraceCollapsibleContent>
         </TraceCollapsible>
       </Trace>

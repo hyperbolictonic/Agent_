@@ -9,6 +9,7 @@ import {
   setMcpPresetEnabledSchema,
   setMcpServerEnabledSchema
 } from '../../../shared/mcp-settings'
+import { setReplyTextSizeSchema } from '../../../shared/reply-text-settings'
 import {
   setAgentDefaultsSchema,
   setAvatarPackSchema,
@@ -21,6 +22,22 @@ import {
   setWorkspaceRootSchema
 } from '../../../shared/settings'
 import type { Services } from '../../composition'
+
+/** Register the preferences that change how the app looks. */
+function registerAppearanceHandlers(services: Services): void {
+  ipcMain.handle('settings:setTerminalPalette', async (_event, input: unknown) => {
+    const parsed = setTerminalPaletteSchema.parse(input)
+    return services.settings.setPreference({ terminalPalette: parsed.palette })
+  })
+  ipcMain.handle('settings:setReplyTextSize', async (_event, input: unknown) => {
+    const parsed = setReplyTextSizeSchema.parse(input)
+    return services.settings.setPreference(
+      parsed.target === 'thinking'
+        ? { thinkingTextSize: parsed.size }
+        : { toolTextSize: parsed.size }
+    )
+  })
+}
 
 /**
  * Register settings reads, module toggles, visibility, avatars, models,
@@ -64,10 +81,7 @@ export function registerSettingsHandlers(services: Services): void {
     const parsed = setAgentDefaultsSchema.parse(input)
     return services.settings.setAgentDefaults(parsed)
   })
-  ipcMain.handle('settings:setTerminalPalette', async (_event, input: unknown) => {
-    const parsed = setTerminalPaletteSchema.parse(input)
-    return services.settings.setPreference({ terminalPalette: parsed.palette })
-  })
+  registerAppearanceHandlers(services)
   ipcMain.handle('settings:setKeepRunningInTray', async (_event, input: unknown) => {
     const parsed = setEnabledSchema.parse(input)
     return services.settings.setPreference({ keepRunningInTray: parsed.enabled })

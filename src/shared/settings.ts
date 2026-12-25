@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { modelRefSchema } from './contracts'
 import { mcpServerConfigSchema } from './mcp-settings'
+import { replyTextSizeSchema, type ReplyTextSize } from './reply-text-settings'
 import type { ModelRef } from './types'
 import type { SpendMode } from './spend'
 import type { McpServerConfig } from './mcp'
@@ -25,6 +26,10 @@ export interface Settings {
   imagesRoot?: string
   /** Terminal ANSI palette; absent means the pastel default. */
   terminalPalette?: TerminalPalette
+  /** Size of the Thinking header and notes in agent replies; absent means small. */
+  thinkingTextSize?: ReplyTextSize
+  /** Size of tool rows, drawers and their output in agent replies; absent means small. */
+  toolTextSize?: ReplyTextSize
   /** Keep the app and its scheduler alive in the tray when the window closes. */
   keepRunningInTray?: boolean
   /** Show the Toolbox shortcut in the far-left nav; the Toolbox stays in Settings. */
@@ -53,6 +58,8 @@ export const settingsSchema = z.object({
   workspaceRoot: z.string().trim().min(1).max(1024).optional(),
   imagesRoot: z.string().trim().min(1).max(1024).optional(),
   terminalPalette: z.enum(['pastel', 'vivid']).optional(),
+  thinkingTextSize: replyTextSizeSchema.optional(),
+  toolTextSize: replyTextSizeSchema.optional(),
   keepRunningInTray: z.boolean().optional(),
   toolboxShortcut: z.boolean().optional(),
   mcpServers: z.array(mcpServerConfigSchema).optional(),

@@ -138,6 +138,28 @@
   --sidebar-accent-foreground: oklch(0.3156 0.0341 230.99);
   --sidebar-border: oklch(0.8704 0.0296 82.59);
   --sidebar-ring: oklch(0.6914 0.1576 31.29);
+  /* Reply detail text sizes; data attributes on the app root pick an option. */
+  --reply-thinking-title: 0.75rem;
+  --reply-thinking-body: 0.6875rem;
+  --reply-tool-size: 0.6875rem;
+}
+
+[data-thinking-size='medium'] {
+  --reply-thinking-title: 0.8125rem;
+  --reply-thinking-body: 0.75rem;
+}
+
+[data-thinking-size='large'] {
+  --reply-thinking-title: 0.875rem;
+  --reply-thinking-body: 0.8125rem;
+}
+
+[data-tool-size='medium'] {
+  --reply-tool-size: 0.75rem;
+}
+
+[data-tool-size='large'] {
+  --reply-tool-size: 0.8125rem;
 }
 
 .dark {

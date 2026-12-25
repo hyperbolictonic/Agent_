@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { label } from '../../../../shared/labels'
-import type { TerminalPalette } from '../../../../shared/settings'
-import { EnumSelect, HintText, Title, ToggleSwitch, useColourModeTick } from '@/components/common'
-import { ansiSwatches } from '@/components/tools/terminal-theme'
+import { HintText, ToggleSwitch } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { ModelSlot } from '@/components/agents/model-slot'
 import { modelSelectOptions } from '@/lib/model-options'
 import { useAppStore } from '@/stores/app-store'
 import { useAgentSettingsStore } from '@/stores/agent-settings-store'
+import { SettingsRow } from './settings-row'
+import { SettingsSection } from './settings-section'
 
 function Field({ name, value }: { name: string; value: string }): React.JSX.Element {
   return (
@@ -15,23 +15,6 @@ function Field({ name, value }: { name: string; value: string }): React.JSX.Elem
       <span className="text-muted-foreground">{name}</span>
       <span className="break-words">{value}</span>
     </div>
-  )
-}
-
-function Section({
-  title,
-  children
-}: {
-  title: string
-  children: React.ReactNode
-}): React.JSX.Element {
-  return (
-    <section aria-label={title} className="rounded-lg border border-border p-4">
-      <Title as="h2" className="mb-3">
-        {title}
-      </Title>
-      <div className="flex flex-col gap-2 text-sm">{children}</div>
-    </section>
   )
 }
 
@@ -54,7 +37,7 @@ function WorkspaceSettings(): React.JSX.Element {
   }
 
   return (
-    <Section title={label('settings.general.workspaces')}>
+    <SettingsSection title={label('settings.general.workspaces')}>
       <Field name={label('settings.general.workspaceRoot')} value={workspaceInfo?.root ?? '…'} />
       <Note>{label('settings.general.workspaceRootDetail', { name: label('app.name') })}</Note>
       {workspaceInfo ? (
@@ -77,7 +60,7 @@ function WorkspaceSettings(): React.JSX.Element {
           </Button>
         ) : null}
       </ActionRow>
-    </Section>
+    </SettingsSection>
   )
 }
 
@@ -94,7 +77,7 @@ function ImagesSettings(): React.JSX.Element {
   }
 
   return (
-    <Section title={label('settings.general.images')}>
+    <SettingsSection title={label('settings.general.images')}>
       <Field name={label('settings.general.imagesFolder')} value={folder ?? '…'} />
       <Note>{label('settings.general.imagesDetail')}</Note>
       <ActionRow>
@@ -107,77 +90,7 @@ function ImagesSettings(): React.JSX.Element {
           </Button>
         ) : null}
       </ActionRow>
-    </Section>
-  )
-}
-
-/** The eight ANSI colours of one palette, labelled so colour is not the only cue. */
-function PalettePreview({ palette }: { palette: TerminalPalette }): React.JSX.Element {
-  void useColourModeTick()
-  const name =
-    palette === 'vivid'
-      ? label('settings.general.terminalPaletteVivid')
-      : label('settings.general.terminalPalettePastel')
-  const previewLabel = label('settings.general.terminalPalettePreview', { palette: name })
-  return (
-    <div className="flex items-center gap-2">
-      <span id="terminal-palette-preview" className="text-xs text-muted-foreground">
-        {previewLabel}
-      </span>
-      <div
-        role="group"
-        aria-labelledby="terminal-palette-preview"
-        className="flex flex-wrap gap-1 bg-background"
-      >
-        {ansiSwatches(palette).map((color) => (
-          <span
-            key={color}
-            className="size-4 rounded-sm border border-border"
-            style={{ backgroundColor: color }}
-          />
-        ))}
-      </div>
-    </div>
-  )
-}
-
-/** Choose the terminal palette and preview it; a failed write is visible. */
-function TerminalSettings(): React.JSX.Element {
-  const palette = useAppStore((state) => state.terminalPalette)
-  const setTerminalPalette = useAppStore((state) => state.setTerminalPalette)
-  const [saveError, setSaveError] = useState(false)
-
-  const change = async (next: TerminalPalette): Promise<void> => {
-    setSaveError(false)
-    await setTerminalPalette(next)
-    if (useAppStore.getState().terminalPalette !== next) setSaveError(true)
-  }
-
-  return (
-    <Section title={label('settings.general.terminal')}>
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <div className="font-medium">{label('settings.general.terminalColours')}</div>
-          <Note>{label('settings.general.terminalColoursDetail')}</Note>
-        </div>
-        <EnumSelect
-          value={palette}
-          size="sm"
-          ariaLabel={label('settings.general.terminalColours')}
-          options={[
-            { value: 'pastel', label: label('settings.general.terminalPalettePastel') },
-            { value: 'vivid', label: label('settings.general.terminalPaletteVivid') }
-          ]}
-          onChange={(next) => void change(next)}
-        />
-      </div>
-      <PalettePreview palette={palette} />
-      {saveError ? (
-        <p role="alert" className="text-xs text-destructive">
-          {label('settings.general.terminalPaletteError')}
-        </p>
-      ) : null}
-    </Section>
+    </SettingsSection>
   )
 }
 
@@ -194,18 +107,17 @@ function BackgroundSettings(): React.JSX.Element {
   }
 
   return (
-    <Section title={label('settings.general.background')}>
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <div className="font-medium">{label('settings.general.keepRunning')}</div>
-          <Note>{label('settings.general.keepRunningDetail')}</Note>
-        </div>
+    <SettingsSection title={label('settings.general.background')}>
+      <SettingsRow
+        title={label('settings.general.keepRunning')}
+        detail={label('settings.general.keepRunningDetail')}
+      >
         <ToggleSwitch
           checked={keepRunning}
           labelText={label('settings.general.keepRunning')}
           onChange={() => void change(!keepRunning)}
         />
-      </div>
+      </SettingsRow>
       {saveError ? (
         <div role="alert">
           <HintText tone="danger" className="p-0">
@@ -213,7 +125,7 @@ function BackgroundSettings(): React.JSX.Element {
           </HintText>
         </div>
       ) : null}
-    </Section>
+    </SettingsSection>
   )
 }
 
@@ -231,24 +143,23 @@ export function GeneralSettings(): React.JSX.Element {
 
   return (
     <div className="flex flex-col gap-4">
-      <Section title={label('settings.general.application')}>
+      <SettingsSection title={label('settings.general.application')}>
         <Field name={label('settings.general.appName')} value={label('app.name')} />
         <Field name={label('settings.general.appVersion')} value={appVersion} />
-      </Section>
+      </SettingsSection>
       <WorkspaceSettings />
       <ImagesSettings />
-      <Section title={label('settings.general.agents')}>
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <div className="font-medium">{label('settings.general.showOpenCodeAgents')}</div>
-            <Note>{label('settings.general.showOpenCodeAgentsDetail')}</Note>
-          </div>
+      <SettingsSection title={label('settings.general.agents')}>
+        <SettingsRow
+          title={label('settings.general.showOpenCodeAgents')}
+          detail={label('settings.general.showOpenCodeAgentsDetail')}
+        >
           <ToggleSwitch
             checked={showOpenCodeAgents}
             labelText={label('settings.general.showOpenCodeAgents')}
             onChange={() => void setShowOpenCodeAgents(!showOpenCodeAgents)}
           />
-        </div>
+        </SettingsRow>
         <div className="mt-3 border-t border-border/60 pt-3">
           <div className="font-medium">{label('settings.general.modelDefaults')}</div>
           <Note>{label('settings.general.modelDefaultsDetail')}</Note>
@@ -269,10 +180,9 @@ export function GeneralSettings(): React.JSX.Element {
             />
           </div>
         </div>
-      </Section>
-      <TerminalSettings />
+      </SettingsSection>
       <BackgroundSettings />
-      <Section title={label('settings.general.connection')}>
+      <SettingsSection title={label('settings.general.connection')}>
         <Field name={label('settings.general.status')} value={status.status} />
         {status.url ? <Field name={label('settings.general.url')} value={status.url} /> : null}
         {status.version ? (
@@ -281,7 +191,7 @@ export function GeneralSettings(): React.JSX.Element {
         {status.error ? (
           <Field name={label('settings.general.error')} value={status.error} />
         ) : null}
-      </Section>
+      </SettingsSection>
     </div>
   )
 }

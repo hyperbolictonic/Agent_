@@ -5,6 +5,7 @@ import { PageColumn, Title } from '@/components/common'
 import { ToolboxSettings } from '@/components/toolbox'
 import { useAppStore } from '@/stores/app-store'
 import { AgentSettings } from './agent-settings'
+import { AppearanceSettings } from './appearance-settings'
 import { GeneralSettings } from './general-settings'
 import { McpSettings } from './mcp-settings'
 import { ModulesSettings } from './modules-settings'
@@ -12,7 +13,7 @@ import { SettingsNav } from './settings-nav'
 
 /**
  * Full-width settings surface, opened from the far-left cog.
- * @surface view.settings - Settings surface with General, Toolbox, MCP, Agents, and Modules.
+ * @surface view.settings - Settings surface with General, Look and feel, Toolbox, MCP, Agents, and Modules.
  */
 export function SettingsPane(): React.JSX.Element {
   const setSettingsOpen = useAppStore((state) => state.setSettingsOpen)
@@ -45,6 +46,8 @@ export function SettingsPane(): React.JSX.Element {
             <div className="@container mx-auto w-full max-w-4xl px-6 py-6">
               {tab === 'general' ? (
                 <GeneralSettings />
+              ) : tab === 'appearance' ? (
+                <AppearanceSettings />
               ) : tab === 'modules' ? (
                 <ModulesSettings />
               ) : tab === 'mcp' ? (

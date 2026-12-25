@@ -73,6 +73,11 @@ export function SettingsNav({
           </NavItem>
         </li>
         <li>
+          <NavItem active={tab === 'appearance'} onClick={() => onSelect('appearance')}>
+            {label('settings.tabs.appearance')}
+          </NavItem>
+        </li>
+        <li>
           <NavItem active={tab === 'toolbox'} onClick={() => onSelect('toolbox')}>
             {label('settings.tabs.toolbox')}
           </NavItem>

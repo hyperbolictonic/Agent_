@@ -11,6 +11,7 @@ export function createSettingsActions(
   | 'loadSettings'
   | 'setShowOpenCodeAgents'
   | 'setTerminalPalette'
+  | 'setReplyTextSize'
   | 'setKeepRunningInTray'
   | 'setToolboxShortcut'
   | 'setMcpServerEnabled'
@@ -33,6 +34,8 @@ export function createSettingsActions(
           moduleOverrides: settings.modules,
           showOpenCodeAgents: settings.showOpenCodeAgents,
           terminalPalette: settings.terminalPalette ?? 'pastel',
+          thinkingTextSize: settings.thinkingTextSize ?? 'small',
+          toolTextSize: settings.toolTextSize ?? 'small',
           keepRunningInTray: settings.keepRunningInTray ?? false,
           toolboxShortcut: settings.toolboxShortcut ?? false,
           mcpServers: settings.mcpServers,
@@ -56,6 +59,18 @@ export function createSettingsActions(
       try {
         const settings = await window.api.setTerminalPalette({ palette })
         set({ terminalPalette: settings.terminalPalette ?? 'pastel' })
+      } catch (error) {
+        set({ error: messageOf(error) })
+      }
+    },
+
+    async setReplyTextSize(target, size) {
+      try {
+        const settings = await window.api.setReplyTextSize({ target, size })
+        set({
+          thinkingTextSize: settings.thinkingTextSize ?? 'small',
+          toolTextSize: settings.toolTextSize ?? 'small'
+        })
       } catch (error) {
         set({ error: messageOf(error) })
       }

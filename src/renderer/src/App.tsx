@@ -10,6 +10,25 @@ import { NewSessionDialog } from '@/components/shell/new-session-dialog'
 import { useAppStore } from '@/stores/app-store'
 import { useLayoutStore } from '@/stores/layout-store'
 
+/** Collapse the view sidebar while Settings is open and restore it on close. */
+function useSettingsSidebar(
+  settingsOpen: boolean,
+  sidebarOpen: boolean,
+  setSidebarOpen: (open: boolean) => void
+): void {
+  const sidebarBeforeSettings = useRef(true)
+  const wasSettingsOpen = useRef(settingsOpen)
+  useEffect(() => {
+    if (settingsOpen && !wasSettingsOpen.current) {
+      sidebarBeforeSettings.current = sidebarOpen
+      setSidebarOpen(false)
+    } else if (!settingsOpen && wasSettingsOpen.current) {
+      setSidebarOpen(sidebarBeforeSettings.current)
+    }
+    wasSettingsOpen.current = settingsOpen
+  }, [settingsOpen, sidebarOpen, setSidebarOpen])
+}
+
 /** Render the application shell. */
 export default function App(): React.JSX.Element {
   const init = useAppStore((state) => state.init)
@@ -17,12 +36,12 @@ export default function App(): React.JSX.Element {
   const sidebarView = useAppStore((state) => state.sidebarView)
   const setSidebarView = useAppStore((state) => state.setSidebarView)
   const toolboxShortcut = useAppStore((state) => state.toolboxShortcut)
+  const thinkingTextSize = useAppStore((state) => state.thinkingTextSize)
+  const toolTextSize = useAppStore((state) => state.toolTextSize)
   const sidebarWidth = useLayoutStore((state) => state.sidebarWidth)
   const sidebarOpen = useLayoutStore((state) => state.sidebarOpen)
   const setSidebarOpen = useLayoutStore((state) => state.setSidebarOpen)
   const columnResizing = useLayoutStore((state) => state.columnResizing)
-  const sidebarBeforeSettings = useRef(true)
-  const wasSettingsOpen = useRef(settingsOpen)
 
   useEffect(() => {
     void init()
@@ -41,20 +60,14 @@ export default function App(): React.JSX.Element {
 
   // Settings takes over the main column; collapse the view sidebar so it does
   // not reserve space, then restore the previous state when Settings closes.
-  useEffect(() => {
-    if (settingsOpen && !wasSettingsOpen.current) {
-      sidebarBeforeSettings.current = sidebarOpen
-      setSidebarOpen(false)
-    } else if (!settingsOpen && wasSettingsOpen.current) {
-      setSidebarOpen(sidebarBeforeSettings.current)
-    }
-    wasSettingsOpen.current = settingsOpen
-  }, [settingsOpen, sidebarOpen, setSidebarOpen])
+  useSettingsSidebar(settingsOpen, sidebarOpen, setSidebarOpen)
 
   return (
     <TooltipProvider>
       <div
         className={`flex h-svh w-full overflow-hidden${columnResizing ? ' column-resizing' : ''}`}
+        data-thinking-size={thinkingTextSize}
+        data-tool-size={toolTextSize}
         style={
           {
             '--nav-width': '56px',

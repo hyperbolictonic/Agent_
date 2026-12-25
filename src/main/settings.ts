@@ -12,6 +12,8 @@ const defaults = (): Settings => ({
   defaultAvatarBackground: null,
   defaultSpendMode: 'free',
   terminalPalette: 'pastel',
+  thinkingTextSize: 'small',
+  toolTextSize: 'small',
   keepRunningInTray: false,
   toolboxShortcut: false,
   mcpServers: [],
@@ -44,6 +46,8 @@ export class SettingsService {
       workspaceRoot: parsed.data.workspaceRoot,
       imagesRoot: parsed.data.imagesRoot,
       terminalPalette: parsed.data.terminalPalette ?? 'pastel',
+      thinkingTextSize: parsed.data.thinkingTextSize ?? 'small',
+      toolTextSize: parsed.data.toolTextSize ?? 'small',
       keepRunningInTray: parsed.data.keepRunningInTray ?? false,
       toolboxShortcut: parsed.data.toolboxShortcut ?? false,
       mcpServers: parsed.data.mcpServers ?? [],
@@ -134,6 +138,8 @@ export class SettingsService {
         Settings,
         | 'showOpenCodeAgents'
         | 'terminalPalette'
+        | 'thinkingTextSize'
+        | 'toolTextSize'
         | 'keepRunningInTray'
         | 'toolboxShortcut'
         | 'mcpServers'

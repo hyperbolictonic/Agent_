@@ -36,7 +36,7 @@ One row per user-facing entry point. A capability owns exactly one surface.
 | `view.projects` | `ProjectsView` | Project folders, their sessions and management actions. |
 | `view.schedules` | `SchedulesView` | Manage recurring agent prompts or tool runs and their run status. |
 | `view.sessions` | `SessionsView` | Sessions with project subtitles, sorting, and filters. |
-| `view.settings` | `SettingsPane` | Settings surface with General, Toolbox, MCP, Agents, and Modules. |
+| `view.settings` | `SettingsPane` | Settings surface with General, Look and feel, Toolbox, MCP, Agents, and Modules. |
 | `view.toolbox` | `ToolboxView` | Browse, inspect, create, run, and archive local tools. |
 
 Find one before building one: `node scripts/anti-slop/check-surfaces.mjs --find "<job>"`.

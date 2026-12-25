@@ -11,6 +11,7 @@ import type {
   SessionSummary
 } from '../../../shared/types'
 import type { WorkspaceInfo } from '../../../shared/workspace'
+import type { ReplyTextSize } from '../../../shared/reply-text-settings'
 import type { TerminalPalette } from '../../../shared/settings'
 import type { McpServerConfig, McpTransport } from '../../../shared/mcp'
 import type { RunState } from './event-reducer'
@@ -48,7 +49,15 @@ export interface BotUpdate {
 
 /** Every page reachable from the settings rail. */
 export type SettingsTab =
-  'general' | 'toolbox' | 'roles' | 'avatars' | 'teams' | 'projects' | 'modules' | 'mcp'
+  | 'general'
+  | 'appearance'
+  | 'toolbox'
+  | 'roles'
+  | 'avatars'
+  | 'teams'
+  | 'projects'
+  | 'modules'
+  | 'mcp'
 
 /** The order sessions can be sorted in the Sessions view. */
 export type SessionSort = 'recent' | 'project' | 'alphabetical' | 'reverse'
@@ -95,6 +104,10 @@ export interface AppState {
   showOpenCodeAgents: boolean
   /** Terminal ANSI palette, persisted with settings. */
   terminalPalette: TerminalPalette
+  /** Text size for Thinking headers and notes in agent replies. */
+  thinkingTextSize: ReplyTextSize
+  /** Text size for tool rows, drawers and output in agent replies. */
+  toolTextSize: ReplyTextSize
   /** Keep the app and scheduler alive in the tray when the window closes. */
   keepRunningInTray: boolean
   /** Show the Toolbox shortcut in the far-left nav; the Toolbox stays in Settings. */
@@ -147,6 +160,7 @@ export interface AppState {
   setNewSessionOpen(open: boolean): void
   setShowOpenCodeAgents(enabled: boolean): Promise<void>
   setTerminalPalette(palette: TerminalPalette): Promise<void>
+  setReplyTextSize(target: 'thinking' | 'tools', size: ReplyTextSize): Promise<void>
   setKeepRunningInTray(enabled: boolean): Promise<void>
   setToolboxShortcut(enabled: boolean): Promise<void>
   setMcpServerEnabled(name: string, enabled: boolean): Promise<void>
