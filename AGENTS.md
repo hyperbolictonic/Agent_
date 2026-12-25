@@ -87,9 +87,9 @@ Numbers, the delegation threshold and the scheduler cost policy are in
 ## Agent roles
 
 A reviewer returns a verdict, not a change: `plan-reviewer`, `code-reviewer`,
-`secure-triage` and `reuse-guru` deny edits and shell. This session keeps edit
-rights — forcing every edit through a subagent costs more than it saves on
-one-file changes, and one-file changes are most changes.
+`secure-triage`, `reuse-guru` and `ui-critic` deny edits and shell. This session
+keeps edit rights — forcing every edit through a subagent costs more than it
+saves on one-file changes, and one-file changes are most changes.
 
 ## Concurrent sessions
 
