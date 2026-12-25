@@ -2,7 +2,8 @@
 
 Status: v1 vertical slice implemented and verified. Phases 0–5 are complete for
 Windows; the installer is unsigned. The Hypagon Gateway adapter remains
-deferred. Last verified: 2026-11-25.
+deferred. The next planned experiment is the
+[multi-harness orchestrator](ideas/harness-orchestrator-roadmap.md). Last verified: 2026-11-25.
 
 ## 1. What we are building
 

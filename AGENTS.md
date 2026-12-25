@@ -103,3 +103,11 @@ More than one session can share this folder, so the tree moves under you.
   adopter edits to the next upgrade's manifest.
 - **One writer per area.** Say which paths your session owns before editing. If
   two sessions must edit the same area, use a worktree rather than the folder.
+
+## What's next
+
+When asked "what's next", or when choosing the next piece of work, check
+`docs/ideas/harness-orchestrator-roadmap.md` — the planned multi-harness
+orchestrator experiment (hand-rolled runtime contract, peer chats, Codex, ACP,
+A2A, sandboxes). It is planned, not started: its slices 0–6 are the intended
+order once the `experimental/harness-orchestrator` branch is cut.

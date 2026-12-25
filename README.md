@@ -289,7 +289,9 @@ Early development. The v1 vertical slice works and the Windows installer builds:
 chat, streaming, reasoning, tools, approvals, sessions, workspace files, and a
 packaged app. It is past the experimental stage — the architecture, the gates and
 the tests are deliberate — but interfaces and stored data still change, so expect
-to revisit anything built against it. The Hypagon Gateway adapter is next.
+to revisit anything built against it. The next planned experiment is the
+[multi-harness orchestrator](docs/ideas/harness-orchestrator-roadmap.md); the
+Hypagon Gateway adapter remains deferred.
 
 ## License
 
