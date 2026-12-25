@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { label } from '../../../../shared/labels'
 import { HintText } from '@/components/common'
+import { ProjectCreateDialog } from '@/components/settings/project-create-dialog'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -50,17 +52,21 @@ function WorkspaceLocation({
   )
 }
 
+const CREATE_PROJECT = '__create_project__'
+
 /** Project selector shown above the roster. */
 function ProjectPicker({
   projects,
   projectID,
   project,
-  onChange
+  onChange,
+  onCreate
 }: {
   projects: { id: string; name: string }[]
   projectID: string | null
   project: boolean
   onChange: (id: string | null) => void
+  onCreate: () => void
 }): React.JSX.Element {
   return (
     <>
@@ -71,9 +77,16 @@ function ProjectPicker({
           value={projectID ?? 'none'}
           options={[
             { value: 'none', label: label('sessions.new.noProject') },
-            ...projects.map((item) => ({ value: item.id, label: item.name }))
+            ...projects.map((item) => ({ value: item.id, label: item.name })),
+            { value: CREATE_PROJECT, label: label('sessions.new.projectCreate') }
           ]}
-          onChange={(value) => onChange(value === 'none' ? null : value)}
+          onChange={(value) => {
+            if (value === CREATE_PROJECT) {
+              onCreate()
+              return
+            }
+            onChange(value === 'none' ? null : value)
+          }}
         />
       </div>
       {project ? <HintText className="p-0">{label('sessions.new.projectHint')}</HintText> : null}
@@ -189,6 +202,69 @@ function StartFooter({
   )
 }
 
+function NewSessionForm({
+  conversation,
+  defaultChats,
+  botCount,
+  onCancel,
+  onCreateProject
+}: {
+  conversation: ReturnType<typeof useNewConversation>
+  defaultChats?: string
+  botCount: number
+  onCancel: () => void
+  onCreateProject: () => void
+}): React.JSX.Element {
+  return (
+    <DialogContent className="sm:max-w-lg">
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault()
+          void conversation.submit()
+        }}
+      >
+        <DialogHeader>
+          <DialogTitle>{label('sessions.new')}</DialogTitle>
+          <DialogDescription>{label('sessions.new.description')}</DialogDescription>
+        </DialogHeader>
+
+        <ProjectPicker
+          projects={conversation.projects}
+          projectID={conversation.projectID}
+          project={Boolean(conversation.project)}
+          onChange={conversation.setProject}
+          onCreate={onCreateProject}
+        />
+
+        {conversation.projectTeams.length > 0 ? (
+          <ProjectTeamPicker
+            teams={conversation.projectTeams}
+            teamID={conversation.teamID}
+            onChange={conversation.setTeam}
+          />
+        ) : null}
+
+        {conversation.project ? null : (
+          <NewSessionTeam
+            teams={conversation.teams}
+            applied={conversation.applied}
+            brief={conversation.brief}
+            missingMembers={conversation.missingMembers}
+            onAdd={conversation.applyTeam}
+            onRemove={conversation.removeTeam}
+            onClear={conversation.clearTeams}
+          />
+        )}
+
+        <SessionBody conversation={conversation} defaultChats={defaultChats} botCount={botCount} />
+
+        <StartFooter canStart={conversation.canStart} onCancel={onCancel} />
+      </form>
+    </DialogContent>
+  )
+}
+
 /**
  * Choose one or many agents for a new conversation.
  * @chrome custom - Host, teams, project and workspace are chosen in one composing pass.
@@ -200,63 +276,38 @@ export function NewSessionDialog(): React.JSX.Element {
   const bots = useAppStore((state) => state.bots)
   const workspaceInfo = useAppStore((state) => state.workspaceInfo)
   const conversation = useNewConversation()
+  const [creatingProject, setCreatingProject] = useState(false)
 
   const close = (next: boolean): void => {
-    if (!next) conversation.reset()
+    if (!next) {
+      conversation.reset()
+      setCreatingProject(false)
+    }
     setOpen(next)
   }
 
   return (
-    <Dialog open={open} onOpenChange={close}>
-      <DialogContent className="sm:max-w-lg">
-        <form
-          className="flex flex-col gap-4"
-          onSubmit={(event) => {
-            event.preventDefault()
-            void conversation.submit()
-          }}
-        >
-          <DialogHeader>
-            <DialogTitle>{label('sessions.new')}</DialogTitle>
-            <DialogDescription>{label('sessions.new.description')}</DialogDescription>
-          </DialogHeader>
+    <>
+      <Dialog open={open && !creatingProject} onOpenChange={close}>
+        <NewSessionForm
+          conversation={conversation}
+          defaultChats={workspaceInfo?.chats}
+          botCount={bots.length}
+          onCancel={() => close(false)}
+          onCreateProject={() => setCreatingProject(true)}
+        />
+      </Dialog>
 
-          <ProjectPicker
-            projects={conversation.projects}
-            projectID={conversation.projectID}
-            project={Boolean(conversation.project)}
-            onChange={conversation.setProject}
-          />
-
-          {conversation.projectTeams.length > 0 ? (
-            <ProjectTeamPicker
-              teams={conversation.projectTeams}
-              teamID={conversation.teamID}
-              onChange={conversation.setTeam}
-            />
-          ) : null}
-
-          {conversation.project ? null : (
-            <NewSessionTeam
-              teams={conversation.teams}
-              applied={conversation.applied}
-              brief={conversation.brief}
-              missingMembers={conversation.missingMembers}
-              onAdd={conversation.applyTeam}
-              onRemove={conversation.removeTeam}
-              onClear={conversation.clearTeams}
-            />
-          )}
-
-          <SessionBody
-            conversation={conversation}
-            defaultChats={workspaceInfo?.chats}
-            botCount={bots.length}
-          />
-
-          <StartFooter canStart={conversation.canStart} onCancel={() => close(false)} />
-        </form>
-      </DialogContent>
-    </Dialog>
+      <ProjectCreateDialog
+        open={open && creatingProject}
+        onOpenChange={(next) => {
+          if (!next) setCreatingProject(false)
+        }}
+        onCreated={(project) => {
+          conversation.setProject(project.id)
+          setCreatingProject(false)
+        }}
+      />
+    </>
   )
 }
