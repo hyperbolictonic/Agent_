@@ -51,7 +51,7 @@
     ]
   },
   "reuse": {
-    "decisionModels": ["jev-1.14", "jev-1.13-free"],
+    "decisionModels": ["jev-1.13-free", "jev-1.14"],
     "embedding": {
       "enabled": true,
       "models": ["qwen3-embedding-8b"]
