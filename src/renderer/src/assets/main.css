@@ -231,8 +231,8 @@
   --chat-thinking: oklch(0.82 0.09 300);
   --chat-thinking-line: oklch(0.82 0.09 300 / 0.35);
   --chat-tool: oklch(0.91 0.04 195);
-  --chat-tool-bg: oklch(0.91 0.04 195 / 0.05);
-  --chat-tool-line: oklch(0.91 0.04 195 / 0.16);
+  --chat-tool-bg: oklch(0.91 0.04 195 / 0.04);
+  --chat-tool-line: oklch(0.91 0.04 195 / 0.1);
   --chat-question: oklch(0.85 0.12 85);
   --chat-question-bg: oklch(0.85 0.12 85 / 0.1);
   --chat-question-line: oklch(0.85 0.12 85 / 0.45);
@@ -357,6 +357,12 @@ body {
 [data-slot='bubble-content'] [data-streamdown='code-block'] {
   border-color: var(--chat-tool-line, var(--border));
   background-color: var(--chat-tool-bg, var(--sidebar));
+}
+
+/* Tool output uses the same quiet tint instead of the default input surface. */
+[data-slot='bubble'][data-variant='agent'] [data-slot='code-block'][data-variant='default'] {
+  border-color: var(--chat-tool-line);
+  background-color: var(--chat-tool-bg);
 }
 
 /*

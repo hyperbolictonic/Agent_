@@ -152,7 +152,7 @@ function ToolView({
         {/* Outside the disclosure, so a generated image shows while the tool's
             text output stays collapsed. */}
         <ToolImages images={part.images} />
-        <TraceCollapsibleContent>
+        <TraceCollapsibleContent className="border-[var(--chat-tool-line)]">
           <ToolOutput part={part} output={output} />
         </TraceCollapsibleContent>
       </TraceCollapsible>
