@@ -63,6 +63,7 @@ import type {
   ModelRef,
   SessionSummary
 } from './types'
+import type { MessageDelivery, PendingMessage, PromptFile } from './prompt-types'
 import type {
   CheckToolInput,
   CreateToolInput,
@@ -203,8 +204,23 @@ export interface DesktopApi {
   }): Promise<SessionSummary>
   messages(sessionID: string): Promise<ChatTurn[]>
   sessionDiff(input: { sessionID: string; from?: string; to?: string }): Promise<TurnFileDiff[]>
-  prompt(input: { sessionID: string; text: string; delivery?: 'queue' | 'steer' }): Promise<void>
+  prompt(input: {
+    sessionID: string
+    id?: string
+    text: string
+    delivery?: MessageDelivery
+    files?: PromptFile[]
+  }): Promise<void>
+  /** Count every item waiting in a session's inbox, including non-message work. */
   inbox(sessionID: string): Promise<number>
+  /** User messages waiting in a session's inbox, oldest first. */
+  inboxMessages(sessionID: string): Promise<PendingMessage[]>
+  /** Change a pending message's delivery; steering delivers it at the next step. */
+  setInboxDelivery(input: {
+    sessionID: string
+    inboxID: string
+    delivery: MessageDelivery
+  }): Promise<void>
   /** Drop queued messages a session has not taken yet; returns how many went. */
   clearInbox(sessionID: string): Promise<number>
   forkSession(sessionID: string): Promise<{ id: string; title: string }>

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { label } from './labels'
 
 /** Validate a provider/model reference at the IPC boundary. */
 export const modelRefSchema = z.object({
@@ -66,12 +67,44 @@ export const botIDSchema = z.object({
   botID: z.string().min(1)
 })
 
+/** How a queued prompt reaches a working session. */
+const deliverySchema = z.enum(['queue', 'steer'])
+
+/** Where an inline prompt file's source lives. */
+const promptFileSourceSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('inline') }),
+  z.object({ type: z.literal('uri'), uri: z.string().min(1) })
+])
+
+/** Validate one file attached to a prompt. */
+const promptFileSchema = z.object({
+  uri: z.string().min(1),
+  name: z.string().max(255).optional(),
+  description: z.string().max(2000).optional(),
+  source: promptFileSourceSchema.optional()
+})
+
 /** Validate a prompt before it reaches the agent. */
-export const promptSchema = z.object({
+export const promptSchema = z
+  .object({
+    sessionID: z.string().min(1),
+    /** Retry-safe message id; the inbox and transcript keep it. */
+    id: z.string().regex(/^msg_/).optional(),
+    text: z.string().trim(),
+    /** `queue` waits for a working session; `steer` redirects it. */
+    delivery: deliverySchema.optional(),
+    /** Files travel inline, so a prompt may carry files and no text. */
+    files: z.array(promptFileSchema).max(20).optional()
+  })
+  .refine((input) => input.text.length > 0 || (input.files?.length ?? 0) > 0, {
+    message: label('chat.prompt.required')
+  })
+
+/** Validate changing a pending message's delivery mode. */
+export const inboxDeliverySchema = z.object({
   sessionID: z.string().min(1),
-  text: z.string().trim().min(1),
-  /** `queue` waits for a working session; `steer` redirects it. */
-  delivery: z.enum(['queue', 'steer']).optional()
+  inboxID: z.string().min(1),
+  delivery: deliverySchema
 })
 
 /** Validate a session model switch. */

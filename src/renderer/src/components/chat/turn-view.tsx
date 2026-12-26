@@ -7,11 +7,9 @@ import {
   PencilIcon,
   SearchIcon,
   TerminalIcon,
-  UserRoundIcon,
   WrenchIcon
 } from 'lucide-react'
 import { label } from '../../../../shared/labels'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Bubble, BubbleContent } from '@/components/ui/bubble'
 import { CodeBlock, CodeBlockContent } from '@/components/ui/code-block'
 import { Message, MessageAvatar, MessageContent, MessageHeader } from '@/components/ui/message'
@@ -38,6 +36,7 @@ import { groupToolRuns, toolRunSummary, type PartGroup } from './tool-run'
 import { ToolImages } from './tool-images'
 import { TurnDiff } from './turn-diff'
 import type { TurnSpeaker } from './turn-speaker'
+import { UserMessage } from './user-message'
 
 function toolInputLabel(part: ToolPart): string {
   const input = part.input as Record<string, unknown> | undefined
@@ -387,22 +386,7 @@ export function TurnView({
       .filter((part) => part.type === 'text')
       .map((part) => part.text)
       .join('\n')
-    return (
-      <Message align="end">
-        <MessageAvatar aria-hidden>
-          <Avatar>
-            <AvatarFallback>
-              <UserRoundIcon className="size-4" />
-            </AvatarFallback>
-          </Avatar>
-        </MessageAvatar>
-        <MessageContent>
-          <Bubble align="end" variant="muted">
-            <BubbleContent className="whitespace-pre-wrap">{text}</BubbleContent>
-          </Bubble>
-        </MessageContent>
-      </Message>
-    )
+    return <UserMessage text={text} files={turn.files} />
   }
 
   // A grouped reply is one bubble, so the quote action carries every turn in it.

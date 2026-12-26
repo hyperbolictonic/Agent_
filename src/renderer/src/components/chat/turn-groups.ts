@@ -11,6 +11,12 @@ export interface TurnGroup {
   speaker?: TurnSpeaker
 }
 
+/** Whether the transcript ends on the user's message, so a reply is still owed. */
+export function awaitingReply(turns: ChatTurn[]): boolean {
+  const last = turns[turns.length - 1]
+  return last === undefined || last.role === 'user'
+}
+
 /** The identity two consecutive assistant turns must share to keep one bubble. */
 function speakerKey(speaker: TurnSpeaker | undefined): string | undefined {
   return speaker?.key

@@ -1,9 +1,19 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { draftText, useDraftStore } from './draft-store'
+import { draftText, sessionAttachments, useDraftStore, type DraftAttachment } from './draft-store'
+
+function attachment(id: string): DraftAttachment {
+  return {
+    id,
+    name: `${id}.txt`,
+    mime: 'text/plain',
+    size: 4,
+    uri: `data:text/plain;base64,${btoa(id)}`
+  }
+}
 
 describe('composer drafts', () => {
   beforeEach(() => {
-    useDraftStore.setState({ drafts: {} })
+    useDraftStore.setState({ drafts: {}, attachments: {}, reading: {} })
   })
 
   it('keeps the text set for a session and reads a missing session as empty', () => {
@@ -40,5 +50,45 @@ describe('composer drafts', () => {
     const before = useDraftStore.getState().drafts
     useDraftStore.getState().setDraft('ses_a', '')
     expect(useDraftStore.getState().drafts).toBe(before)
+  })
+
+  it('keeps attachments per session and drops them individually', () => {
+    const store = useDraftStore.getState()
+    store.addAttachments('ses_a', [attachment('one'), attachment('two')])
+    store.addAttachments('ses_b', [attachment('other')])
+
+    expect(sessionAttachments(useDraftStore.getState().attachments, 'ses_a').map((f) => f.id)).toEqual([
+      'one',
+      'two'
+    ])
+    store.removeAttachment('ses_a', 'one')
+    expect(sessionAttachments(useDraftStore.getState().attachments, 'ses_a').map((f) => f.id)).toEqual([
+      'two'
+    ])
+    expect(sessionAttachments(useDraftStore.getState().attachments, 'ses_b')).toHaveLength(1)
+  })
+
+  it('clears a session attachments without touching another session', () => {
+    const store = useDraftStore.getState()
+    store.addAttachments('ses_a', [attachment('one')])
+    store.addAttachments('ses_b', [attachment('other')])
+    store.clearAttachments('ses_a')
+
+    expect(sessionAttachments(useDraftStore.getState().attachments, 'ses_a')).toEqual([])
+    expect('ses_a' in useDraftStore.getState().attachments).toBe(false)
+    expect(sessionAttachments(useDraftStore.getState().attachments, 'ses_b')).toHaveLength(1)
+  })
+
+  it('tracks pending reads per session until every reservation settles', () => {
+    const store = useDraftStore.getState()
+    store.beginRead('ses_a', 2)
+    store.beginRead('ses_b', 1)
+    store.endRead('ses_a', 1)
+
+    expect(useDraftStore.getState().reading).toEqual({ ses_a: 1, ses_b: 1 })
+
+    store.endRead('ses_a', 1)
+    expect(useDraftStore.getState().reading).toEqual({ ses_b: 1 })
+    expect('ses_a' in useDraftStore.getState().reading).toBe(false)
   })
 })

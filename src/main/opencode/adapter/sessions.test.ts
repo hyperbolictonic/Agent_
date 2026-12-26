@@ -95,3 +95,30 @@ describe('OpenCodeSessions.messages', () => {
     expect(turns[turns.length - 1].id).toBe('msg_85')
   })
 })
+
+describe('OpenCodeSessions.prompt', () => {
+  it('passes the message id, delivery and files through to the session prompt', async () => {
+    const prompt = vi.fn(async () => ({}))
+    const connection = {
+      connect: async () => ({ session: { prompt } })
+    } as unknown as OpenCodeConnection
+    const sessions = new OpenCodeSessions(connection)
+    const files = [
+      {
+        uri: 'data:text/plain;base64,aGVsbG8=',
+        name: 'notes.txt',
+        source: { type: 'inline' as const }
+      }
+    ]
+
+    await sessions.prompt('ses_1', 'hello', { id: 'msg_1', delivery: 'queue', files })
+
+    expect(prompt).toHaveBeenCalledWith({
+      sessionID: 'ses_1',
+      text: 'hello',
+      id: 'msg_1',
+      delivery: 'queue',
+      files
+    })
+  })
+})

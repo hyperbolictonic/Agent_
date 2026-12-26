@@ -2,6 +2,7 @@ import { ipcMain } from 'electron'
 import { z } from 'zod'
 import {
   createSessionSchema,
+  inboxDeliverySchema,
   promptSchema,
   renameSessionSchema,
   sessionIDSchema,
@@ -55,10 +56,34 @@ function registerForkHandlers(services: Services): void {
   })
 }
 
+/** Queued-message reads and delivery changes for the session inbox. */
+function registerInboxHandlers(services: Services): void {
+  ipcMain.handle('session:inbox', async (_event, input: unknown) => {
+    const { sessionID } = sessionIDSchema.parse(input)
+    return services.port.inbox(sessionID)
+  })
+
+  ipcMain.handle('session:inboxMessages', async (_event, input: unknown) => {
+    const { sessionID } = sessionIDSchema.parse(input)
+    return services.port.inboxMessages(sessionID)
+  })
+
+  ipcMain.handle('session:setInboxDelivery', async (_event, input: unknown) => {
+    const parsed = inboxDeliverySchema.parse(input)
+    await services.port.setInboxDelivery(parsed.sessionID, parsed.inboxID, parsed.delivery)
+  })
+
+  ipcMain.handle('session:clearInbox', async (_event, input: unknown) => {
+    const { sessionID } = sessionIDSchema.parse(input)
+    return services.port.clearInbox(sessionID)
+  })
+}
+
 /** Register session lifecycle and prompt handlers. */
 export function registerSessionHandlers(services: Services): void {
   registerReadHandlers(services)
   registerForkHandlers(services)
+  registerInboxHandlers(services)
   ipcMain.handle('session:list', () => allSessions(services))
 
   ipcMain.handle('session:create', async (_event, input: unknown) => {
@@ -83,17 +108,11 @@ export function registerSessionHandlers(services: Services): void {
 
   ipcMain.handle('session:prompt', async (_event, input: unknown) => {
     const parsed = promptSchema.parse(input)
-    await services.port.prompt(parsed.sessionID, parsed.text, parsed.delivery)
-  })
-
-  ipcMain.handle('session:inbox', async (_event, input: unknown) => {
-    const { sessionID } = sessionIDSchema.parse(input)
-    return services.port.inbox(sessionID)
-  })
-
-  ipcMain.handle('session:clearInbox', async (_event, input: unknown) => {
-    const { sessionID } = sessionIDSchema.parse(input)
-    return services.port.clearInbox(sessionID)
+    await services.port.prompt(parsed.sessionID, parsed.text, {
+      id: parsed.id,
+      delivery: parsed.delivery,
+      files: parsed.files
+    })
   })
 
   ipcMain.handle('session:fork', async (_event, input: unknown) => {

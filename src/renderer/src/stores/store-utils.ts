@@ -3,9 +3,9 @@ export function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-/** Generate a temporary id for an optimistic local row. */
-export function localID(): string {
-  return `local-${Date.now()}-${Math.random().toString(36).slice(2)}`
+/** Generate a server-valid message id, shared by the prompt and its optimistic row. */
+export function messageID(): string {
+  return `msg_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`
 }
 
 /** Combine changed fields with the new error line. */

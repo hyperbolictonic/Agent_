@@ -166,6 +166,8 @@ export interface ChatTurn {
   model?: ModelRef
   /** The workspace snapshots this reply ran between, when OpenCode kept them. */
   snapshot?: { start?: string; end?: string; files?: string[] }
+  /** Names of the files attached to a user message, in order. */
+  files?: string[]
   /** Provider-reported cost and tokens, when this turn has them. */
   usage?: {
     /** The turn's charge in USD, when the provider reports one. */

@@ -67,4 +67,66 @@ describe('normalizeEvent', () => {
   it('ignores unrelated events', () => {
     expect(normalizeEvent({ type: 'mcp.status.changed' })).toBeNull()
   })
+
+  it('maps a queued user inbox item into a pending follow-up', () => {
+    expect(
+      normalizeEvent({
+        type: 'session.inbox.enqueued',
+        data: {
+          sessionID: 's',
+          inboxID: 'msg_1',
+          item: {
+            type: 'user',
+            delivery: 'queue',
+            payload: { text: 'follow up', files: [{ name: 'a.txt' }] }
+          }
+        }
+      })
+    ).toEqual({
+      type: 'inbox.enqueued',
+      sessionID: 's',
+      inboxID: 'msg_1',
+      delivery: 'queue',
+      message: { text: 'follow up', files: ['a.txt'] }
+    })
+  })
+
+  it('ignores non-user inbox work', () => {
+    expect(
+      normalizeEvent({
+        type: 'session.inbox.enqueued',
+        data: {
+          sessionID: 's',
+          inboxID: 'msg_c',
+          item: { type: 'compaction', delivery: 'queue', payload: {} }
+        }
+      })
+    ).toBeNull()
+  })
+
+  it('maps inbox delivery changes and removals', () => {
+    expect(
+      normalizeEvent({
+        type: 'session.inbox.delivery.changed',
+        data: { sessionID: 's', inboxID: 'msg_1', delivery: 'steer' }
+      })
+    ).toEqual({
+      type: 'inbox.delivery.changed',
+      sessionID: 's',
+      inboxID: 'msg_1',
+      delivery: 'steer'
+    })
+    expect(
+      normalizeEvent({
+        type: 'session.inbox.delivered',
+        data: { sessionID: 's', inboxID: 'msg_1' }
+      })
+    ).toEqual({ type: 'inbox.delivered', sessionID: 's', inboxID: 'msg_1' })
+    expect(
+      normalizeEvent({
+        type: 'session.inbox.cancelled',
+        data: { sessionID: 's', inboxID: 'msg_2' }
+      })
+    ).toEqual({ type: 'inbox.cancelled', sessionID: 's', inboxID: 'msg_2' })
+  })
 })

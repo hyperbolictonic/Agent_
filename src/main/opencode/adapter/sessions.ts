@@ -1,3 +1,4 @@
+import type { PromptOptions } from '../../../shared/prompt-types'
 import type { ChatTurn, ModelRef, SessionSummary } from '../../../shared/types'
 import { toChatTurns, toSessionSummary, type RawMessage } from '../normalize'
 import type { CreateSessionRequest } from '../port'
@@ -86,9 +87,15 @@ export class OpenCodeSessions {
     return toChatTurns(messages, directory)
   }
 
-  async prompt(sessionID: string, text: string, delivery?: 'queue' | 'steer'): Promise<void> {
+  async prompt(sessionID: string, text: string, options: PromptOptions = {}): Promise<void> {
     const client = await this.connection.connect()
-    await client.session.prompt({ sessionID, text, delivery })
+    await client.session.prompt({
+      sessionID,
+      text,
+      id: options.id,
+      delivery: options.delivery,
+      files: options.files
+    })
   }
 
   async interrupt(sessionID: string): Promise<void> {

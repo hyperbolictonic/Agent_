@@ -117,9 +117,9 @@ export function withMcpBridges(port: OpenCodePort, bridges: DirectoryBridge[]): 
       directories.set(session.id, input.directory)
       return session
     },
-    prompt: async (id, text, delivery) => {
+    prompt: async (id, text, options) => {
       await ensureFor(id)
-      return port.prompt(id, text, delivery)
+      return port.prompt(id, text, options)
     },
     compactSession: async (id) => {
       await ensureFor(id)

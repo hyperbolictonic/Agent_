@@ -1,4 +1,5 @@
 export { normalizeEvent } from './event'
+export { toDelivery, toPendingMessage } from './inbox'
 export {
   toAgentOption,
   toApprovalPart,

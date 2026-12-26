@@ -1,3 +1,4 @@
+import type { MessageDelivery } from './prompt-types'
 import type { ApprovalPart, ServerStatus, ToolStatus } from './types'
 
 /** A partial tool update merged into an existing tool part. */
@@ -32,4 +33,19 @@ export type AppEvent =
     }
   | { type: 'approval.requested'; approval: ApprovalPart }
   | { type: 'approval.resolved'; sessionID: string; requestID: string; decision: 'allow' | 'deny' }
+  | {
+      type: 'inbox.enqueued'
+      sessionID: string
+      inboxID: string
+      delivery: MessageDelivery
+      message: { text: string; files?: string[] }
+    }
+  | {
+      type: 'inbox.delivery.changed'
+      sessionID: string
+      inboxID: string
+      delivery: MessageDelivery
+    }
+  | { type: 'inbox.delivered'; sessionID: string; inboxID: string }
+  | { type: 'inbox.cancelled'; sessionID: string; inboxID: string }
   | { type: 'error'; message: string }

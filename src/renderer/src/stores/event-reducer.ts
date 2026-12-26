@@ -1,4 +1,5 @@
 import type { AppEvent, ToolUpdate } from '../../../shared/events'
+import type { PendingMessage } from '../../../shared/prompt-types'
 import type { ApprovalPart, ChatTurn, ToolPart } from '../../../shared/types'
 
 /** The run lifecycle shown for a session. */
@@ -9,6 +10,7 @@ export interface ReducerState {
   turns: Record<string, ChatTurn[]>
   run: Record<string, RunState>
   approvals: Record<string, ApprovalPart>
+  inbox: Record<string, PendingMessage[]>
 }
 
 /** The active agent for the session that produced the event. */
@@ -119,6 +121,87 @@ function withTurns(state: ReducerState, sessionID: string, turns: ChatTurn[]): R
   return { ...state, turns: { ...state.turns, [sessionID]: turns } }
 }
 
+function withInbox(
+  state: ReducerState,
+  sessionID: string,
+  items: PendingMessage[]
+): ReducerState {
+  return { ...state, inbox: { ...state.inbox, [sessionID]: items } }
+}
+
+function enqueueFollowUp(
+  state: ReducerState,
+  event: Extract<AppEvent, { type: 'inbox.enqueued' }>
+): ReducerState {
+  const inbox = state.inbox[event.sessionID] ?? []
+  const turns = state.turns[event.sessionID] ?? []
+  if (
+    inbox.some((item) => item.id === event.inboxID) ||
+    turns.some((turn) => turn.id === event.inboxID)
+  ) {
+    return state
+  }
+  const item: PendingMessage = {
+    id: event.inboxID,
+    text: event.message.text,
+    delivery: event.delivery,
+    createdAt: Date.now(),
+    ...(event.message.files?.length ? { files: event.message.files } : {})
+  }
+  return withInbox(state, event.sessionID, [...inbox, item])
+}
+
+function changeDelivery(
+  state: ReducerState,
+  event: Extract<AppEvent, { type: 'inbox.delivery.changed' }>
+): ReducerState {
+  const inbox = state.inbox[event.sessionID] ?? []
+  if (!inbox.some((item) => item.id === event.inboxID)) return state
+  return withInbox(
+    state,
+    event.sessionID,
+    inbox.map((item) =>
+      item.id === event.inboxID ? { ...item, delivery: event.delivery } : item
+    )
+  )
+}
+
+function removeFollowUp(
+  state: ReducerState,
+  sessionID: string,
+  inboxID: string
+): { next: ReducerState; removed?: PendingMessage } {
+  const inbox = state.inbox[sessionID] ?? []
+  const removed = inbox.find((item) => item.id === inboxID)
+  if (!removed) return { next: state }
+  return {
+    next: withInbox(
+      state,
+      sessionID,
+      inbox.filter((item) => item.id !== inboxID)
+    ),
+    removed
+  }
+}
+
+function deliverFollowUp(
+  state: ReducerState,
+  event: Extract<AppEvent, { type: 'inbox.delivered' }>
+): ReducerState {
+  const { next, removed } = removeFollowUp(state, event.sessionID, event.inboxID)
+  if (!removed) return state
+  const turns = state.turns[event.sessionID]
+  if (!turns || turns.some((turn) => turn.id === removed.id)) return next
+  const turn: ChatTurn = {
+    id: removed.id,
+    role: 'user',
+    createdAt: removed.createdAt,
+    parts: [{ type: 'text', id: `${removed.id}:text`, text: removed.text, streaming: false }],
+    ...(removed.files?.length ? { files: removed.files } : {})
+  }
+  return withTurns(next, event.sessionID, [...turns, turn])
+}
+
 /**
  * When to use: apply one streamed OpenCode event (a turn, tool call or run
  * state) to the chat state so the transcript stays in sync while an agent works.
@@ -183,6 +266,14 @@ export function applyEvent(
       delete approvals[event.requestID]
       return { ...state, approvals }
     }
+    case 'inbox.enqueued':
+      return enqueueFollowUp(state, event)
+    case 'inbox.delivery.changed':
+      return changeDelivery(state, event)
+    case 'inbox.delivered':
+      return deliverFollowUp(state, event)
+    case 'inbox.cancelled':
+      return removeFollowUp(state, event.sessionID, event.inboxID).next
     default:
       return null
   }

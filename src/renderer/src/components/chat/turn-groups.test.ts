@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ChatTurn, Part } from '../../../../shared/types'
-import { groupTurns } from './turn-groups'
+import { awaitingReply, groupTurns } from './turn-groups'
 import type { TurnSpeaker } from './turn-speaker'
 
 /** The speaker a turn's `agent` field names, for grouping tests. */
@@ -108,5 +108,21 @@ describe('groupTurns', () => {
     expect(second[0].turns.map((item) => item.id)).toEqual(['msg_one', 'msg_two'])
     expect(turns[0].parts).toHaveLength(1)
     expect(first[0].turns[0]).toBe(turns[0])
+  })
+})
+
+describe('awaitingReply', () => {
+  it('is true until the assistant has started a turn after the user', () => {
+    expect(awaitingReply([])).toBe(true)
+    expect(awaitingReply([turn('msg_ask', 'user')])).toBe(true)
+    expect(awaitingReply([turn('msg_ask', 'user'), turn('msg_reply', 'assistant', 'build')])).toBe(
+      false
+    )
+    expect(
+      awaitingReply([
+        turn('msg_reply', 'assistant', 'build'),
+        turn('msg_ask', 'user')
+      ])
+    ).toBe(true)
   })
 })

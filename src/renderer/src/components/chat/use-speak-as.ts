@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { label } from '../../../../shared/labels'
+import type { PromptFile } from '../../../../shared/prompt-types'
 import { chatCandidates } from '@/components/shell/chat-candidates'
 import { useActiveSession } from '@/hooks/use-active-session'
 import { useAppStore } from '@/stores/app-store'
@@ -17,13 +18,13 @@ export interface SpeakAs {
   options: SpeakAsOption[]
   /** The chosen value; `LEAD` unless a specialist was picked. */
   value: string
-  /** True while a run is in flight: Send is Stop, so the choice waits. */
+  /** True while a run is in flight: follow-ups stay on the lead, so the pick waits. */
   disabled: boolean
   /** False before any agent id is known, so a specialist could never be restored. */
   leadKnown: boolean
   choose(value: string): void
   /** Send one message, putting the session back on its lead afterwards. */
-  send(text: string): Promise<void>
+  send(text: string, files?: PromptFile[]): Promise<void>
   /** Refuse a submission that leaves this session while a specialist is picked. */
   blocks(kind: Submission['kind']): boolean
 }
@@ -65,26 +66,30 @@ async function restoreLead(input: {
   if (!restored) input.notify(label('chat.replyAgent.restoreFailed'))
 }
 
+/** What one message needs to reach its session, whoever answers it. */
+interface SpeakSend {
+  sessionID: string
+  lead: string
+  text: string
+  files?: PromptFile[]
+  send: (text: string, files?: PromptFile[]) => Promise<void>
+  setAgent: (agent: string) => Promise<void>
+  notify: (text: string) => void
+}
+
 /**
  * Switch to the specialist, send, and put the session straight back on its
  * lead. The in-flight turn keeps the agent it started on.
  */
-async function sendWithSpecialist(input: {
-  sessionID: string
-  lead: string
-  target: string
-  name: string
-  text: string
-  send: (text: string) => Promise<void>
-  setAgent: (agent: string) => Promise<void>
-  notify: (text: string) => void
-}): Promise<void> {
+async function sendWithSpecialist(
+  input: SpeakSend & { target: string; name: string }
+): Promise<void> {
   if (!(await switchAgent(input.sessionID, input.target, input.setAgent))) {
     input.notify(label('chat.replyAgent.unavailable', { name: input.name }))
     return
   }
   try {
-    await input.send(input.text)
+    await input.send(input.text, input.files)
   } finally {
     // Restoring is part of the turn: a silent failure leaves the session on the
     // specialist while the picker says the lead is back.
@@ -93,16 +98,8 @@ async function sendWithSpecialist(input: {
 }
 
 /** The sequence one message runs: the lead sends it, or the specialist does. */
-function speakWork(input: {
-  sessionID: string
-  lead: string
-  chosen: SpeakAsOption
-  text: string
-  send: (text: string) => Promise<void>
-  setAgent: (agent: string) => Promise<void>
-  notify: (text: string) => void
-}): () => Promise<void> {
-  if (input.chosen.value === input.lead) return () => input.send(input.text)
+function speakWork(input: SpeakSend & { chosen: SpeakAsOption }): () => Promise<void> {
+  if (input.chosen.value === input.lead) return () => input.send(input.text, input.files)
   return () =>
     sendWithSpecialist({
       sessionID: input.sessionID,
@@ -110,6 +107,7 @@ function speakWork(input: {
       target: input.chosen.value,
       name: input.chosen.name,
       text: input.text,
+      files: input.files,
       send: input.send,
       setAgent: input.setAgent,
       notify: input.notify
@@ -158,13 +156,15 @@ export function useSpeakAs(): SpeakAs {
     notify(label('chat.replyAgent.notice', { name: option.name }))
   }
 
-  const speak = (text: string): Promise<void> => {
-    if (!session || !chosen || !lead) {
+  const speak = (text: string, files?: PromptFile[]): Promise<void> => {
+    // A follow-up queues behind the running turn and stays on the lead; a
+    // specialist pick only applies to a message that starts the next turn.
+    if (!session || !chosen || !lead || running) {
       setPick(null)
-      return send(text)
+      return send(text, files)
     }
     const sessionID = session.id
-    const work = speakWork({ sessionID, lead, chosen, text, send, setAgent, notify })
+    const work = speakWork({ sessionID, lead, chosen, text, files, send, setAgent, notify })
     return serialise(queues, sessionID, work).finally(() => setPick(null))
   }
 

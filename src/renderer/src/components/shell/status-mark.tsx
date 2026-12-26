@@ -1,16 +1,23 @@
 import { CircleXIcon, LoaderCircleIcon, MessageCircleQuestionIcon } from 'lucide-react'
+import { MetaText } from '@/components/common'
 import { label } from '../../../../shared/labels'
 
 /** The one state worth surfacing on a session or project row, in priority order. */
 export type SessionAttention = 'approval' | 'failed' | 'unread'
 
-/** Priority-ordered attention or working indicator; renders at most one mark. */
+/**
+ * Priority-ordered attention or working indicator; renders at most one mark.
+ * Working copy is visible when `text` is given and screen-reader only otherwise.
+ */
 export function StatusMark({
   attention,
-  running
+  running,
+  text
 }: {
   attention?: SessionAttention
   running: boolean
+  /** Visible working text; the sidebar omits it so only AT hears the spinner. */
+  text?: string
 }): React.JSX.Element | null {
   if (attention === 'approval') {
     return (
@@ -36,9 +43,16 @@ export function StatusMark({
   }
   if (running) {
     return (
-      <span role="status" className="inline-flex shrink-0 items-center">
-        <LoaderCircleIcon className="size-3.5 animate-spin text-primary motion-reduce:animate-none" />
-        <span className="sr-only">{label('sessions.running')}</span>
+      <span role="status" className="inline-flex shrink-0 items-center gap-1.5">
+        <LoaderCircleIcon
+          aria-hidden
+          className="size-3.5 animate-spin text-primary motion-reduce:animate-none"
+        />
+        {text ? (
+          <MetaText>{text}</MetaText>
+        ) : (
+          <span className="sr-only">{label('sessions.running')}</span>
+        )}
       </span>
     )
   }

@@ -51,6 +51,22 @@ describe('toModelOption', () => {
   })
 })
 
+describe('toChatTurns attachments', () => {
+  it('keeps the names of files a user attached to their message', () => {
+    const [turn] = toChatTurns([
+      {
+        id: 'msg_1',
+        type: 'user',
+        time: { created: 1 },
+        text: '',
+        files: [{ name: 'notes.md' }, {}]
+      }
+    ])
+
+    expect(turn.files).toEqual(['notes.md', 'Attachment'])
+  })
+})
+
 describe('toChatTurns usage', () => {
   it('maps reported cost and tokens into turn usage', () => {
     const [turn] = toChatTurns([

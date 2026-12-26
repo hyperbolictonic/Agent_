@@ -1,19 +1,33 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { OpenCodeConnection } from './connection'
-import { clearInbox, compactionPending } from './inbox'
+import { clearInbox, compactionPending, inboxMessages, setInboxDelivery } from './inbox'
+
+type InboxItem = {
+  type: string
+  id?: string
+  delivery?: string
+  time?: { created: number }
+  payload?: { text?: string; files?: Array<{ name?: string }> }
+}
 
 /** A connection whose inbox holds the given undelivered items. */
-function connection(items: Array<{ type: string; id?: string }>, cancel = vi.fn(async () => undefined)): {
+function connection(
+  items: InboxItem[],
+  cancel = vi.fn(async () => undefined),
+  update = vi.fn(async () => undefined)
+): {
   connection: OpenCodeConnection
   cancel: typeof cancel
+  update: typeof update
 } {
   return {
     connection: {
       connect: async () => ({
-        session: { inbox: { list: async () => items, cancel } }
+        session: { inbox: { list: async () => items, cancel, update } }
       })
     } as unknown as OpenCodeConnection,
-    cancel
+    cancel,
+    update
   }
 }
 
@@ -51,5 +65,53 @@ describe('clearInbox', () => {
 
     expect(await clearInbox(conn, 'ses_1')).toBe(0)
     expect(cancel).not.toHaveBeenCalled()
+  })
+})
+
+describe('inboxMessages', () => {
+  it('lists only user items with their visible text, delivery and file names', async () => {
+    const items: InboxItem[] = [
+      { type: 'compaction', id: 'c1' },
+      {
+        type: 'user',
+        id: 'msg_1',
+        delivery: 'queue',
+        time: { created: 42 },
+        payload: {
+          text: '[agent-context: build] The assistant reply before this was written by build.\n\nhurry',
+          files: [{ name: 'notes.md' }, {}]
+        }
+      },
+      { type: 'user', id: 'msg_2', delivery: 'steer', payload: { text: 'now' } }
+    ]
+    const { connection: conn } = connection(items)
+
+    expect(await inboxMessages(conn, 'ses_1')).toEqual([
+      {
+        id: 'msg_1',
+        text: 'hurry',
+        delivery: 'queue',
+        createdAt: 42,
+        files: ['notes.md', 'Attachment']
+      },
+      { id: 'msg_2', text: 'now', delivery: 'steer', createdAt: expect.any(Number) }
+    ])
+  })
+
+  it('returns an empty list when nothing is waiting', async () => {
+    const { connection: conn } = connection([])
+    expect(await inboxMessages(conn, 'ses_1')).toEqual([])
+  })
+})
+
+describe('setInboxDelivery', () => {
+  it('updates one pending message to steer', async () => {
+    const { connection: conn, update } = connection([])
+
+    await setInboxDelivery(conn, 'ses_1', 'msg_1', 'steer')
+
+    expect(update.mock.calls).toEqual([
+      [{ sessionID: 'ses_1', inboxID: 'msg_1', delivery: 'steer' }]
+    ])
   })
 })

@@ -3,6 +3,11 @@ import type { AppEvent } from '../../shared/events'
 import type { TurnFileDiff } from '../../shared/git'
 import type { McpAuthAttempt, McpAuthStatus, McpServerInfo } from '../../shared/mcp'
 import type {
+  MessageDelivery,
+  PendingMessage,
+  PromptOptions
+} from '../../shared/prompt-types'
+import type {
   AgentOption,
   ApprovalPart,
   ChatTurn,
@@ -41,9 +46,13 @@ export interface OpenCodePort {
   messages(sessionID: string): Promise<ChatTurn[]>
   /** Files a reply changed, between the snapshots that message recorded. */
   sessionDiff(sessionID: string, from?: string, to?: string): Promise<TurnFileDiff[]>
-  prompt(sessionID: string, text: string, delivery?: 'queue' | 'steer'): Promise<void>
+  prompt(sessionID: string, text: string, options?: PromptOptions): Promise<void>
   /** Pending messages a session has not delivered yet. */
   inbox(sessionID: string): Promise<number>
+  /** User messages waiting in a session's inbox, oldest first. */
+  inboxMessages(sessionID: string): Promise<PendingMessage[]>
+  /** Change a queued message's delivery mode; steering wakes the session. */
+  setInboxDelivery(sessionID: string, inboxID: string, delivery: MessageDelivery): Promise<void>
   /** Copy a session's history into a child that can run separately. */
   forkSession(sessionID: string): Promise<{ id: string; title: string }>
   /** Admit a compaction and return the queued message's id. */

@@ -1,5 +1,10 @@
 import type { AppEvent } from '../../../shared/events'
 import type {
+  MessageDelivery,
+  PendingMessage,
+  PromptFile
+} from '../../../shared/prompt-types'
+import type {
   AgentIconRef,
   AgentOption,
   ApprovalPart,
@@ -92,6 +97,8 @@ export interface AppState {
   turns: Record<string, ChatTurn[]>
   run: Record<string, RunState>
   approvals: Record<string, ApprovalPart>
+  /** Undelivered follow-up messages per session, oldest first. */
+  inbox: Record<string, PendingMessage[]>
   sidebarView: string
   toolPanelTab: string
   selectedFile: string | null
@@ -141,9 +148,14 @@ export interface AppState {
     options?: { spendMode?: 'free' | 'paid' }
   ): Promise<void>
   removeSession(sessionID: string): Promise<void>
-  send(text: string): Promise<void>
+  /** Send a message to the active session, as a queued follow-up while it runs. */
+  send(text: string, files?: PromptFile[]): Promise<void>
   /** Send a message to another session, keeping that session's context. */
-  sendToSession(sessionID: string, text: string, delivery?: 'queue' | 'steer'): Promise<void>
+  sendToSession(sessionID: string, text: string, delivery?: MessageDelivery): Promise<void>
+  /** Read the session's undelivered follow-up messages from the server. */
+  loadInbox(sessionID: string): Promise<void>
+  /** Change a pending follow-up's delivery mode, restoring it if the call fails. */
+  setInboxDelivery(sessionID: string, inboxID: string, delivery: MessageDelivery): Promise<void>
   interrupt(): Promise<void>
   setModel(model: ModelRef): Promise<void>
   setAgent(agent: string): Promise<void>

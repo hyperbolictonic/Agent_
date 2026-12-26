@@ -1,6 +1,7 @@
 import type { AppEvent, ToolUpdate } from '../../../shared/events'
 import type { ToolStatus } from '../../../shared/types'
 import { textFromContent } from './content'
+import { pendingContent, toDelivery } from './inbox'
 import { toApprovalPart } from './session'
 import type { RawEvent, RawToolState } from './types'
 
@@ -85,6 +86,42 @@ function runStatus(
   return { type: 'run.status', sessionID, status }
 }
 
+function inboxEnqueued(data: Record<string, unknown>): AppEvent | null {
+  const sessionID = asString(data.sessionID)
+  const inboxID = asString(data.inboxID)
+  const content = pendingContent(data.item)
+  if (!sessionID || !inboxID || !content) return null
+  return {
+    type: 'inbox.enqueued',
+    sessionID,
+    inboxID,
+    delivery: content.delivery,
+    message: { text: content.text, ...(content.files ? { files: content.files } : {}) }
+  }
+}
+
+function inboxDeliveryChanged(data: Record<string, unknown>): AppEvent | null {
+  const sessionID = asString(data.sessionID)
+  const inboxID = asString(data.inboxID)
+  if (!sessionID || !inboxID) return null
+  return {
+    type: 'inbox.delivery.changed',
+    sessionID,
+    inboxID,
+    delivery: toDelivery(data.delivery)
+  }
+}
+
+function inboxRemoved(
+  type: 'inbox.delivered' | 'inbox.cancelled',
+  data: Record<string, unknown>
+): AppEvent | null {
+  const sessionID = asString(data.sessionID)
+  const inboxID = asString(data.inboxID)
+  if (!sessionID || !inboxID) return null
+  return { type, sessionID, inboxID }
+}
+
 function toolSucceeded(data: Record<string, unknown>): AppEvent | null {
   return toolUpdate(data, 'completed', {
     output: textFromContent(data.content as RawToolState['content'])
@@ -132,6 +169,14 @@ export function normalizeEvent(raw: RawEvent): AppEvent | null {
       return runStatus(data, 'failed')
     case 'session.execution.interrupted':
       return runStatus(data, 'interrupted')
+    case 'session.inbox.enqueued':
+      return inboxEnqueued(data)
+    case 'session.inbox.delivery.changed':
+      return inboxDeliveryChanged(data)
+    case 'session.inbox.delivered':
+      return inboxRemoved('inbox.delivered', data)
+    case 'session.inbox.cancelled':
+      return inboxRemoved('inbox.cancelled', data)
     case 'session.created':
     case 'session.renamed':
     case 'session.updated':

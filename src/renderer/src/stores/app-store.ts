@@ -1,11 +1,11 @@
 import { create } from 'zustand'
-import { withAgentContext } from '../../../shared/agent-context'
-import type { ChatTurn, SessionSummary } from '../../../shared/types'
+import type { SessionSummary } from '../../../shared/types'
 import type { AppState } from './app-state'
 import { EMPTY_SESSION_FACETS } from './app-state'
 import { useAgentSettingsStore } from './agent-settings-store'
+import { createChatActions } from './chat-actions'
 import { applyEvent } from './event-reducer'
-import { localID, messageOf } from './store-utils'
+import { messageOf } from './store-utils'
 import { relayToSession } from './session-relay'
 import { useChatStore } from './chat-store'
 import { useProjectStore } from './project-store'
@@ -38,6 +38,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
   turns: {},
   run: {},
   approvals: {},
+  inbox: {},
   sidebarView: 'sessions',
   toolPanelTab: 'explorer',
   selectedFile: null,
@@ -115,6 +116,8 @@ export const useAppStore = create<AppState>()((set, get) => ({
       await useTeamStore.getState().load()
       await useProjectStore.getState().load()
       await get().loadApprovals()
+      const active = get().activeSessionID
+      if (active) await get().loadInbox(active)
     } catch (error) {
       set({ error: messageOf(error) })
     }
@@ -194,6 +197,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
       ...(botChanged ? { approvals: {}, selectedFile: null } : {})
     })
     await get().reloadTurns(sessionID)
+    void get().loadInbox(sessionID)
     void get().loadApprovals()
   },
 
@@ -214,6 +218,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
       ...(botChanged ? { approvals: {}, selectedFile: null } : {})
     }))
     await get().reloadTurns(session.id)
+    void get().loadInbox(session.id)
     void get().loadApprovals()
   },
 
@@ -231,6 +236,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
         activeBotID: target,
         activeSessionID: session.id,
         turns: { ...state.turns, [session.id]: [] },
+        inbox: { ...state.inbox, [session.id]: [] },
         approvals: {},
         selectedFile: null,
         settingsOpen: false,
@@ -252,48 +258,14 @@ export const useAppStore = create<AppState>()((set, get) => ({
       set((state) => {
         const turns = { ...state.turns }
         delete turns[sessionID]
-        return { sessions, turns, activeSessionID }
+        const inbox = { ...state.inbox }
+        delete inbox[sessionID]
+        return { sessions, turns, inbox, activeSessionID }
       })
       await useChatStore.getState().load()
       useReadStore.getState().forget(sessionID)
     } catch (error) {
       set({ error: messageOf(error) })
-    }
-  },
-
-  async send(text) {
-    const sessionID = get().activeSessionID
-    const trimmed = text.trim()
-    if (!sessionID || !trimmed) return
-    const id = localID()
-    const turn: ChatTurn = {
-      id,
-      role: 'user',
-      createdAt: Date.now(),
-      parts: [{ type: 'text', id: `${id}:text`, text: trimmed, streaming: false }]
-    }
-    set((state) => ({
-      turns: { ...state.turns, [sessionID]: [...(state.turns[sessionID] ?? []), turn] },
-      run: { ...state.run, [sessionID]: 'running' },
-      error: null
-    }))
-    try {
-      // A reply written by a specialist is indistinguishable to the model without
-      // a marker, so the next message carries who wrote it.
-      const lead = get().sessions.find((item) => item.id === sessionID)?.agent
-      const prior = [...(get().turns[sessionID] ?? [])]
-        .reverse()
-        .find((item) => item.role === 'assistant')?.agent
-      const outbound =
-        lead && prior && prior.toLowerCase() !== lead.toLowerCase()
-          ? withAgentContext(trimmed, prior)
-          : trimmed
-      await window.api.prompt({ sessionID, text: outbound })
-    } catch (error) {
-      set((state) => ({
-        error: messageOf(error),
-        run: { ...state.run, [sessionID]: 'failed' }
-      }))
     }
   },
 
@@ -454,12 +426,12 @@ export const useAppStore = create<AppState>()((set, get) => ({
     const session =
       'sessionID' in event ? get().sessions.find((item) => item.id === event.sessionID) : undefined
     const next = applyEvent(
-      { turns: get().turns, run: get().run, approvals: get().approvals },
+      { turns: get().turns, run: get().run, approvals: get().approvals, inbox: get().inbox },
       event,
       { agent: session?.agent }
     )
     if (!next) return
-    set({ turns: next.turns, run: next.run, approvals: next.approvals })
+    set({ turns: next.turns, run: next.run, approvals: next.approvals, inbox: next.inbox })
     if (event.type === 'run.status' && event.status !== 'running') {
       const sessionID = event.sessionID
       useReadStore.getState().finish(sessionID)
@@ -475,6 +447,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
       // once the write has settled so completed tools keep their output.
       setTimeout(() => {
         void get().reloadTurns(sessionID)
+        void get().loadInbox(sessionID)
       }, 500)
     }
   },
@@ -488,5 +461,6 @@ export const useAppStore = create<AppState>()((set, get) => ({
   },
 
   ...createViewActions(set),
-  ...createSettingsActions(set)
+  ...createSettingsActions(set),
+  ...createChatActions(set, get)
 }))

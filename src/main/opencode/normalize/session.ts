@@ -17,6 +17,7 @@ import type {
   RawUserMessage
 } from './types'
 import { imagesFromContent, textFromContent } from './content'
+import { promptFileNames } from './inbox'
 
 /** One price tier as OpenCode lists it for a model. */
 interface RawModelCost {
@@ -162,6 +163,7 @@ function toAssistantParts(message: RawAssistantMessage, root?: string | null): P
 }
 
 function toUserTurn(user: RawUserMessage): ChatTurn {
+  const files = promptFileNames(user.files)
   return {
     id: user.id,
     role: 'user',
@@ -173,7 +175,8 @@ function toUserTurn(user: RawUserMessage): ChatTurn {
         text: stripAgentContext(user.text),
         streaming: false
       }
-    ]
+    ],
+    ...(files ? { files } : {})
   }
 }
 

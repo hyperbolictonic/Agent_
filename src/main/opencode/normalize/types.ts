@@ -38,6 +38,7 @@ export interface RawUserMessage {
   type: 'user'
   text: string
   time: { created: number }
+  files?: Array<{ name?: string }>
 }
 
 /** A persisted assistant message and its content blocks. */

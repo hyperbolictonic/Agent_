@@ -7,7 +7,7 @@ import { OpenCodeConnection } from './connection'
 import { sessionDiff } from './diff'
 import { OpenCodeEvents } from './events'
 import { forkSession } from './fork'
-import { clearInbox, compactionPending, inbox } from './inbox'
+import { clearInbox, compactionPending, inbox, inboxMessages, setInboxDelivery } from './inbox'
 import { setInstruction } from './instructions'
 import { moveSession } from './move'
 import { clientMcp } from './mcp'
@@ -42,8 +42,11 @@ export function createOpenCodeAdapter(
     createSession: (input) => sessions.create(input),
     messages: (sessionID) => sessions.messages(sessionID),
     sessionDiff: (sessionID, from, to) => sessionDiff(connection, sessionID, from, to),
-    prompt: (sessionID, text, delivery) => sessions.prompt(sessionID, text, delivery),
+    prompt: (sessionID, text, options) => sessions.prompt(sessionID, text, options),
     inbox: (sessionID) => inbox(connection, sessionID),
+    inboxMessages: (sessionID) => inboxMessages(connection, sessionID),
+    setInboxDelivery: (sessionID, inboxID, delivery) =>
+      setInboxDelivery(connection, sessionID, inboxID, delivery),
     forkSession: (sessionID) => forkSession(connection, sessionID),
     compactSession: (sessionID) => compactSession(connection, sessionID),
     waitSession: (sessionID) => waitSession(connection, sessionID),
