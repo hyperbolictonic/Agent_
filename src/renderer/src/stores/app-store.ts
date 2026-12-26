@@ -50,6 +50,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
   terminalPalette: 'pastel',
   thinkingTextSize: 'small',
   toolTextSize: 'small',
+  replyHighlight: 'grey',
   keepRunningInTray: false,
   toolboxShortcut: false,
   mcpServers: [],

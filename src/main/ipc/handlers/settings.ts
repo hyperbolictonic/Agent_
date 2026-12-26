@@ -9,7 +9,10 @@ import {
   setMcpPresetEnabledSchema,
   setMcpServerEnabledSchema
 } from '../../../shared/mcp-settings'
-import { setReplyTextSizeSchema } from '../../../shared/reply-text-settings'
+import {
+  setReplyHighlightSchema,
+  setReplyTextSizeSchema
+} from '../../../shared/reply-text-settings'
 import {
   setAgentDefaultsSchema,
   setAvatarPackSchema,
@@ -36,6 +39,10 @@ function registerAppearanceHandlers(services: Services): void {
         ? { thinkingTextSize: parsed.size }
         : { toolTextSize: parsed.size }
     )
+  })
+  ipcMain.handle('settings:setReplyHighlight', async (_event, input: unknown) => {
+    const parsed = setReplyHighlightSchema.parse(input)
+    return services.settings.setPreference({ replyHighlight: parsed.highlight })
   })
 }
 

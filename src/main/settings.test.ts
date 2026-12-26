@@ -213,16 +213,28 @@ describe('McpRegistry', () => {
   })
 })
 
-describe('SettingsService reply text sizes', () => {
-  it('defaults to small and persists each target independently', async () => {
+describe('SettingsService reply appearance', () => {
+  it('defaults detail sizes to small and the highlight to grey', async () => {
     const service = new SettingsService(await tempFile())
 
-    expect(await service.read()).toMatchObject({ thinkingTextSize: 'small', toolTextSize: 'small' })
+    expect(await service.read()).toMatchObject({
+      thinkingTextSize: 'small',
+      toolTextSize: 'small',
+      replyHighlight: 'grey'
+    })
 
     const next = await service.setPreference({ thinkingTextSize: 'large' })
     expect(next.thinkingTextSize).toBe('large')
     expect(next.toolTextSize).toBe('small')
     expect((await service.read()).thinkingTextSize).toBe('large')
+  })
+
+  it('persists the reply highlight preset', async () => {
+    const service = new SettingsService(await tempFile())
+
+    const next = await service.setPreference({ replyHighlight: 'orange' })
+    expect(next.replyHighlight).toBe('orange')
+    expect((await service.read()).replyHighlight).toBe('orange')
   })
 })
 

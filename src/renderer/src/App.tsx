@@ -38,6 +38,7 @@ export default function App(): React.JSX.Element {
   const toolboxShortcut = useAppStore((state) => state.toolboxShortcut)
   const thinkingTextSize = useAppStore((state) => state.thinkingTextSize)
   const toolTextSize = useAppStore((state) => state.toolTextSize)
+  const replyHighlight = useAppStore((state) => state.replyHighlight)
   const sidebarWidth = useLayoutStore((state) => state.sidebarWidth)
   const sidebarOpen = useLayoutStore((state) => state.sidebarOpen)
   const setSidebarOpen = useLayoutStore((state) => state.setSidebarOpen)
@@ -68,6 +69,7 @@ export default function App(): React.JSX.Element {
         className={`flex h-svh w-full overflow-hidden${columnResizing ? ' column-resizing' : ''}`}
         data-thinking-size={thinkingTextSize}
         data-tool-size={toolTextSize}
+        data-reply-highlight={replyHighlight}
         style={
           {
             '--nav-width': '56px',

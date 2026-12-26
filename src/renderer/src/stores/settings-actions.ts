@@ -12,6 +12,7 @@ export function createSettingsActions(
   | 'setShowOpenCodeAgents'
   | 'setTerminalPalette'
   | 'setReplyTextSize'
+  | 'setReplyHighlight'
   | 'setKeepRunningInTray'
   | 'setToolboxShortcut'
   | 'setMcpServerEnabled'
@@ -36,6 +37,7 @@ export function createSettingsActions(
           terminalPalette: settings.terminalPalette ?? 'pastel',
           thinkingTextSize: settings.thinkingTextSize ?? 'small',
           toolTextSize: settings.toolTextSize ?? 'small',
+          replyHighlight: settings.replyHighlight ?? 'grey',
           keepRunningInTray: settings.keepRunningInTray ?? false,
           toolboxShortcut: settings.toolboxShortcut ?? false,
           mcpServers: settings.mcpServers,
@@ -71,6 +73,15 @@ export function createSettingsActions(
           thinkingTextSize: settings.thinkingTextSize ?? 'small',
           toolTextSize: settings.toolTextSize ?? 'small'
         })
+      } catch (error) {
+        set({ error: messageOf(error) })
+      }
+    },
+
+    async setReplyHighlight(highlight) {
+      try {
+        const settings = await window.api.setReplyHighlight({ highlight })
+        set({ replyHighlight: settings.replyHighlight ?? 'grey' })
       } catch (error) {
         set({ error: messageOf(error) })
       }

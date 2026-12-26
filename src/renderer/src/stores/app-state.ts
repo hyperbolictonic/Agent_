@@ -11,7 +11,7 @@ import type {
   SessionSummary
 } from '../../../shared/types'
 import type { WorkspaceInfo } from '../../../shared/workspace'
-import type { ReplyTextSize } from '../../../shared/reply-text-settings'
+import type { ReplyHighlight, ReplyTextSize } from '../../../shared/reply-text-settings'
 import type { TerminalPalette } from '../../../shared/settings'
 import type { McpServerConfig, McpTransport } from '../../../shared/mcp'
 import type { RunState } from './event-reducer'
@@ -108,6 +108,8 @@ export interface AppState {
   thinkingTextSize: ReplyTextSize
   /** Text size for tool rows, drawers and output in agent replies. */
   toolTextSize: ReplyTextSize
+  /** Highlight colour for headings, labels, emphasis and list markers in replies. */
+  replyHighlight: ReplyHighlight
   /** Keep the app and scheduler alive in the tray when the window closes. */
   keepRunningInTray: boolean
   /** Show the Toolbox shortcut in the far-left nav; the Toolbox stays in Settings. */
@@ -161,6 +163,7 @@ export interface AppState {
   setShowOpenCodeAgents(enabled: boolean): Promise<void>
   setTerminalPalette(palette: TerminalPalette): Promise<void>
   setReplyTextSize(target: 'thinking' | 'tools', size: ReplyTextSize): Promise<void>
+  setReplyHighlight(highlight: ReplyHighlight): Promise<void>
   setKeepRunningInTray(enabled: boolean): Promise<void>
   setToolboxShortcut(enabled: boolean): Promise<void>
   setMcpServerEnabled(name: string, enabled: boolean): Promise<void>

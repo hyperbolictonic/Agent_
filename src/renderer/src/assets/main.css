@@ -142,6 +142,12 @@
   --reply-thinking-title: 0.75rem;
   --reply-thinking-body: 0.6875rem;
   --reply-tool-size: 0.6875rem;
+  /* Reply highlight presets; the app root's data attribute picks one. */
+  --reply-highlight-grey: oklch(0.84 0.008 180);
+  --reply-highlight-orange: oklch(0.8 0.12 45);
+  --reply-highlight-blue: oklch(0.84 0.06 240);
+  --reply-highlight-rose: oklch(0.82 0.08 5);
+  --reply-label: var(--reply-highlight-grey);
 }
 
 [data-thinking-size='medium'] {
@@ -160,6 +166,22 @@
 
 [data-tool-size='large'] {
   --reply-tool-size: 0.8125rem;
+}
+
+[data-reply-highlight='grey'] {
+  --reply-label: var(--reply-highlight-grey);
+}
+
+[data-reply-highlight='orange'] {
+  --reply-label: var(--reply-highlight-orange);
+}
+
+[data-reply-highlight='blue'] {
+  --reply-label: var(--reply-highlight-blue);
+}
+
+[data-reply-highlight='rose'] {
+  --reply-label: var(--reply-highlight-rose);
 }
 
 .dark {
@@ -201,19 +223,20 @@
 /*
  * Reply semantic accents: fixed against the agent bubble's ink surface in both
  * themes, so a reply reads the same whichever theme the app is in. Violet marks
- * reasoning, teal marks tools and code, amber marks questions and coral marks
- * structure (labels, headings, emphasis and list markers).
+ * reasoning, pale teal marks tools and code, amber marks questions, and the
+ * selectable highlight marks structure (labels, headings, emphasis and list
+ * markers). Light grey is the default highlight; orange remains a preset.
  */
 [data-slot='bubble'][data-variant='agent'] {
   --chat-thinking: oklch(0.82 0.09 300);
   --chat-thinking-line: oklch(0.82 0.09 300 / 0.35);
-  --chat-tool: oklch(0.83 0.09 195);
-  --chat-tool-bg: oklch(0.83 0.09 195 / 0.12);
-  --chat-tool-line: oklch(0.83 0.09 195 / 0.35);
+  --chat-tool: oklch(0.91 0.04 195);
+  --chat-tool-bg: oklch(0.91 0.04 195 / 0.1);
+  --chat-tool-line: oklch(0.91 0.04 195 / 0.3);
   --chat-question: oklch(0.85 0.12 85);
   --chat-question-bg: oklch(0.85 0.12 85 / 0.1);
   --chat-question-line: oklch(0.85 0.12 85 / 0.45);
-  --chat-label: oklch(0.8 0.12 45);
+  --chat-label: var(--reply-label, oklch(0.84 0.008 180));
 }
 
 @theme inline {

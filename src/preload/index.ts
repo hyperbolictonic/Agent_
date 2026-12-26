@@ -25,6 +25,7 @@ const api: DesktopApi = {
   setAgentDefaults: (input) => ipcRenderer.invoke('settings:setAgentDefaults', input),
   setTerminalPalette: (input) => ipcRenderer.invoke('settings:setTerminalPalette', input),
   setReplyTextSize: (input) => ipcRenderer.invoke('settings:setReplyTextSize', input),
+  setReplyHighlight: (input) => ipcRenderer.invoke('settings:setReplyHighlight', input),
   setKeepRunningInTray: (input) => ipcRenderer.invoke('settings:setKeepRunningInTray', input),
   setToolboxShortcut: (input) => ipcRenderer.invoke('settings:setToolboxShortcut', input),
   setMcpServerEnabled: (input) => ipcRenderer.invoke('settings:setMcpEnabled', input),

@@ -14,6 +14,7 @@ const defaults = (): Settings => ({
   terminalPalette: 'pastel',
   thinkingTextSize: 'small',
   toolTextSize: 'small',
+  replyHighlight: 'grey',
   keepRunningInTray: false,
   toolboxShortcut: false,
   mcpServers: [],
@@ -48,6 +49,7 @@ export class SettingsService {
       terminalPalette: parsed.data.terminalPalette ?? 'pastel',
       thinkingTextSize: parsed.data.thinkingTextSize ?? 'small',
       toolTextSize: parsed.data.toolTextSize ?? 'small',
+      replyHighlight: parsed.data.replyHighlight ?? 'grey',
       keepRunningInTray: parsed.data.keepRunningInTray ?? false,
       toolboxShortcut: parsed.data.toolboxShortcut ?? false,
       mcpServers: parsed.data.mcpServers ?? [],
@@ -140,6 +142,7 @@ export class SettingsService {
         | 'terminalPalette'
         | 'thinkingTextSize'
         | 'toolTextSize'
+        | 'replyHighlight'
         | 'keepRunningInTray'
         | 'toolboxShortcut'
         | 'mcpServers'
