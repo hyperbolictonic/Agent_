@@ -22,8 +22,9 @@ function useSettingsSidebar(
     if (settingsOpen && !wasSettingsOpen.current) {
       sidebarBeforeSettings.current = sidebarOpen
       setSidebarOpen(false)
-    } else if (!settingsOpen && wasSettingsOpen.current) {
-      setSidebarOpen(sidebarBeforeSettings.current)
+    } else if (!settingsOpen && wasSettingsOpen.current && sidebarBeforeSettings.current) {
+      // Only restore an open column; never override one opened while Settings closes.
+      setSidebarOpen(true)
     }
     wasSettingsOpen.current = settingsOpen
   }, [settingsOpen, sidebarOpen, setSidebarOpen])

@@ -4,6 +4,7 @@ import { label } from '../../../../shared/labels'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useEnabledViews } from '@/plugins/use-modules'
 import { useAppStore } from '@/stores/app-store'
+import { useLayoutStore } from '@/stores/layout-store'
 
 function statusColor(status: string): string {
   if (status === 'connected') return 'bg-emerald-400'
@@ -56,6 +57,7 @@ export function SidebarNav(): React.JSX.Element {
   const views = useEnabledViews()
   const stored = useAppStore((state) => state.sidebarView)
   const setView = useAppStore((state) => state.setSidebarView)
+  const setSidebarOpen = useLayoutStore((state) => state.setSidebarOpen)
   const settingsOpen = useAppStore((state) => state.settingsOpen)
   const setSettingsOpen = useAppStore((state) => state.setSettingsOpen)
   const status = useAppStore((state) => state.status)
@@ -78,7 +80,10 @@ export function SidebarNav(): React.JSX.Element {
             key={view.id}
             labelText={label(view.module.nameKey)}
             active={view.id === activeID}
-            onClick={() => setView(view.id)}
+            onClick={() => {
+              setView(view.id)
+              setSidebarOpen(true)
+            }}
           >
             <Icon className="size-5" />
           </NavButton>
